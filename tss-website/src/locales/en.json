@@ -1961,5 +1961,11 @@
     "collaborateLead": "Got a project, an idea or a business proposal? Write to us.",
     "collaborateCta": "Collaborate",
     "discordTitle": "TSS on Discord"
+  },
+  "offline": {
+    "title": "You are offline.",
+    "savedAt": "You are seeing this page as saved on {time}.",
+    "saved": "You are seeing a saved copy of this page.",
+    "readOnly": "Purchases, posts and sign-in need a connection."
   }
 }

@@ -16,6 +16,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import PWAController from "@/components/PWAController";
 import { PageTransition } from "@/components/PageTransition";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
@@ -152,7 +153,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(generateJsonLd()) }}
         />
       </head>
-      <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
+      <body className="antialiased overflow-x-hidden" suppressHydrationWarning data-rendered-at={new Date().toISOString()}>
         <ErrorReporter />
         <Providers locale={lang}>
           <SidebarLayout />
@@ -162,6 +163,7 @@ export default async function RootLayout({
           <div className="flex-1 lg:ml-[240px] lg:border-l lg:border-[var(--border-color)] flex flex-col pt-[60px] transition-[margin] duration-300">
             <TopBar className="hidden lg:flex" />
             <main className="p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
+              <OfflineBanner />
               <ErrorBoundary>
                 <PageTransition>
                   {children}

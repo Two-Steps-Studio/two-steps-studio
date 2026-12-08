@@ -19,6 +19,15 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
 });
 
+/** Saved pages and API answers (public/sw.js) can hold the signed-out
+ *  person's profile and balance; the next person at this computer must not
+ *  see them offline. Every way of signing out ends in SIGNED_OUT. */
+async function clearPrivateCaches() {
+  if (!("caches" in window)) return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith("tss-pages-") || k.startsWith("tss-api-")).map((k) => caches.delete(k)));
+}
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -77,6 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           async (_event, session) => {
             console.log("[useAuth] Auth state changed:", _event, session?.user?.id);
             
+            if (_event === "SIGNED_OUT") void clearPrivateCaches();
             setSession(session);
             setUser(session?.user ?? null);
             // Don't set loading to false here - it's already false after getSession()
@@ -99,7 +109,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
-    
     router.push("/login");
   };
 

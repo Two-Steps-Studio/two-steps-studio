@@ -1961,5 +1961,11 @@
     "collaborateLead": "Masz projekt, pomysł albo propozycję biznesową? Napisz do nas.",
     "collaborateCta": "Współpraca",
     "discordTitle": "TSS na Discordzie"
+  },
+  "offline": {
+    "title": "Jesteś offline.",
+    "savedAt": "Widzisz stronę zapisaną {time}.",
+    "saved": "Widzisz zapisaną wersję strony.",
+    "readOnly": "Zakupy, wpisy i logowanie wymagają sieci."
   }
 }
