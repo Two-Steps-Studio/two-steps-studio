@@ -2045,5 +2045,11 @@
       "title": "Regulations",
       "description": "The full Two Steps Studio regulations - rules for the website and Discord server, accounts, levels, economy and penalties."
     }
+  },
+  "notFound": {
+    "title": "This page isn't on any island",
+    "lead": "The address may have changed or the page was removed. Head back to the city or check the Journal.",
+    "home": "Discover",
+    "journal": "Journal"
   }
 }

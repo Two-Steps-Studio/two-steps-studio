@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Users, Clock } from "lucide-react";
+import { Activity, BarChart3, Users, Clock } from "lucide-react";
 
 interface SidebarStatsProps {
   translations: any;
@@ -21,6 +21,15 @@ function formatVoiceTime(minutes: number): string {
 }
 
 export function SidebarStats({ translations, stats }: SidebarStatsProps) {
+  // Only numbers we actually have: a column of zeros says "nobody is here".
+  const rows = [
+    { icon: Users, label: translations.home.totalMembers, count: stats.total_members || 0, value: (stats.total_members || 0).toLocaleString() },
+    { icon: Activity, label: translations.nav.online, count: stats.online_users || 0, value: (stats.online_users || 0).toString() },
+    { icon: Clock, label: translations.nav.voiceTimeShort, count: stats.total_voice_minutes || 0, value: formatVoiceTime(stats.total_voice_minutes || 0) },
+  ].filter((row) => row.count > 0);
+
+  if (rows.length === 0) return null;
+
   return (
     <div className="px-4 mb-6">
       <div className="glass rounded-[2rem] p-5 overflow-hidden relative group border border-[var(--border-color)]">
@@ -33,35 +42,17 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-lg glass flex items-center justify-center border border-[var(--border-color)]">
-                <Users size={14} className="opacity-70 text-[var(--text)]" />
+          {rows.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="w-8 h-8 rounded-lg glass flex items-center justify-center border border-[var(--border-color)]">
+                  <Icon size={14} className="opacity-70 text-[var(--text)]" />
+                </div>
+                <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{label}</span>
               </div>
-              <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.home.totalMembers}</span>
+              <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{value}</span>
             </div>
-            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{(stats.total_members || 0).toLocaleString()}</span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-lg glass flex items-center justify-center border border-[var(--border-color)]">
-                <Users size={14} className="opacity-70 text-[var(--text)]" />
-              </div>
-              <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.nav.online}</span>
-            </div>
-            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{(stats.online_users || 0).toString()}</span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-lg glass flex items-center justify-center border border-[var(--border-color)]">
-                <Clock size={14} className="opacity-70 text-[var(--text)]" />
-              </div>
-              <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.nav.voiceTimeShort}</span>
-            </div>
-            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{formatVoiceTime(stats.total_voice_minutes || 0)}</span>
-          </div>
+          ))}
         </div>
       </div>
     </div>

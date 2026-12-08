@@ -2045,5 +2045,11 @@
       "title": "Regulamin",
       "description": "Pełny regulamin Two Steps Studio - zasady strony i serwera Discord, konta, poziomy, ekonomia i kary."
     }
+  },
+  "notFound": {
+    "title": "Tej strony nie ma na żadnej wyspie",
+    "lead": "Adres mógł się zmienić albo strona została usunięta. Wróć do miasta albo zajrzyj do Journala.",
+    "home": "Odkrywaj",
+    "journal": "Journal"
   }
 }
