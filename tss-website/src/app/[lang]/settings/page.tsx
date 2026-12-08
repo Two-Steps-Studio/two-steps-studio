@@ -437,7 +437,7 @@ export default function SettingsPage() {
                 type="text"
                 aria-label={t.settings.usernameTitle}
                 placeholder={t.settings.usernamePlaceholder}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] placeholder:text-zinc-400/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-general)]"
+                className="min-w-0 flex-1 px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] placeholder:text-zinc-400/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-general)]"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 disabled={loadingUsername}

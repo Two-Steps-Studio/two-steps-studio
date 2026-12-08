@@ -225,7 +225,6 @@ export default function ProfileForm({
 
   return (
     <Card className="group relative flex flex-col overflow-hidden rounded-[2.5rem] bg-[var(--bg)] border border-[var(--border-color)] backdrop-blur-xl shadow-xl">
-      <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
       <CardHeader className="relative z-10 border-b border-[var(--border-color)] pb-6">
         <CardTitle className="font-[family-name:var(--font-space)] text-xl flex items-center gap-2">

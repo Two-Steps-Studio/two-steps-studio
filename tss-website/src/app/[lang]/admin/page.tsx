@@ -32,10 +32,10 @@ export default function AdminPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="w-5 h-5" />
-              Admin Access
+              Brak dostępu
             </CardTitle>
             <CardDescription>
-              You don't have admin privileges. Contact the system administrator.
+              Ta strona jest tylko dla administratorów.
             </CardDescription>
           </CardHeader>
         </Card>

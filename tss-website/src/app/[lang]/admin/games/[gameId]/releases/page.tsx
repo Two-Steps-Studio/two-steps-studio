@@ -74,12 +74,12 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
 
   if (checkedAdmin && !isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-8">
+      <div className="min-h-screen p-8">
         <Card className="max-w-md mx-auto mt-20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="w-5 h-5" />
-              Admin Access
+              Brak dostępu
             </CardTitle>
           </CardHeader>
         </Card>
@@ -88,9 +88,9 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-8">
+    <div className="min-h-screen p-8">
       <div className="max-w-5xl mx-auto">
-        <Link href="/admin/games" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6 text-sm">
+        <Link href="/admin/games" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text)] mb-6 text-sm">
           <ArrowLeft className="w-4 h-4" /> Wszystkie gry
         </Link>
 
@@ -106,9 +106,9 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
         <Card>
           <CardContent className="pt-6">
             {loading ? (
-              <div className="text-center py-8 text-white/70">Ładowanie...</div>
+              <div className="text-center py-8 text-[var(--text-muted)]">Ładowanie...</div>
             ) : releases.length === 0 ? (
-              <div className="text-center py-8 text-white/50">Brak wydań - opublikuj pierwsze</div>
+              <div className="text-center py-8 text-[var(--text-muted)]">Brak wydań - opublikuj pierwsze</div>
             ) : (
               <div className="space-y-3">
                 {releases.map((release) => (
@@ -128,19 +128,19 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
                           </Badge>
                         )}
                       </div>
-                      <div className="text-white/50 text-sm mt-1">
+                      <div className="text-[var(--text-muted)] text-sm mt-1">
                         {STATUS_LABEL[release.status] || release.status} • {release.file_count} plików • {formatBytes(release.total_size_bytes)}
                         {release.published_at && ` • opublikowano ${new Date(release.published_at).toLocaleString("pl-PL")}`}
                       </div>
                       {release.release_notes && (
-                        <div className="text-white/60 text-sm mt-1 max-w-xl">{release.release_notes}</div>
+                        <div className="text-[var(--text-muted)] text-sm mt-1 max-w-xl">{release.release_notes}</div>
                       )}
                     </div>
                     {release.status !== "archived" && (
                       <Button
                         variant="outline"
                         size="sm"
-                        className="gap-2 bg-[var(--surface-hover)] border-[var(--border-color)] text-[var(--text)] hover:bg-white/20"
+                        className="gap-2 bg-[var(--surface-hover)] border-[var(--border-color)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
                         onClick={() => archiveRelease(release.id)}
                       >
                         <Archive className="w-4 h-4" /> Archiwizuj

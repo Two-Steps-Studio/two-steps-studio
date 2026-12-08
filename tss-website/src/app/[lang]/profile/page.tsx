@@ -418,12 +418,10 @@ export default function ProfilePage() {
                         sizes="(max-width: 1152px) 100vw, 1152px"
                     />
                     <div className="absolute inset-0 bg-black/35" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-general)]/15 via-transparent to-transparent opacity-90" />
 
                     <div className="absolute inset-0 flex items-center justify-center p-6 md:p-10">
                         <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10 w-full max-w-4xl justify-center">
                             <div className="relative group flex-shrink-0">
-                                <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-[var(--color-general)] to-transparent opacity-60 blur-md" />
                                 {/* Purchased avatar frame (shop_items category 'frame') - a sibling
                                     ring behind the Avatar, not a wrapper around it, so an animated
                                     frame can spin without rotating the avatar image itself. */}
@@ -515,7 +513,7 @@ export default function ProfilePage() {
                                 aria-label={t.profile.referralTitle}
                                 value={referralLink}
                                 onFocus={(e) => e.target.select()}
-                                className="flex-1 md:w-64 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] text-xs px-3 h-10 truncate"
+                                className="min-w-0 flex-1 md:w-64 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] text-xs px-3 h-10 truncate"
                             />
                             <Button type="button" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white h-10 shrink-0">
                                 {refLinkCopied ? <Check size={16} /> : <Copy size={16} />}
@@ -569,7 +567,7 @@ export default function ProfilePage() {
                                     onKeyDown={(e) => e.key === "Enter" && redeemPromoCode()}
                                     placeholder={t.profile.promoCodePlaceholder}
                                     aria-label={t.profile.promoCodePlaceholder}
-                                    className="flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] px-4 py-2 text-sm outline-none focus:border-[var(--color-general)] text-[var(--text)]"
+                                    className="min-w-0 flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] px-4 py-2 text-sm outline-none focus:border-[var(--color-general)] text-[var(--text)]"
                                 />
                                 <Button
                                     variant="outline"

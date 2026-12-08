@@ -71,7 +71,6 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
       <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="space-y-1 relative z-10 text-center">
           <h1 className="title-pop font-display text-4xl font-normal leading-none">
             {t.auth.registerTitle}
