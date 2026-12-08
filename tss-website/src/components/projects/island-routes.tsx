@@ -13,6 +13,7 @@ import {
 } from "@/lib/projects-data";
 import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
+import { localeAlternates } from "@/lib/page-metadata";
 import { IslandPage } from "./IslandPage";
 import { islandArt } from "./island-theme";
 import { FollowButton } from "@/components/community/FollowButton";
@@ -29,13 +30,6 @@ type SlugParams = { params: Promise<{ lang: string; slug: string }> };
 
 const langOf = (lang: string): Locale => (isLocale(lang) ? lang : DEFAULT_LOCALE);
 
-function alternates(path: string, lang: Locale): Metadata["alternates"] {
-  return {
-    canonical: withLocale(path, lang),
-    languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, "pl") },
-  };
-}
-
 export function islandRoute(island: Island) {
   async function generateMetadata({ params }: LangParams): Promise<Metadata> {
     const lang = langOf((await params).lang);
@@ -45,7 +39,7 @@ export function islandRoute(island: Island) {
     return {
       title,
       description,
-      alternates: alternates(`/${island}`, lang),
+      alternates: localeAlternates(`/${island}`, lang),
       openGraph: { title, description, images: [{ url: islandArt(island) }] },
     };
   }
@@ -71,7 +65,7 @@ export function projectRoute(island: Island) {
     return {
       title,
       description: text.summary ?? undefined,
-      alternates: alternates(projectPath(project), lang),
+      alternates: localeAlternates(projectPath(project), lang),
       openGraph: { title: text.title, description: text.summary ?? undefined, images: [{ url: image }] },
       twitter: { card: project.cover_url ? "summary_large_image" : "summary", title: text.title },
     };

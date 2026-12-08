@@ -1959,5 +1959,91 @@
     "savedAt": "Widzisz stronę zapisaną {time}.",
     "saved": "Widzisz zapisaną wersję strony.",
     "readOnly": "Zakupy, wpisy i logowanie wymagają sieci."
+  },
+  "meta": {
+    "contact": {
+      "title": "Kontakt",
+      "description": "Masz pytanie albo pomysł? Napisz do zespołu Two Steps Studio przez formularz kontaktowy."
+    },
+    "devAbout": {
+      "title": "O dziale Dev",
+      "description": "Dev to część Two Steps Studio, która buduje oprogramowanie, narzędzia i technologię - zobacz, jak pracujemy od pomysłu do gotowego projektu."
+    },
+    "devGame": {
+      "title": "Build gry",
+      "description": "Wewnętrzny build gry."
+    },
+    "devMusic": {
+      "title": "Zarządzanie muzyką",
+      "description": "Panel Dev do dodawania, edycji i usuwania utworów."
+    },
+    "devPodcasts": {
+      "title": "Zarządzanie podcastami",
+      "description": "Panel Dev do dodawania, edycji i usuwania podcastów."
+    },
+    "devRecruitment": {
+      "title": "Rekrutacja do Dev",
+      "description": "Dołącz do zespołu Dev w Two Steps Studio - szukamy ludzi, którzy chcą budować, eksperymentować i rozwijać z nami własne pomysły."
+    },
+    "services": {
+      "title": "Usługi",
+      "description": "Wsparcie w grafice, programowaniu i produkcji muzycznej dla Twojego projektu."
+    },
+    "tools": {
+      "title": "Narzędzia",
+      "description": "Darmowe narzędzia w przeglądarce dla graczy, twórców i programistów: strefy czasowe, licznik znaków, przelicznik jednostek, kości, losowanie drużyn, minutnik, znaczniki czasu Discorda, JSON, Base64, JWT, hasła, kolory i więcej. Nic, co wkleisz, nie opuszcza przeglądarki."
+    },
+    "download": {
+      "title": "Pobierz aplikację",
+      "description": "Aplikacja Two Steps Studio na komputer: strona, biblioteka gier działająca offline, powiadomienia i automatyczne aktualizacje."
+    },
+    "gamesAbout": {
+      "title": "O grach",
+      "description": "Jak powstają gry w Two Steps Studio - od pierwszego prototypu, przez eksperymenty z mechanikami, po gotowe produkcje."
+    },
+    "library": {
+      "title": "Biblioteka gier",
+      "description": "Twoje gry Two Steps Studio zainstalowane w aplikacji na komputer - instalacja, aktualizacje i uruchamianie, także offline."
+    },
+    "login": {
+      "title": "Logowanie",
+      "description": "Zaloguj się do konta Two Steps Studio, żeby mieć profil, kosmetyki i społeczność."
+    },
+    "registration": {
+      "title": "Rejestracja",
+      "description": "Załóż konto Two Steps Studio i dołącz do społeczności - profil, kosmetyki, posty i projekty."
+    },
+    "privacy": {
+      "title": "Polityka prywatności",
+      "description": "Polityka prywatności Two Steps Studio - jakie dane zbieramy, do czego ich używamy i jakie masz prawa."
+    },
+    "cosmetics": {
+      "title": "Kosmetyki profilu",
+      "description": "Ramki, kolory nicku i tła do Twojego profilu."
+    },
+    "beats": {
+      "title": "Beaty",
+      "description": "Beaty Two Steps Studio - od darmowych licencji po pełne prawa na wyłączność."
+    },
+    "music": {
+      "title": "Muzyka",
+      "description": "Muzyka tworzona w naszym studiu - utwory według gatunków i najnowsze wydania."
+    },
+    "podcasts": {
+      "title": "Podcasty",
+      "description": "Podcasty i rozmowy z naszego studia - odcinki według sezonów i twórców."
+    },
+    "recruitment": {
+      "title": "Rekrutacja",
+      "description": "Dołącz do Two Steps Studio - zgłoś się przez formularz rekrutacyjny."
+    },
+    "terms": {
+      "title": "Warunki korzystania",
+      "description": "Warunki korzystania z gier, strony, aplikacji i serwera Discord Two Steps Studio."
+    },
+    "regulations": {
+      "title": "Regulamin",
+      "description": "Pełny regulamin Two Steps Studio - zasady strony i serwera Discord, konta, poziomy, ekonomia i kary."
+    }
   }
 }

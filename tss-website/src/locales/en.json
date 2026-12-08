@@ -1959,5 +1959,91 @@
     "savedAt": "You are seeing this page as saved on {time}.",
     "saved": "You are seeing a saved copy of this page.",
     "readOnly": "Purchases, posts and sign-in need a connection."
+  },
+  "meta": {
+    "contact": {
+      "title": "Contact",
+      "description": "Got a question or an idea? Write to the Two Steps Studio team through the contact form."
+    },
+    "devAbout": {
+      "title": "About Dev",
+      "description": "Dev is the part of Two Steps Studio that builds software, tools and technology - see how we work from idea to finished project."
+    },
+    "devGame": {
+      "title": "Game build",
+      "description": "Internal game build."
+    },
+    "devMusic": {
+      "title": "Music management",
+      "description": "Dev panel for adding, editing and removing tracks."
+    },
+    "devPodcasts": {
+      "title": "Podcast management",
+      "description": "Dev panel for adding, editing and removing podcasts."
+    },
+    "devRecruitment": {
+      "title": "Join Dev",
+      "description": "Join the Two Steps Studio Dev team - we're looking for people who want to build, experiment and grow their own ideas with us."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Help with art, code and music production for your project."
+    },
+    "tools": {
+      "title": "Tools",
+      "description": "Free in-browser tools for players, creators and developers: time zones, text counter, unit converter, dice, team picker, timer, Discord timestamps, JSON, Base64, JWT, passwords, colors and more. Nothing you paste leaves your browser."
+    },
+    "download": {
+      "title": "Download the app",
+      "description": "The Two Steps Studio desktop app: the site, a game library that works offline, notifications and automatic updates."
+    },
+    "gamesAbout": {
+      "title": "About our games",
+      "description": "How games are made at Two Steps Studio - from the first prototype, through experiments with mechanics, to finished releases."
+    },
+    "library": {
+      "title": "Game library",
+      "description": "Your Two Steps Studio games installed in the desktop app - install, update and play, offline too."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your Two Steps Studio account for your profile, cosmetics and the community."
+    },
+    "registration": {
+      "title": "Sign up",
+      "description": "Create a Two Steps Studio account and join the community - profile, cosmetics, posts and projects."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Two Steps Studio's privacy policy - what data we collect, what we use it for and what rights you have."
+    },
+    "cosmetics": {
+      "title": "Profile cosmetics",
+      "description": "Frames, nickname colors and backgrounds for your profile."
+    },
+    "beats": {
+      "title": "Beats",
+      "description": "Two Steps Studio beats - from free licenses to exclusive full rights."
+    },
+    "music": {
+      "title": "Music",
+      "description": "Music made in our studio - tracks by genre and the latest releases."
+    },
+    "podcasts": {
+      "title": "Podcasts",
+      "description": "Podcasts and conversations from our studio - episodes by season and creator."
+    },
+    "recruitment": {
+      "title": "Recruitment",
+      "description": "Join Two Steps Studio - apply through the recruitment form."
+    },
+    "terms": {
+      "title": "Terms of service",
+      "description": "Terms for using Two Steps Studio games, the website, apps and the Discord server."
+    },
+    "regulations": {
+      "title": "Regulations",
+      "description": "The full Two Steps Studio regulations - rules for the website and Discord server, accounts, levels, economy and penalties."
+    }
   }
 }
