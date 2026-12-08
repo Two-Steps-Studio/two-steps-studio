@@ -100,28 +100,10 @@ export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]
         className="block h-[52vh] max-h-[860px] min-h-[340px] md:h-[64vh] w-auto max-w-none select-none"
       >
         {city.islands.map((s, i) => {
-          const art = (
-            <>
-              <image href={`${ART}/island-${s.kind}.svg`} x={s.x} y={s.y} width={s.width} height={s.height} />
-              <text
-                x={s.label[0]}
-                y={s.label[1]}
-                textAnchor="middle"
-                className="font-display"
-                fontSize={64}
-                fontWeight={700}
-                fill={INK}
-                stroke="#fff"
-                strokeWidth={14}
-                paintOrder="stroke"
-              >
-                {islands[i].label}
-              </text>
-            </>
-          );
+          const art = <image href={`${ART}/island-${s.kind}.svg`} x={s.x} y={s.y} width={s.width} height={s.height} />;
           const href = islands[i].href;
           return href ? (
-            <a key={s.kind} href={href} className="city-island">
+            <a key={s.kind} href={href} aria-label={islands[i].label} className="city-island">
               <title>{islands[i].label}</title>
               {art}
             </a>
