@@ -175,9 +175,9 @@ export default async function RootLayout({
           </div>
           <BottomNavigation />
           <AdminConsole />
+          <InstallPrompt />
         </Providers>
         <ServiceWorkerRegister />
-        <InstallPrompt />
         <Analytics />
       </body>
     </html>

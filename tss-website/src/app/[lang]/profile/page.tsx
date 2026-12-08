@@ -317,7 +317,7 @@ export default function ProfilePage() {
         .map((r: string) => findRole(r))
         .filter((r): r is NonNullable<ReturnType<typeof findRole>> => r !== null)
         .sort((a, b) => a.priority - b.priority)[0];
-    const roleInfo = topRole || { color: nickColorValue || "var(--color-general)", label: `LEVEL ${level}` };
+    const roleInfo = topRole || { color: nickColorValue || "var(--color-general)", label: `${t.profile.levelLabel} ${level}` };
     // Real effects the shop's VIP/SVIP/MVIP/X2/X3 items grant (see
     // tss-dc-bot/economyBonus.js) had nowhere on the site showing they're
     // active - a purchase that visibly does nothing until your next /work
@@ -430,7 +430,7 @@ export default function ProfilePage() {
                                 <AvatarFrame frameId={profile?.equipped_frame} />
                                 <Avatar className="relative h-36 w-36 md:h-44 md:w-44 ring-4 ring-[var(--color-general)]/30 border-2 border-white/30">
                                     <AvatarImage src={toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture)} />
-                                    <AvatarFallback className="text-4xl bg-white text-black font-bold">{discordName?.[0]}</AvatarFallback>
+                                    <AvatarFallback className="text-4xl bg-[var(--bg)] text-ocean-ink font-bold uppercase">{discordName?.[0]}</AvatarFallback>
                                 </Avatar>
                                 <Badge className="absolute -bottom-2 -right-2 px-3 py-1 text-[var(--text)] font-bold rounded-full shadow-lg" style={{ backgroundColor: roleInfo.color }}>
                                     {roleInfo.label}
@@ -627,7 +627,7 @@ export default function ProfilePage() {
                                         <span className="font-black w-6 text-center">{u.rank}</span>
                                         <Avatar className="h-9 w-9 shrink-0">
                                             <AvatarImage src={toProxiedAvatarUrl(u.avatar_url)} />
-                                            <AvatarFallback className="text-xs bg-white text-black font-bold">
+                                            <AvatarFallback className="text-xs bg-[var(--bg)] text-ocean-ink font-bold uppercase">
                                                 {(u.username || u.discord_name || "?")[0]}
                                             </AvatarFallback>
                                         </Avatar>
