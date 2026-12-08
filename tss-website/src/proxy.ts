@@ -37,6 +37,10 @@ function checkRateLimit(ip: string): boolean {
 }
 
 function getClientIp(request: NextRequest): string {
+  // Behind the Cloudflare Tunnel the first X-Forwarded-For entry is
+  // caller-controlled; CF-Connecting-IP is not (see getSanitizedClientIp).
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && /^[0-9a-f.:]+$/i.test(cfIp)) return cfIp;
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     // SECURITY: Sanitize IP address to prevent injection
