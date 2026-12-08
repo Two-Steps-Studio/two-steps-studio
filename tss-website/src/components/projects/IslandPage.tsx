@@ -4,6 +4,7 @@ import type { Island, Project } from "@/lib/projects";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { ProjectCard } from "./ProjectCard";
+import { artSrc } from "@/lib/art";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 
 type M = (typeof messages)[Locale];
@@ -83,7 +84,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
           </div>
         ) : (
           <div className="glass flex flex-col items-center gap-3 rounded-[var(--radius-card)] px-6 py-10 text-center">
-            <img src="/art/lineart/empty-nothing-here.svg" alt="" aria-hidden="true" className="h-40 w-auto" />
+            <img src={artSrc("empty-nothing-here")} alt="" aria-hidden="true" className="h-40 w-auto" />
             <p className="text-lg font-semibold">{m.islandPage.empty}</p>
             <p className="text-sm text-muted-foreground">{m.islandPage.emptyHint}</p>
           </div>

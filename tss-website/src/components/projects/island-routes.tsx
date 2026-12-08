@@ -13,6 +13,7 @@ import {
 import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { IslandPage } from "./IslandPage";
+import { islandArt } from "./island-theme";
 import { FollowButton } from "@/components/community/FollowButton";
 import { PostsSection } from "@/components/community/PostsSection";
 import { getFollowState, getViewerId } from "@/lib/community-data";
@@ -44,7 +45,7 @@ export function islandRoute(island: Island) {
       title,
       description,
       alternates: alternates(`/${island}`, lang),
-      openGraph: { title, description, images: [{ url: `/art/lineart/island-${island}.svg` }] },
+      openGraph: { title, description, images: [{ url: islandArt(island) }] },
     };
   }
 
@@ -65,7 +66,7 @@ export function projectRoute(island: Island) {
     if (!project) return {};
     const text = localizeProject(project, lang);
     const title = `${text.title} - Two Steps Studio`;
-    const image = project.cover_url ?? `/art/lineart/island-${project.island}.svg`;
+    const image = project.cover_url ?? islandArt(project.island);
     return {
       title,
       description: text.summary ?? undefined,
