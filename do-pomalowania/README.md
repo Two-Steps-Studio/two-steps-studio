@@ -1,0 +1,46 @@
+# Grafiki do pomalowania
+
+Tu są czarno-białe szablony do pokolorowania. Malujesz na nich, a gotowy plik wrzucasz do strony pod **tą samą nazwą**. Strona sama podmienia line art na Twoją wersję.
+
+- `szablony/` - pliki PNG, każdy w docelowym rozmiarze. Od nich zacznij.
+- `line-art-svg/` - te same rysunki jako SVG, jeśli wolisz wektory.
+
+## Gdzie wrzucić pomalowany plik
+
+**`tss-website/public/art/color/<ta-sama-nazwa>.webp`** (albo `.png`, albo `.svg`).
+
+Przykład: pomalowany `szablony/island-games.png` zapisujesz jako `tss-website/public/art/color/island-games.webp`.
+
+Przy następnym buildzie (`npm run build` albo `npm run dev`) skrypt `tss-website/scripts/art/art-manifest.mjs` sam zauważy nowy plik i strona zacznie go pokazywać. Nie trzeba nic zmieniać w kodzie ani nigdzie wpisywać nazwy. Jeśli jakiegoś pliku jeszcze nie ma w `color/`, zostaje czarno-biały line art.
+
+Ten folder (`do-pomalowania/`) nie trafia na stronę, to tylko materiał do pracy. Możesz tu trzymać swoje pliki robocze.
+
+## Zasady
+
+- **Rozmiar płótna dokładnie jak w szablonie**, bez przycinania i bez dodawania marginesów. Przy wyspach to ważne, bo mosty i chodzące duszki są ustawiane według współrzędnych z rysunku. Ulica musi zostać tam, gdzie jest, a podstawa wyspy (elipsa ziemi) też się nie przesuwa.
+- **Przezroczyste tło** (PNG z kanałem alfa albo WebP). Pod spodem jest kolor działu, więc białe tło zrobi brzydki prostokąt.
+- **Format:** PNG lub WebP. WebP jest kilka razy lżejszy, więc jeśli Twój program go zapisuje, wybierz WebP. Gdy w folderze są oba pliki, strona bierze WebP.
+- **Nazwy:** małe litery, bez polskich znaków, dokładnie jak w tabeli poniżej.
+- Kolory działów: Studio turkus `#1bbdbd`, Games czerwony `#dc3545`, Records fiolet `#ad83f8`, Dev żółty `#ffcb2f`, Films zielony `#3f9d4a`.
+
+## Lista plików
+
+| Nazwa pliku | Rozmiar (px) | Gdzie na stronie |
+|---|---|---|
+| `island-studio` | 2360 x 2586 | wyspa Studio: miasto na Odkrywaj, nagłówek /studio |
+| `island-games` | 2360 x 2604 | wyspa Games: miasto, nagłówek /games, strony gier bez okładki |
+| `island-records` | 2360 x 2616 | wyspa Records: miasto, nagłówek /records |
+| `island-dev` | 2360 x 2666 | wyspa Dev: miasto, nagłówek /dev |
+| `island-films` | 2360 x 2512 | wyspa Films: miasto, nagłówek /films |
+| `empty-nothing-here` | 800 x 600 | puste listy ("nic tu jeszcze nie ma") |
+| `empty-no-results` | 800 x 600 | wyszukiwarka bez wyników |
+| `empty-offline` | 800 x 600 | brak internetu (aplikacja desktop) |
+| `not-found-404` | 1200 x 800 | strona 404 |
+| `sprite-base` | 1200 x 380 | duszki: wzór bazowy, 4 miny (na razie nie ma ich na stronie) |
+| `sprite-studio`, `sprite-games`, `sprite-records`, `sprite-dev` | 1200 x 380 | duszki działów, 4 miny (na razie nie ma ich na stronie) |
+
+Duszków chodzących po mieście (`walkers.svg`) tu nie ma. To jeden plik z kilkoma postaciami, które strona animuje, więc najpierw trzeba je rozdzielić na osobne pliki. Dopiszę je tu, kiedy będą gotowe.
+
+## Jeśli wolisz pracować na wektorach
+
+Te same rysunki jako SVG są w `line-art-svg/`. Pokolorowany plik SVG też zadziała, zapisz go wtedy jako `tss-website/public/art/color/<nazwa>.svg`.
