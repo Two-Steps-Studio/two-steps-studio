@@ -18,7 +18,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
     { kind: "dev", label: m.nav.dev, href: withLocale("/dev", lang) },
   ];
   return (
-    <section className="flex flex-col gap-6 rounded-[2.5rem] bg-[linear-gradient(180deg,var(--ocean-bg),var(--records-bg)_45%,var(--games-bg)_75%,transparent)] pt-6 md:pt-10">
+    <section className="flex flex-col gap-6 pt-6 md:pt-10">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 px-4 text-center">
         <h1 className="title-pop text-5xl md:text-8xl">{t.title}</h1>
         <p className="text-base text-muted-foreground md:text-lg">{t.lead}</p>
