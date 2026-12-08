@@ -187,7 +187,7 @@ export function TopBar({ className }: { className?: string }) {
                   {/* Balans PLN */}
                   <div className="hidden md:flex flex-col items-end mr-2">
                     <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
-                    <span className="text-sm font-black text-ocean-ink">
+                    <span className="text-sm font-black tabular-nums text-ocean-ink">
                       {plnBalance} zł
                     </span>
                   </div>
