@@ -1009,18 +1009,10 @@
     }
   },
   "shopPage": {
-    "title": "Two Steps Studio Shop",
-    "subtitle": "Buy avatar frames and nick colors with coins you've earned!",
-    "emptyTitle": "The shop is still being prepared",
-    "emptyDesc1": "We're working on launching our shop. The first Two Steps Studio and project-related products will appear here soon.",
-    "emptyDesc2": "There's nothing to buy yet - but that's about to change.",
-    "exploreGames": "Explore our games",
-    "outOfStock": "Out of stock",
-    "addToCart": "Add to cart",
-    "currency": "TSS Credits",
-    "addedToCartPrefix": "Added to cart: ",
-    "pricePrefix": "Price: ",
-    "footerNote": "All products are tested and checked for safety",
+    "title": "Cosmetics",
+    "subtitle": "Avatar frames, profile backgrounds and nick colours for coins earned on Discord.",
+    "emptyTitle": "No cosmetics yet",
+    "emptyDesc1": "The first frames and colours will show up here soon. You already earn coins by chatting and talking on Discord.",
     "buy": "Buy",
     "owned": "Owned",
     "buying": "Buying...",
@@ -1028,11 +1020,12 @@
     "alreadyOwned": "You already own this",
     "purchaseError": "Purchase failed",
     "purchaseSuccessPrefix": "Purchased: ",
-    "yourBalance": "Your balance",
+    "yourBalance": "Your coins",
     "categoryBackground": "Profile backgrounds",
     "categoryFrame": "Frames",
     "categoryNickColor": "Nick colors",
-    "loginRequired": "Log in to buy items"
+    "loginRequired": "Log in to buy items",
+    "backToProfile": "Back to profile"
   },
   "profileForm": {
     "editProfile": "Edit Profile",

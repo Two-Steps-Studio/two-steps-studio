@@ -45,3 +45,15 @@ export function createServiceClient() {
     }
   })
 }
+
+// Anonymous client without cookies, for public reads in places that must not
+// depend on the request (sitemap, cached pages). RLS sees the "anon" role.
+export function createPublicClient() {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('Missing Supabase environment variables')
+  }
+
+  return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+}
