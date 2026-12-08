@@ -133,7 +133,7 @@ export default function CosmeticsPage() {
   ];
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-7xl pb-16">
+    <div className="container mx-auto p-6 md:mt-6 max-w-7xl pb-16">
       <div className="mb-8 text-center">
         <h1 className="text-5xl font-black tracking-tight text-[var(--text)] font-[family-name:var(--font-space)] mb-4">
           {t.shopPage.title}

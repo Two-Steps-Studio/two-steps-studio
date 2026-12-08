@@ -273,7 +273,7 @@ export default function ProfilePage() {
 
     if (!authChecked || (loading && !user)) {
         return (
-            <div className="container mx-auto p-6 mt-20 max-w-6xl space-y-8">
+            <div className="container mx-auto p-6 md:mt-6 max-w-6xl space-y-8">
                 <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden rounded-[2.5rem] border-2 border-[var(--border-color)]">
                     <Skeleton className="h-full w-full" />
                 </div>
@@ -353,7 +353,7 @@ export default function ProfilePage() {
         ? profile.background
         : "Two Steps Studio";
     const referralLink = discordId && typeof window !== "undefined"
-        ? `${window.location.origin}/rejestracja?ref=${discordId}`
+        ? `${window.location.origin}/registration?ref=${discordId}`
         : "";
 
     const copyReferralLink = async () => {
@@ -395,7 +395,7 @@ export default function ProfilePage() {
     };
 
     return (
-        <div className="container mx-auto p-6 space-y-8 mt-20 max-w-6xl pb-16" suppressHydrationWarning>
+        <div className="container mx-auto p-6 space-y-8 md:mt-6 max-w-6xl pb-16" suppressHydrationWarning>
 
             {/* ── PROFIL ── */}
             {/* Content now lives directly on the banner instead of in a separate

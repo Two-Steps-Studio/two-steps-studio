@@ -31,7 +31,7 @@ export default function DevToolsPage() {
   ];
 
   return (
-    <div className="container mx-auto mt-20 max-w-6xl p-6">
+    <div className="container mx-auto md:mt-6 max-w-6xl p-6">
       <div className="mb-10">
         <span className="mb-4 inline-block rounded-full border border-[var(--color-dev)]/40 bg-[var(--color-dev)]/15 px-3 py-1 text-xs font-bold tracking-widest text-[var(--text)]">
           DEV
