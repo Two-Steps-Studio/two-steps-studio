@@ -512,11 +512,12 @@ export default function ProfilePage() {
                         <div className="flex items-center gap-2 w-full md:w-auto">
                             <input
                                 readOnly
+                                aria-label={t.profile.referralTitle}
                                 value={referralLink}
                                 onFocus={(e) => e.target.select()}
                                 className="flex-1 md:w-64 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] text-xs px-3 h-10 truncate"
                             />
-                            <Button type="button" onClick={copyReferralLink} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white h-10 shrink-0">
+                            <Button type="button" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white h-10 shrink-0">
                                 {refLinkCopied ? <Check size={16} /> : <Copy size={16} />}
                             </Button>
                         </div>
@@ -554,12 +555,12 @@ export default function ProfilePage() {
                                     <span className="text-xl font-black text-ocean-ink">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
                                 </div>
                             </div>
-                            <Link href="/profile/cosmetics" className="block">
-                                <Button className="w-full rounded-2xl font-bold gap-2">
+                            <Button asChild className="w-full rounded-2xl font-bold gap-2">
+                                <Link href="/profile/cosmetics">
                                     <ShoppingBag size={18} />
                                     {t.profile.goToShop}
-                                </Button>
-                            </Link>
+                                </Link>
+                            </Button>
                             <div className="flex gap-2">
                                 <input
                                     type="text"
@@ -567,6 +568,7 @@ export default function ProfilePage() {
                                     onChange={(e) => setPromoCode(e.target.value)}
                                     onKeyDown={(e) => e.key === "Enter" && redeemPromoCode()}
                                     placeholder={t.profile.promoCodePlaceholder}
+                                    aria-label={t.profile.promoCodePlaceholder}
                                     className="flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] px-4 py-2 text-sm outline-none focus:border-[var(--color-general)] text-[var(--text)]"
                                 />
                                 <Button

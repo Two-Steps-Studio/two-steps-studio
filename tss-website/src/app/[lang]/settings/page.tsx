@@ -390,15 +390,15 @@ export default function SettingsPage() {
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.animations}</div>
-              <Switch checked={prefs.animations} onCheckedChange={(v) => setPref("animations", v)} />
+              <Switch aria-label={t.settings.animations} checked={prefs.animations} onCheckedChange={(v) => setPref("animations", v)} />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.uiSounds}</div>
-              <Switch checked={prefs.sounds} onCheckedChange={(v) => setPref("sounds", v)} />
+              <Switch aria-label={t.settings.uiSounds} checked={prefs.sounds} onCheckedChange={(v) => setPref("sounds", v)} />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.highQuality}</div>
-              <Switch checked={prefs.quality} onCheckedChange={(v) => setPref("quality", v)} />
+              <Switch aria-label={t.settings.highQuality} checked={prefs.quality} onCheckedChange={(v) => setPref("quality", v)} />
             </div>
           </CardContent>
         </Card>
@@ -413,14 +413,14 @@ export default function SettingsPage() {
                 <div className="font-medium text-[var(--text)]">{t.settings.news}</div>
                 <div className="text-xs opacity-60 text-[var(--text)]">{t.settings.newsDesc}</div>
               </div>
-              <Switch checked={prefs.notif_news} onCheckedChange={(v) => setPref("notif_news", v)} />
+              <Switch aria-label={t.settings.news} checked={prefs.notif_news} onCheckedChange={(v) => setPref("notif_news", v)} />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div>
                 <div className="font-medium text-[var(--text)]">{t.settings.dev}</div>
                 <div className="text-xs opacity-60 text-[var(--text)]">{t.settings.devDesc}</div>
               </div>
-              <Switch checked={prefs.notif_dev} onCheckedChange={(v) => setPref("notif_dev", v)} />
+              <Switch aria-label={t.settings.dev} checked={prefs.notif_dev} onCheckedChange={(v) => setPref("notif_dev", v)} />
             </div>
           </CardContent>
         </Card>
@@ -435,6 +435,7 @@ export default function SettingsPage() {
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label={t.settings.usernameTitle}
                 placeholder={t.settings.usernamePlaceholder}
                 className="flex-1 px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] placeholder:text-zinc-400/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-general)]"
                 value={username}
@@ -527,24 +528,27 @@ export default function SettingsPage() {
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">Games</div>
-              <Switch 
-                checked={categoryVisibility.games} 
+              <Switch
+                aria-label="Games"
+                checked={categoryVisibility.games}
                 onCheckedChange={(v) => setCategoryVisibilityPref("games", v)}
                 disabled={loadingSettings}
               />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">Records</div>
-              <Switch 
-                checked={categoryVisibility.records} 
+              <Switch
+                aria-label="Records"
+                checked={categoryVisibility.records}
                 onCheckedChange={(v) => setCategoryVisibilityPref("records", v)}
                 disabled={loadingSettings}
               />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">DEV</div>
-              <Switch 
-                checked={categoryVisibility.dev} 
+              <div className="font-medium">Dev</div>
+              <Switch
+                aria-label="Dev"
+                checked={categoryVisibility.dev}
                 onCheckedChange={(v) => setCategoryVisibilityPref("dev", v)}
                 disabled={loadingSettings}
               />

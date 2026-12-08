@@ -208,7 +208,7 @@
     "roles": "Roles",
     "loading": "Loading...",
     "discordVerified": "Discord Verified",
-    "goToShop": "Go to Shop",
+    "goToShop": "Cosmetics",
     "multiplierUntil": "until",
     "promoCodePlaceholder": "Have a promo code?",
     "redeemCode": "Redeem",
@@ -229,7 +229,8 @@
     "money": "Money",
     "unknown": "Unknown",
     "levelLabel": "Level",
-    "coinsShort": "coins"
+    "coinsShort": "coins",
+    "referralCopy": "Copy referral link"
   },
   "regulamin": {
     "title": "Regulations",
