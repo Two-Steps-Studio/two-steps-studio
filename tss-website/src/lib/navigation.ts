@@ -1,12 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Gamepad2, Music2, Code, Clapperboard, Handshake, Newspaper, Users } from "lucide-react";
+import { Building2, Compass, Gamepad2, Music2, Code, Clapperboard, Handshake, Newspaper, Users } from "lucide-react";
 
-export type Island = "games" | "records" | "films" | "dev";
+export type Island = "studio" | "games" | "records" | "films" | "dev";
 
 export type NavItem = {
   href: string;
   /** Key in the `nav` translations. */
-  labelKey: "discover" | "games" | "records" | "films" | "dev" | "community" | "journal" | "collaborate";
+  labelKey: "discover" | "studio" | "games" | "records" | "films" | "dev" | "community" | "journal" | "collaborate";
   icon: LucideIcon;
   island?: Island;
 };
@@ -20,6 +20,7 @@ export const MAIN_NAV: NavItem[] = [
 ];
 
 export const ISLAND_NAV: NavItem[] = [
+  { href: "/studio", labelKey: "studio", icon: Building2, island: "studio" },
   { href: "/games", labelKey: "games", icon: Gamepad2, island: "games" },
   { href: "/records", labelKey: "records", icon: Music2, island: "records" },
   { href: "/films", labelKey: "films", icon: Clapperboard, island: "films" },
@@ -39,6 +40,7 @@ export function isActivePath(pathname: string, href: string): boolean {
 
 /** Tailwind classes for an island's active nav item / chip. */
 export const ISLAND_CLASSES: Record<Island, { dot: string; active: string }> = {
+  studio: { dot: "bg-ocean-art", active: "bg-ocean-bg text-ocean-ink" },
   games: { dot: "bg-games-art", active: "bg-games-bg text-games-ink" },
   records: { dot: "bg-records-art", active: "bg-records-bg text-records-ink" },
   films: { dot: "bg-films-art", active: "bg-films-bg text-films-ink" },

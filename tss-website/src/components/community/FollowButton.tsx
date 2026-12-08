@@ -45,7 +45,7 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
           <Link href="/login">{tc.follow}</Link>
         </Button>
       )}
-      <span className="text-sm text-muted-foreground">{tc.followers.replace("{count}", String(count))}</span>
+      {count > 0 && <span className="text-sm text-muted-foreground">{tc.followers.replace("{count}", String(count))}</span>}
     </div>
   );
 }
