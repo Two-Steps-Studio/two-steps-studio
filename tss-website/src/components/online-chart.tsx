@@ -16,8 +16,6 @@ export function OnlineChart() {
     fetch("/api/site-stats-history")
       .then((r) => r.json())
       .then((d: Partial<Resp>) => {
-        console.log("API response:", d);
-        console.log("Buckets:", d?.buckets);
         if (!d || !Array.isArray(d.buckets)) {
           console.error("Invalid API response - buckets not an array");
           setData({
@@ -39,7 +37,6 @@ export function OnlineChart() {
           !isNaN(b.logged_in) &&
           !isNaN(b.anonymous)
         );
-        console.log("Valid buckets:", validBuckets);
         setData({
           buckets: validBuckets as Bucket[],
           bucket_minutes: typeof d.bucket_minutes === "number" ? d.bucket_minutes : 15,
@@ -90,7 +87,6 @@ export function OnlineChart() {
 
       for (const b of buckets) {
         if (!b || typeof b !== 'object') {
-          console.log("Skipping invalid bucket:", b);
           continue;
         }
         const date = new Date(b.t);
@@ -100,7 +96,6 @@ export function OnlineChart() {
         ysLogged.push(typeof b.logged_in === 'number' && !isNaN(b.logged_in) ? b.logged_in : 0);
         ysAnon.push(typeof b.anonymous === 'number' && !isNaN(b.anonymous) ? b.anonymous : 0);
       }
-      console.log("Processed arrays:", { xs: xs.length, ys: ys.length, ysLogged: ysLogged.length, ysAnon: ysAnon.length });
 
       if (xs.length === 0 || ys.length === 0) return null;
       const xMin = Math.min(...xs);
@@ -114,11 +109,9 @@ export function OnlineChart() {
         height - padding.bottom - (y / yMax) * (height - padding.top - padding.bottom);
 
       const pathFor = (arr: number[]) => {
-        console.log("pathFor called with array length:", arr.length, "xs length:", xs.length);
         return arr
           .map((y, i) => {
             if (typeof xs[i] !== 'number' || typeof y !== 'number') {
-              console.log("Invalid data at index", i, "xs[i]:", xs[i], "y:", y);
               return '';
             }
             return `${i === 0 ? "M" : "L"} ${xScale(xs[i]).toFixed(2)} ${yScale(y).toFixed(2)}`;

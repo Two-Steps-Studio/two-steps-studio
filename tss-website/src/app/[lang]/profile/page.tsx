@@ -56,8 +56,6 @@ const fetchRankingData = async () => {
         discord_id: u.discord_id || u.id
     }));
 
-    console.log('[PROFILE] Ranking data:', { level: usersByLevel.length, money: usersByMoney.length });
-    console.log('[PROFILE] Level users:', JSON.stringify(usersByLevel.slice(0, 3)));
 
     return { usersByLevel, usersByMoney };
 };

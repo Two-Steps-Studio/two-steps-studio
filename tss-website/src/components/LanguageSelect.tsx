@@ -40,7 +40,6 @@ export function LanguageSelect({
       const text = await file.text();
       // Translation import logic can be added here
       console.log("Importing translations from:", file.name);
-      console.log("File contents:", text);
     } catch (error) {
       console.error("Error importing translations:", error);
     } finally {

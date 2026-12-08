@@ -59,7 +59,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        console.log("[useAuth] Session retrieved:", session ? "authenticated" : "not authenticated");
 
         if (session) {
           setSession(session);
@@ -85,7 +84,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
           async (_event, session) => {
-            console.log("[useAuth] Auth state changed:", _event, session?.user?.id);
             
             if (_event === "SIGNED_OUT") void clearPrivateCaches();
             setSession(session);
@@ -97,7 +95,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Store subscription reference for cleanup
         cleanup = () => {
           subscription?.unsubscribe();
-          console.log("[useAuth] Subscription unsubscribed");
         };
       } catch (err) {
         console.error("[useAuth] Error setting up auth state change listener:", err);
