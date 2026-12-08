@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { submissionSchema } from "./submissions";
+import { submissionSchema } from "./submission-schema";
 
 const base = { kind: "idea", name: "Ala", email: "ala@example.com", title: "Pomysł", message: "Treść" };
 
