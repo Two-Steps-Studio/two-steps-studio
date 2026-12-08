@@ -312,8 +312,9 @@ export async function proxy(request: NextRequest) {
         .eq("id", discordId)
         .single();
 
-      // Default to true if not set
-      if (!profile || profile.games_visible === false) {
+      // Default to visible: no profile row yet (or a failed read) must not
+      // lock a signed-in person out of a whole island.
+      if (profile?.games_visible === false) {
         return NextResponse.redirect(new URL(localized("/?category-disabled=games"), request.url));
       }
     } catch (error) {
@@ -331,8 +332,9 @@ export async function proxy(request: NextRequest) {
         .eq("id", discordId)
         .single();
 
-      // Default to true if not set
-      if (!profile || profile.records_visible === false) {
+      // Default to visible: no profile row yet (or a failed read) must not
+      // lock a signed-in person out of a whole island.
+      if (profile?.records_visible === false) {
         return NextResponse.redirect(new URL(localized("/?category-disabled=records"), request.url));
       }
     } catch (error) {
