@@ -147,3 +147,264 @@ files['not-found-404.svg'] = svg(600, 400, cloud(60, 60) + g(120, 170, island_ba
 for name, content in files.items():
     open(os.path.join(OUT, name), 'w').write(content)
 print(len(files), 'files')
+
+# ---------------------------------------------------------------------------
+# Dense pass (2026-12-08, owner: "a lot has to happen"). Everything below
+# layers detail on top of the base shapes above and overwrites the files.
+import random
+R = random.Random(7)
+D = 'fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"'
+
+def hatch(x, y, w, h, n=6, ang=0.6):
+    return ''.join(f'<path d="M{x+i*w/n:.1f} {y} l{h*ang:.1f} {h}" {D}/>' for i in range(n))
+
+def crystal(x, y, s=1):
+    return g(x, y, f'<path d="M0 0 l-6 -14 l6 -10 l6 10 z" {S}/><path d="M0 0 v-24" {D}/><path d="M-9 2 l-6 -9 l4 -7 l5 7 z" {S}/>', s)
+
+def eyes_in_cave(x, y):
+    return f'<path d="M{x-14} {y} q14 -22 28 0 z" fill="#111"/><circle cx="{x-4}" cy="{y-6}" r="2.2" fill="#fff"/><circle cx="{x+4}" cy="{y-6}" r="2.2" fill="#fff"/>'
+
+def swirl(x, y, r, turns=2.2):
+    pts = []
+    for i in range(60):
+        t = i / 59 * turns * 2 * math.pi
+        rr = r * (1 - i / 70)
+        pts.append(f'{x + rr*math.cos(t):.1f} {y + rr*math.sin(t):.1f}')
+    return f'<path d="M{" L".join(pts)}" {D}/>'
+
+def sparkle(x, y, s=6):
+    return f'<path d="M{x} {y-s} q1 {s-1} {s} {s} q{-s+1} 1 {-s} {s} q-1 {-s+1} {-s} {-s} q{s-1} -1 {s} {-s} z" {S} stroke-width="1.5"/>'
+
+def note(x, y, s=1):
+    return g(x, y, f'<path d="M6 0 v-20 l10 -3 v18" {D}/><ellipse cx="2" cy="0" rx="5" ry="3.5" {S}/><ellipse cx="12" cy="-5" rx="5" ry="3.5" {S}/>', s)
+
+def bird(x, y, s=1):
+    return g(x, y, f'<path d="M-10 0 q5 -7 10 0 q5 -7 10 0" {T}/>', s)
+
+def fish(x, y, s=1):
+    return g(x, y, f'<path d="M0 0 q14 -12 28 0 q-14 12 -28 0 z" {S}/><path d="M28 0 l10 -8 v16 z" {S}/><circle cx="8" cy="-2" r="1.6" fill="#111"/><path d="M14 -6 q3 6 0 12" {D}/>', s)
+
+def waterfall(x, y, h):
+    return ''.join(f'<path d="M{x+i*5} {y} q{(-1)**i*3} {h/2} 0 {h}" {D}/>' for i in range(4)) + f'<path d="M{x-6} {y+h} q10 8 26 0" {D}/>'
+
+def balloon(x, y, s=1):
+    b = f'<path d="M0 0 q-34 -10 -30 -46 q4 -30 30 -30 q26 0 30 30 q4 36 -30 46 z" {S}/>'
+    b += f'<path d="M0 0 q-14 -30 0 -76 M0 0 q14 -30 0 -76 M-29 -40 q29 10 58 0" {D}/>'
+    b += f'<path d="M-8 2 l-4 18 M8 2 l4 18" {D}/><rect x="-14" y="20" width="28" height="16" rx="3" {S}/>' + hatch(-12, 22, 24, 12, 5, 0.3)
+    return g(x, y, b, s)
+
+def kite(x, y, s=1):
+    return g(x, y, f'<path d="M0 -24 l16 18 l-16 30 l-16 -30 z" {S}/><path d="M0 -24 v48 M-16 -6 h32" {D}/><path d="M0 24 q10 20 -6 40 q-14 20 4 40" {D}/>', s)
+
+def bridge(x1, y1, x2, y2, sag=40):
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + sag
+    b = f'<path d="M{x1} {y1} Q{mx} {my} {x2} {y2}" {T}/><path d="M{x1} {y1-18} Q{mx} {my-18} {x2} {y2-18}" {D}/>'
+    for i in range(1, 14):
+        t = i / 14
+        px = (1-t)**2*x1 + 2*(1-t)*t*mx + t*t*x2; py = (1-t)**2*y1 + 2*(1-t)*t*my + t*t*y2
+        b += f'<path d="M{px:.1f} {py:.1f} v-18" {D}/><path d="M{px-4:.1f} {py:.1f} h8" {T}/>'
+    return b
+
+def island_dense(kind, w=320):
+    b = island_base(w)
+    h = w * 0.55
+    # underside: crystals, cave with eyes, cross-hatch, fossil swirl
+    b += crystal(w*0.34, 70, 0.9) + crystal(w*0.62, 92, 0.7) + crystal(w*0.5, h-30, 0.6)
+    b += eyes_in_cave(w*0.48, 98)
+    b += hatch(w*0.2, 66, w*0.12, 14, 4) + hatch(w*0.66, 70, w*0.12, 14, 4)
+    b += swirl(w*0.7, 110, 9) + swirl(w*0.3, 116, 7)
+    b += waterfall(w*0.9, 40, 70) if kind in ('studio', 'records') else ''
+    b += g(0, 4, landmark(kind, w))
+    b += tree(36, 26, 0.7) + tree(w - 30, 24, 0.55) + tree(w*0.2, 28, 0.45)
+    c = w / 2
+    props = {
+      'games': (f'<rect x="{c-110}" y="6" width="18" height="18" rx="3" {S}/><circle cx="{c-105}" cy="11" r="1.8" fill="#111"/><circle cx="{c-97}" cy="19" r="1.8" fill="#111"/>'
+                f'<path d="M{c+70} 24 v-26 h22 v26" {S}/><path d="M{c+74} -2 q7 -16 14 0" {S}/><path d="M{c+76} 10 h10" {D}/>'
+                f'<path d="M{c+100} 6 q6 -12 12 0 q6 -12 12 0 l-12 14 z" {S}/>'
+                + g(c-20, -96, f'<path d="M0 0 q20 -24 46 -6 q-8 10 -20 8 q-10 12 -26 -2 z" {S}/><circle cx="34" cy="-8" r="2" fill="#111"/><path d="M8 -6 l-10 -14 l14 4 M18 -12 l-2 -16 l10 10" {S}/><path d="M-2 2 q-14 6 -20 -6" {D}/>')),
+      'records': (f'<path d="M{c-110} 24 v-40 h28 v40" {S}/><circle cx="{c-96}" cy="-4" r="8" {S}/><circle cx="{c-96}" cy="14" r="5" {S}/>'
+                  f'<path d="M{c+80} 24 v-30" {T}/><rect x="{c+72}" y="-22" width="16" height="22" rx="8" {S}/>' + hatch(c+74, -20, 12, 18, 3, 0)
+                  + f'<rect x="{c+96}" y="4" width="30" height="20" rx="3" {S}/><circle cx="{c+104}" cy="14" r="4" {D}/><circle cx="{c+118}" cy="14" r="4" {D}/>'
+                  + ''.join(note(c - 60 + i*30, -130 - (i % 2) * 16, 0.8) for i in range(5))),
+      'dev': (f'<rect x="{c-118}" y="-10" width="30" height="34" rx="2" {S}/>' + ''.join(f'<path d="M{c-114} {-4+i*7} h22" {D}/><circle cx="{c-94}" cy="{-4+i*7}" r="1.4" fill="#111"/>' for i in range(4))
+              + f'<rect x="{c+92}" y="-6" width="28" height="20" rx="2" {S}/><path d="M{c+100} 14 v10 h12 v-10" {S}/><path d="M{c+97} 0 l4 4 l-4 4 M{c+106} 8 h8" {D}/>'
+              + f'<path d="M{c-88} 10 q40 30 80 0 q30 -20 60 8" {D}/><path d="M{c+20} 22 q20 -30 70 -24" {D}/>'
+              + g(c+70, -110, f'<circle r="12" {S}/><circle r="4" {D}/>' + ''.join(f'<rect x="-3" y="-17" width="6" height="7" transform="rotate({a})" {S}/>' for a in range(0, 360, 60)))),
+      'studio': (f'<path d="M{c-120} 24 l12 -44 l12 44 M{c-108} -20 v-10" {S}/><rect x="{c-124}" y="-30" width="32" height="24" {S}/><path d="M{c-118} -14 q8 -10 18 -2" {D}/>'
+                 f'<path d="M{c+76} 24 v-16 h20 v16" {S}/><path d="M{c+76} 8 q10 -8 20 0" {S}/><path d="M{c+86} 8 v-10 l10 -4" {D}/>'
+                 + f'<path d="M{c-30} -150 q20 -14 -4 -30 q20 -10 4 -26" {D}/>'
+                 + ''.join(f'<circle cx="{c+106+i*8}" cy="{20-i*2}" r="4" {S}/>' for i in range(3))),
+    }
+    b += g(0, 4, props[kind])
+    return b
+
+def crowd(points, accs):
+    out = ''
+    faces2 = ['happy', 'wonder', 'happy', 'sleepy', 'happy']
+    for i, (x, y, s) in enumerate(points):
+        out += sprite(x, y, s, ACC[accs[i % len(accs)]] if accs[i % len(accs)] else '', faces2[i % 5], i % 2 == 1)
+    return out
+
+files = {}
+for kind in ['games', 'records', 'dev', 'studio']:
+    body = ''.join(swirl(R.randint(20, 380), R.randint(20, 120), R.randint(8, 16)) for _ in range(5))
+    body += ''.join(sparkle(R.randint(20, 380), R.randint(20, 140), R.randint(4, 8)) for _ in range(7))
+    body += bird(330, 60) + bird(352, 80, 0.7) + cloud(10, 20, 0.7)
+    body += g(40, 160, island_dense(kind))
+    body += crowd([(110, 186, 0.5), (300, 186, 0.45), (78, 186, 0.38)], [kind, kind, None])
+    files[f'island-{kind}.svg'] = svg(400, 370, body, f'Wyspa {kind} - line art')
+
+# Hero: busy archipelago
+hero = ''
+for _ in range(16):
+    hero += swirl(R.randint(20, 1580), R.randint(20, 220), R.randint(10, 26))
+for _ in range(30):
+    hero += sparkle(R.randint(20, 1580), R.randint(20, 300), R.randint(4, 9))
+hero += cloud(40, 50, 1.2) + cloud(980, 30, 1.4) + cloud(560, 10, 0.9) + cloud(1320, 130, 1) + cloud(300, 150, 0.8)
+hero += balloon(1480, 110, 0.9) + balloon(250, 120, 0.6) + kite(470, 110, 0.8) + kite(1230, 70, 0.6)
+hero += ''.join(bird(R.randint(100, 1500), R.randint(40, 200), R.uniform(0.6, 1.2)) for _ in range(9))
+# sea: many wave rows, fish, a whale, boats
+for row in range(5):
+    y0 = 600 + row * 16
+    hero += f'<path d="M0 {y0} ' + ' '.join(f'q{25} {-10 if (i+row)%2 else 10} 50 0' for i in range(32)) + f'" {D if row else T}/>'
+hero += fish(200, 650, 0.9) + fish(700, 670, 0.7) + fish(1250, 655, 1)
+hero += g(1000, 640, f'<path d="M0 0 q40 -40 110 -10 q20 10 30 -10 q4 20 -14 30 q-60 20 -126 -10 z" {S}/><circle cx="24" cy="-14" r="2.5" fill="#111"/><path d="M40 -32 q-4 -18 6 -26 M40 -32 q8 -16 18 -18" {D}/>')
+hero += g(420, 632, f'<path d="M-30 0 h60 l-10 14 h-40 z" {S}/><path d="M0 0 v-40 l24 30 z" {S}/>') + g(1400, 640, f'<path d="M-24 0 h48 l-8 12 h-32 z" {S}/><path d="M0 0 v-30 l-18 24 z" {S}/>')
+pos = [('studio', 560, 200, 1.5), ('games', 110, 290, 1.05), ('records', 1090, 270, 1.1), ('dev', 860, 420, 0.8)]
+for kind, x, y, s in pos:
+    hero += g(x, y, island_dense(kind), s)
+# mini floating rocks with crystals
+for x, y, s in [(440, 470, 0.22), (1460, 420, 0.25), (70, 520, 0.2), (760, 110, 0.18), (1010, 520, 0.16)]:
+    hero += g(x, y, island_base(320) + crystal(160, 30, 2), s)
+hero += bridge(447, 318, 572, 236, 50) + bridge(1088, 300, 1040, 240, 30) + bridge(1010, 460, 1100, 330, 40)
+# crowds on every island
+hero += crowd([(700, 238, 0.9), (760, 238, 0.7), (920, 238, 0.8), (980, 238, 0.6), (640, 238, 0.6), (1020, 238, 0.55)], ['studio', None, 'records', 'games', None, 'dev'])
+hero += crowd([(160, 318, 0.7), (230, 318, 0.55), (380, 318, 0.6)], ['games', 'games', None])
+hero += crowd([(1150, 300, 0.7), (1220, 300, 0.55), (1380, 300, 0.6)], ['records', None, 'records'])
+hero += crowd([(890, 442, 0.5), (1050, 442, 0.45)], ['dev', 'dev'])
+hero += crowd([(510, 280, 0.45), (1065, 262, 0.4)], [None, 'games'])
+hero += ''.join(note(1180 + i * 38, 160 - (i % 3) * 18, 0.7) for i in range(6))
+files['hero-archipelago.svg'] = svg(1600, 690, hero, 'Scena hero - archipelag TSS')
+
+for name, content in files.items():
+    open(os.path.join(OUT, name), 'w').write(content)
+print('dense pass', len(files), 'files')
+
+# ---------------------------------------------------------------------------
+# Maximal pass: patterns that fill space (scales, wave scallops, tentacle
+# roots, stalactite teeth) and a sky beast curling across the hero.
+def scales(x, y, w, h, r=7):
+    out = ''
+    for row in range(int(h // (r * 0.9))):
+        off = (row % 2) * r
+        for col in range(int(w // (r * 2)) + 1):
+            cx = x + off + col * r * 2; cy = y + row * r * 0.9
+            out += f'<path d="M{cx-r:.1f} {cy:.1f} a{r} {r} 0 0 0 {2*r} 0" {D}/>'
+    return out
+
+def seigaiha(x, y, w, rows, r=16):
+    out = ''
+    for row in range(rows):
+        off = (row % 2) * r
+        for col in range(int(w // (r * 2)) + 2):
+            cx = x - r + off + col * r * 2; cy = y + row * r * 0.75
+            for k in (1, 0.66, 0.33):
+                out += f'<path d="M{cx-r*k:.1f} {cy:.1f} a{r*k:.1f} {r*k:.1f} 0 0 1 {2*r*k:.1f} 0" fill="{"#fff" if k == 1 else "none"}" stroke="#111" stroke-width="{1.6 if k == 1 else 1.1}"/>'
+    return out
+
+def tentacle(x, y, length, side=1, s=1):
+    pts = []; cups = ''
+    for i in range(24):
+        t = i / 23
+        px = x + side * math.sin(t * 3.2) * 18 * s + side * t * 10 * s
+        py = y + t * length
+        pts.append((px, py))
+        if i % 3 == 1 and i < 21:
+            cups += f'<circle cx="{px - side*4*s:.1f}" cy="{py:.1f}" r="{2.4*(1-t)*s+0.8:.1f}" {D}/>'
+    left = ' L'.join(f'{px - 6*s*(1-i/23):.1f} {py:.1f}' for i, (px, py) in enumerate(pts))
+    right = ' L'.join(f'{px + 6*s*(1-i/23):.1f} {py:.1f}' for i, (px, py) in reversed(list(enumerate(pts))))
+    return f'<path d="M{left} L{right} Z" {S} stroke-width="2"/>' + cups
+
+def teeth(x, y, w, n=7, h=12):
+    step = w / n
+    return f'<path d="M{x} {y} ' + ' '.join(f'l{step/2:.1f} {h if i % 2 == 0 else h*0.6} l{step/2:.1f} {-(h if i % 2 == 0 else h*0.6)}' for i in range(n)) + f'" {S} stroke-width="1.8"/>'
+
+def eye(x, y, r=6):
+    return f'<ellipse cx="{x}" cy="{y}" rx="{r*1.6}" ry="{r}" {S} stroke-width="1.8"/><circle cx="{x}" cy="{y}" r="{r*0.6}" fill="#111"/><circle cx="{x+r*0.2}" cy="{y-r*0.25}" r="{r*0.18}" fill="#fff"/>'
+
+_clip = [0]
+def underside_fill(w=320):
+    """Pattern clipped to the rock's silhouette so nothing spills out."""
+    h = w * 0.55
+    c = w / 2
+    _clip[0] += 1
+    cid = f'rock{_clip[0]}'
+    shape = (f'M0 20 Q{w*0.25} 0 {c} 6 Q{w*0.75} 0 {w} 20 Q{w*0.95} 60 {w*0.82} 80 Q{w*0.72} 120 {w*0.6} {h-20} '
+             f'Q{c} {h+10} {w*0.42} {h-25} Q{w*0.28} 110 {w*0.18} 80 Q{w*0.04} 60 0 20 Z')
+    inner = underside_pattern(w)
+    tail = tentacle(w*0.47, h-24, 70, 1, 0.7) + tentacle(w*0.56, h-34, 50, -1, 0.55)
+    return f'<clipPath id="{cid}"><path d="{shape}"/></clipPath><g clip-path="url(#{cid})">{inner}</g>' + tail
+
+def underside_pattern(w=320):
+    h = w * 0.55
+    b = scales(w*0.2, 126, w*0.6, 60, 6)
+    b += teeth(w*0.16, 80, w*0.68, 9, 10)
+    b += eye(w*0.36, 112, 5) + eye(w*0.62, 132, 4)
+    return b
+
+def sky_beast(x, y, s=1):
+    # long ribbon body curling across the sky, scaled, finned, with a head
+    pts = [(i * 14, math.sin(i / 3.2) * 34 + math.sin(i / 1.7) * 6) for i in range(56)]
+    top = ' L'.join(f'{px:.1f} {py - 18*(1 - i/70):.1f}' for i, (px, py) in enumerate(pts))
+    bot = ' L'.join(f'{px:.1f} {py + 18*(1 - i/70):.1f}' for i, (px, py) in reversed(list(enumerate(pts))))
+    b = f'<path d="M{top} L{bot} Z" {S}/>'
+    for i in range(2, 54, 2):
+        px, py = pts[i]
+        b += f'<path d="M{px:.1f} {py - 12*(1-i/70):.1f} q6 {12*(1-i/70):.1f} 0 {24*(1-i/70):.1f}" {D}/>'
+        if i % 6 == 0:
+            b += f'<path d="M{px:.1f} {py - 18*(1-i/70):.1f} l6 -14 l6 12" {S} stroke-width="1.6"/>'
+    hx, hy = pts[0]
+    b += f'<path d="M{hx} {hy-20} q-50 -10 -64 10 q10 18 64 12 z" {S}/>' + eye(hx - 30, hy - 6, 5)
+    b += teeth(hx - 60, hy + 6, 40, 5, 7) + f'<path d="M{hx-56} {hy-10} q-20 -20 -10 -36 M{hx-44} {hy-14} q-4 -26 14 -34" {D}/>'
+    tx, ty = pts[-1]
+    b += swirl(tx + 20, ty, 18, 2.6)
+    return g(x, y, b, s)
+
+files = {}
+for kind in ['games', 'records', 'dev', 'studio']:
+    body = ''.join(swirl(R.randint(20, 380), R.randint(20, 120), R.randint(8, 16)) for _ in range(7))
+    body += ''.join(sparkle(R.randint(20, 380), R.randint(20, 140), R.randint(4, 8)) for _ in range(9))
+    body += bird(330, 60) + bird(352, 80, 0.7) + cloud(10, 20, 0.7)
+    body += g(40, 160, island_dense(kind) + underside_fill())
+    body += crowd([(110, 186, 0.5), (300, 186, 0.45), (78, 186, 0.38), (190, 186, 0.32)], [kind, kind, None, kind])
+    files[f'island-{kind}.svg'] = svg(400, 400, body, f'Wyspa {kind} - line art')
+
+hero = seigaiha(0, 610, 1600, 8, 18)
+for _ in range(22):
+    hero += swirl(R.randint(20, 1580), R.randint(20, 260), R.randint(10, 26))
+for _ in range(40):
+    hero += sparkle(R.randint(20, 1580), R.randint(20, 320), R.randint(4, 9))
+hero += sky_beast(330, 70, 1.0)
+hero += cloud(40, 50, 1.2) + cloud(1320, 160, 1) + cloud(300, 190, 0.8)
+hero += balloon(1490, 110, 0.9) + balloon(200, 150, 0.6) + kite(470, 150, 0.8) + kite(1260, 80, 0.6)
+hero += ''.join(bird(R.randint(100, 1500), R.randint(40, 220), R.uniform(0.6, 1.2)) for _ in range(12))
+hero += tentacle(260, 700, -110, 1, 1.4) + tentacle(1380, 700, -90, -1, 1.2) + tentacle(760, 705, -60, 1, 0.9)
+hero += fish(200, 640, 0.9) + fish(640, 660, 0.7) + fish(1180, 645, 1)
+hero += g(940, 632, f'<path d="M0 0 q40 -40 110 -10 q20 10 30 -10 q4 20 -14 30 q-60 20 -126 -10 z" {S}/><circle cx="24" cy="-14" r="2.5" fill="#111"/><path d="M40 -32 q-4 -18 6 -26 M40 -32 q8 -16 18 -18" {D}/>' + scales(20, -10, 80, 16, 5))
+hero += g(450, 626, f'<path d="M-30 0 h60 l-10 14 h-40 z" {S}/><path d="M0 0 v-40 l24 30 z" {S}/>') + g(1480, 632, f'<path d="M-24 0 h48 l-8 12 h-32 z" {S}/><path d="M0 0 v-30 l-18 24 z" {S}/>')
+for kind, x, y, s in pos:
+    hero += g(x, y, island_dense(kind) + underside_fill(), s)
+for x, y, s in [(440, 470, 0.22), (1460, 420, 0.25), (70, 520, 0.2), (760, 130, 0.18), (1010, 520, 0.16), (1540, 300, 0.15), (40, 330, 0.14)]:
+    hero += g(x, y, island_base(320) + crystal(160, 30, 2) + scales(80, 60, 160, 30, 8), s)
+hero += bridge(447, 318, 572, 236, 50) + bridge(1088, 300, 1040, 240, 30) + bridge(1010, 460, 1100, 330, 40)
+hero += crowd([(700, 238, 0.9), (760, 238, 0.7), (920, 238, 0.8), (980, 238, 0.6), (640, 238, 0.6), (1020, 238, 0.55)], ['studio', None, 'records', 'games', None, 'dev'])
+hero += crowd([(160, 318, 0.7), (230, 318, 0.55), (380, 318, 0.6), (300, 318, 0.45)], ['games', 'games', None, 'games'])
+hero += crowd([(1150, 300, 0.7), (1220, 300, 0.55), (1380, 300, 0.6), (1330, 300, 0.45)], ['records', None, 'records', 'records'])
+hero += crowd([(890, 442, 0.5), (1050, 442, 0.45), (970, 442, 0.4)], ['dev', 'dev', None])
+hero += crowd([(510, 280, 0.45), (1065, 262, 0.4)], [None, 'games'])
+hero += ''.join(note(1160 + i * 34, 190 - (i % 3) * 18, 0.7) for i in range(7))
+files['hero-archipelago.svg'] = svg(1600, 700, hero, 'Scena hero - archipelag TSS')
+
+for name, content in files.items():
+    open(os.path.join(OUT, name), 'w').write(content)
+print('maximal pass', len(files), 'files')
