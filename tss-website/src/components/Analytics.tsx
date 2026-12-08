@@ -1,6 +1,5 @@
 "use client";
 
-import posthog from "posthog-js";
 import { useEffect } from "react";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -11,14 +10,16 @@ const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 export default function Analytics() {
   useEffect(() => {
     if (!POSTHOG_KEY) return;
-    posthog.init(POSTHOG_KEY, {
+    // Loaded only when analytics is on: posthog-js is ~440 KB of JS that
+    // every page shipped even with no key set.
+    void import("posthog-js").then(({ default: posthog }) => posthog.init(POSTHOG_KEY, {
       api_host: "/ingest",
       ui_host: "https://eu.posthog.com",
       cookieless_mode: "always",
       capture_pageview: "history_change",
       autocapture: false,
       disable_session_recording: true,
-    });
+    }));
   }, []);
 
   return null;

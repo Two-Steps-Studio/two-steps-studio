@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 import { getProfileId } from "@/lib/profile-id";
-import { submissionSchema } from "@/lib/submissions";
+import { submissionSchema } from "@/lib/submission-schema";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 
 // The Współpraca form (add-submissions.sql). Guests may send too, so the
