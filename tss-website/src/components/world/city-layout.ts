@@ -37,8 +37,8 @@ export interface City {
   spriteScale: number;
 }
 
-const GAP = [150, 230] as const;
-const LIFT = 130;
+const GAP = [280, 360] as const;
+const LIFT = 70;
 const POST = 70;
 
 function random(seed: number) {
@@ -52,7 +52,7 @@ function random(seed: number) {
   };
 }
 
-function sag(a: Point, b: Point, depth: number, steps = 12): Point[] {
+function sag(a: Point, b: Point, depth: number, steps = 24): Point[] {
   const mx = (a[0] + b[0]) / 2;
   const my = (a[1] + b[1]) / 2 + depth * 2;
   return Array.from({ length: steps + 1 }, (_, i) => {

@@ -372,6 +372,15 @@ def cottage(s=1, variant=0):
     return g(0, 0, b, s)
 
 
+def mushrooms(s=1):
+    b = shadow(40, 7)
+    for x, h, r in [(-10, 16, 9), (6, 22, 11), (16, 10, 6)]:
+        b += f'<path d="M{x-3} 0 v-{h} h6 v{h} z" {S} stroke-width="1.6"/>'
+        b += f'<path d="M{x-r} -{h} q{r} -{r*1.4:.1f} {2*r} 0 z" {S} stroke-width="1.8"/>'
+        b += f'<circle cx="{x-r*0.3:.1f}" cy="-{h+r*0.45:.1f}" r="1.6" fill="#111"/>'
+    return g(0, 0, b, s)
+
+
 def pond(s=1):
     b = '<ellipse cx="0" cy="0" rx="48" ry="14" ' + S + '/><path d="M-30 -2 q8 -4 16 0 M6 4 q8 -4 16 0 M-8 -6 q6 -3 12 0" ' + D + '/>'
     b += ''.join(f'<path d="M{x} -4 q-2 -12 1 -18 M{x+3} -4 q2 -10 -1 -14" {D}/>' for x in (-46, 40))
@@ -410,27 +419,70 @@ def island(kind, W=1000, seed=1):
         f'L{x:.1f} {y:.1f}' for x, y in pts[1:-1]) + f' L{cx+rx:.1f} {cy+rim:.1f} L{cx+rx:.1f} {cy:.1f} Z'
     b += f'<path d="{under}" {S}/>'
     bottom = max(y for _, y in pts)
-    # strata follow the front curve of the rim, cracks and embedded stones
-    for k in range(1, 5):
-        f = 1 - k * 0.17
-        yy = cy + rim + ry * 0.9 + k * depth * 0.13
-        b += f'<path d="M{cx-rx*f:.1f} {yy-ry*0.5*f:.1f} Q{cx:.1f} {yy+ry*0.35:.1f} {cx+rx*f:.1f} {yy-ry*0.5*f:.1f}" {T}/>'
-    for _ in range(22):
-        t = R.uniform(0.15, 0.85); x = cx - rx + t * 2 * rx
-        top = cy + rim + ry * math.sin(t * math.pi) ** 0.5 * 0.9
-        y = R.uniform(top + 15, top + (pts[int(t * n)][1] - top) * 0.7)
-        b += f'<path d="M{x:.1f} {y:.1f} l{R.uniform(-10,10):.1f} {R.uniform(8,18):.1f} l{R.uniform(-8,8):.1f} {R.uniform(6,14):.1f}" {D}/>'
-    for _ in range(14):
-        t = R.uniform(0.2, 0.8); x = cx - rx + t * 2 * rx
-        top = cy + rim + ry * math.sin(t * math.pi) ** 0.5 * 0.9
-        y = R.uniform(top + 25, top + (pts[int(t * n)][1] - top) * 0.6)
-        b += f'<path d="M{x:.1f} {y:.1f} l-6 -7 l7 -8 l8 6 l-2 9 z" {S} stroke-width="1.4"/>'
-    # roots hang from just under the rim, where the soil is
+    def rock_top(t):
+        """Lowest point of the front rim at t (where the rock face starts)."""
+        return cy + rim + ry * math.sin(t * math.pi) ** 0.5 * 0.9
+
+    def rock_bottom(t):
+        k = min(int(t * n), n - 1); f = t * n - k
+        return pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f
+
+    # strata: broken, slightly wavy bands, as on layered rock
+    for k in range(1, 4):
+        seg = []
+        for i in range(41):
+            t = 0.06 + 0.88 * i / 40
+            top, bot = rock_top(t), rock_bottom(t)
+            y = top + (bot - top) * k * 0.24 + R.uniform(-2.5, 2.5)
+            if y < bot - 12:
+                seg.append((cx - rx + t * 2 * rx, y))
+            if (len(seg) > 1 and R.random() < 0.12) or (seg and y >= bot - 12):
+                b += '<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in seg) + f'" {T}/>'
+                seg = []
+        if len(seg) > 1:
+            b += '<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in seg) + f'" {T}/>'
+    # facets: creases running up from every notch of the jagged base
+    for i in range(2, n - 1):
+        x, y = pts[i]
+        t = i / n
+        reach = (y - rock_top(t)) * R.uniform(0.35, 0.6)
+        mx = x + R.uniform(-14, 14)
+        b += f'<path d="M{x:.1f} {y:.1f} L{mx:.1f} {y-reach*0.55:.1f} L{mx+R.uniform(-10,10):.1f} {y-reach:.1f}" {T}/>'
+    # shaded side (light from the upper left): hatching on the right flank
     for _ in range(9):
-        t = R.uniform(0.12, 0.88); x = cx - rx + t * 2 * rx
-        y = cy + rim + ry * math.sin(t * math.pi) ** 0.5 * 0.92
-        L = R.uniform(18, 46)
-        b += f'<path d="M{x:.1f} {y:.1f} q{R.uniform(-8,8):.1f} {L*0.5:.1f} {R.uniform(-5,5):.1f} {L:.1f}" {D}/>'
+        t = R.uniform(0.7, 0.9)
+        top, bot = rock_top(t), rock_bottom(t)
+        y0 = R.uniform(top + 30, bot - 40)
+        x0 = cx - rx + t * 2 * rx
+        for h in range(R.randint(3, 6)):
+            b += f'<path d="M{x0+h*8:.1f} {y0+h*2:.1f} l-9 14" {D}/>'
+    # a few big boulders set into the rock, each with a crack
+    for _ in range(7):
+        t = R.uniform(0.2, 0.8)
+        top, bot = rock_top(t), rock_bottom(t)
+        x = cx - rx + t * 2 * rx; y = R.uniform(top + 40, top + (bot - top) * 0.55)
+        w = R.uniform(14, 24)
+        b += (f'<path d="M{x-w:.1f} {y:.1f} l{w*0.3:.1f} {-w*0.6:.1f} l{w*0.9:.1f} {-w*0.2:.1f} l{w*0.8:.1f} {w*0.5:.1f} '
+              f'l{-w*0.2:.1f} {w*0.6:.1f} l{-w*1.1:.1f} {w*0.2:.1f} z" {S} stroke-width="2"/>')
+        b += f'<path d="M{x-w*0.2:.1f} {y-w*0.5:.1f} l{w*0.2:.1f} {w*0.4:.1f} l{-w*0.1:.1f} {w*0.3:.1f}" {D}/>'
+    # small rock pieces at the tips of the base, still attached
+    for i in range(2, n - 1):
+        x, y = pts[i]
+        if pts[i][1] > pts[i - 1][1] and pts[i][1] > pts[i + 1][1] and R.random() < 0.8:
+            L = R.uniform(14, 26)
+            b += f'<path d="M{x-7:.1f} {y-3:.1f} L{x+R.uniform(-3,3):.1f} {y+L:.1f} L{x+7:.1f} {y-3:.1f}" {S} stroke-width="2"/>'
+    # roots and vines hang from the soil band just under the rim
+    for _ in range(11):
+        t = R.uniform(0.1, 0.9); x = cx - rx + t * 2 * rx
+        y = rock_top(t) - 2
+        L = R.uniform(30, 80)
+        sway = R.uniform(-10, 10)
+        b += f'<path d="M{x:.1f} {y:.1f} q{sway:.1f} {L*0.5:.1f} {sway*0.3:.1f} {L:.1f}" {T}/>'
+        if R.random() < 0.6:
+            b += f'<path d="M{x+sway*0.4:.1f} {y+L*0.45:.1f} q{6+sway*0.2:.1f} 8 4 18" {D}/>'
+        for k in range(R.randint(1, 3)):
+            ly = y + L * R.uniform(0.3, 0.9); lx = x + sway * 0.35
+            b += f'<path d="M{lx:.1f} {ly:.1f} q7 -6 12 0 q-6 5 -12 0 z" {S} stroke-width="1.2"/>'
     # cliff rim (soil band seen from the side) with grass overhang
     b += f'<path d="M{cx-rx:.1f} {cy:.1f} L{cx-rx:.1f} {cy+rim:.1f} A{rx:.1f} {ry:.1f} 0 0 0 {cx+rx:.1f} {cy+rim:.1f} L{cx+rx:.1f} {cy:.1f}" {S}/>'
     for i in range(70):
@@ -446,6 +498,9 @@ def island(kind, W=1000, seed=1):
     us = [i / 30 * 2 - 1 for i in range(31)]
     us[0], us[-1] = -0.985, 0.985
     road = [at(u, street_v(u)) for u in us]
+    # the ends bend to the middle of the side, so a bridge's posts have
+    # ground on both sides of the deck
+    road[0], road[-1] = at(-0.985, 0.03), at(0.985, 0.03)
     for off in (-13, 13):
         d = 'M' + ' L'.join(f'{x:.1f} {y+off:.1f}' for x, y in road)
         b += f'<path d="{d}" {T} stroke-dasharray="14 7"/>'
@@ -476,7 +531,8 @@ def island(kind, W=1000, seed=1):
     common = [(-0.62, -0.62, tree_round, (1.3,)), (0.6, -0.66, tree_pine, (1.35,)), (-0.86, -0.2, tree_pine, (1.2,)),
               (0.88, -0.12, tree_round, (1.15,)), (-0.22, 0.4, lamp, (1.1,)), (0.22, 0.4, lamp, (1.1,)),
               (-0.7, 0.1, lamp, (1.0,)), (0.72, 0.12, lamp, (1.0,)), (-0.08, 0.9, flowers, (1.0,)),
-              (0.3, 0.85, rock, (0.9,)), (-0.45, 0.8, flowers, (1.1,)), (0.55, 0.72, bush, (0.9,)), (-0.66, 0.6, rock, (0.8,))]
+              (0.3, 0.85, rock, (0.9,)), (-0.45, 0.8, flowers, (1.1,)), (0.55, 0.72, bush, (0.9,)), (-0.66, 0.6, rock, (0.8,)), (-0.3, 0.88, mushrooms, (1.0,)), (0.12, 0.93, flowers, (0.9,)),
+              (-0.82, 0.45, mushrooms, (0.8,)), (0.4, 0.86, mushrooms, (0.9,))]
     theme = {
         'games': [(0.0, -0.6, castle, (1.25,)), (-0.42, -0.45, cottage, (1.0, 0)), (0.56, -0.28, tower, (1.0,)),
                   (-0.48, -0.02, arcade, (1.15,)), (-0.34, 0.02, arcade, (1.0,)), (0.46, 0.0, market_stall, (1.0,)),
@@ -506,19 +562,26 @@ def island(kind, W=1000, seed=1):
     for _, m in sorted(items, key=lambda t: t[0]):
         b += m
 
-    # waterfall: the pond spills over the front-right rim and down the cliff
+    # waterfall: a stream leaves the pond, pours over the front rim and
+    # falls down the rock face into a cloud of spray
     if kind in ('studio', 'records'):
-        x0, y0 = at(0.66, 0.6)
         k = 1 / math.hypot(0.66, 0.6)
-        x0 += 30
+        x0, y0 = at(0.66, 0.6)
         ex, ey = at(0.66 * k, 0.6 * k)
-        b += f'<path d="M{x0-10:.1f} {y0:.1f} Q{ex-14:.1f} {ey-4:.1f} {ex-16:.1f} {ey+rim:.1f} L{ex+8:.1f} {ey+rim:.1f} Q{ex+6:.1f} {ey-6:.1f} {x0+12:.1f} {y0-2:.1f} Z" {S}/>'
-        for i in range(4):
-            xx = ex - 12 + i * 6
-            b += f'<path d="M{xx:.1f} {ey+rim:.1f} q{(-1)**i*3} 70 {(-1)**i*2} {120+i*12}" {D}/>'
-        b += ''.join(f'<circle cx="{ex-20+i*9:.1f}" cy="{ey+rim+140+(i%2)*10:.1f}" r="{3+i%3}" {D}/>' for i in range(5))
+        b += (f'<path d="M{x0+12:.1f} {y0-6:.1f} Q{ex-6:.1f} {ey-14:.1f} {ex-18:.1f} {ey+2:.1f} '
+              f'Q{ex-22:.1f} {ey+rim*0.6:.1f} {ex-20:.1f} {ey+rim+6:.1f} L{ex+14:.1f} {ey+rim+6:.1f} '
+              f'Q{ex+14:.1f} {ey+rim*0.5:.1f} {ex+12:.1f} {ey-2:.1f} Q{ex+10:.1f} {ey-16:.1f} {x0+40:.1f} {y0-2:.1f} Z" {S}/>')
+        b += f'<path d="M{ex-12:.1f} {ey-6:.1f} q6 -4 12 0 M{ex-10:.1f} {ey+8:.1f} v12 M{ex+4:.1f} {ey+6:.1f} v14" {D}/>'
+        fall = 230
+        for i in range(6):
+            xx = ex - 18 + i * 6.4
+            spread = (i - 2.5) * 2.2
+            b += f'<path d="M{xx:.1f} {ey+rim+6:.1f} q{spread*0.5:.1f} {fall*0.5:.1f} {spread:.1f} {fall+(i%2)*14:.1f}" {T if i in (0, 5) else D}/>'
+        my = ey + rim + fall + 18
+        b += (f'<path d="M{ex-40:.1f} {my:.1f} q-4 -14 10 -16 q4 -14 18 -8 q10 -12 22 0 q14 -4 16 10 q12 4 4 14 z" {S} stroke-width="1.8"/>')
+        b += ''.join(f'<circle cx="{ex-30+i*14:.1f}" cy="{my+10+(i%2)*6:.1f}" r="{2+i%2}" {D}/>' for i in range(5))
 
-    H = int(bottom + 60)
+    H = int(bottom + 90)
     meta = {
         'width': W + 2 * PADX, 'height': H,
         'ground': {'cx': round(cx, 1), 'cy': round(cy, 1), 'rx': round(rx, 1), 'ry': round(ry, 1)},
@@ -545,7 +608,7 @@ def walker_sprites():
 
 def write_all():
     import json
-    LOW.update({flowers, rock, bush, pond})
+    LOW.update({flowers, rock, bush, pond, mushrooms})
     meta_all = {}
     for i, kind in enumerate(['games', 'records', 'dev', 'studio']):
         body, meta = island(kind, 1000, seed=i + 3)

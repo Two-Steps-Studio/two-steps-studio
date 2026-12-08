@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { LOCALES, isLocale } from "@/lib/i18n";
 import { validateEnv } from "@/lib/env-validation";
 import localFont from "next/font/local";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Titan_One } from "next/font/google";
 import "../globals.css";
 import { VisualEditsMessenger } from "orchids-visual-edits";
 import ErrorReporter from "@/components/ErrorReporter";
@@ -47,12 +47,15 @@ const metropolis = localFont({
   display: "swap",
 });
 
-// Display font for headings only (decision 2026-12-08). Downloaded at build
-// time and self-hosted by next/font, so no request goes to Google at
-// runtime. latin-ext carries the Polish diacritics.
-const bricolage = Bricolage_Grotesque({
+// Display font for headings only: big and bubbly (owner's call
+// 2026-12-08, replaces Bricolage Grotesque). Titan One was picked over
+// Bagel Fat One / Sniglet / Lilita One because those ship without the
+// Polish letters (ż, ł, ć, ę, ś, ą fall back to a serif). Downloaded at
+// build time and self-hosted by next/font, so no request goes to Google.
+const display = Titan_One({
+  weight: "400",
   subsets: ["latin", "latin-ext"],
-  variable: "--font-bricolage",
+  variable: "--font-display-face",
   display: "swap",
 });
 
@@ -129,7 +132,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} suppressHydrationWarning className={`${metropolis.variable} ${bricolage.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${metropolis.variable} ${display.variable}`}>
       <head>
         <meta name="theme-color" content="#f7f4ee" />
         <script
