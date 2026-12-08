@@ -311,9 +311,6 @@ tss/
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── CHANGELOG.md
-├── TROUBLESHOOTING.md
-├── API.md
-├── ROADMAP.md
 ├── LICENSE
 └── README.md
 ```
@@ -477,10 +474,7 @@ Additional project documentation is available in the repository:
 | ------------------------------------------ | ------------------------------ |
 | [CONTRIBUTING.md](./CONTRIBUTING.md)       | Contribution guidelines        |
 | [SECURITY.md](./SECURITY.md)               | Security policies              |
-| [API.md](./API.md)                         | API documentation              |
-| [ROADMAP.md](./ROADMAP.md)                 | Planned features and direction |
 | [CHANGELOG.md](./CHANGELOG.md)             | Project changes                |
-| [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) | Common problems and solutions  |
 | [LICENSE](./LICENSE)                       | Project license                |
 
 ---
@@ -556,14 +550,11 @@ Special thanks to:
 
 If you encounter a problem:
 
-1. Check [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
-2. Check the terminal output and application logs.
-3. Verify your environment variables.
-4. Make sure dependencies are installed.
-5. Check [API.md](./API.md) if the issue involves an API.
-6. Check [ROADMAP.md](./ROADMAP.md) if the functionality is planned but not yet implemented.
-7. Search existing GitHub Issues.
-8. Ask the community for help if necessary.
+1. Check the terminal output and application logs.
+2. Verify your environment variables.
+3. Make sure dependencies are installed.
+4. Search existing GitHub Issues.
+5. Ask the community for help if necessary.
 
 For Next.js-related issues, development artifacts may be available in:
 
@@ -584,10 +575,6 @@ Features, architecture, dependencies, and project structure may change over time
 For the latest changes, see:
 
 [CHANGELOG.md](./CHANGELOG.md)
-
-For planned work, see:
-
-[ROADMAP.md](./ROADMAP.md)
 
 ---
 
