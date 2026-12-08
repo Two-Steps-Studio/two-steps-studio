@@ -1,8 +1,6 @@
 
 import type { Metadata } from "next";
 import { validateEnv } from "@/lib/env-validation";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { VisualEditsMessenger } from "orchids-visual-edits";
@@ -23,7 +21,7 @@ import { SidebarProvider } from "@/hooks/use-sidebar";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import FirstRunExperience from "@/components/Electron/FirstRunExperience";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
+import Analytics from "@/components/Analytics";
 
 // Metropolis (Chris M. Simpson) - self-hosted from the @typehaus/metropolis
 // webfont revival. Replaces the previous Space Grotesk / Outfit pairing as
@@ -154,8 +152,6 @@ export default function RootLayout({
         <InstallPrompt />
         <VisualEditsMessenger />
         <Analytics />
-        <SpeedInsights />
-        <GoogleAnalytics />
       </body>
     </html>
   );

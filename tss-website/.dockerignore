@@ -1,0 +1,13 @@
+node_modules
+.next
+.env*
+!.env.example
+electron
+electron-builder-resources
+dist
+release
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+.git
