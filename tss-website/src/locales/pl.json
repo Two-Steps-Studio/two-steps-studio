@@ -1753,7 +1753,8 @@
     "taken": "Ta nazwa jest zajęta.",
     "invalid": "Nazwa ma zły format.",
     "error": "Nie udało się zapisać.",
-    "view": "Zobacz mój profil"
+    "view": "Zobacz mój profil",
+    "metaDescription": "{name} w Two Steps Studio: projekty, osiągnięcia i wpisy w społeczności."
   },
   "community": {
     "title": "Społeczność",

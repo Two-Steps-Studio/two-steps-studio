@@ -1753,7 +1753,8 @@
     "taken": "This name is taken.",
     "invalid": "This name has the wrong format.",
     "error": "Could not save.",
-    "view": "View my profile"
+    "view": "View my profile",
+    "metaDescription": "{name} on Two Steps Studio: projects, achievements and community posts."
   },
   "community": {
     "title": "Community",

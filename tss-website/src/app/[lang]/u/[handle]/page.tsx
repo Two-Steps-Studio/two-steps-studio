@@ -7,6 +7,7 @@ import { getFollowState, getViewerId } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { getNickColor, getProfileByHandle, listAchievements, listProfileProjects } from "@/lib/profiles-data";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
+import { messages } from "@/locales";
 
 type Props = { params: Promise<{ lang: string; handle: string }> };
 
@@ -19,13 +20,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!profile) return {};
   const name = profile.username || profile.handle;
   const path = `/u/${profile.handle}`;
+  const description = messages[lang].publicProfile.metaDescription.replace("{name}", name);
   return {
     title: `${name} (@${profile.handle}) - Two Steps Studio`,
+    description,
     alternates: {
       canonical: withLocale(path, lang),
       languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, "pl") },
     },
-    openGraph: { title: name, type: "profile", images: [profile.avatar_url ? { url: profile.avatar_url } : SITE_OG_IMAGE] },
+    openGraph: { title: name, description, type: "profile", images: [profile.avatar_url ? { url: profile.avatar_url } : SITE_OG_IMAGE] },
   };
 }
 
