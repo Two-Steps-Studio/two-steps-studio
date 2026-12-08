@@ -114,7 +114,6 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
       <Card className="w-full max-w-lg glass rounded-[2.5rem] shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/15 via-transparent to-[var(--color-records)]/10 opacity-60 dark:opacity-60" />
         <CardHeader className="space-y-2 relative z-10 text-center pb-8">
           <div className="w-20 h-20 bg-[var(--surface-hover)] rounded-3xl mx-auto flex items-center justify-center mb-6 border border-[var(--border-color)] shadow-inner group">
              <Image 

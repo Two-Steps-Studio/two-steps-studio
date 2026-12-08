@@ -47,7 +47,7 @@ export default function AdminGamesPage() {
 
   if (checkedAdmin && !isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-8">
+      <div className="min-h-screen p-8">
         <Card className="max-w-md mx-auto mt-20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -64,14 +64,14 @@ export default function AdminGamesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-8">
+    <div className="min-h-screen p-8">
       <div className="max-w-5xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-[var(--text)] mb-2 flex items-center gap-3">
             <Gamepad2 className="w-8 h-8" />
             {t.adminGames.title}
           </h1>
-          <p className="text-white/70">{t.adminGames.subtitle}</p>
+          <p className="text-[var(--text-muted)]">{t.adminGames.subtitle}</p>
         </div>
 
         <Card>
@@ -80,35 +80,35 @@ export default function AdminGamesPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="text-center py-8 text-white/70">{t.devCrudCommon.loading}</div>
+              <div className="text-center py-8 text-[var(--text-muted)]">{t.devCrudCommon.loading}</div>
             ) : games.length === 0 ? (
-              <div className="text-center py-8 text-white/50">{t.adminGames.noGames}</div>
+              <div className="text-center py-8 text-[var(--text-muted)]">{t.adminGames.noGames}</div>
             ) : (
               <div className="space-y-3">
                 {games.map((game) => (
                   <Link
                     key={game.id}
                     href={`/admin/games/${game.id}/releases`}
-                    className="flex items-center justify-between p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)] hover:bg-white/10 transition-colors"
+                    className="flex items-center justify-between p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)] hover:bg-[var(--surface-hover)] transition-colors"
                   >
                     <div className="flex items-center gap-4">
                       {game.thumbnail_url ? (
                         <img src={game.thumbnail_url} alt={game.title} className="w-12 h-12 rounded object-cover" />
                       ) : (
-                        <div className="w-12 h-12 rounded bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold">
+                        <div className="w-12 h-12 rounded bg-games-bg text-games-ink flex items-center justify-center font-bold">
                           {game.title[0]?.toUpperCase()}
                         </div>
                       )}
                       <div>
                         <div className="text-[var(--text)] font-medium">{game.title}</div>
-                        <div className="text-white/50 text-sm">{game.developer || "-"}</div>
+                        <div className="text-[var(--text-muted)] text-sm">{game.developer || "-"}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="bg-[var(--surface-hover)] border-[var(--border-color)] text-[var(--text)]">
                         {game.status}
                       </Badge>
-                      <ChevronRight className="w-4 h-4 text-white/50" />
+                      <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
                     </div>
                   </Link>
                 ))}

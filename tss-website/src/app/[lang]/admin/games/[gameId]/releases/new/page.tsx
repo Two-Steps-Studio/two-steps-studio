@@ -136,11 +136,11 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-8">
+    <div className="min-h-screen p-8">
       <div className="max-w-2xl mx-auto">
         <Link
           href={`/admin/games/${gameId}/releases`}
-          className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6 text-sm"
+          className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text)] mb-6 text-sm"
         >
           <ArrowLeft className="w-4 h-4" /> Historia wydań
         </Link>
@@ -162,12 +162,12 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
             ) : (
               <>
                 <div className="space-y-2">
-                  <label className="text-white/70 text-sm">Wersja</label>
+                  <label className="text-[var(--text-muted)] text-sm">Wersja</label>
                   <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="1.0.0" disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-white/70 text-sm">Platforma</label>
+                  <label className="text-[var(--text-muted)] text-sm">Platforma</label>
                   <select
                     value={platform}
                     onChange={(e) => setPlatform(e.target.value)}
@@ -179,17 +179,17 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-white/70 text-sm">Ścieżka pliku wykonywalnego (względna, np. bin/Game.exe)</label>
+                  <label className="text-[var(--text-muted)] text-sm">Ścieżka pliku wykonywalnego (względna, np. bin/Game.exe)</label>
                   <Input value={executablePath} onChange={(e) => setExecutablePath(e.target.value)} placeholder="Game.exe" disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-white/70 text-sm">Notatki wydania</label>
+                  <label className="text-[var(--text-muted)] text-sm">Notatki wydania</label>
                   <Textarea value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-white/70 text-sm">Build (.zip)</label>
+                  <label className="text-[var(--text-muted)] text-sm">Build (.zip)</label>
                   <Input
                     type="file"
                     accept=".zip"
@@ -198,14 +198,14 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
                   />
                 </div>
 
-                <label className="flex items-center gap-2 text-white/70 text-sm">
+                <label className="flex items-center gap-2 text-[var(--text-muted)] text-sm">
                   <input type="checkbox" checked={setAsCurrent} onChange={(e) => setSetAsCurrent(e.target.checked)} disabled={busy} />
                   Ustaw jako aktualną wersję po publikacji
                 </label>
 
                 {busy && (
                   <div className="space-y-2 pt-2">
-                    <div className="text-white/70 text-sm truncate">{progressLabel}</div>
+                    <div className="text-[var(--text-muted)] text-sm truncate">{progressLabel}</div>
                     <Progress value={progressPct} />
                   </div>
                 )}
