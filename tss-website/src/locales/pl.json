@@ -1667,5 +1667,29 @@
     "project": "Projekt",
     "devlogHeading": "Devlog",
     "by": "Autor"
+  },
+  "publicProfile": {
+    "projects": "Projekty",
+    "achievements": "Osiągnięcia",
+    "stats": "Statystyki",
+    "level": "Poziom",
+    "messages": "Wiadomości na Discordzie",
+    "voice": "Minuty na kanałach głosowych",
+    "joined": "Dołączył(a)",
+    "noProjects": "Brak publicznych projektów.",
+    "settingsTitle": "Profil publiczny",
+    "settingsLead": "Tak inni widzą Twój profil pod adresem /u/nazwa.",
+    "handle": "Nazwa w adresie",
+    "handleHint": "3-30 znaków: małe litery, cyfry i _",
+    "island": "Wyspa w tle profilu",
+    "showProjects": "Pokazuj moje projekty",
+    "showAchievements": "Pokazuj osiągnięcia",
+    "showStats": "Pokazuj statystyki",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "taken": "Ta nazwa jest zajęta.",
+    "invalid": "Nazwa ma zły format.",
+    "error": "Nie udało się zapisać.",
+    "view": "Zobacz mój profil"
   }
 }

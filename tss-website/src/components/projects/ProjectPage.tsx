@@ -89,24 +89,35 @@ export function ProjectPage({
           <aside className="glass h-fit rounded-[var(--radius-card)] p-6">
             <h2 className="mb-4 text-lg">{t.authors}</h2>
             <ul className="flex flex-col gap-3">
-              {authors.map((a) => (
-                <li key={a.id}>
-                  <Link
-                    href={withLocale(`/profile/${a.id}`, lang)}
-                    className="flex items-center gap-3 rounded-xl p-1 hover:bg-[var(--surface-hover)]"
-                  >
+              {authors.map((a) => {
+                const body = (
+                  <>
                     {a.avatar_url ? (
                       <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
                     ) : (
                       <span className={cn("h-9 w-9 rounded-full", theme.bg)} aria-hidden="true" />
                     )}
                     <span className="flex flex-col">
-                      <span className="text-sm font-semibold">{a.username ?? a.id}</span>
+                      <span className="text-sm font-semibold">{a.username ?? a.handle ?? a.id}</span>
                       <span className="text-xs text-muted-foreground">{t[a.role]}</span>
                     </span>
-                  </Link>
-                </li>
-              ))}
+                  </>
+                );
+                return (
+                  <li key={a.id}>
+                    {a.handle ? (
+                      <Link
+                        href={withLocale(`/u/${a.handle}`, lang)}
+                        className="flex items-center gap-3 rounded-xl p-1 hover:bg-[var(--surface-hover)]"
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-3 p-1">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </aside>
         )}

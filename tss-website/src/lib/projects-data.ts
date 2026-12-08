@@ -55,6 +55,7 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | nu
 
 export interface ProjectAuthor {
   id: string;
+  handle: string | null;
   username: string | null;
   avatar_url: string | null;
   role: "owner" | "editor";
@@ -74,11 +75,12 @@ export async function getProjectAuthors(projectId: string): Promise<ProjectAutho
     // Two queries: public_profiles is a view, so there is no FK to embed.
     const { data: profiles } = await supabase
       .from("public_profiles")
-      .select("id, username, avatar_url")
+      .select("id, handle, username, avatar_url")
       .in("id", members.map((m) => m.profile_id));
     const byId = new Map((profiles ?? []).map((p) => [p.id as string, p]));
     return members.map((m) => ({
       id: m.profile_id,
+      handle: byId.get(m.profile_id)?.handle ?? null,
       username: byId.get(m.profile_id)?.username ?? null,
       avatar_url: byId.get(m.profile_id)?.avatar_url ?? null,
       role: m.role,

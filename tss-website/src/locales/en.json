@@ -1667,5 +1667,29 @@
     "project": "Project",
     "devlogHeading": "Devlog",
     "by": "Author"
+  },
+  "publicProfile": {
+    "projects": "Projects",
+    "achievements": "Achievements",
+    "stats": "Stats",
+    "level": "Level",
+    "messages": "Discord messages",
+    "voice": "Voice channel minutes",
+    "joined": "Joined",
+    "noProjects": "No public projects.",
+    "settingsTitle": "Public profile",
+    "settingsLead": "How others see your profile at /u/name.",
+    "handle": "Name in the address",
+    "handleHint": "3-30 characters: lowercase letters, digits and _",
+    "island": "Profile island",
+    "showProjects": "Show my projects",
+    "showAchievements": "Show achievements",
+    "showStats": "Show stats",
+    "save": "Save",
+    "saved": "Saved",
+    "taken": "This name is taken.",
+    "invalid": "This name has the wrong format.",
+    "error": "Could not save.",
+    "view": "View my profile"
   }
 }
