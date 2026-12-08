@@ -1,5 +1,6 @@
 import React from "react";
 import packageJson from "../../package.json";
+import Link from "@/components/locale-link";
 
 export function Footer() {
 
@@ -8,12 +9,12 @@ export function Footer() {
             <div className="w-full mx-auto flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
 
                 <div className="order-2 sm:order-1">
-                    <a
+                    <Link
                     href="/terms"
                     className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                     >
                     Terms of Use
-                </a>
+                </Link>
             </div>
 
             <div className="hidden sm:block w-px h-3.5 bg-[var(--surface-hover)] order-2" />
@@ -30,12 +31,12 @@ export function Footer() {
             <div className="hidden sm:block w-px h-3.5 bg-[var(--surface-hover)] order-4" />
 
             <div className="order-3 sm:order-5">
-                <a
+                <Link
                 href="/privacy"
                 className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                 >
                 Privacy Policy
-            </a>
+            </Link>
         </div>
 </div>
 </footer>
