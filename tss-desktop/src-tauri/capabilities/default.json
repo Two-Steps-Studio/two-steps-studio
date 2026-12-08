@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window shows the remote TSS site and gets ZERO Tauri API access: links, deep links, the tray and updates are handled in Rust (windows.rs, lib.rs, tray.rs, updater.rs). The game manager will need a few commands; grant those to the site's own origin only (a `remote.urls` capability), never through this file.",
+  "windows": ["main"],
+  "permissions": []
+}
