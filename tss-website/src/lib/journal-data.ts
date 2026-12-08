@@ -1,0 +1,59 @@
+import { cache } from "react";
+import { createClient } from "@/lib/supabase-server";
+import { JOURNAL_COLUMNS, type JournalEntry, type JournalKind } from "@/lib/journal";
+
+// Only published entries (published_at set and not in the future), the same
+// gate api/news uses. createClient() stays outside the try: see
+// projects-data.ts.
+
+const nowIso = () => new Date().toISOString();
+
+export async function listJournal(opts: { kind?: JournalKind; projectId?: string; limit?: number } = {}) {
+  const supabase = await createClient();
+  try {
+    let q = supabase
+      .from("news")
+      .select(JOURNAL_COLUMNS)
+      .not("published_at", "is", null)
+      .lte("published_at", nowIso());
+    if (opts.kind) q = q.eq("kind", opts.kind);
+    if (opts.projectId) q = q.eq("project_id", opts.projectId);
+    const { data, error } = await q.order("published_at", { ascending: false }).limit(opts.limit ?? 30);
+    if (error) throw error;
+    return (data ?? []) as unknown as JournalEntry[];
+  } catch (error) {
+    console.error("[journal] list failed:", error);
+    return [];
+  }
+}
+
+export const getJournalEntry = cache(async (slug: string): Promise<JournalEntry | null> => {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return null;
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("news")
+      .select(JOURNAL_COLUMNS)
+      .eq("slug", slug)
+      .not("published_at", "is", null)
+      .lte("published_at", nowIso())
+      .maybeSingle();
+    if (error) throw error;
+    return (data as unknown as JournalEntry) ?? null;
+  } catch (error) {
+    console.error(`[journal] get ${slug} failed:`, error);
+    return null;
+  }
+});
+
+/** Old /news/<id> links: the entry's slug. */
+export async function getJournalSlugById(id: string): Promise<string | null> {
+  if (!/^\d+$/.test(id)) return null;
+  const supabase = await createClient();
+  try {
+    const { data } = await supabase.from("news").select("slug").eq("id", id).maybeSingle();
+    return (data?.slug as string | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}

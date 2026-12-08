@@ -26,7 +26,7 @@ export const ISLAND_NAV: NavItem[] = [
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
-  { href: "/news", labelKey: "journal", icon: Newspaper },
+  { href: "/journal", labelKey: "journal", icon: Newspaper },
 ];
 
 export function isActivePath(pathname: string, href: string): boolean {

@@ -5,6 +5,7 @@ import { useRouter } from "@/lib/locale-navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import ProfileForm from "./profile-form";
+import { PublicProfileSettings } from "@/components/profile/PublicProfileSettings";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
@@ -13,13 +14,13 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins, Award, Lock, MessageSquare, Mic, Copy, Check, Gift, ShoppingBag, Crown, Zap } from "lucide-react";
+import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins, Award, Lock, MessageSquare, Mic, Copy, Check, Gift, ShoppingBag, Crown, Zap, Globe } from "lucide-react";
 import { toast } from "sonner";
 import LogoutButton from "./logout-button";
 import Image from "next/image";
 import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { BACKGROUND_OPTIONS } from "./profile-form";
+import { BACKGROUND_OPTIONS } from "@/lib/profile-backgrounds";
 import AvatarFrame from "@/components/AvatarFrame";
 import { Achievement, RARITY_COLOR, statForRequirement } from "@/lib/achievements";
 import { DiscordRolesPanel, findRole } from "@/components/DiscordRolesPanel";
@@ -723,6 +724,20 @@ export default function ProfilePage() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* ── PROFIL PUBLICZNY (/u/<handle>) ── */}
+            {discordId && (
+                <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
+                    <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
+                            <Globe size={18} className="mr-2 text-ocean-ink" /> {t.publicProfile.settingsTitle}
+                        </CardHeader>
+                        <CardContent className="p-8">
+                            <PublicProfileSettings profileId={discordId} />
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
 
             <LogoutButton />
             <BottomNavigation />
