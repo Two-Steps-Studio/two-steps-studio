@@ -9,6 +9,7 @@ import {
   getSlugForGameId,
   listIslandProjects,
 } from "@/lib/projects-data";
+import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { IslandPage } from "./IslandPage";
 import { ProjectPage } from "./ProjectPage";
@@ -86,11 +87,12 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game] = await Promise.all([
+    const [authors, game, devlog] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
+      listJournal({ projectId: project.id, limit: 6 }),
     ]);
-    return <ProjectPage project={project} authors={authors} game={game} lang={lang} />;
+    return <ProjectPage project={project} authors={authors} game={game} devlog={devlog} lang={lang} />;
   }
 
   return { generateMetadata, Page };

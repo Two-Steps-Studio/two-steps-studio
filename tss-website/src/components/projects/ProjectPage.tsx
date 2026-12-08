@@ -7,6 +7,8 @@ import type { ProjectAuthor } from "@/lib/projects-data";
 import type { GameWithDetails } from "@/types/games-records";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
+import { JournalCard } from "@/components/journal/JournalCard";
+import type { JournalEntry } from "@/lib/journal";
 import { GameSection } from "./GameSection";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 
@@ -14,11 +16,13 @@ export function ProjectPage({
   project,
   authors,
   game,
+  devlog,
   lang,
 }: {
   project: Project;
   authors: ProjectAuthor[];
   game: GameWithDetails | null;
+  devlog: JournalEntry[];
   lang: Locale;
 }) {
   const m = messages[lang];
@@ -69,6 +73,16 @@ export function ProjectPage({
             </div>
           )}
           {game && <GameSection game={game} lang={lang} />}
+          {devlog.length > 0 && (
+            <section aria-labelledby="project-devlog" className="flex flex-col gap-4">
+              <h2 id="project-devlog" className="text-2xl">{m.journal.devlogHeading}</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {devlog.map((e) => (
+                  <JournalCard key={e.id} entry={e} lang={lang} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
         {authors.length > 0 && (

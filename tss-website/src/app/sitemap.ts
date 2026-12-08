@@ -20,7 +20,7 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
         .eq('visibility', 'public'),
       supabase.from('podcasts').select('id, updated_at')
         .eq('visibility', 'public'),
-      supabase.from('news').select('id, published_at')
+      supabase.from('news').select('slug, published_at')
         .not('published_at', 'is', null).lte('published_at', new Date().toISOString()),
     ])
 
@@ -44,7 +44,7 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
         priority: 0.6,
       })),
       ...(news.data || []).map((n) => ({
-        url: `${baseUrl}/news/${n.id}`,
+        url: `${baseUrl}/journal/${n.slug}`,
         lastModified: n.published_at ? new Date(n.published_at) : new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.6,
@@ -70,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${baseUrl}/news`,
+      url: `${baseUrl}/journal`,
       lastModified: tomorrow,
       changeFrequency: 'daily' as const,
       priority: 0.9,

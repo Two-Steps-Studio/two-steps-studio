@@ -13,7 +13,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     const supabase = await createClient();
     const { data } = await supabase
       .from("news")
-      .select("id, title, content, image_url, category, published_at")
+      .select("id, slug, title, content, image_url, category, published_at")
       .not("published_at", "is", null)
       .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })

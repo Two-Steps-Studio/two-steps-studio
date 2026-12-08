@@ -1651,5 +1651,21 @@
       "publisher": "Wydawca",
       "releaseDate": "Data wydania"
     }
+  },
+  "journal": {
+    "title": "Journal",
+    "lead": "Co słychać w studiu: aktualności, devlogi z projektów i ogłoszenia.",
+    "all": "Wszystko",
+    "kinds": {
+      "news": "Aktualności",
+      "devlog": "Devlog",
+      "announcement": "Ogłoszenie"
+    },
+    "filterLabel": "Rodzaj wpisów",
+    "empty": "Nie ma jeszcze wpisów.",
+    "back": "Wróć do Journala",
+    "project": "Projekt",
+    "devlogHeading": "Devlog",
+    "by": "Autor"
   }
 }

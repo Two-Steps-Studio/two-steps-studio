@@ -1651,5 +1651,21 @@
       "publisher": "Publisher",
       "releaseDate": "Release date"
     }
+  },
+  "journal": {
+    "title": "Journal",
+    "lead": "What is going on in the studio: news, project devlogs and announcements.",
+    "all": "All",
+    "kinds": {
+      "news": "News",
+      "devlog": "Devlog",
+      "announcement": "Announcement"
+    },
+    "filterLabel": "Kind of entries",
+    "empty": "No entries yet.",
+    "back": "Back to the Journal",
+    "project": "Project",
+    "devlogHeading": "Devlog",
+    "by": "Author"
   }
 }

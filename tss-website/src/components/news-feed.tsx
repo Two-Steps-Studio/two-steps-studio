@@ -9,6 +9,7 @@ import { useTheme } from "next-themes";
 
 interface NewsItem {
   id: number;
+  slug: string;
   title: string;
   content: string;
   image_url: string;
@@ -64,7 +65,7 @@ export function NewsFeed({ initialNews = [] }: { initialNews?: NewsItem[] }) {
             </p>
             <div className="mt-auto">
               <Link
-                href={`/news/${item.id}`}
+                href={`/journal/${item.slug}`}
                 className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest hover:gap-4 transition-all text-ocean-ink"
               >
                 {t.home.readMore}

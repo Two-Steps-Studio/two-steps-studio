@@ -1,6 +1,7 @@
 // The project model behind the island pages (migration add-projects.sql).
 // Pure: no Supabase here, so tests and client code can import it.
 import type { Locale } from "@/lib/i18n";
+import { pickText } from "./localized-text";
 import type { ProjectStatus } from "@/components/ui/status-badge";
 
 export type { ProjectStatus };
@@ -61,23 +62,15 @@ export interface LocalizedProject {
   fallback: boolean;
 }
 
-/**
- * Text for one language (decision 15): Polish is always there; on /en
- * each missing English field falls back to Polish and the page says so.
- */
+/** Text for one language; see pickText. */
 export function localizeProject(
   p: Pick<Project, "title_pl" | "title_en" | "summary_pl" | "summary_en"> &
     Partial<Pick<Project, "body_pl" | "body_en">>,
   lang: Locale
 ): LocalizedProject {
-  if (lang === "pl") {
-    return { title: p.title_pl, summary: p.summary_pl, body: p.body_pl ?? null, fallback: false };
-  }
-  const pick = (en: string | null | undefined, pl: string | null | undefined) =>
-    en?.trim() ? { value: en, fallback: false } : { value: pl ?? null, fallback: !!pl?.trim() };
-  const title = pick(p.title_en, p.title_pl);
-  const summary = pick(p.summary_en, p.summary_pl);
-  const body = pick(p.body_en, p.body_pl);
+  const title = pickText(p.title_pl, p.title_en, lang);
+  const summary = pickText(p.summary_pl, p.summary_en, lang);
+  const body = pickText(p.body_pl, p.body_en, lang);
   return {
     title: title.value ?? p.title_pl,
     summary: summary.value,

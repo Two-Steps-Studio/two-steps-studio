@@ -125,3 +125,14 @@ export async function getSlugForGameId(gameId: number): Promise<string | null> {
     return null;
   }
 }
+
+/** The project a Journal entry belongs to, for the link under the article. */
+export async function getProjectById(id: string): Promise<Project | null> {
+  const supabase = await createClient();
+  try {
+    const { data } = await supabase.from("projects").select(PROJECT_CARD_COLUMNS).eq("id", id).maybeSingle();
+    return (data as unknown as Project) ?? null;
+  } catch {
+    return null;
+  }
+}

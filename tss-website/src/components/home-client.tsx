@@ -110,6 +110,7 @@ const t = {
 
 interface HomeNewsItem {
   id: number;
+  slug: string;
   title: string;
   content: string;
   image_url: string;
@@ -241,7 +242,7 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
               {translations.home.newsSubtitle}
             </p>
           </div>
-          <Link href="/news" className="group flex items-center gap-3 text-lg font-black uppercase tracking-widest text-ocean-ink">
+          <Link href="/journal" className="group flex items-center gap-3 text-lg font-black uppercase tracking-widest text-ocean-ink">
             {translations.home.viewAll}
             <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[var(--color-general)] group-hover:text-white transition-all">
               <ArrowRight size={20} />
