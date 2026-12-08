@@ -7,6 +7,7 @@ import { ProjectCard } from "./ProjectCard";
 import { artSrc } from "@/lib/art";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ISLAND_THEME, islandArt } from "./island-theme";
+import { IslandEmpty } from "./IslandEmpty";
 
 type M = (typeof messages)[Locale];
 
@@ -83,11 +84,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
             ))}
           </div>
         ) : (
-          <div className={cn("flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--accent)] px-6 py-10 text-center", theme.bg)}>
-            <img src={artSrc("empty-nothing-here")} alt="" aria-hidden="true" className="h-40 w-auto" />
-            <p className="text-lg font-semibold">{m.islandPage.empty}</p>
-            <p className="text-sm text-muted-foreground">{m.islandPage.emptyHint}</p>
-          </div>
+          <IslandEmpty island={island} title={m.islandPage.empty} hint={m.islandPage.emptyHint} />
         )}
       </section>
     </div>
