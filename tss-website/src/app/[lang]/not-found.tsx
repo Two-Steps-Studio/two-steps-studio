@@ -11,6 +11,8 @@ export default function NotFound() {
   const { t } = useLanguage();
   return (
     <section className="relative mx-auto my-10 max-w-3xl overflow-hidden rounded-[2.5rem] border-2 border-[var(--text)] bg-ocean-bg px-6 pb-24 pt-14 text-center md:pt-20">
+      {/* Metadata exports don't reach a not-found boundary; React hoists this into <head>. */}
+      <title>{`${t.notFound.title} - Two Steps Studio`}</title>
       <Cloud className="absolute left-8 top-8 h-10 w-20 text-ocean-art" />
       <Cloud className="absolute right-10 top-20 hidden h-8 w-16 text-records-art md:block" />
       <p className="mb-2 font-display text-7xl tabular-nums text-ocean-ink md:text-8xl">404</p>

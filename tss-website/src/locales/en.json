@@ -2045,6 +2045,14 @@
     "regulations": {
       "title": "Regulations",
       "description": "The full Two Steps Studio regulations - rules for the website and Discord server, accounts, levels, economy and penalties."
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "description": "We will send a link to set a new password for your Two Steps Studio account."
+    },
+    "resetPassword": {
+      "title": "New password",
+      "description": "Set a new password for your Two Steps Studio account."
     }
   },
   "pageError": {

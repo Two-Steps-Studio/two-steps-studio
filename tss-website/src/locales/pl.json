@@ -2045,6 +2045,14 @@
     "regulations": {
       "title": "Regulamin",
       "description": "Pełny regulamin Two Steps Studio - zasady strony i serwera Discord, konta, poziomy, ekonomia i kary."
+    },
+    "forgotPassword": {
+      "title": "Nie pamiętam hasła",
+      "description": "Wyślemy link do ustawienia nowego hasła do konta Two Steps Studio."
+    },
+    "resetPassword": {
+      "title": "Nowe hasło",
+      "description": "Ustaw nowe hasło do konta Two Steps Studio."
     }
   },
   "pageError": {
