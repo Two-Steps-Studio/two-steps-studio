@@ -12,6 +12,9 @@ import {
 import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { IslandPage } from "./IslandPage";
+import { FollowButton } from "@/components/community/FollowButton";
+import { PostsSection } from "@/components/community/PostsSection";
+import { getFollowState, getViewerId } from "@/lib/community-data";
 import { ProjectPage } from "./ProjectPage";
 
 // The four island pages and their project pages are the same thing with a
@@ -87,12 +90,37 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game, devlog] = await Promise.all([
+    const [authors, game, devlog, follow, viewerId] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
       listJournal({ projectId: project.id, limit: 6 }),
+      getFollowState({ projectId: project.id }),
+      getViewerId(),
     ]);
-    return <ProjectPage project={project} authors={authors} game={game} devlog={devlog} lang={lang} />;
+    const isMember = !!viewerId && authors.some((a) => a.id === viewerId);
+    return (
+      <ProjectPage
+        project={project}
+        authors={authors}
+        game={game}
+        devlog={devlog}
+        lang={lang}
+        actions={
+          <FollowButton
+            target={{ projectId: project.id }}
+            initialFollowing={follow.following}
+            initialCount={follow.count}
+            signedIn={!!viewerId}
+          />
+        }
+      >
+        <PostsSection
+          filter={{ kind: "project", projectId: project.id }}
+          lang={lang}
+          composerProject={isMember ? { id: project.id, title: project.title_pl } : null}
+        />
+      </ProjectPage>
+    );
   }
 
   return { generateMetadata, Page };

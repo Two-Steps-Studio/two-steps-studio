@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Bot, Gamepad2, UserPlus } from "lucide-react";
+import { Shield, Bot, Gamepad2, UserPlus, Flag } from "lucide-react";
 import Link from "@/components/locale-link";
 
 // Used to be a full user-management panel (project_limit/subscription_plan
@@ -82,6 +82,16 @@ export default function AdminPage() {
                   <UserPlus className="w-5 h-5" /> Rekrutacja
                 </CardTitle>
                 <CardDescription>Przegląd i statusy zgłoszeń rekrutacyjnych.</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link href="/admin/moderation">
+            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
+                  <Flag className="w-5 h-5" /> Moderacja
+                </CardTitle>
+                <CardDescription>Zgłoszenia wpisów i komentarzy ze Społeczności.</CardDescription>
               </CardHeader>
             </Card>
           </Link>

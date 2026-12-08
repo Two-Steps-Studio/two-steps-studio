@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -18,12 +19,18 @@ export function ProjectPage({
   game,
   devlog,
   lang,
+  actions,
+  children,
 }: {
   project: Project;
   authors: ProjectAuthor[];
   game: GameWithDetails | null;
   devlog: JournalEntry[];
   lang: Locale;
+  /** Header buttons for the visitor (follow, edit). */
+  actions?: ReactNode;
+  /** Community posts about the project, below the devlog. */
+  children?: ReactNode;
 }) {
   const m = messages[lang];
   const t = m.projectPage;
@@ -54,6 +61,7 @@ export function ProjectPage({
               {t.plOnly}
             </p>
           )}
+          {actions}
         </div>
         <div className={cn("h-60 md:h-auto md:max-h-[26rem] md:min-h-48", theme.bg)}>
           {project.cover_url ? (
@@ -83,6 +91,7 @@ export function ProjectPage({
               </div>
             </section>
           )}
+          {children}
         </div>
 
         {authors.length > 0 && (

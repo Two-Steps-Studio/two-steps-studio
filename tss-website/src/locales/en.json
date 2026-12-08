@@ -104,7 +104,8 @@
     "userFallback": "User",
     "discover": "Discover",
     "islands": "Islands",
-    "journal": "Journal"
+    "journal": "Journal",
+    "community": "Community"
   },
   "sections": {
     "games": {
@@ -1691,5 +1692,54 @@
     "invalid": "This name has the wrong format.",
     "error": "Could not save.",
     "view": "View my profile"
+  },
+  "community": {
+    "title": "Community",
+    "lead": "Short posts from people at TSS: what you make, play and build. Live chat happens on Discord.",
+    "all": "Everything",
+    "following": "Following",
+    "feedLabel": "Which feed",
+    "composerPlaceholder": "What's up?",
+    "composerProject": "About a project (optional)",
+    "composerNoProject": "No project",
+    "publish": "Publish",
+    "publishing": "Publishing...",
+    "signInToPost": "Sign in to post, comment and react.",
+    "signIn": "Sign in",
+    "empty": "Nothing here yet. Write the first post.",
+    "emptyFollowing": "You don't follow anyone yet. Follow people and projects and their posts show up here.",
+    "more": "Older posts",
+    "comments": "Comments",
+    "commentCount": "Comments: {count}",
+    "commentPlaceholder": "Write a comment...",
+    "comment": "Comment",
+    "noComments": "No comments.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this for good?",
+    "edited": "edited",
+    "hiddenNotice": "This post is hidden and only you can see it until a moderator checks it.",
+    "report": "Report",
+    "reportTitle": "Report content",
+    "reportLead": "Moderators will see your report. Three reports from different people hide a post until they decide.",
+    "reportNote": "More details (optional)",
+    "reportSend": "Send report",
+    "reported": "Thanks, report sent.",
+    "alreadyReported": "You already reported this.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Abuse or harassment",
+      "nsfw": "Adult content",
+      "other": "Other"
+    },
+    "follow": "Follow",
+    "unfollow": "Following",
+    "followers": "Followers: {count}",
+    "rateLimited": "Too much at once. Try again in a moment.",
+    "error": "Something went wrong. Try again.",
+    "back": "Back to Community",
+    "react": "Reaction: {name}",
+    "posts": "Posts",
+    "noPosts": "No posts.",
+    "needDiscord": "Posting needs a Discord-linked account."
   }
 }

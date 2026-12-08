@@ -1,20 +1,20 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Gamepad2, Music2, Code, Newspaper } from "lucide-react";
+import { Compass, Gamepad2, Music2, Code, Newspaper, Users } from "lucide-react";
 
 export type Island = "games" | "records" | "dev";
 
 export type NavItem = {
   href: string;
   /** Key in the `nav` translations. */
-  labelKey: "discover" | "games" | "records" | "dev" | "journal";
+  labelKey: "discover" | "games" | "records" | "dev" | "community" | "journal";
   icon: LucideIcon;
   island?: Island;
 };
 
 // One source for the sidebar and the mobile bar. The menu follows what a
 // visitor came to do (decision 2026-12-08): Discover first, then the
-// islands (each a sub-site of its section), then the Journal. Community and
-// Collaborate join here when their pages exist.
+// islands (each a sub-site of its section), then Community and the
+// Journal. Collaborate joins here when its page exists.
 export const MAIN_NAV: NavItem[] = [
   { href: "/", labelKey: "discover", icon: Compass },
 ];
@@ -26,6 +26,7 @@ export const ISLAND_NAV: NavItem[] = [
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
+  { href: "/community", labelKey: "community", icon: Users },
   { href: "/journal", labelKey: "journal", icon: Newspaper },
 ];
 

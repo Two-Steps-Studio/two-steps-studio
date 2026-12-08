@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Lock, MessageSquare, Mic, Trophy } from "lucide-react";
 import AvatarFrame from "@/components/AvatarFrame";
 import { DiscordRolesPanel } from "@/components/DiscordRolesPanel";
@@ -19,12 +20,18 @@ export function PublicProfileView({
   achievements,
   nickColor,
   lang,
+  actions,
+  children,
 }: {
   profile: PublicProfile;
   projects: Project[];
   achievements: Achievement[];
   nickColor: string | null;
   lang: Locale;
+  /** Follow button for the visitor. */
+  actions?: ReactNode;
+  /** The person's community posts. */
+  children?: ReactNode;
 }) {
   const t = messages[lang].publicProfile;
   const theme = ISLAND_THEME[profile.profile_island] ?? ISLAND_THEME.studio;
@@ -82,6 +89,7 @@ export function PublicProfileView({
             </h1>
             <p className="text-sm text-muted-foreground">@{profile.handle}</p>
             {roles.length > 0 && <DiscordRolesPanel discordRoles={roles} />}
+            {actions && <div className="mt-2">{actions}</div>}
           </div>
           <div className="w-full md:w-64">
             <div className="mb-1 flex items-baseline justify-between text-sm">
@@ -120,6 +128,8 @@ export function PublicProfileView({
           )}
         </section>
       )}
+
+      {children}
 
       {profile.show_stats && (
         <section aria-labelledby="profile-stats" className="glass rounded-[var(--radius-card)] p-6">

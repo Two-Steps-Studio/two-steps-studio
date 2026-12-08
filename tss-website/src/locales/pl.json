@@ -104,7 +104,8 @@
     "userFallback": "Użytkownik",
     "discover": "Odkrywaj",
     "islands": "Wyspy",
-    "journal": "Journal"
+    "journal": "Journal",
+    "community": "Społeczność"
   },
   "sections": {
     "games": {
@@ -1691,5 +1692,54 @@
     "invalid": "Nazwa ma zły format.",
     "error": "Nie udało się zapisać.",
     "view": "Zobacz mój profil"
+  },
+  "community": {
+    "title": "Społeczność",
+    "lead": "Krótkie wpisy od ludzi z TSS: co robicie, co gracie, co tworzycie. Rozmowy na żywo są na Discordzie.",
+    "all": "Wszystko",
+    "following": "Obserwowane",
+    "feedLabel": "Który feed",
+    "composerPlaceholder": "Co słychać?",
+    "composerProject": "O projekcie (opcjonalnie)",
+    "composerNoProject": "Bez projektu",
+    "publish": "Opublikuj",
+    "publishing": "Publikuję...",
+    "signInToPost": "Zaloguj się, żeby pisać, komentować i reagować.",
+    "signIn": "Zaloguj się",
+    "empty": "Nic tu jeszcze nie ma. Napisz pierwszy wpis.",
+    "emptyFollowing": "Nie obserwujesz jeszcze nikogo. Obserwuj ludzi i projekty, a ich wpisy pojawią się tutaj.",
+    "more": "Starsze wpisy",
+    "comments": "Komentarze",
+    "commentCount": "Komentarze: {count}",
+    "commentPlaceholder": "Napisz komentarz...",
+    "comment": "Skomentuj",
+    "noComments": "Brak komentarzy.",
+    "delete": "Usuń",
+    "confirmDelete": "Na pewno usunąć?",
+    "edited": "edytowano",
+    "hiddenNotice": "Ten wpis jest ukryty i widzisz go tylko Ty, dopóki moderator go nie sprawdzi.",
+    "report": "Zgłoś",
+    "reportTitle": "Zgłoś treść",
+    "reportLead": "Moderatorzy zobaczą zgłoszenie. Trzy zgłoszenia od różnych osób ukrywają wpis do czasu decyzji.",
+    "reportNote": "Dodatkowe informacje (opcjonalnie)",
+    "reportSend": "Wyślij zgłoszenie",
+    "reported": "Dziękujemy, zgłoszenie wysłane.",
+    "alreadyReported": "Już to zgłosiłeś(-aś).",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Obraźliwe lub nękanie",
+      "nsfw": "Treści dla dorosłych",
+      "other": "Inne"
+    },
+    "follow": "Obserwuj",
+    "unfollow": "Obserwujesz",
+    "followers": "Obserwujący: {count}",
+    "rateLimited": "Za dużo naraz. Spróbuj za chwilę.",
+    "error": "Coś poszło nie tak. Spróbuj ponownie.",
+    "back": "Wróć do Społeczności",
+    "react": "Reakcja: {name}",
+    "posts": "Wpisy",
+    "noPosts": "Brak wpisów.",
+    "needDiscord": "Pisanie wymaga konta połączonego z Discordem."
   }
 }
