@@ -23,6 +23,7 @@ import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Analytics from "@/components/Analytics";
+import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 
 // Metropolis (Chris M. Simpson) - self-hosted from the @typehaus/metropolis
 // webfont revival. Replaces the previous Space Grotesk / Outfit pairing as
@@ -100,7 +101,9 @@ const baseMetadata: Metadata = {
     url: 'https://twostepsstudio.gg',
     siteName: 'Two Steps Studio',
     type: 'website',
+    images: [SITE_OG_IMAGE],
   },
+  twitter: { card: 'summary_large_image' },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

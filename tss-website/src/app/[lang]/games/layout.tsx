@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { islandOgImage } from "@/components/projects/island-theme";
 
 export const metadata: Metadata = {
   title: "Games - Two Steps Studio",
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title: "Games - Two Steps Studio",
     description: "Browse the catalog of games made by Two Steps Studio - filter by category, check details, and download your favorite titles.",
     url: "https://twostepsstudio.gg/games",
+    images: [{ url: islandOgImage("games") }],
   },
 };
 

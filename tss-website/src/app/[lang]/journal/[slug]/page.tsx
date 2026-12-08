@@ -9,6 +9,7 @@ import { excerpt, formatDate, localizeEntry } from "@/lib/journal";
 import { getJournalEntry } from "@/lib/journal-data";
 import { getProjectById } from "@/lib/projects-data";
 import { messages } from "@/locales";
+import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -34,9 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: "article",
       publishedTime: entry.published_at,
-      images: entry.image_url ? [{ url: entry.image_url }] : undefined,
+      images: [entry.image_url ? { url: entry.image_url } : SITE_OG_IMAGE],
     },
-    twitter: { card: entry.image_url ? "summary_large_image" : "summary", title: text.title, description },
+    twitter: { card: "summary_large_image", title: text.title, description },
   };
 }
 

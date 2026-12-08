@@ -10,6 +10,11 @@ export function localeAlternates(path: string, lang: Locale): Metadata["alternat
   };
 }
 
+/** Link preview for pages without their own picture (PNG: social sites
+ *  don't render SVG). A child's openGraph replaces the parent's whole, so
+ *  each page that sets openGraph has to name an image again. */
+export const SITE_OG_IMAGE = { url: "/og/island-studio.png", width: 1200, height: 630 };
+
 type PageKey = keyof (typeof messages)["pl"]["meta"];
 
 /**
@@ -27,7 +32,7 @@ export function pageMetadata(key: PageKey, path: string, extra: Metadata = {}) {
       title,
       description,
       alternates: localeAlternates(path, lang),
-      openGraph: { title, description, url: withLocale(path, lang) },
+      openGraph: { title, description, url: withLocale(path, lang), images: [SITE_OG_IMAGE] },
       ...extra,
     };
   };

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { islandOgImage } from "@/components/projects/island-theme";
 
 export const metadata: Metadata = {
   title: "DEV - Two Steps Studio",
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     title: "DEV - Two Steps Studio",
     description: "The Two Steps Studio development team - projects",
     url: "https://twostepsstudio.gg/dev",
+    images: [{ url: islandOgImage("dev") }],
   },
 };
 

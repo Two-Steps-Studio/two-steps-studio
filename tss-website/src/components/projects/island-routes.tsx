@@ -15,7 +15,7 @@ import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { localeAlternates } from "@/lib/page-metadata";
 import { IslandPage } from "./IslandPage";
-import { islandArt } from "./island-theme";
+import { islandOgImage } from "./island-theme";
 import { FollowButton } from "@/components/community/FollowButton";
 import { PostsSection } from "@/components/community/PostsSection";
 import { getFollowState, getViewerId } from "@/lib/community-data";
@@ -40,7 +40,7 @@ export function islandRoute(island: Island) {
       title,
       description,
       alternates: localeAlternates(`/${island}`, lang),
-      openGraph: { title, description, images: [{ url: islandArt(island) }] },
+      openGraph: { title, description, images: [{ url: islandOgImage(island) }] },
     };
   }
 
@@ -61,13 +61,13 @@ export function projectRoute(island: Island) {
     if (!project) return {};
     const text = localizeProject(project, lang);
     const title = `${text.title} - Two Steps Studio`;
-    const image = project.cover_url ?? islandArt(project.island);
+    const image = project.cover_url ?? islandOgImage(project.island);
     return {
       title,
       description: text.summary ?? undefined,
       alternates: localeAlternates(projectPath(project), lang),
       openGraph: { title: text.title, description: text.summary ?? undefined, images: [{ url: image }] },
-      twitter: { card: project.cover_url ? "summary_large_image" : "summary", title: text.title },
+      twitter: { card: "summary_large_image", title: text.title },
     };
   }
 

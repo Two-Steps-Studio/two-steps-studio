@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase-server";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/page-metadata";
 import MusicDetailClient from "./MusicDetailClient";
+import { islandOgImage } from "@/components/projects/island-theme";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -50,14 +51,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title,
         description,
-        images: image ? [{ url: image }] : undefined,
+        images: [{ url: image ?? islandOgImage("records") }],
         type: "music.song",
       },
       twitter: {
-        card: image ? "summary_large_image" : "summary",
+        card: "summary_large_image",
         title,
         description,
-        images: image ? [image] : undefined,
+        images: [image ?? islandOgImage("records")],
       },
     };
   } catch {
