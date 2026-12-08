@@ -143,16 +143,11 @@
     }
   },
   "home": {
-    "newsTitle": "Studio News",
-    "newsSubtitle": "Stay updated with our latest projects and events.",
-    "readMore": "Read more",
-    "viewAll": "View all posts",
     "newsletterTitle": "Stay in the loop",
     "newsletterSubtitle": "Subscribe to our newsletter for launch updates and studio news.",
     "emailPlaceholder": "Your email address...",
     "subscribe": "Subscribe",
     "subscribeSuccess": "Thank you! You have been subscribed.",
-    "communityTitle": "Our Community",
     "messagesToday": "Messages today",
     "onlineNow": "Online now",
     "installApp": "Download App",
@@ -944,9 +939,6 @@
     "licenseInfoTitle": "License types",
     "loadError": "Failed to load beats",
     "heroTitle": "Beats"
-  },
-  "homeExtra": {
-    "exploreLink": "Explore"
   },
   "news": {
     "title": "News",
@@ -1995,5 +1987,20 @@
     "form": "We only use the details you give us to answer this request.",
     "newsletter": "By subscribing you agree to receive e-mails from us. You can unsubscribe at any time.",
     "link": "Privacy policy"
+  },
+  "discover": {
+    "projects": "New on the islands",
+    "projectsLead": "The latest projects from every island: games, music, films and tools.",
+    "journal": "Journal",
+    "journalLead": "News, devlogs and announcements from the studio.",
+    "journalAll": "The whole Journal",
+    "community": "Community",
+    "communityLead": "What people at TSS are posting.",
+    "communityAll": "Go to Community",
+    "communityEmpty": "Nobody has posted yet. Sign in and be the first.",
+    "collaborate": "Let's make something together",
+    "collaborateLead": "Got a project, an idea or a business proposal? Write to us.",
+    "collaborateCta": "Collaborate",
+    "discordTitle": "TSS on Discord"
   }
 }

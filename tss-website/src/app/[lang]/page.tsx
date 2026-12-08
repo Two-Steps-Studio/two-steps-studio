@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase-server";
 import { HomeClient } from "@/components/home-client";
 import { DiscoverHero } from "@/components/discover-hero";
+import { DiscoverFeed } from "@/components/discover/DiscoverFeed";
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 
@@ -14,30 +14,18 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-// See games/page.tsx for why the homepage's news section moved from a
-// client useEffect(fetch()) to a server-side fetch passed down as props -
-// same published_at gate and limit api/news/route.ts's GET already used.
+// Discover: the island city, then what is new across TSS (DiscoverFeed,
+// server-rendered), then live Discord numbers and the newsletter.
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  let initialNews: any[] = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("news")
-      .select("id, slug, title, content, image_url, category, published_at")
-      .not("published_at", "is", null)
-      .lte("published_at", new Date().toISOString())
-      .order("published_at", { ascending: false })
-      .limit(10);
-    initialNews = data || [];
-  } catch (error) {
-    console.error("Błąd pobierania newsów:", error);
-  }
-
+  const { lang: raw } = await params;
+  const lang = isLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
-    <>
-      <DiscoverHero lang={isLocale(lang) ? lang : DEFAULT_LOCALE} />
-      <HomeClient initialNews={initialNews} />
-    </>
+    <div className="flex flex-col gap-16 md:gap-24">
+      <DiscoverHero lang={lang} />
+      <div className="flex flex-col gap-16 px-4 md:gap-24">
+        <DiscoverFeed lang={lang} />
+        <HomeClient />
+      </div>
+    </div>
   );
 }

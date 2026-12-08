@@ -35,6 +35,25 @@ export async function listIslandProjects(island: Island): Promise<Project[]> {
   }
 }
 
+/** Discover: the newest public projects from every island, featured first. */
+export async function listRecentProjects(limit = 6): Promise<Project[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_CARD_COLUMNS)
+      .eq("visibility", "public")
+      .order("featured", { ascending: false })
+      .order("updated_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as unknown as Project[];
+  } catch (error) {
+    console.error("[projects] list recent failed:", error);
+    return [];
+  }
+}
+
 /** cache(): generateMetadata and the page share one query per request. */
 export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   if (!isProjectSlug(slug)) return null;
