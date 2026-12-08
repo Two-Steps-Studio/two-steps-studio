@@ -15,8 +15,6 @@ export interface PlacedIsland {
   y: number;
   width: number;
   height: number;
-  /** Where the island's name goes: under the front rim, on the rock. */
-  label: Point;
   /** Street centre line in city coordinates, left to right. */
   street: Point[];
 }
@@ -84,8 +82,7 @@ export function layoutCity(kinds: readonly IslandKind[], seed = 7): City {
         rope: sag([right[0], right[1] - POST], [to[0], to[1] - POST], depth * 0.8),
       });
     }
-    const label: Point = [x + m.ground.cx, y + m.ground.cy + m.ground.ry + 110];
-    islands.push({ kind, x, y, width: m.width, height: m.height, label, street });
+    islands.push({ kind, x, y, width: m.width, height: m.height, street });
     right = street[street.length - 1];
   });
 
@@ -94,7 +91,6 @@ export function layoutCity(kinds: readonly IslandKind[], seed = 7): City {
   const shift = (p: Point): Point => [p[0], p[1] - top];
   for (const s of islands) {
     s.y -= top;
-    s.label = shift(s.label);
     s.street = s.street.map(shift);
   }
   for (const b of bridges) {

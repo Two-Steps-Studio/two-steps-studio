@@ -1,5 +1,5 @@
 import { layoutCity, pathD, pathLength, type IslandKind, type Point } from "./city-layout";
-import { PauseWhenReducedMotion } from "./PauseWhenReducedMotion";
+import { CityViewport } from "./CityViewport";
 
 // The Discover city: the island line art laid out by layoutCity(), rope
 // bridges between neighbours and sprites walking the streets (SVG
@@ -15,6 +15,7 @@ export interface CityIsland {
 const ART = "/art/lineart";
 const INK = "#111";
 const SPEED = 55; // city units per second
+const SKY = 150; // empty room above the tallest prop in each island file
 
 const walkers: { look: string; island?: number; offset: number }[] = [
   { look: "plain", offset: 0.1 },
@@ -89,39 +90,20 @@ function Walker({ look, route, offset, scale }: { look: string; route: readonly 
 
 export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]; label: string; seed?: number }) {
   const city = layoutCity(islands.map((s) => s.kind), seed);
-  const id = `city-${seed}`;
+  // The island files keep room above the ground for tall props; the
+  // tallest one ends well below that, so crop the empty sky.
+  const top = Math.min(...city.islands.map((s) => s.y)) + SKY;
   return (
-    <div className="-mx-4 overflow-x-auto md:mx-0 md:overflow-visible">
+    <CityViewport label={label}>
       <svg
-        id={id}
-        viewBox={`-40 0 ${city.width + 80} ${city.height}`}
-        role="img"
-        aria-label={label}
-        className="block h-auto w-full min-w-[960px] md:min-w-0"
+        viewBox={`-40 ${top} ${city.width + 80} ${city.height - top}`}
+        className="block h-[52vh] max-h-[860px] min-h-[340px] md:h-[64vh] w-auto max-w-none select-none"
       >
         {city.islands.map((s, i) => {
-          const art = (
-            <>
-              <image href={`${ART}/island-${s.kind}.svg`} x={s.x} y={s.y} width={s.width} height={s.height} />
-              <text
-                x={s.label[0]}
-                y={s.label[1]}
-                textAnchor="middle"
-                className="font-display"
-                fontSize={64}
-                fontWeight={700}
-                fill={INK}
-                stroke="#fff"
-                strokeWidth={14}
-                paintOrder="stroke"
-              >
-                {islands[i].label}
-              </text>
-            </>
-          );
+          const art = <image href={`${ART}/island-${s.kind}.svg`} x={s.x} y={s.y} width={s.width} height={s.height} />;
           const href = islands[i].href;
           return href ? (
-            <a key={s.kind} href={href} className="city-island">
+            <a key={s.kind} href={href} aria-label={islands[i].label} className="city-island">
               <title>{islands[i].label}</title>
               {art}
             </a>
@@ -139,7 +121,6 @@ export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]
           })}
         </g>
       </svg>
-      <PauseWhenReducedMotion targetId={id} />
-    </div>
+    </CityViewport>
   );
 }
