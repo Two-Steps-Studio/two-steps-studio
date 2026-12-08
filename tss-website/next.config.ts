@@ -181,6 +181,15 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
+      // Site art and link-preview cards. Not immutable: kenic repaints a file
+      // under the same name, so browsers re-check after an hour (and may
+      // show the old one for up to a day while they do).
+      {
+        source: '/:dir(art|og)/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
+        ],
+      },
       // The /dev/tools tuner needs the microphone. Same override pattern as
       // above: only this one path relaxes microphone=() to (self) - our own
       // origin, no iframes - and the browser still asks the user first.
