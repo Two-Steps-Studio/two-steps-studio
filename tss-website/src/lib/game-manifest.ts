@@ -1,9 +1,9 @@
 // Shared validation for game-build file paths. Used by:
 // - the admin upload-url route (before issuing a signed upload URL)
 // - the player signed-urls route (before issuing a signed download URL)
-// The Electron main process (electron/game-manager.js) re-implements the
-// same rules independently — it cannot import from src/ — and both must
-// keep rejecting the same input classes (see Phase 8 security pass).
+// The desktop app (tss-desktop/src-tauri/src/games.rs,
+// is_safe_relative_path) re-implements the same rules in Rust, and both must
+// keep rejecting the same input classes.
 
 /**
  * Reject anything that isn't a clean, relative, forward-slash path:

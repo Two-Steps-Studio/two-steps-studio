@@ -9,7 +9,7 @@ import nextTypescript from "eslint-config-next/typescript";
 
 const eslintConfig = [
   {
-    ignores: [".next/**", "out/**", "build/**", "dist/**", "dist-electron*/**", "node_modules/**", "next-env.d.ts"],
+    ignores: [".next/**", "out/**", "build/**", "dist/**", "node_modules/**", "next-env.d.ts"],
   },
   ...nextCoreWebVitals,
   ...nextTypescript,
@@ -43,9 +43,8 @@ const eslintConfig = [
     },
   },
   {
-    // Electron's main process and the webpack loader are CommonJS on
-    // purpose - require() is correct there.
-    files: ["electron/**/*.js", "src/visual-edits/**/*.js"],
+    // The webpack loader is CommonJS on purpose - require() is correct there.
+    files: ["src/visual-edits/**/*.js"],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
     },

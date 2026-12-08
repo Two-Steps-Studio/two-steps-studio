@@ -1,107 +1,98 @@
-// Bumped v2 -> v3: the old CACHE_NAME never changed across deploys, and the
-// document handler below served the CACHED page forever once cached (no
-// revalidation), so anyone who'd visited once could get permanently stuck
-// on a frozen HTML snapshot from that first visit - no fix pushed after
-// that point could ever reach them. Bumping this forces the activate
-// handler's existing stale-cache cleanup (below) to actually run for
-// everyone, on top of switching the strategy itself to network-first.
-const CACHE_NAME = 'tss-pwa-cache-v3';
-const STATIC_ASSETS = [
-  '/',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-];
+// Offline reading (decision 12): pages someone has opened stay readable
+// without a network - Discover, game pages, the game library, profile,
+// inventory - read-only. Purchases, posts and sign-in need the network
+// anyway: POSTs and other API calls never come from the cache.
+//
+// - Pages: network first; the last good copy is the offline fallback.
+//   Never cache-first: a cached page must not outlive a deploy.
+// - /_next/static: cache first. File names carry a content hash, so a
+//   cached file never goes stale; without it an offline page has no CSS/JS.
+// - Images and fonts: cache first, at most MAX_MEDIA entries.
+// - GET /api/games (the public catalog the library page reads): network
+//   first with a cached fallback. No other API response is stored.
+//
+// Signing out clears PAGES and API (use-auth.tsx): they can hold the
+// signed-in person's profile and balance.
+//
+// Bump VERSION to drop every cache on the next visit.
+const VERSION = 'v4';
+const PAGES = `tss-pages-${VERSION}`;
+const STATIC = `tss-static-${VERSION}`;
+const MEDIA = `tss-media-${VERSION}`;
+const API = `tss-api-${VERSION}`;
+const MAX_PAGES = 60;
+const MAX_MEDIA = 200;
+const CACHED_API = ['/api/games'];
 
-// Strategie cache dla różnych typów treści
-const STRATEGIES = {
-  STALE_WHILE_REVALIDATE: {
-    cache: 'tswr-cache',
-    options: {
-      cacheableResponse: {
-        statuses: [0, 200],
-      },
-    },
-  },
-  CACHE_FIRST: {
-    cache: 'cachefirst-cache',
-    options: {},
-  },
-};
-
-// Instalacja - cache static assets
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Installing cache:', CACHE_NAME);
-      return cache.addAll(STATIC_ASSETS);
-    }).then(() => {
-      console.log('[SW] Skipping waiting to activate immediately');
-      return self.skipWaiting();
-    })
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
-// Aktywacja - oczyszcz stare cache
 self.addEventListener('activate', (event) => {
+  const keep = [PAGES, STATIC, MEDIA, API];
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => {
-            console.log('[SW] Deleting old cache:', key);
-            return caches.delete(key);
-          })
-      ).then(() => self.clients.claim());
-    })
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => !keep.includes(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      // The page that installed this worker loaded before it was in
+      // control, so save it now - otherwise the first page someone opens
+      // is the one page missing offline.
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((windows) => Promise.all(windows.map((w) =>
+        networkFirst(new Request(w.url, { credentials: 'same-origin' }), PAGES, MAX_PAGES).catch(() => {})
+      )))
   );
 });
 
-// Fetch - strategie dla różnych typów
+async function trim(cacheName, max) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
+
+async function networkFirst(request, cacheName, max) {
+  try {
+    const response = await fetch(request);
+    // Only full, plain successes: no redirects (a signed-out visit to
+    // /profile redirects to /login) and nothing marked private to a fetch.
+    if (response.status === 200 && response.type === 'basic' && !response.redirected) {
+      const copy = response.clone();
+      caches.open(cacheName).then((cache) => cache.put(request, copy)).then(() => max && trim(cacheName, max));
+    }
+    return response;
+  } catch (error) {
+    const cached = await caches.match(request, { ignoreVary: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request, cacheName, max) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.status === 200) {
+    const copy = response.clone();
+    caches.open(cacheName).then((cache) => cache.put(request, copy)).then(() => max && trim(cacheName, max));
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Page navigations - network-first, cache only as an offline fallback.
-  // Was cache-first with no revalidation: once a page was cached, it was
-  // served forever, even after new deploys - the only way anyone would ever
-  // see a fix was a hard refresh or clearing site data.
-  if (request.headers.get('Sec-Fetch-Destination') === 'document') {
-    event.respondWith(
-      fetch(request).then((response) => {
-        if (response && response.status === 200) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-        }
-        return response;
-      }).catch(() => caches.match(request))
-    );
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request, PAGES, MAX_PAGES));
+  } else if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(cacheFirst(request, STATIC));
+  } else if (CACHED_API.includes(url.pathname)) {
+    event.respondWith(networkFirst(request, API));
+  } else if (['image', 'font'].includes(request.destination) && !url.pathname.startsWith('/api/')) {
+    event.respondWith(cacheFirst(request, MEDIA, MAX_MEDIA));
   }
-
-  // API requests - network first (never cache API responses)
-  else if (url.pathname.includes('/api/') || request.headers.get('Accept')?.includes('application/json')) {
-    event.respondWith(
-      fetch(request).catch(() => {
-        // Fallback to cache only if network fails
-        return caches.match(request);
-      })
-    );
-  }
-
-  // Resource requests - network first with fallback
-  else {
-    event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match(request);
-      })
-    );
-  }
-});
-
-// Update - notification o uaktualnieniu SW
-self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') {
-    self.skipWaiting();
-  }
+  // Everything else (API, RSC payloads, analytics) goes to the network as
+  // usual; offline it fails and the page shows its own error state.
 });

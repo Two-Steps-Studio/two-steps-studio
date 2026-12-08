@@ -1005,11 +1005,6 @@
     "installStep3": "Windows may show a SmartScreen warning - click \"More info\" and \"Run anyway\"",
     "installStep4": "Choose an install location or use the default",
     "installStep5": "Finish the installation and launch the app",
-    "portableTitle": "Portable version",
-    "portableStep1": "Download the portable file (.exe)",
-    "portableStep2": "Run it directly - no installation required",
-    "portableStep3": "On first launch the file unpacks itself, so it takes longer",
-    "portableStep4": "Also works from a USB flash drive",
     "footerNote": "The app checks for updates automatically. You can disable this in the app settings.",
     "footerContactPrefix": "If you run into installation issues, email us at"
   },
@@ -1408,42 +1403,6 @@
     "plan": "Plan",
     "joined": "Joined",
     "noUsers": "No users to display"
-  },
-  "compElectronSettings": {
-    "title": "Settings",
-    "versionLabel": "Version",
-    "tabGeneral": "General",
-    "tabAdvanced": "Advanced",
-    "tabDiagnostics": "Diagnostics",
-    "autoStartLabel": "Launch on Windows startup",
-    "autoStartDesc": "The app will start automatically",
-    "minimizeToTrayLabel": "Minimize to tray",
-    "minimizeToTrayDesc": "The app will keep running in the background when closed",
-    "notificationsLabel": "System notifications",
-    "notificationsDesc": "Get notified about updates",
-    "autoUpdateLabel": "Automatic updates",
-    "autoUpdateDesc": "Download and install updates automatically",
-    "saving": "Saving...",
-    "saveSettings": "Save settings",
-    "settingsSaved": "Settings saved",
-    "saveFailed": "Failed to save settings",
-    "hardwareAccelerationLabel": "Hardware acceleration",
-    "hardwareAccelerationDesc": "Use the GPU for better performance",
-    "hardwareAccelerationRestartNotice": "The hardware acceleration change will take effect after restarting the app.",
-    "systemInfoTitle": "System information",
-    "platform": "Platform",
-    "architecture": "Architecture",
-    "clearCache": "Clear cache",
-    "restartApp": "Restart the app",
-    "appLogsTitle": "App logs",
-    "noLogs": "No logs. Click \"Fetch logs\" to display them.",
-    "exportLogs": "Fetch logs",
-    "clearLogs": "Clear logs",
-    "windowTestsTitle": "Window tests",
-    "minimize": "Minimize",
-    "maximize": "Maximize",
-    "close": "Close",
-    "cacheCleared": "Cache cleared"
   },
   "compFileViewer": {
     "confirmDelete": "Are you sure you want to delete",
@@ -2002,5 +1961,11 @@
     "collaborateLead": "Got a project, an idea or a business proposal? Write to us.",
     "collaborateCta": "Collaborate",
     "discordTitle": "TSS on Discord"
+  },
+  "offline": {
+    "title": "You are offline.",
+    "savedAt": "You are seeing this page as saved on {time}.",
+    "saved": "You are seeing a saved copy of this page.",
+    "readOnly": "Purchases, posts and sign-in need a connection."
   }
 }

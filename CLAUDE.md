@@ -48,9 +48,9 @@ Always prefer:
 ## Repository Overview
 
 This is a monorepo for **Two Steps Studio (TSS)**, containing:
-1. **tss-website/** - Next.js 15 web application with Electron desktop wrapper
+1. **tss-website/** - Next.js 16 web application
 2. **tss-dc-bot/** - Discord.js bot for XP/leveling, economy, and events
-3. **tss-desktop/** - Tauri 2 desktop app replacing Electron: a window on the live site, tray, tss:// links, signed updates (`cargo test --lib` in `src-tauri/`, releases in `tss-desktop/RELEASING.md`)
+3. **tss-desktop/** - Tauri 2 desktop app (Electron was removed 2026-12-08): a window on the live site, tray, tss:// links, game manager (`src-tauri/src/games.rs`), signed updates (`cargo test --lib` in `src-tauri/`, releases in `tss-desktop/RELEASING.md`)
 
 Both projects share a Supabase database for user profiles, levels, and economy data.
 
@@ -58,13 +58,12 @@ Both projects share a Supabase database for user profiles, levels, and economy d
 
 ```
 tss/
-├── tss-website/          # Next.js 15 + Electron app
+├── tss-website/          # Next.js 16 app
 │   ├── src/
 │   │   ├── app/         # App Router pages
 │   │   ├── components/  # React components (ui/, Sidebar.tsx, etc.)
 │   │   ├── lib/         # Utilities (supabase.ts, utils.ts)
 │   │   └── hooks/       # Custom React hooks
-│   ├── electron/        # Electron main process
 │   └── next.config.ts
 │
 └── tss-dc-bot/          # Discord.js bot
@@ -91,14 +90,6 @@ npm run lint
 
 # Unit tests (Vitest, Node; `*.test.ts` files next to the code they test)
 npm test
-
-# Electron desktop app (dev)
-npm run electron:dev
-
-# Electron desktop app (build)
-npm run electron:build:win     # Windows
-npm run electron:build:mac     # macOS
-npm run electron:build:linux   # Linux
 ```
 
 ### Discord Bot (tss-dc-bot/)
@@ -121,7 +112,7 @@ No build step required - runs directly with Node.js.
 - **UI Components**: shadcn/ui components in `src/components/ui/`
 - **Auth**: Supabase Auth with middleware protection
 - **Database**: Supabase (PostgreSQL)
-- **Desktop**: Electron wrapper that runs Next.js server internally
+- **Desktop**: `tss-desktop/` (Tauri) opens the live site; the site detects it by `<html data-desktop="tauri">` (`src/hooks/use-desktop.ts`) and reaches the game manager through `src/lib/desktop-games.ts`
 - **Hosting**: Docker image (`tss-website/Dockerfile`, Next `output: 'standalone'`) on our own EU VPS behind a Cloudflare Tunnel, next to the bot - root `docker-compose.yml`, steps in `tss-website/docs/deploy.md`. Vercel was removed on 2026-12-08.
 - **Analytics**: PostHog EU in cookieless mode (`src/components/Analytics.tsx`), proxied through `/ingest` rewrites in `next.config.ts`. Google Analytics and Vercel Analytics were removed on 2026-12-08.
 
@@ -166,8 +157,7 @@ Both projects use the same Supabase instance:
 - `src/lib/supabase.ts` - Browser client
 - `src/lib/supabase-server.ts` - Server component client
 - `src/proxy.ts` - Auth route protection (Next.js 16's `middleware.ts` convention was renamed to `proxy.ts`)
-- `electron/main.js` - Electron entry point
-- `next.config.ts` - Config with Electron asset handling
+- `next.config.ts` - Next config (standalone output, PostHog rewrites)
 
 ### Bot
 - `index.js` - Main entry, command handlers, voice XP tracking
@@ -249,8 +239,6 @@ CREATE TABLE IF NOT EXISTS voice_sessions (
 
 ## Notes
 
-- The website can run in two modes: web (`npm run dev`) or desktop (`npm run electron:dev`)
-- Electron mode sets `ELECTRON=true` which affects asset paths and image optimization
 - (Removed 2026-08-25: the Supabase browser client used to spread a `hardlinks` option as a claimed "Turbopack fix" — `createBrowserClient()` has no such option, so it was always silently ignored and never did anything. Cleaned up rather than left as a misleading no-op.)
 - Bot commands are registered guild-specific (not global)
 - Profile cards use @napi-rs/canvas for image generation

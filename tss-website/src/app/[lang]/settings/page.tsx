@@ -11,9 +11,6 @@ import { Sun, Moon, MonitorSmartphone, Link2, Unlink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { setNotifStorage, setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
-import { useIsElectron } from "@/hooks/useElectron";
-import SettingsPanel from "@/components/Electron/SettingsPanel";
-import UpdaterPanel from "@/components/Electron/UpdaterPanel";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import packageJson from "../../../../package.json";
@@ -43,7 +40,6 @@ type Integration = {
 export default function SettingsPage() {
   const { t } = useLanguage();
   const { theme: appearance, setTheme } = useTheme();
-  const isElectron = useIsElectron();
   const [resolvedTheme, setResolvedTheme] = useState<string>("light");
   useEffect(() => {
     setResolvedTheme(typeof window !== "undefined" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light");
@@ -566,14 +562,6 @@ export default function SettingsPage() {
       </div>
 
       <div className="mt-6">
-        {isElectron && <SettingsPanel />}
-
-        {isElectron && (
-          <div className="mt-6">
-            <UpdaterPanel />
-          </div>
-        )}
-
         <div className="mb-6">
           <DeleteAccountCard />
         </div>

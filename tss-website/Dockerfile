@@ -6,12 +6,11 @@
 
 FROM node:22-slim AS deps
 WORKDIR /app
-ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1 \
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 COPY package.json package-lock.json ./
 # --ignore-scripts: no dependency needs an install script to build or run
 # the site (sharp and SWC ship prebuilt binaries), and it skips the
-# desktop-only downloads (Electron, PhantomJS) entirely.
+# downloads (PhantomJS) entirely.
 RUN npm ci --no-audit --no-fund --ignore-scripts
 
 FROM node:22-slim AS build

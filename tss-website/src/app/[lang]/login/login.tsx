@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useLanguage } from "@/hooks/use-translation";
-import { useIsDesktopApp } from "@/hooks/useElectron";
+import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,15 +86,11 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
           options: {
-            // In Electron, will-navigate bounces this whole OAuth flow out to
-            // the user's regular browser (can't safely embed a Google/Discord
-            // login form in-app) - redirecting back to a plain http://localhost
-            // origin then just finishes the login in that external browser
-            // instead of the app. tss:// is registered as this app's own
-            // protocol (electron/main.js) so the OS hands the final redirect
-            // back to the running app instead. The Tauri app (tss-desktop)
-            // does the same and opens /auth/callback with the code in its
-            // window, where the sign-in started.
+            // In the desktop app (tss-desktop) the sign-in runs in the
+            // person's browser - Google refuses embedded windows - and the
+            // final redirect goes to tss://, which the OS hands back to the
+            // app. The app then opens /auth/callback with the code in its
+            // own window, where the sign-in started.
             redirectTo: isDesktopApp
               ? "tss://auth/callback?next=/profile"
               : `${window.location.origin}/auth/callback?next=/profile`,
