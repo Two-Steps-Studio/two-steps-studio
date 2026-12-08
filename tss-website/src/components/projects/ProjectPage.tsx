@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { withLocale, type Locale } from "@/lib/i18n";
+import { localizeProject, type Project } from "@/lib/projects";
+import type { ProjectAuthor } from "@/lib/projects-data";
+import type { GameWithDetails } from "@/types/games-records";
+import { messages } from "@/locales";
+import { cn } from "@/lib/utils";
+import { JournalCard } from "@/components/journal/JournalCard";
+import type { JournalEntry } from "@/lib/journal";
+import { GameSection } from "./GameSection";
+import { ISLAND_THEME, islandArt } from "./island-theme";
+
+export function ProjectPage({
+  project,
+  authors,
+  game,
+  devlog,
+  lang,
+}: {
+  project: Project;
+  authors: ProjectAuthor[];
+  game: GameWithDetails | null;
+  devlog: JournalEntry[];
+  lang: Locale;
+}) {
+  const m = messages[lang];
+  const t = m.projectPage;
+  const text = localizeProject(project, lang);
+  const theme = ISLAND_THEME[project.island];
+  const islandName = m.islandPage[project.island].title;
+
+  return (
+    <article className="flex flex-col gap-8">
+      <Link
+        href={withLocale(`/${project.island}`, lang)}
+        className={cn("inline-flex w-fit items-center gap-2 text-sm font-semibold hover:underline", theme.ink)}
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t.back.replace("{island}", islandName)}
+      </Link>
+
+      <header className="glass grid overflow-hidden rounded-[var(--radius-card)] md:grid-cols-[1.2fr_1fr]">
+        <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={project.status} label={m.projectStatus[project.status]} />
+            <span className="text-xs font-medium text-muted-foreground">{t.relation[project.relation]}</span>
+          </div>
+          <h1 className="text-4xl tracking-tight md:text-6xl">{text.title}</h1>
+          {text.summary && <p className="text-base text-muted-foreground md:text-lg">{text.summary}</p>}
+          {text.fallback && (
+            <p className="text-xs text-muted-foreground">
+              {t.plOnly}
+            </p>
+          )}
+        </div>
+        <div className={cn("h-60 md:h-auto md:max-h-[26rem] md:min-h-48", theme.bg)}>
+          {project.cover_url ? (
+            <img src={project.cover_url} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <img src={islandArt(project.island)} alt="" aria-hidden="true" className="h-full w-full object-contain p-6" />
+          )}
+        </div>
+      </header>
+
+      <div className={cn("grid gap-8", authors.length > 0 && "lg:grid-cols-[1fr_18rem]")}>
+        <div className="flex min-w-0 flex-col gap-8">
+          {text.body && (
+            // Plain text for now: line breaks kept, nothing rendered as HTML.
+            <div className="glass whitespace-pre-line rounded-[var(--radius-card)] p-6 leading-relaxed md:p-8">
+              {text.body}
+            </div>
+          )}
+          {game && <GameSection game={game} lang={lang} />}
+          {devlog.length > 0 && (
+            <section aria-labelledby="project-devlog" className="flex flex-col gap-4">
+              <h2 id="project-devlog" className="text-2xl">{m.journal.devlogHeading}</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {devlog.map((e) => (
+                  <JournalCard key={e.id} entry={e} lang={lang} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {authors.length > 0 && (
+          <aside className="glass h-fit rounded-[var(--radius-card)] p-6">
+            <h2 className="mb-4 text-lg">{t.authors}</h2>
+            <ul className="flex flex-col gap-3">
+              {authors.map((a) => (
+                <li key={a.id}>
+                  <Link
+                    href={withLocale(`/profile/${a.id}`, lang)}
+                    className="flex items-center gap-3 rounded-xl p-1 hover:bg-[var(--surface-hover)]"
+                  >
+                    {a.avatar_url ? (
+                      <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+                    ) : (
+                      <span className={cn("h-9 w-9 rounded-full", theme.bg)} aria-hidden="true" />
+                    )}
+                    <span className="flex flex-col">
+                      <span className="text-sm font-semibold">{a.username ?? a.id}</span>
+                      <span className="text-xs text-muted-foreground">{t[a.role]}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </article>
+  );
+}

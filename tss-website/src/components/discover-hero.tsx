@@ -11,7 +11,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
   const m = messages[lang];
   const t = m.discoverHero;
   const islands: CityIsland[] = [
-    { kind: "studio", label: m.nav.studio },
+    { kind: "studio", label: m.nav.studio, href: withLocale("/studio", lang) },
     { kind: "games", label: m.nav.games, href: withLocale("/games", lang) },
     { kind: "records", label: m.nav.records, href: withLocale("/records", lang) },
     { kind: "dev", label: m.nav.dev, href: withLocale("/dev", lang) },

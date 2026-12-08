@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
+import { localizeProject, projectPath, type Island } from "@/lib/projects";
+import {
+  getProjectAuthors,
+  getProjectBySlug,
+  getProjectGame,
+  getSlugForGameId,
+  listIslandProjects,
+} from "@/lib/projects-data";
+import { listJournal } from "@/lib/journal-data";
+import { messages } from "@/locales";
+import { IslandPage } from "./IslandPage";
+import { ProjectPage } from "./ProjectPage";
+
+// The four island pages and their project pages are the same thing with a
+// different island, so each route file is two lines:
+//   const r = islandRoute("games"); export default r.Page; ...
+
+type LangParams = { params: Promise<{ lang: string }> };
+type SlugParams = { params: Promise<{ lang: string; slug: string }> };
+
+const langOf = (lang: string): Locale => (isLocale(lang) ? lang : DEFAULT_LOCALE);
+
+function alternates(path: string, lang: Locale): Metadata["alternates"] {
+  return {
+    canonical: withLocale(path, lang),
+    languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, "pl") },
+  };
+}
+
+export function islandRoute(island: Island) {
+  async function generateMetadata({ params }: LangParams): Promise<Metadata> {
+    const lang = langOf((await params).lang);
+    const m = messages[lang].islandPage;
+    const title = `${m[island].title} - Two Steps Studio`;
+    const description = m.metaDescription.replace("{island}", m[island].title).replace("{lead}", m[island].lead);
+    return {
+      title,
+      description,
+      alternates: alternates(`/${island}`, lang),
+      openGraph: { title, description, images: [{ url: `/art/lineart/island-${island}.svg` }] },
+    };
+  }
+
+  async function Page({ params }: LangParams) {
+    const lang = langOf((await params).lang);
+    const projects = await listIslandProjects(island);
+    return <IslandPage island={island} lang={lang} projects={projects} />;
+  }
+
+  return { generateMetadata, Page };
+}
+
+export function projectRoute(island: Island) {
+  async function generateMetadata({ params }: SlugParams): Promise<Metadata> {
+    const { lang: raw, slug } = await params;
+    const lang = langOf(raw);
+    const project = await getProjectBySlug(slug);
+    if (!project) return {};
+    const text = localizeProject(project, lang);
+    const title = `${text.title} - Two Steps Studio`;
+    const image = project.cover_url ?? `/art/lineart/island-${project.island}.svg`;
+    return {
+      title,
+      description: text.summary ?? undefined,
+      alternates: alternates(projectPath(project), lang),
+      openGraph: { title: text.title, description: text.summary ?? undefined, images: [{ url: image }] },
+      twitter: { card: project.cover_url ? "summary_large_image" : "summary", title: text.title },
+    };
+  }
+
+  async function Page({ params }: SlugParams) {
+    const { lang: raw, slug } = await params;
+    const lang = langOf(raw);
+
+    // Links from before projects existed: /games/<game id>.
+    if (island === "games" && /^\d+$/.test(slug)) {
+      const target = await getSlugForGameId(Number(slug));
+      if (target) permanentRedirect(withLocale(`/games/${target}`, lang));
+      notFound();
+    }
+
+    const project = await getProjectBySlug(slug);
+    if (!project) notFound();
+    // The project moved to another island: keep old links working.
+    if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
+
+    const [authors, game, devlog] = await Promise.all([
+      getProjectAuthors(project.id),
+      project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
+      listJournal({ projectId: project.id, limit: 6 }),
+    ]);
+    return <ProjectPage project={project} authors={authors} game={game} devlog={devlog} lang={lang} />;
+  }
+
+  return { generateMetadata, Page };
+}

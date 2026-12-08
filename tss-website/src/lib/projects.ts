@@ -1,0 +1,85 @@
+// The project model behind the island pages (migration add-projects.sql).
+// Pure: no Supabase here, so tests and client code can import it.
+import type { Locale } from "@/lib/i18n";
+import { pickText } from "./localized-text";
+import type { ProjectStatus } from "@/components/ui/status-badge";
+
+export type { ProjectStatus };
+
+export const ISLANDS = ["studio", "games", "records", "dev"] as const;
+export type Island = (typeof ISLANDS)[number];
+export type ProjectRelation = "original" | "partnership" | "community" | "experiment";
+
+export interface Project {
+  id: string;
+  slug: string;
+  island: Island;
+  status: ProjectStatus;
+  relation: ProjectRelation;
+  title_pl: string;
+  title_en: string | null;
+  summary_pl: string | null;
+  summary_en: string | null;
+  body_pl: string | null;
+  body_en: string | null;
+  cover_url: string | null;
+  featured: boolean;
+  updated_at: string;
+}
+
+/** Columns a card needs; the page adds the bodies. */
+export const PROJECT_CARD_COLUMNS =
+  "id, slug, island, status, relation, title_pl, title_en, summary_pl, summary_en, cover_url, featured, updated_at";
+export const PROJECT_PAGE_COLUMNS = `${PROJECT_CARD_COLUMNS}, body_pl, body_en`;
+
+/**
+ * Names the island pages already use for their own sections. A project slug
+ * can never be one of them. Keep in step with projects_slug_not_reserved in
+ * add-projects.sql.
+ */
+export const RESERVED_SLUGS = [
+  "about", "shop", "library", "music", "podcasts", "beats",
+  "game", "games", "recruitment", "services", "tools", "new",
+] as const;
+
+export function isIsland(value: unknown): value is Island {
+  return typeof value === "string" && (ISLANDS as readonly string[]).includes(value);
+}
+
+export function isProjectSlug(value: string): boolean {
+  return (
+    value.length <= 80 &&
+    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) &&
+    !(RESERVED_SLUGS as readonly string[]).includes(value)
+  );
+}
+
+export interface LocalizedProject {
+  title: string;
+  summary: string | null;
+  body: string | null;
+  /** True when /en shows Polish text because the English one is missing. */
+  fallback: boolean;
+}
+
+/** Text for one language; see pickText. */
+export function localizeProject(
+  p: Pick<Project, "title_pl" | "title_en" | "summary_pl" | "summary_en"> &
+    Partial<Pick<Project, "body_pl" | "body_en">>,
+  lang: Locale
+): LocalizedProject {
+  const title = pickText(p.title_pl, p.title_en, lang);
+  const summary = pickText(p.summary_pl, p.summary_en, lang);
+  const body = pickText(p.body_pl, p.body_en, lang);
+  return {
+    title: title.value ?? p.title_pl,
+    summary: summary.value,
+    body: body.value,
+    fallback: title.fallback || summary.fallback || body.fallback,
+  };
+}
+
+/** Public path of a project, without the language prefix. */
+export function projectPath(p: Pick<Project, "island" | "slug">): string {
+  return `/${p.island}/${p.slug}`;
+}
