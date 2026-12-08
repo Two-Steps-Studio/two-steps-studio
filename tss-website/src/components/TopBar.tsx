@@ -143,6 +143,7 @@ export function TopBar({ className }: { className?: string }) {
                   maxLength={50}
                   type="text"
                   placeholder={t.nav.searchPlaceholder}
+                  aria-label={t.nav.searchPlaceholder}
                   className="w-full rounded-2xl py-2.5 pl-12 pr-12 text-sm font-medium focus:ring-2 focus:ring-[var(--color-general)]/20 transition-all outline-none bg-[var(--bg)] border border-[var(--border-color)]"
                   onInput={(e) => {
                     const valid = /^[^\n\r\t]+$/;
@@ -164,18 +165,16 @@ export function TopBar({ className }: { className?: string }) {
                   <LanguageSelect showImport={false} />
               )}
 
-              <Link href="/notifications">
-                <Button variant="ghost" size="icon" aria-label={t.nav.notifications} className="rounded-2xl w-11 h-11 relative bg-[var(--bg)] border border-[var(--border-color)] transition-all hover:scale-105 active:scale-95 cursor-pointer">
+              <Button asChild variant="ghost" size="icon" className="rounded-2xl w-11 h-11 relative bg-[var(--bg)] border border-[var(--border-color)] transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                <Link href="/notifications" aria-label={t.nav.notifications}>
                   <Bell size={20} />
-                  {unread > 0 ? (
-                      <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-general)] text-white text-[0.625rem] font-black flex items-center justify-center border-2 border-[var(--bg)]">
-                    {unread}
-                  </span>
-                  ) : (
-                      <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-[var(--color-general)] rounded-full border-2 border-[var(--bg)] opacity-60" />
+                  {unread > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-general)] text-white text-[0.625rem] font-black flex items-center justify-center border-2 border-[var(--bg)]">
+                      {unread}
+                    </span>
                   )}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
 
             <div className="w-px h-8 bg-[var(--border-color)] mx-1" />

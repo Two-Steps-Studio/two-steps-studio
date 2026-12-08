@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 export default function ResetPasswordPage() {
   const { t } = useLanguage();
@@ -100,9 +100,9 @@ export default function ResetPasswordPage() {
       <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <CardTitle className="title-pop font-display text-4xl font-normal">
+          <h1 className="title-pop font-display text-4xl font-normal leading-none">
             {t.resetPassword.title}
-          </CardTitle>
+          </h1>
           {status === "valid" && !done && (
             <CardDescription className="text-[var(--text-muted)]">
               {t.resetPassword.subtitle}

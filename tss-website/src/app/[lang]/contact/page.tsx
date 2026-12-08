@@ -126,8 +126,9 @@ export default function ContactPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">{t.contact.emailLabel}</label>
+                <label htmlFor="contact-email" className="block text-sm font-medium mb-2">{t.contact.emailLabel}</label>
                 <Input
+                  id="contact-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -138,8 +139,9 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">{t.contact.subjectLabel}</label>
+                <label htmlFor="contact-subject" className="block text-sm font-medium mb-2">{t.contact.subjectLabel}</label>
                 <Input
+                  id="contact-subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder={t.contact.subjectPlaceholder}
@@ -149,8 +151,9 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">{t.contact.messageLabel}</label>
+                <label htmlFor="contact-message" className="block text-sm font-medium mb-2">{t.contact.messageLabel}</label>
                 <Textarea
+                  id="contact-message"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={t.contact.messagePlaceholder}
