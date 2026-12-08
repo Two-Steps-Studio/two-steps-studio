@@ -42,13 +42,6 @@ const eslintConfig = [
       'react-hooks/purity': 'warn',
     },
   },
-  {
-    // The webpack loader is CommonJS on purpose - require() is correct there.
-    files: ["src/visual-edits/**/*.js"],
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off',
-    },
-  },
   ...storybook.configs["flat/recommended"],
 ];
 

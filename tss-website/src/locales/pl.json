@@ -2058,6 +2058,12 @@
       "description": "Pełny regulamin Two Steps Studio - zasady strony i serwera Discord, konta, poziomy, ekonomia i kary."
     }
   },
+  "pageError": {
+    "title": "Coś się zepsuło",
+    "lead": "Ta strona nie załadowała się przez błąd po naszej stronie. Spróbuj jeszcze raz za chwilę.",
+    "retry": "Spróbuj ponownie",
+    "home": "Odkrywaj"
+  },
   "notFound": {
     "title": "Tej strony nie ma na żadnej wyspie",
     "lead": "Adres mógł się zmienić albo strona została usunięta. Wróć do miasta albo zajrzyj do Journala.",
