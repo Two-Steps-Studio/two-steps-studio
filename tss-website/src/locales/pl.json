@@ -1009,18 +1009,10 @@
     }
   },
   "shopPage": {
-    "title": "Sklep Two Steps Studio",
-    "subtitle": "Kupuj ramki na avatar i kolory nicku za zarobione monety!",
-    "emptyTitle": "Sklep jest jeszcze w przygotowaniu",
-    "emptyDesc1": "Pracujemy nad uruchomieniem naszego sklepu. Wkrótce pojawią się tutaj pierwsze produkty związane z Two Steps Studio i naszymi projektami.",
-    "emptyDesc2": "Nie ma jeszcze czego kupić - ale to się zmieni.",
-    "exploreGames": "Poznaj nasze gry",
-    "outOfStock": "Wyczerpane",
-    "addToCart": "Dodaj do koszyka",
-    "currency": "TSS Credits",
-    "addedToCartPrefix": "Dodano do koszyka: ",
-    "pricePrefix": "Cena: ",
-    "footerNote": "Wszystkie produkty są testowane i sprawdzane pod kątem bezpieczeństwa",
+    "title": "Kosmetyki",
+    "subtitle": "Ramki na avatar, tła profilu i kolory nicku za monety zarobione na Discordzie.",
+    "emptyTitle": "Kosmetyków jeszcze nie ma",
+    "emptyDesc1": "Pierwsze ramki i kolory pojawią się tu wkrótce. Monety zbierasz już teraz, pisząc i rozmawiając na Discordzie.",
     "buy": "Kup",
     "owned": "Posiadane",
     "buying": "Kupowanie...",
@@ -1028,11 +1020,12 @@
     "alreadyOwned": "Już to masz",
     "purchaseError": "Błąd zakupu",
     "purchaseSuccessPrefix": "Kupiono: ",
-    "yourBalance": "Twoje saldo",
+    "yourBalance": "Twoje monety",
     "categoryBackground": "Tła profilu",
     "categoryFrame": "Ramki",
     "categoryNickColor": "Kolory nicku",
-    "loginRequired": "Zaloguj się, aby kupować"
+    "loginRequired": "Zaloguj się, aby kupować",
+    "backToProfile": "Wróć do profilu"
   },
   "profileForm": {
     "editProfile": "Edytuj profil",

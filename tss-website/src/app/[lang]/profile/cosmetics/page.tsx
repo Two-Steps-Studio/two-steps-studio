@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "@/lib/locale-navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { ShoppingCart, Shield, Frame, Palette, Image as ImageIcon, Check, Coins, Loader2 } from "lucide-react";
+import { ShoppingCart, Frame, Palette, Image as ImageIcon, Check, Coins, Loader2 } from "lucide-react";
 import NextImage from "next/image";
 import AvatarFrame from "@/components/AvatarFrame";
+import Link from "@/components/locale-link";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 interface Product {
   id: string;
@@ -23,7 +24,6 @@ interface Product {
 
 export default function CosmeticsPage() {
   const { t } = useLanguage();
-  const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [owned, setOwned] = useState<Set<string>>(new Set());
   const [money, setMoney] = useState<number | null>(null);
@@ -134,13 +134,9 @@ export default function CosmeticsPage() {
 
   return (
     <div className="container mx-auto p-6 md:mt-6 max-w-7xl pb-16">
-      <div className="mb-8 text-center">
-        <h1 className="text-5xl font-black tracking-tight text-[var(--text)] font-[family-name:var(--font-space)] mb-4">
-          {t.shopPage.title}
-        </h1>
-        <p className="text-xl text-[var(--text)] font-[family-name:var(--font-outfit)]">
-          {t.shopPage.subtitle}
-        </p>
+      <div className="mb-8">
+        <h1 className="title-pop font-display text-4xl font-normal md:text-6xl">{t.shopPage.title}</h1>
+        <p className="mt-2 text-[var(--text-muted)]">{t.shopPage.subtitle}</p>
         {money !== null && (
           <Badge className="mt-4 bg-[var(--color-general)]/15 text-ocean-ink border border-[var(--color-general)]/30 px-4 py-1.5 text-sm gap-2">
             <Coins size={14} /> {t.shopPage.yourBalance}: {money.toLocaleString()}
@@ -155,20 +151,11 @@ export default function CosmeticsPage() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <Card className="w-full max-w-3xl mx-auto glass rounded-[2.5rem] shadow-2xl">
-          <CardContent className="p-12 text-center">
-            <ShoppingCart className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-            <h2 className="text-2xl font-bold mb-2 text-[var(--text)] ">{t.shopPage.emptyTitle}</h2>
-            <p className="text-[var(--text-muted)] mb-6">{t.shopPage.emptyDesc1}</p>
-            <p className="text-[var(--text-muted)] mb-6">{t.shopPage.emptyDesc2}</p>
-            <Button
-              onClick={() => router.push("/games")}
-              className="mt-6 bg-[var(--color-games)] hover:bg-[var(--color-games)]/80 text-[var(--text)]  font-bold"
-            >
-              {t.shopPage.exploreGames}
-            </Button>
-          </CardContent>
-        </Card>
+        <IslandEmpty island="studio" title={t.shopPage.emptyTitle} hint={t.shopPage.emptyDesc1}>
+          <Button asChild variant="outline" className="mt-2">
+            <Link href="/profile">{t.shopPage.backToProfile}</Link>
+          </Button>
+        </IslandEmpty>
       ) : (
         categories.map(({ key, label, icon }) => {
           const items = products.filter((p) => p.category === key);
@@ -190,7 +177,6 @@ export default function CosmeticsPage() {
                       key={product.id}
                       className="glass rounded-[2rem] shadow-2xl overflow-hidden relative transition-all duration-300 hover:shadow-[var(--color-general)]/10 hover:border-[var(--color-general)]/20"
                     >
-                      <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/5 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
                       <CardHeader className="p-6 pb-4 relative z-10 flex-row items-center gap-4">
                         {renderPreview(product)}
                         <div className="flex-1 min-w-0">
@@ -238,11 +224,6 @@ export default function CosmeticsPage() {
           );
         })
       )}
-
-      <div className="mt-12 text-center text-sm text-[var(--text-muted)]">
-        <Shield size={16} className="inline-block mr-2" />
-        {t.shopPage.footerNote}
-      </div>
     </div>
   );
 }

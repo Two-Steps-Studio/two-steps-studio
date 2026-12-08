@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { createClient } from '@/lib/supabase-server'
+import { createPublicClient } from '@/lib/supabase-server'
 import { LOCALES, withLocale } from '@/lib/i18n'
 
 // Dynamic detail pages (projects at /<island>/<slug>, records/music/[id], news/[id],
@@ -10,7 +10,10 @@ import { LOCALES, withLocale } from '@/lib/i18n'
 // pointing at it may simply never get crawled at all.
 async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   try {
-    const supabase = await createClient()
+    // Cookie-free on purpose: with the cookie client the build-time render
+    // threw "Dynamic server usage", the catch below swallowed it, and the
+    // sitemap shipped with no projects, tracks or posts at all.
+    const supabase = createPublicClient()
 
     const [projects, tracks, podcasts, news] = await Promise.all([
       // Unlisted projects stay out: reachable by link only.
@@ -55,6 +58,9 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     return []
   }
 }
+
+// Rebuilt at most once an hour, so new projects show up without a deploy.
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://twostepsstudio.gg'
