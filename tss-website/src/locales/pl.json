@@ -1849,5 +1849,23 @@
     "invalid": "Sprawdź pola formularza: e-mail i link muszą być poprawne.",
     "error": "Nie udało się wysłać. Spróbuj ponownie.",
     "privacy": "Zgłoszenia trzymamy 12 miesięcy od zamknięcia, potem je usuwamy."
+  },
+  "inbox": {
+    "title": "Powiadomienia",
+    "lead": "Odpowiedzi, reakcje, nowi obserwujący i wpisy w projektach, które obserwujesz.",
+    "empty": "Nie masz jeszcze powiadomień. Obserwuj ludzi i projekty w Społeczności, a coś się tu pojawi.",
+    "markAll": "Oznacz wszystkie jako przeczytane",
+    "someone": "Ktoś",
+    "kinds": {
+      "comment": "{actor} skomentował(a) Twój wpis",
+      "reaction": "{actor} zareagował(a) {reaction} na Twój wpis",
+      "follow": "{actor} obserwuje Cię",
+      "project_post": "{actor} napisał(a) w projekcie {project}",
+      "invite": "{actor} zaprasza Cię do projektu {project}",
+      "moderationHidden": "Moderator ukrył Twój wpis lub komentarz",
+      "moderationRestored": "Moderator przywrócił Twój wpis lub komentarz"
+    },
+    "invitesHint": "Zaproszenie przyjmiesz na stronie profilu.",
+    "signIn": "Zaloguj się, żeby zobaczyć powiadomienia."
   }
 }

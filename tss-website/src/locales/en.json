@@ -1849,5 +1849,23 @@
     "invalid": "Check the form: the e-mail and link must be valid.",
     "error": "Could not send. Try again.",
     "privacy": "We keep submissions for 12 months after they are closed, then delete them."
+  },
+  "inbox": {
+    "title": "Notifications",
+    "lead": "Replies, reactions, new followers and posts in projects you follow.",
+    "empty": "No notifications yet. Follow people and projects in Community and something will show up here.",
+    "markAll": "Mark all as read",
+    "someone": "Someone",
+    "kinds": {
+      "comment": "{actor} commented on your post",
+      "reaction": "{actor} reacted {reaction} to your post",
+      "follow": "{actor} follows you",
+      "project_post": "{actor} posted in {project}",
+      "invite": "{actor} invites you to {project}",
+      "moderationHidden": "A moderator hid your post or comment",
+      "moderationRestored": "A moderator restored your post or comment"
+    },
+    "invitesHint": "Accept the invitation on your profile page.",
+    "signIn": "Sign in to see your notifications."
   }
 }

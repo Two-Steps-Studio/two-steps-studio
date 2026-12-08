@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
 import { useAuth } from "@/hooks/use-auth";
+import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LanguageSelect } from "./LanguageSelect";
@@ -22,11 +23,11 @@ export function TopBar({ className }: { className?: string }) {
   const { toggle } = useSidebar();
   const { t, language, setLanguage } = useLanguage();
   const { user, loading } = useAuth();
+  const unread = useUnreadNotifications(user);
   const mounted = useMounted();
   const [isScrolled, setIsScrolled] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
-  const [unread, setUnread] = useState<number>(0);
   const [plnBalance, setPlnBalance] = useState<string>("0,00");
 
   // Hydrate plnBalance from localStorage on client only (after mount)
@@ -50,23 +51,6 @@ export function TopBar({ className }: { className?: string }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    const updateCount = () => {
-      const c = Number(localStorage.getItem("notif_unread_count") || "0");
-      setUnread(Number.isFinite(c) ? c : 0);
-    };
-    updateCount();
-    const handler = (e: any) => {
-      const d = e?.detail || {};
-      if (typeof d.count === "number") setUnread(d.count);
-    };
-    window.addEventListener("notifications:count", handler as any);
-    window.addEventListener("storage", updateCount as any);
-    return () => {
-      window.removeEventListener("notifications:count", handler as any);
-      window.removeEventListener("storage", updateCount as any);
-    };
-  }, []);
 
   useEffect(() => {
     const loadProfile = async () => {
