@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getProfileId } from "@/lib/profile-id";
 import { createClient } from "@/lib/supabase-server";
 
 export async function GET(request: Request) {
@@ -17,14 +18,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // profiles.id is the Discord snowflake (user_metadata.provider_id), not
+  // profiles.id is the Discord snowflake (see getProfileId), not
   // the Supabase Auth UUID. user.id never matched the real row for a
   // Discord-linked account, so the "create if missing" fallback below was
   // silently creating a duplicate, disconnected profile row per user keyed
   // by their auth UUID — every visibility toggle saved here updated that
   // phantom row, with no effect on the real profile the Discord bot and
   // proxy.ts's category-visibility gate actually read.
-  const discordId = (user.user_metadata as any)?.provider_id || user.id;
+  const discordId = getProfileId(user);
 
   const { data: existingProfile, error: profileError } = await supabase
     .from("profiles")
@@ -99,9 +100,9 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // profiles.id is the Discord snowflake (user_metadata.provider_id), not
+  // profiles.id is the Discord snowflake (see getProfileId), not
   // the Supabase Auth UUID — see the GET handler above for the full story.
-  const discordId = (user.user_metadata as any)?.provider_id || user.id;
+  const discordId = getProfileId(user);
 
   // Check if profile exists, create if not
   const { data: existingProfile } = await supabase

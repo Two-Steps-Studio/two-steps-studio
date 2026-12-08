@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { getProfileId } from "@/lib/profile-id";
 import { createServerClient } from "@supabase/ssr";
 
 // --- Rate Limiting & Security ---
@@ -253,12 +254,12 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith(route)
   );
 
-  // profiles.id is the Discord snowflake (user_metadata.provider_id), not
+  // profiles.id is the Discord snowflake (see getProfileId), not
   // the Supabase Auth UUID — user.id never matched the real row for a
   // Discord-linked account, so `profile` below was always null and every
   // logged-in Discord user got redirected away from /games and /records
   // via the `!profile` branch, regardless of their actual setting.
-  const discordId = user ? (user.user_metadata as any)?.provider_id || user.id : null;
+  const discordId = user ? getProfileId(user) : null;
 
   // Games routes - check if Games category is visible
   const isGamesRoute = request.nextUrl.pathname.startsWith("/games");
