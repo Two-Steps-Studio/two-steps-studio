@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useLanguage } from "@/hooks/use-translation";
-import { useIsElectron } from "@/hooks/useElectron";
+import { useIsDesktopApp } from "@/hooks/useElectron";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ export default function LoginPage() {
   const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isElectron = useIsElectron();
+  const isDesktopApp = useIsDesktopApp();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -92,8 +92,10 @@ export default function LoginPage() {
             // origin then just finishes the login in that external browser
             // instead of the app. tss:// is registered as this app's own
             // protocol (electron/main.js) so the OS hands the final redirect
-            // back to the running app instead.
-            redirectTo: isElectron
+            // back to the running app instead. The Tauri app (tss-desktop)
+            // does the same and opens /auth/callback with the code in its
+            // window, where the sign-in started.
+            redirectTo: isDesktopApp
               ? "tss://auth/callback?next=/profile"
               : `${window.location.origin}/auth/callback?next=/profile`,
           },
@@ -219,7 +221,7 @@ export default function LoginPage() {
                   const { error } = await supabase.auth.signInWithOAuth({
                     provider: "discord",
                     options: {
-                      redirectTo: isElectron
+                      redirectTo: isDesktopApp
                         ? "tss://auth/callback?next=/profile"
                         : `${window.location.origin}/auth/callback?next=/profile`,
                     },

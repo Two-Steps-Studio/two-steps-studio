@@ -18,6 +18,21 @@ export function useIsElectron(): boolean {
 }
 
 /**
+ * Inside either desktop app: Electron (preload bridge) or the Tauri app
+ * (tss-desktop), which marks <html data-desktop="tauri"> before the page's
+ * scripts run and has no JS bridge. Use it for what both apps share, such as
+ * sending Discord/Google sign-in back through tss://auth/callback; Electron-
+ * only APIs still need useIsElectron().
+ */
+export function useIsDesktopApp(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => window.electron?.isElectron === true || document.documentElement.dataset.desktop === "tauri",
+    () => false
+  );
+}
+
+/**
  * Hook to get the app version
  */
 export function useAppVersion(): string | null {

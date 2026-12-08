@@ -50,6 +50,7 @@ Always prefer:
 This is a monorepo for **Two Steps Studio (TSS)**, containing:
 1. **tss-website/** - Next.js 15 web application with Electron desktop wrapper
 2. **tss-dc-bot/** - Discord.js bot for XP/leveling, economy, and events
+3. **tss-desktop/** - Tauri 2 desktop app replacing Electron: a window on the live site, tray, tss:// links, signed updates (`cargo test --lib` in `src-tauri/`, releases in `tss-desktop/RELEASING.md`)
 
 Both projects share a Supabase database for user profiles, levels, and economy data.
 
