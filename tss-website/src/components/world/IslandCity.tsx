@@ -1,5 +1,6 @@
 import { layoutCity, pathD, pathLength, type IslandKind, type Point } from "./city-layout";
 import { CityViewport } from "./CityViewport";
+import { RopeBridge } from "./RopeBridge";
 
 // The Discover city: the island line art laid out by layoutCity(), rope
 // bridges between neighbours and sprites walking the streets (SVG
@@ -13,7 +14,6 @@ export interface CityIsland {
 }
 
 const ART = "/art/lineart";
-const INK = "#111";
 const SPEED = 55; // city units per second
 const SKY = 150; // empty room above the tallest prop in each island file
 
@@ -26,46 +26,6 @@ const walkers: { look: string; island?: number; offset: number }[] = [
   { look: "records", island: 2, offset: 0.2 },
   { look: "dev", island: 3, offset: 0.55 },
 ];
-
-function along(points: readonly Point[], every: number) {
-  const out: { p: Point; angle: number }[] = [];
-  let carry = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [ax, ay] = points[i - 1];
-    const [bx, by] = points[i];
-    const len = Math.hypot(bx - ax, by - ay);
-    const angle = Math.atan2(by - ay, bx - ax);
-    for (let d = carry; d < len; d += every) {
-      out.push({ p: [ax + ((bx - ax) * d) / len, ay + ((by - ay) * d) / len], angle });
-    }
-    carry = (carry - len) % every;
-    if (carry < 0) carry += every;
-  }
-  return out;
-}
-
-function RopeBridge({ deck, rope }: { deck: Point[]; rope: Point[] }) {
-  const under = deck.map(([x, y]) => [x, y + 10] as const);
-  const ends = [deck[0], deck[deck.length - 1]];
-  return (
-    <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
-      <path d={`${pathD(deck)} ${pathD([...under].reverse()).replace("M", "L")} Z`} fill="#fff" strokeWidth={2.6} />
-      {along(deck, 14).map(({ p: [x, y], angle }, i) => (
-        <path key={i} d={`M${(x + Math.cos(angle)).toFixed(1)} ${y.toFixed(1)} v10`} strokeWidth={1.4} />
-      ))}
-      {rope.slice(1, -1).map(([x, y], i) => (
-        <path key={i} d={`M${x.toFixed(1)} ${y.toFixed(1)} L${deck[i + 1][0].toFixed(1)} ${deck[i + 1][1].toFixed(1)}`} strokeWidth={1.2} />
-      ))}
-      <path d={pathD(rope)} strokeWidth={2.4} />
-      {ends.map(([x, y], i) => (
-        <g key={i}>
-          <path d={`M${x} ${y + 8} V${y - 74}`} strokeWidth={5} />
-          <circle cx={x} cy={y - 78} r={5} fill="#fff" strokeWidth={2.4} />
-        </g>
-      ))}
-    </g>
-  );
-}
 
 function Walker({ look, route, offset, scale }: { look: string; route: readonly Point[]; offset: number; scale: number }) {
   const dur = (2 * pathLength(route)) / SPEED;

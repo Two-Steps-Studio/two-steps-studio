@@ -39,7 +39,7 @@
   --color-dark: #000000;
   --color-border: var(--border-color);
 
-  --font-display: var(--font-bricolage), var(--font-metropolis), sans-serif;
+  --font-display: var(--font-display-face), var(--font-metropolis), sans-serif;
   --font-space: var(--font-metropolis), "Metropolis", sans-serif;
   --font-space-grotesk: var(--font-metropolis), "Metropolis", sans-serif;
   --font-outfit: var(--font-metropolis), "Metropolis", sans-serif;
@@ -201,8 +201,11 @@ body {
    selector), so none of those existing overrides are affected. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  font-weight: 800
+  letter-spacing: 0;
+  font-weight: 400;
+  /* Titan One has a single weight; font-bold/black classes on headings
+     must not smear it with a fake bold. */
+  font-synthesis-weight: none;
 }
 
 /* Reduced motion doesn't mean *no* feedback - it means dropping slides,
