@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
+import { artSrc } from "@/lib/art";
 import Link from "next/link";
 import { JournalCard } from "@/components/journal/JournalCard";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
@@ -57,7 +58,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
             className={cn(
               "rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
               f.active
-                ? "border-transparent bg-[var(--text)] text-[var(--bg)]"
+                ? "border-transparent bg-ocean-ink text-white dark:text-[var(--bg)]"
                 : "border-[var(--border-color)] bg-[var(--card-bg)] hover:bg-[var(--surface-hover)]"
             )}
           >
@@ -73,8 +74,8 @@ export default async function JournalPage({ params, searchParams }: Props) {
           ))}
         </div>
       ) : (
-        <div className="glass flex flex-col items-center gap-3 rounded-[var(--radius-card)] px-6 py-10 text-center">
-          <img src="/art/lineart/empty-nothing-here.svg" alt="" aria-hidden="true" className="h-40 w-auto" />
+        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-ocean-art bg-ocean-bg px-6 py-10 text-center">
+          <img src={artSrc("empty-nothing-here")} alt="" aria-hidden="true" className="h-40 w-auto" />
           <p className="text-lg font-semibold">{t.empty}</p>
         </div>
       )}

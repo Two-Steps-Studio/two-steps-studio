@@ -49,13 +49,13 @@ export function NewsletterForm() {
           placeholder={t.home.emailPlaceholder}
           required
           disabled={status === "success"}
-          className="w-full h-16 md:h-20 pl-8 pr-40 rounded-3xl bg-ocean-bg border-2 border-[var(--text)] text-[var(--text)] placeholder:text-zinc-500 focus:outline-none focus:border-[var(--color-general)] focus:ring-4 focus:ring-[var(--color-general)]/10 transition-all text-lg font-medium backdrop-blur-md"
+          className="w-full h-16 md:h-20 pl-8 pr-8 md:pr-40 rounded-3xl bg-ocean-bg border-2 border-[var(--text)] text-[var(--text)] placeholder:text-zinc-500 focus:outline-none focus:border-[var(--color-general)] focus:ring-4 focus:ring-[var(--color-general)]/10 transition-all text-lg font-medium backdrop-blur-md"
         />
-        <div className="absolute right-2 top-2 bottom-2">
+        <div className="mt-3 h-14 md:absolute md:bottom-2 md:right-2 md:top-2 md:mt-0 md:h-auto">
           <Button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="h-full px-8 rounded-2xl bg-ocean-ink text-white hover:bg-[var(--text)] hover:text-white font-black uppercase tracking-widest transition-all disabled:opacity-50 cursor-pointer"
+            className="h-full w-full md:w-auto px-8 rounded-2xl bg-ocean-ink text-white hover:bg-[var(--text)] hover:text-white font-black uppercase tracking-widest transition-all disabled:opacity-50 cursor-pointer"
           >
             {status === "loading" ? (
               <motion.div
