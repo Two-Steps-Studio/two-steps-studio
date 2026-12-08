@@ -136,11 +136,9 @@ export function OnlineChart() {
     return <div className="h-60 rounded-[2.5rem] bg-[var(--surface)] animate-pulse" />;
   }
 
-  if (!chart) {
-    return <div className="h-60 rounded-[2.5rem] bg-[var(--surface)] flex items-center justify-center text-white/50">
-      No data available
-    </div>;
-  }
+  // No history yet: show nothing rather than an empty box (same rule as
+  // the stat tiles, which hide zeros).
+  if (!chart) return null;
 
   const gridColor = "rgba(255,255,255,0.06)"; // Używa globalnego CSS dla trybu jasnego
 

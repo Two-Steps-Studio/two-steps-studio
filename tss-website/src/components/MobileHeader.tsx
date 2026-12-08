@@ -147,21 +147,18 @@ export function MobileHeader() {
               </AnimatePresence>
             </Button>
 
-            <Link href="/notifications" className="flex p-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t.nav.notifications}
-                className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative"
-              >
-                <Bell size={20} className="text-[var(--text)]" />
-                {unread > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-[var(--color-general)] text-white text-[0.5625rem] font-black flex items-center justify-center border border-[var(--border-color)]">
-                    {unread}
-                  </span>
-                )}
+            {user && (
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+                <Link href="/notifications" aria-label={t.nav.notifications}>
+                  <Bell size={20} className="text-[var(--text)]" />
+                  {unread > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-[var(--color-general)] text-white text-[0.5625rem] font-black flex items-center justify-center border border-[var(--border-color)]">
+                      {unread}
+                    </span>
+                  )}
+                </Link>
               </Button>
-            </Link>
+            )}
           </div>
 
           {!loading && user ? (
