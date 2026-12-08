@@ -8,7 +8,8 @@
 # Trigger: push a tag `desktop-v<version>` that matches
 # tss-desktop/src-tauri/tauri.conf.json, or run it from the Actions tab.
 # Needs the TAURI_SIGNING_PRIVATE_KEY(_PASSWORD) secrets - see
-# tss-desktop/RELEASING.md.
+# tss-desktop/RELEASING.md - and NEXT_PUBLIC_SUPABASE_URL (already used by
+# sync-desktop-release.yml) for the game download host.
 name: Desktop release
 
 on:
@@ -56,6 +57,17 @@ jobs:
           grep -q REPLACE_WITH tss-desktop/src-tauri/tauri.conf.json && { echo "::error::Set the updater pubkey in tauri.conf.json first - see tss-desktop/RELEASING.md"; exit 1; }
           [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] || { echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY is not set - see tss-desktop/RELEASING.md"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Storage host for game downloads
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+        run: |
+          # games.rs downloads only from this host (TSS_STORAGE_HOST is read
+          # at compile time). Without it a build would accept any
+          # *.supabase.co project, so a release refuses to build.
+          host=$(node -e 'try { console.log(new URL(process.env.SUPABASE_URL).host) } catch { }')
+          [ -n "$host" ] || { echo "::error::Secret NEXT_PUBLIC_SUPABASE_URL is not set"; exit 1; }
+          echo "TSS_STORAGE_HOST=$host" >> "$GITHUB_ENV"
 
       - name: Release notes from CHANGELOG.md
         run: |

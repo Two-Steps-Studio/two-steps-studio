@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "games",
+  "description": "Pages of https://twostepsstudio.gg in the main window may use the game manager (src/games.rs) and listen to its events - nothing else, no plugin commands. games.rs treats every argument as untrusted: install folders only from the native dialog, files only from TSS storage with a matching SHA-256, launch only the executable recorded at install. Never add other origins or http:// here.",
+  "windows": ["main"],
+  "remote": { "urls": ["https://twostepsstudio.gg/*"] },
+  "permissions": [
+    "allow-game-get-library",
+    "allow-game-choose-install-dir",
+    "allow-game-sync-start",
+    "allow-game-cancel-sync",
+    "allow-game-launch",
+    "allow-game-uninstall",
+    "allow-game-get-status",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

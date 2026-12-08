@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-get-status"
+description = "Enables the game_get_status command without any pre-configured scope."
+commands.allow = ["game_get_status"]
+
+[[permission]]
+identifier = "deny-game-get-status"
+description = "Denies the game_get_status command without any pre-configured scope."
+commands.deny = ["game_get_status"]

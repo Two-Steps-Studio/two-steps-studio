@@ -18,7 +18,14 @@ tauri-build = { version = "2", features = [] }
 # "tray-icon" is not a default feature, and the tray is built in Rust
 # (tray.rs), so without it tauri::tray does not exist.
 tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Game manager (games.rs): downloads, hashing, files. Same reqwest/rustls
+# (ring) the updater plugin already pulls in - no second TLS stack.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["fs", "io-util", "sync", "time"] }
 url = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-deep-link = "2"

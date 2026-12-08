@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-cancel-sync"
+description = "Enables the game_cancel_sync command without any pre-configured scope."
+commands.allow = ["game_cancel_sync"]
+
+[[permission]]
+identifier = "deny-game-cancel-sync"
+description = "Denies the game_cancel_sync command without any pre-configured scope."
+commands.deny = ["game_cancel_sync"]
