@@ -55,10 +55,10 @@ export default function ForgotPasswordPage() {
       <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <CardTitle className="text-3xl font-bold tracking-tight text-[var(--text)] font-[family-name:var(--font-space)]">
+          <CardTitle className="title-pop font-display text-4xl font-normal">
             {t.forgotPassword.title}
           </CardTitle>
-          <CardDescription className="text-[var(--text-muted)] font-[family-name:var(--font-outfit)]">
+          <CardDescription className="text-[var(--text-muted)]">
             {t.forgotPassword.subtitle}
           </CardDescription>
         </CardHeader>
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-[family-name:var(--font-outfit)]">
+                <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1">
                   {t.forgotPassword.emailLabel}
                 </Label>
                 <Input
@@ -91,7 +91,8 @@ export default function ForgotPasswordPage() {
               </div>
               <Button
                 type="submit"
-                className="w-full rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold h-12 transition-all duration-300 shadow-[0_0_20px_-5px_var(--color-general)] hover:shadow-[0_0_25px_-5px_var(--color-general)]"
+                size="lg"
+              className="w-full h-12 text-base"
                 disabled={loading}
               >
                 {loading ? (
@@ -103,7 +104,7 @@ export default function ForgotPasswordPage() {
                   t.forgotPassword.submitButton
                 )}
               </Button>
-              <div className="text-center text-sm text-[var(--text-muted)] mt-4 font-[family-name:var(--font-outfit)]">
+              <div className="text-center text-sm text-[var(--text-muted)] mt-4">
                 <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                   {t.forgotPassword.backToLogin}
                 </Link>

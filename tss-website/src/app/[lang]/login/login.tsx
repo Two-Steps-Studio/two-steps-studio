@@ -123,7 +123,7 @@ export default function LoginPage() {
                className="group-hover:scale-110 transition-transform duration-500"
              />
           </div>
-          <CardTitle className="text-4xl font-black italic tracking-tighter text-[var(--text)] font-[family-name:var(--font-space)]">
+          <CardTitle className="title-pop font-display text-4xl font-normal">
             {t.auth.loginTitle}
           </CardTitle>
           <CardDescription className="text-[var(--text-muted)] font-medium text-lg">
@@ -133,7 +133,7 @@ export default function LoginPage() {
         <CardContent className="relative z-10 px-10">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-bold text-xs uppercase tracking-widest">{t.auth.email}</Label>
+              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-bold text-sm">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -147,7 +147,7 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between ml-1">
-                <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 font-bold text-xs uppercase tracking-widest">{t.auth.password}</Label>
+                <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 font-bold text-sm">{t.auth.password}</Label>
                 <Link
                   href="/forgot-password"
                   className="text-xs text-ocean-ink hover:underline font-bold"
@@ -168,7 +168,8 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-14 rounded-2xl bg-black text-white dark:bg-white dark:text-black hover:bg-[var(--color-general)] dark:hover:bg-[var(--color-general)] hover:text-white font-black text-xl transition-all shadow-xl shadow-black/5 dark:shadow-white/5"
+              size="lg"
+              className="w-full h-12 text-base"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
@@ -185,8 +186,8 @@ export default function LoginPage() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[var(--border-color)]"></div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-transparent px-2 text-[var(--text-muted)] font-bold tracking-[0.3em]">{t.loginExtra.orLoginWith}</span>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-transparent px-2 text-[var(--text-muted)] font-bold">{t.loginExtra.orLoginWith}</span>
             </div>
           </div>
 
