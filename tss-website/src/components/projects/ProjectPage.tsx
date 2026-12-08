@@ -4,19 +4,21 @@ import { ArrowLeft } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { withLocale, type Locale } from "@/lib/i18n";
 import { localizeProject, type Project } from "@/lib/projects";
-import type { ProjectAuthor } from "@/lib/projects-data";
+import type { ProjectAuthor, ProjectPodcast, ProjectTrack } from "@/lib/projects-data";
 import type { GameWithDetails } from "@/types/games-records";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { JournalCard } from "@/components/journal/JournalCard";
 import type { JournalEntry } from "@/lib/journal";
 import { GameSection } from "./GameSection";
+import { RecordsSection } from "./RecordsSection";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 
 export function ProjectPage({
   project,
   authors,
   game,
+  records,
   devlog,
   lang,
   actions,
@@ -25,6 +27,7 @@ export function ProjectPage({
   project: Project;
   authors: ProjectAuthor[];
   game: GameWithDetails | null;
+  records?: { tracks: ProjectTrack[]; podcasts: ProjectPodcast[] };
   devlog: JournalEntry[];
   lang: Locale;
   /** Header buttons for the visitor (follow, edit). */
@@ -81,6 +84,7 @@ export function ProjectPage({
             </div>
           )}
           {game && <GameSection game={game} lang={lang} />}
+          {records && <RecordsSection tracks={records.tracks} podcasts={records.podcasts} lang={lang} />}
           {devlog.length > 0 && (
             <section aria-labelledby="project-devlog" className="flex flex-col gap-4">
               <h2 id="project-devlog" className="text-2xl">{m.journal.devlogHeading}</h2>

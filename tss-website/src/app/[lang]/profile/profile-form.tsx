@@ -52,7 +52,7 @@ export default function ProfileForm({
   const [saveErrorMsg, setSaveErrorMsg] = useState("");
   const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
 
-  // What this user has actually bought in /shop - only owned frames/nick
+  // What this user has actually bought in /profile/cosmetics - only owned frames/nick
   // colors are selectable here, same restriction the purchase_shop_item RPC
   // enforces server-side.
   useEffect(() => {
@@ -277,7 +277,7 @@ export default function ProfileForm({
                 frames/nick colors. */}
             {ownedBackgrounds.length === 0 && (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             )}
             <div className="flex flex-wrap gap-2">
@@ -316,7 +316,7 @@ export default function ProfileForm({
             </Label>
             {ownedFrames.length === 0 ? (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noFramesOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noFramesOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -357,7 +357,7 @@ export default function ProfileForm({
             </Label>
             {ownedNickColors.length === 0 ? (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noColorsOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noColorsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">

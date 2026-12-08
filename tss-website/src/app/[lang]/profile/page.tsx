@@ -556,7 +556,7 @@ export default function ProfilePage() {
                                     <span className="text-xl font-black text-ocean-ink">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
                                 </div>
                             </div>
-                            <Link href="/shop" className="block">
+                            <Link href="/profile/cosmetics" className="block">
                                 <Button className="w-full rounded-2xl font-bold gap-2">
                                     <ShoppingBag size={18} />
                                     {t.profile.goToShop}

@@ -150,12 +150,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {
-      url: `${baseUrl}/games/shop`,
-      lastModified: today,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/records/beats`,
       lastModified: today,
       changeFrequency: 'weekly' as const,
@@ -169,12 +163,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/records/podcasts`,
-      lastModified: today,
-      changeFrequency: 'weekly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/shop`,
       lastModified: today,
       changeFrequency: 'weekly' as const,
       priority: 0.6,

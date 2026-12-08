@@ -15,7 +15,6 @@ const SECTIONS: Record<Island, { href: string; label: (m: M) => string }[]> = {
   studio: [],
   games: [
     { href: "/games/library", label: (m) => m.gamesPage.navLibrary },
-    { href: "/games/shop", label: (m) => m.gamesPage.navShop },
     { href: "/games/about", label: (m) => m.gamesShopPage.navAbout },
   ],
   records: [

@@ -21,7 +21,7 @@ interface Product {
   value: string;
 }
 
-export default function ShopPage() {
+export default function CosmeticsPage() {
   const { t } = useLanguage();
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);

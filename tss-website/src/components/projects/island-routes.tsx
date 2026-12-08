@@ -7,6 +7,7 @@ import {
   getProjectAuthors,
   getProjectBySlug,
   getProjectGame,
+  getProjectRecords,
   getSlugForGameId,
   listIslandProjects,
 } from "@/lib/projects-data";
@@ -92,9 +93,10 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game, devlog, follow, viewerId] = await Promise.all([
+    const [authors, game, records, devlog, follow, viewerId] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
+      project.island === "records" ? getProjectRecords(project.id) : Promise.resolve(undefined),
       listJournal({ projectId: project.id, limit: 6 }),
       getFollowState({ projectId: project.id }),
       getViewerId(),
@@ -105,6 +107,7 @@ export function projectRoute(island: Island) {
         project={project}
         authors={authors}
         game={game}
+        records={records}
         devlog={devlog}
         lang={lang}
         actions={

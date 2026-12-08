@@ -7,7 +7,7 @@ import {
   type Island,
   type Project,
 } from "@/lib/projects";
-import type { GameWithDetails } from "@/types/games-records";
+import type { GameWithDetails, MusicTrack, PodcastSeries } from "@/types/games-records";
 
 // Reads go through the visitor's own session, so RLS decides what they see
 // (public + unlisted for everyone, private for members). Errors are logged
@@ -180,5 +180,39 @@ export async function getProjectForEdit(
   } catch (error) {
     console.error("[projects] edit load failed:", error);
     return null;
+  }
+}
+
+export type ProjectTrack = Pick<MusicTrack, "id" | "title" | "artist" | "duration_seconds" | "cover_image_url" | "spotify_url">;
+export type ProjectPodcast = Pick<PodcastSeries, "id" | "title" | "description" | "cover_image_url">;
+
+/** Music and podcasts that belong to a Records project (project_id from add-projects.sql). */
+export async function getProjectRecords(
+  projectId: string
+): Promise<{ tracks: ProjectTrack[]; podcasts: ProjectPodcast[] }> {
+  const supabase = await createClient();
+  try {
+    const [tracks, podcasts] = await Promise.all([
+      supabase
+        .from("music_tracks")
+        .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
+        .eq("project_id", projectId)
+        .eq("visibility", "public")
+        .order("release_date", { ascending: false, nullsFirst: false })
+        .limit(50),
+      supabase
+        .from("podcast_series")
+        .select("id, title, description, cover_image_url")
+        .eq("project_id", projectId)
+        .eq("visibility", "public")
+        .limit(10),
+    ]);
+    return {
+      tracks: (tracks.data ?? []) as ProjectTrack[],
+      podcasts: (podcasts.data ?? []) as ProjectPodcast[],
+    };
+  } catch (error) {
+    console.error(`[projects] records for ${projectId} failed:`, error);
+    return { tracks: [], podcasts: [] };
   }
 }

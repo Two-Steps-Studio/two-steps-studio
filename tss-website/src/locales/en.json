@@ -1661,6 +1661,11 @@
       "developer": "Developer",
       "publisher": "Publisher",
       "releaseDate": "Release date"
+    },
+    "records": {
+      "tracks": "Tracks",
+      "podcasts": "Podcasts",
+      "listen": "Listen on Spotify"
     }
   },
   "journal": {

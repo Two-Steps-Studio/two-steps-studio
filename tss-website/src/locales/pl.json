@@ -1661,6 +1661,11 @@
       "developer": "Twórca",
       "publisher": "Wydawca",
       "releaseDate": "Data wydania"
+    },
+    "records": {
+      "tracks": "Utwory",
+      "podcasts": "Podcasty",
+      "listen": "Słuchaj na Spotify"
     }
   },
   "journal": {
