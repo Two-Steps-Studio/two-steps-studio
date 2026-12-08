@@ -350,14 +350,13 @@ export default function SettingsPage() {
 
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-7xl transition-colors">
+    <div className="container mx-auto max-w-7xl p-6 md:mt-6 transition-colors">
       <div className="relative overflow-hidden rounded-xl glass p-8 border-2 border-[var(--color-general)]/30">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-[var(--text)] font-[family-name:var(--font-space)]">{t.settings.title}</h1>
-            <p className="mt-2 font-[family-name:var(--font-outfit)] text-[var(--text-muted)]">{t.settings.subtitle}</p>
+            <h1 className="title-pop font-display text-4xl font-normal md:text-6xl">{t.settings.title}</h1>
+            <p className="mt-2 text-[var(--text-muted)]">{t.settings.subtitle}</p>
           </div>
-          <Badge className="bg-[var(--color-general)]/15 text-ocean-ink px-4 py-2 rounded-xl border-0">{t.settings.yourSession}</Badge>
         </div>
       </div>
 
@@ -407,7 +406,6 @@ export default function SettingsPage() {
         <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
           <CardHeader className="flex items-center justify-between">
             <CardTitle className="text-[var(--text)]">{t.settings.notifications}</CardTitle>
-            <Badge className="bg-[var(--color-general)]/15 text-ocean-ink px-3 py-1 rounded-xl border-0 text-xs">{t.settings.secureData}</Badge>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">

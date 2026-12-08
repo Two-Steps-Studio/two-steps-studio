@@ -56,8 +56,6 @@ const fetchRankingData = async () => {
         discord_id: u.discord_id || u.id
     }));
 
-    console.log('[PROFILE] Ranking data:', { level: usersByLevel.length, money: usersByMoney.length });
-    console.log('[PROFILE] Level users:', JSON.stringify(usersByLevel.slice(0, 3)));
 
     return { usersByLevel, usersByMoney };
 };
@@ -469,9 +467,9 @@ export default function ProfilePage() {
                                         )}
                                     </div>
                                 </div>
-                                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-[var(--text)]">
-                                    <span className="flex items-center gap-1.5 bg-black/35 backdrop-blur-sm px-3 py-1 rounded-full border border-[var(--border-color)] text-sm"><Mail size={13} /> {user?.email}</span>
-                                    <span className="flex items-center gap-1.5 bg-black/35 backdrop-blur-sm px-3 py-1 rounded-full border border-[var(--border-color)] text-sm"><Shield size={13} /> ID: {user?.id.slice(0, 8)}</span>
+                                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-white">
+                                    <span className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20 text-sm"><Mail size={13} /> {user?.email}</span>
+                                    <span className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20 text-sm"><Shield size={13} /> ID: {user?.id.slice(0, 8)}</span>
                                 </div>
                                 <DiscordRolesPanel discordRoles={discordRoles} />
                             </div>
@@ -481,15 +479,15 @@ export default function ProfilePage() {
                                 user request), not just the name text. Falls back to the site's
                                 Ocean theme color when no nick color is equipped. */}
                             <div
-                                className="w-full md:w-72 space-y-3 bg-black/35 backdrop-blur-md p-5 rounded-2xl border border-[var(--border-color)]"
+                                className="w-full md:w-72 space-y-3 bg-black/45 backdrop-blur-md p-5 rounded-2xl border border-white/20 text-white"
                                 style={{ "--accent-color": nickColorValue || "var(--color-general)" } as React.CSSProperties}
                             >
                                 <div className="flex items-center justify-between text-sm mb-1">
-                                    <span className="font-bold flex items-center gap-2 text-[var(--text)] text-base"><Trophy size={15} className="text-[var(--accent-color)]" /> {t.profile.levelProgress}</span>
+                                    <span className="font-bold flex items-center gap-2 text-base"><Trophy size={15} className="text-[var(--accent-color)]" /> {t.profile.levelProgress}</span>
                                     <span className="font-black text-[var(--accent-color)] text-base">{Math.round(progress)}%</span>
                                 </div>
                                 <Progress value={progress} className="h-4 rounded-full bg-[var(--surface-hover)] border-[var(--border-color)]" indicatorClassName="bg-[var(--accent-color)]" />
-                                <div className="flex justify-between text-xs uppercase font-black opacity-60 text-[var(--text)]">
+                                <div className="flex justify-between text-xs uppercase font-black opacity-75">
                                     <span>{xp} XP</span><span>{nextLevelXp} XP</span>
                                 </div>
                             </div>

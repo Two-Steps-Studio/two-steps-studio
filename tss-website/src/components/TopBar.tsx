@@ -74,15 +74,11 @@ export function TopBar({ className }: { className?: string }) {
       // which is why the profile's real (custom-uploaded) avatar never
       // showed here even though MobileHeader's equivalent, narrower query
       // (no pln_balance) worked fine.
-      const { data, error } = await supabase
+      const { data } = await supabase
           .from("profiles")
           .select("avatar_url,username")
           .eq("id", discordId)
           .maybeSingle();
-      // Handle error (PGRST116 = 0 rows, or other errors)
-      if (error || !data) {
-        console.log('[TopBar] Profile not found, using fallback values');
-      }
       // Use data if available, otherwise use fallbacks. A profile row with
       // no avatar_url (never uploaded a custom one) is still truthy, so only
       // overwrite the metadata-seeded avatar when the row actually has one --
