@@ -47,6 +47,7 @@ export function NewsletterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t.home.emailPlaceholder}
+          aria-label={t.home.emailPlaceholder}
           required
           disabled={status === "success"}
           className="w-full h-16 md:h-20 pl-8 pr-8 md:pr-40 rounded-3xl bg-[var(--card-bg)] border-2 border-[var(--text)] text-[var(--text)] placeholder:text-zinc-500 focus:outline-none focus:border-[var(--color-general)] focus:ring-4 focus:ring-[var(--color-general)]/10 transition-all text-lg font-medium backdrop-blur-md"

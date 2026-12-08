@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default function RegisterPage() {
   const { t, language } = useLanguage();
@@ -73,9 +73,9 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <CardTitle className="title-pop font-display text-4xl font-normal">
+          <h1 className="title-pop font-display text-4xl font-normal leading-none">
             {t.auth.registerTitle}
-          </CardTitle>
+          </h1>
           <CardDescription className="text-[var(--text-muted)]">
             {t.auth.registerSubtitle}
           </CardDescription>

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -123,9 +123,9 @@ export default function LoginPage() {
                className="group-hover:scale-110 transition-transform duration-500"
              />
           </div>
-          <CardTitle className="title-pop font-display text-4xl font-normal">
+          <h1 className="title-pop font-display text-4xl font-normal leading-none">
             {t.auth.loginTitle}
-          </CardTitle>
+          </h1>
           <CardDescription className="text-[var(--text-muted)] font-medium text-lg">
             {t.auth.loginSubtitle}
           </CardDescription>
