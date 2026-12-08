@@ -33,15 +33,18 @@ export function DiscordStatsLive() {
         .catch((err) => console.error("Error fetching stats:", err));
     }, []);
 
-    if (!stats) return null;
+    // A row of zeros says "nobody is here" - show only the numbers we have.
+    const items = stats ? [
+      { label: t.home.totalMembers, count: stats.total_members || 0, value: (stats.total_members || 0).toLocaleString(), icon: IdCard, color: "var(--color-ocean-ink)", tint: "bg-ocean-bg" },
+      { label: t.home.onlineNow, count: stats.online_users || 0, value: (stats.online_users || 0).toLocaleString(), icon: Users, color: "var(--color-dev-ink)", tint: "bg-dev-bg" },
+      { label: t.home.voiceTime, count: stats.total_voice_minutes || 0, value: formatVoiceTime(stats.total_voice_minutes || 0), icon: Clock, color: "var(--color-records-ink)", tint: "bg-records-bg" },
+    ].filter((item) => item.count > 0) : [];
+
+    if (items.length === 0) return null;
 
     return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
-        {[
-          { label: t.home.totalMembers, value: (stats.total_members || 0).toLocaleString(), icon: IdCard, color: "var(--color-ocean-ink)", tint: "bg-ocean-bg" },
-          { label: t.home.onlineNow, value: (stats.online_users || 0).toLocaleString(), icon: Users, color: "var(--color-dev-ink)", tint: "bg-dev-bg" },
-          { label: t.home.voiceTime, value: formatVoiceTime(stats.total_voice_minutes || 0), icon: Clock, color: "var(--color-records-ink)", tint: "bg-records-bg" },
-        ].map((item, i) => (
+      <div className={`grid grid-cols-1 gap-8 w-full ${items.length === 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : ""}`}>
+        {items.map((item, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, scale: 0.9 }}

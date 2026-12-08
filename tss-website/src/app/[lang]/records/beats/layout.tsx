@@ -1,14 +1,6 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Beats - Two Steps Studio",
-  description: "Browse and buy Two Steps Studio beats - from free licenses to exclusive full rights.",
-  openGraph: {
-    title: "Beats - Two Steps Studio",
-    description: "Browse and buy Two Steps Studio beats - from free licenses to exclusive full rights.",
-    url: "https://twostepsstudio.gg/records/beats",
-  },
-};
+export const generateMetadata = pageMetadata("beats", "/records/beats");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

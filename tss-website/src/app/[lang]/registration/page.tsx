@@ -73,17 +73,17 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <CardTitle className="text-3xl font-bold tracking-tight text-[var(--text)] font-[family-name:var(--font-space)]">
+          <CardTitle className="title-pop font-display text-4xl font-normal">
             {t.auth.registerTitle}
           </CardTitle>
-          <CardDescription className="text-[var(--text-muted)] font-[family-name:var(--font-outfit)]">
+          <CardDescription className="text-[var(--text-muted)]">
             {t.auth.registerSubtitle}
           </CardDescription>
         </CardHeader>
         <CardContent className="relative z-10">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="fullName" className="text-zinc-600 dark:text-zinc-300 ml-1 font-[family-name:var(--font-outfit)]">{t.auth.fullName}</Label>
+              <Label htmlFor="fullName" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.fullName}</Label>
               <Input
                 id="fullName"
                 name="fullName"
@@ -96,7 +96,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-[family-name:var(--font-outfit)]">{t.auth.email}</Label>
+              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -109,7 +109,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 ml-1 font-[family-name:var(--font-outfit)]">{t.auth.password}</Label>
+              <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.password}</Label>
               <Input
                 id="password"
                 name="password"
@@ -122,7 +122,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-600 dark:text-zinc-300 ml-1 font-[family-name:var(--font-outfit)]">{t.settings.language}</Label>
+              <Label className="text-zinc-600 dark:text-zinc-300 ml-1">{t.settings.language}</Label>
               <LanguageSelect />
             </div>
             <div className="flex items-start gap-2 py-2">
@@ -133,13 +133,14 @@ export default function RegisterPage() {
                 onChange={(e) => setFormData({ ...formData, termsAccepted: e.target.checked })}
                 className="mt-1 h-4 w-4 rounded border-zinc-400 text-ocean-ink focus:ring-[var(--color-general)]"
               />
-              <Label htmlFor="terms" className="text-xs text-[var(--text-muted)] font-[family-name:var(--font-outfit)] leading-tight cursor-pointer">
+              <Label htmlFor="terms" className="text-xs text-[var(--text-muted)] leading-tight cursor-pointer">
                 <span>{t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.privacyLinkText}</a></span>
               </Label>
             </div>
             <Button
               type="submit"
-              className="w-full rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold h-12 transition-all duration-300 shadow-[0_0_20px_-5px_var(--color-general)] hover:shadow-[0_0_25px_-5px_var(--color-general)]"
+              size="lg"
+              className="w-full h-12 text-base"
               disabled={loading}
             >
               {loading ? (
@@ -151,7 +152,7 @@ export default function RegisterPage() {
                 t.auth.registerButton
               )}
             </Button>
-            <div className="text-center text-sm text-[var(--text-muted)] mt-4 font-[family-name:var(--font-outfit)]">
+            <div className="text-center text-sm text-[var(--text-muted)] mt-4">
               {t.auth.alreadyHaveAccount}{" "}
               <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                 {t.auth.loginLink}

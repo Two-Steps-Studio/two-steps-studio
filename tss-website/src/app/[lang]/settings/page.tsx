@@ -20,7 +20,6 @@ type Prefs = {
   sounds: boolean;
   quality: boolean;
   notif_news: boolean;
-  notif_esport: boolean;
   notif_dev: boolean;
 };
 
@@ -50,7 +49,6 @@ export default function SettingsPage() {
     sounds: false,
     quality: true,
     notif_news: true,
-    notif_esport: true,
     notif_dev: true,
   }));
 
@@ -89,7 +87,6 @@ export default function SettingsPage() {
       sounds: localStorage.getItem("ui-sounds") === "on",
       quality: localStorage.getItem("ui-quality") !== "low",
       notif_news: localStorage.getItem("notif-news") !== "off",
-      notif_esport: localStorage.getItem("notif-esport") !== "off",
       notif_dev: localStorage.getItem("notif-dev") !== "off",
     });
 
@@ -166,7 +163,6 @@ export default function SettingsPage() {
       setUiStorage("ui-sounds", currentPrefs.sounds);
       setUiStorage("ui-quality", currentPrefs.quality);
       setNotifStorage("notif-news", currentPrefs.notif_news);
-      setNotifStorage("notif-esport", currentPrefs.notif_esport);
       setNotifStorage("notif-dev", currentPrefs.notif_dev);
       
       // Load category visibility and project limits
@@ -189,7 +185,6 @@ export default function SettingsPage() {
   // updated just the one key in React state).
   const NOTIF_STORAGE_KEYS = {
     notif_news: "notif-news",
-    notif_esport: "notif-esport",
     notif_dev: "notif-dev",
   } as const;
   const UI_STORAGE_KEYS = {

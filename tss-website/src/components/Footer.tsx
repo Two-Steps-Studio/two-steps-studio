@@ -1,7 +1,6 @@
 "use client";
 
 import { useLanguage } from "@/hooks/use-translation";
-import packageJson from "../../package.json";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
 
@@ -37,10 +36,7 @@ export function Footer() {
 
             <div className="text-center order-1 sm:order-3">
                 <p className="text-xs text-[var(--text-muted)] font-medium">
-                    © Two Steps Studio 2026 — Create. Build. Inspire.
-                </p>
-                <p className="text-[0.625rem] text-[var(--text-muted)] font-medium mt-0.5 tracking-widest uppercase">
-                    v{packageJson.version}
+                    © Two Steps Studio 2026
                 </p>
             </div>
 
