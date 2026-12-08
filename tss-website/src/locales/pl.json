@@ -143,16 +143,11 @@
     }
   },
   "home": {
-    "newsTitle": "Nowości ze Studia",
-    "newsSubtitle": "Bądź na bieżąco z naszymi najnowszymi projektami i wydarzeniami.",
-    "readMore": "Czytaj więcej",
-    "viewAll": "Wszystkie wpisy",
     "newsletterTitle": "Bądź w pętli",
     "newsletterSubtitle": "Zapisz się do newslettera, żeby dostawać informacje o premierach i nowościach ze studia.",
     "emailPlaceholder": "Twój adres email...",
     "subscribe": "Zapisz się",
     "subscribeSuccess": "Dziękujemy! Zostałeś zapisany.",
-    "communityTitle": "Nasza Społeczność",
     "messagesToday": "Wiadomości dzisiaj",
     "onlineNow": "Osób online",
     "installApp": "Pobierz aplikację",
@@ -944,9 +939,6 @@
     "licenseInfoTitle": "Rodzaje licencji",
     "loadError": "Nie udało się załadować beatów",
     "heroTitle": "Beaty"
-  },
-  "homeExtra": {
-    "exploreLink": "Eksploruj"
   },
   "news": {
     "title": "Aktualności",
@@ -1995,5 +1987,20 @@
     "form": "Podane dane wykorzystamy tylko do odpowiedzi na to zgłoszenie.",
     "newsletter": "Zapisując się, zgadzasz się na wiadomości e-mail od nas. Wypiszesz się w każdej chwili.",
     "link": "Polityka prywatności"
+  },
+  "discover": {
+    "projects": "Nowe na wyspach",
+    "projectsLead": "Najświeższe projekty ze wszystkich wysp: gry, muzyka, filmy i narzędzia.",
+    "journal": "Journal",
+    "journalLead": "Wiadomości, devlogi i ogłoszenia ze studia.",
+    "journalAll": "Cały Journal",
+    "community": "Społeczność",
+    "communityLead": "Co piszą ludzie z TSS.",
+    "communityAll": "Przejdź do Społeczności",
+    "communityEmpty": "Jeszcze nikt nic nie napisał. Zaloguj się i bądź pierwszy.",
+    "collaborate": "Zróbmy coś razem",
+    "collaborateLead": "Masz projekt, pomysł albo propozycję biznesową? Napisz do nas.",
+    "collaborateCta": "Współpraca",
+    "discordTitle": "TSS na Discordzie"
   }
 }

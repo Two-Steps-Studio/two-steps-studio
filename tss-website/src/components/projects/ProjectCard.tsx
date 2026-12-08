@@ -6,7 +6,9 @@ import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 
-export function ProjectCard({ project, lang }: { project: Project; lang: Locale }) {
+/** `showIsland` names the island on mixed lists (Discover), where the
+ *  colour alone would not say which one a project lives on. */
+export function ProjectCard({ project, lang, showIsland = false }: { project: Project; lang: Locale; showIsland?: boolean }) {
   const m = messages[lang];
   const text = localizeProject(project, lang);
   const theme = ISLAND_THEME[project.island];
@@ -34,6 +36,11 @@ export function ProjectCard({ project, lang }: { project: Project; lang: Locale 
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex flex-wrap items-center gap-2">
+          {showIsland && (
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", theme.bg, theme.ink)}>
+              {m.islandPage[project.island].title}
+            </span>
+          )}
           <StatusBadge status={project.status} label={m.projectStatus[project.status]} />
           <span className="text-xs font-medium text-muted-foreground">
             {m.projectPage.relation[project.relation]}
