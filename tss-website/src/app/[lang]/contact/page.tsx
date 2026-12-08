@@ -76,10 +76,10 @@ export default function ContactPage() {
         {/* Contact Info */}
         <div className="space-y-6">
           <div>
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-[var(--text)] font-[family-name:var(--font-space)] mb-4">
+            <h1 className="title-pop text-4xl md:text-6xl text-[var(--text)] mb-4">
               {t.contact.title}
             </h1>
-            <p className="text-xl text-[var(--text-muted)] font-[family-name:var(--font-outfit)]">
+            <p className="text-xl text-[var(--text-muted)]">
               {t.contact.subtitle}
             </p>
           </div>
@@ -90,7 +90,7 @@ export default function ContactPage() {
                 <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
                 <div className="min-w-0">
                   <h3 className="font-bold text-[var(--text)] mb-1">{t.contact.emailLabel}</h3>
-                  <a href="mailto:two.steps.studio.contact@gmail.com" className="break-all text-[var(--text-muted)] hover:text-[var(--text)] font-[family-name:var(--font-outfit)]">
+                  <a href="mailto:two.steps.studio.contact@gmail.com" className="break-all text-[var(--text-muted)] hover:text-[var(--text)]">
                     two.steps.studio.contact@gmail.com
                   </a>
                 </div>

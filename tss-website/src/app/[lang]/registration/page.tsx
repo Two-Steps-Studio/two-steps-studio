@@ -133,9 +133,11 @@ export default function RegisterPage() {
                 onChange={(e) => setFormData({ ...formData, termsAccepted: e.target.checked })}
                 className="mt-1 h-4 w-4 rounded border-zinc-400 text-ocean-ink focus:ring-[var(--color-general)]"
               />
-              <Label htmlFor="terms" className="text-xs text-[var(--text-muted)] leading-tight cursor-pointer">
-                <span>{t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.privacyLinkText}</a></span>
-              </Label>
+              {/* Plain label: the ui Label is a flex row, which spread the words
+                  and links of this sentence apart on phones. */}
+              <label htmlFor="terms" className="text-sm text-[var(--text-muted)] leading-snug cursor-pointer">
+                {t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.privacyLinkText}</a>
+              </label>
             </div>
             <Button
               type="submit"
@@ -152,12 +154,12 @@ export default function RegisterPage() {
                 t.auth.registerButton
               )}
             </Button>
-            <div className="text-center text-sm text-[var(--text-muted)] mt-4">
+            <p className="text-center text-sm text-[var(--text-muted)] mt-4">
               {t.auth.alreadyHaveAccount}{" "}
               <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                 {t.auth.loginLink}
               </Link>
-            </div>
+            </p>
           </form>
         </CardContent>
       </Card>

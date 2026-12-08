@@ -240,7 +240,7 @@
     "acceptError": "Błąd akceptacji regulaminu"
   },
   "rekrutacja": {
-    "title": "Rekrutacja do Studia",
+    "title": "Rekrutacja do studia",
     "subtitle": "Dołącz do naszego zespołu!",
     "email": "Email",
     "name": "Imię i Nazwisko",
@@ -948,7 +948,7 @@
     "emailLabel": "Email",
     "responseTimeLabel": "Czas odpowiedzi:",
     "responseTimeValue": "24h",
-    "formTitle": "Wyślij Wiadomość",
+    "formTitle": "Wyślij wiadomość",
     "successTitle": "Wiadomość wysłana!",
     "successDesc": "Odpowiemy w ciągu 24h.",
     "subjectLabel": "Temat",

@@ -240,7 +240,7 @@
     "acceptError": "Error accepting regulations"
   },
   "rekrutacja": {
-    "title": "Studio Recruitment",
+    "title": "Studio recruitment",
     "subtitle": "Join our team!",
     "email": "Email",
     "name": "Name",
@@ -948,7 +948,7 @@
     "emailLabel": "Email",
     "responseTimeLabel": "Response time:",
     "responseTimeValue": "24h",
-    "formTitle": "Send a Message",
+    "formTitle": "Send a message",
     "successTitle": "Message sent!",
     "successDesc": "We'll respond within 24h.",
     "subjectLabel": "Subject",

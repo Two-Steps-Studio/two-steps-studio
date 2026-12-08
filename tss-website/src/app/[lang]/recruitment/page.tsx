@@ -81,7 +81,7 @@ export default function RekrutacjaPage() {
         <div className={`absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50 transition-colors ${!darkMode ? 'bg-gradient-to-br from-[var(--bg)]/10 via-transparent to-transparent' : ''}`} />
         <CardHeader className="text-center space-y-4 relative z-10">
           <Users className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
-          <CardTitle className="text-3xl font-bold text-center">{t.rekrutacja.title}</CardTitle>
+          <CardTitle className="title-pop font-display text-4xl font-normal text-center">{t.rekrutacja.title}</CardTitle>
           <CardDescription className="text-center relative z-10 transition-colors">
             {t.rekrutacja.subtitle}
           </CardDescription>

@@ -104,11 +104,11 @@ export default function ForgotPasswordPage() {
                   t.forgotPassword.submitButton
                 )}
               </Button>
-              <div className="text-center text-sm text-[var(--text-muted)] mt-4">
+              <p className="text-center text-sm text-[var(--text-muted)] mt-4">
                 <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                   {t.forgotPassword.backToLogin}
                 </Link>
-              </div>
+              </p>
             </form>
           )}
         </CardContent>
