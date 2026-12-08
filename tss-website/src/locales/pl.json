@@ -110,7 +110,8 @@
     "islands": "Wyspy",
     "journal": "Journal",
     "community": "Społeczność",
-    "films": "Films"
+    "films": "Films",
+    "collaborate": "Współpraca"
   },
   "sections": {
     "games": {
@@ -1809,5 +1810,44 @@
     "accept": "Dołącz",
     "decline": "Odrzuć",
     "signIn": "Zaloguj się, żeby tworzyć projekty."
+  },
+  "collaborate": {
+    "title": "Współpraca",
+    "lead": "Masz projekt, pomysł albo propozycję biznesową? Napisz, a odezwiemy się mailowo albo na Discordzie.",
+    "kinds": {
+      "collaboration": {
+        "title": "Wspólny projekt",
+        "text": "Gra, muzyka, film albo narzędzie, które chcesz zrobić z nami."
+      },
+      "idea": {
+        "title": "Pomysł",
+        "text": "Coś, co TSS mogłoby zrobić, dodać albo poprawić."
+      },
+      "business": {
+        "title": "Kontakt biznesowy",
+        "text": "Partnerstwa, sponsoring, zlecenia i prasa."
+      }
+    },
+    "join": {
+      "title": "Dołącz do zespołu",
+      "text": "Szukamy ludzi do projektów i na Discorda. Zgłoszenia przyjmujemy w rekrutacji.",
+      "cta": "Przejdź do rekrutacji"
+    },
+    "formTitle": "Napisz do nas",
+    "kindLabel": "Czego dotyczy",
+    "name": "Imię lub nick",
+    "email": "E-mail",
+    "discord": "Discord (opcjonalnie)",
+    "company": "Firma (opcjonalnie)",
+    "subject": "Temat",
+    "message": "Wiadomość",
+    "link": "Link (opcjonalnie: portfolio, dokument, prototyp)",
+    "send": "Wyślij",
+    "sending": "Wysyłam...",
+    "sent": "Dziękujemy! Zgłoszenie trafiło do zespołu. Odpowiemy na podany e-mail.",
+    "rateLimited": "Za dużo zgłoszeń naraz. Spróbuj jutro albo napisz na Discordzie.",
+    "invalid": "Sprawdź pola formularza: e-mail i link muszą być poprawne.",
+    "error": "Nie udało się wysłać. Spróbuj ponownie.",
+    "privacy": "Zgłoszenia trzymamy 12 miesięcy od zamknięcia, potem je usuwamy."
   }
 }

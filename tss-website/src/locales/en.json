@@ -110,7 +110,8 @@
     "islands": "Islands",
     "journal": "Journal",
     "community": "Community",
-    "films": "Films"
+    "films": "Films",
+    "collaborate": "Collaborate"
   },
   "sections": {
     "games": {
@@ -1809,5 +1810,44 @@
     "accept": "Join",
     "decline": "Decline",
     "signIn": "Sign in to create projects."
+  },
+  "collaborate": {
+    "title": "Collaborate",
+    "lead": "Got a project, an idea or a business proposal? Write to us and we will get back by e-mail or on Discord.",
+    "kinds": {
+      "collaboration": {
+        "title": "Project together",
+        "text": "A game, music, film or tool you want to make with us."
+      },
+      "idea": {
+        "title": "Idea",
+        "text": "Something TSS could make, add or improve."
+      },
+      "business": {
+        "title": "Business contact",
+        "text": "Partnerships, sponsorship, commissions and press."
+      }
+    },
+    "join": {
+      "title": "Join the team",
+      "text": "We are looking for people for projects and for Discord. Applications go through recruitment.",
+      "cta": "Go to recruitment"
+    },
+    "formTitle": "Write to us",
+    "kindLabel": "What is it about",
+    "name": "Name or nickname",
+    "email": "E-mail",
+    "discord": "Discord (optional)",
+    "company": "Company (optional)",
+    "subject": "Subject",
+    "message": "Message",
+    "link": "Link (optional: portfolio, document, prototype)",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Thank you! Your submission reached the team. We will reply to your e-mail.",
+    "rateLimited": "Too many submissions at once. Try tomorrow or write on Discord.",
+    "invalid": "Check the form: the e-mail and link must be valid.",
+    "error": "Could not send. Try again.",
+    "privacy": "We keep submissions for 12 months after they are closed, then delete them."
   }
 }

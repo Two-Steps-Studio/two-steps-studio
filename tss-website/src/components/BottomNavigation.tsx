@@ -88,7 +88,8 @@ export function BottomNavigation() {
           </Popover>
         </li>
         {links([
-          ...SECONDARY_NAV.map((item) => ({ ...item, label: label(item) })),
+          // Collaborate stays in the desktop sidebar only: five tabs is the limit.
+          ...SECONDARY_NAV.filter((item) => item.labelKey !== "collaborate").map((item) => ({ ...item, label: label(item) })),
           { ...PROFILE_ITEM, label: t.bottomNav.profile },
         ])}
       </ul>

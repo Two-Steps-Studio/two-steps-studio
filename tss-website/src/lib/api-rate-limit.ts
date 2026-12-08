@@ -20,6 +20,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   newsletter: { requests: 10, windowMs: 600000 }, // unsubscribe takes only an email, no token yet - see newsletter/route.ts
   contact: { requests: 5, windowMs: 600000 },  // 5 messages per 10 min per IP: each one sends a real Resend email
   recruitment: { requests: 5, windowMs: 600000 }, // same reasoning as contact - each one is a DB insert + Discord post
+  submissions: { requests: 5, windowMs: 600000 }, // Współpraca form; the database also limits per e-mail address
 };
 
 // ============================================
