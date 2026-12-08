@@ -1086,7 +1086,8 @@
     "unexpectedError": "Wystąpił nieoczekiwany błąd",
     "acceptPrefix": "Akceptuję ",
     "termsLinkText": "regulamin",
-    "acceptSuffix": " i politykę prywatności"
+    "acceptSuffix": " i ",
+    "privacyLinkText": "politykę prywatności"
   },
   "forgotPassword": {
     "title": "Nie pamiętasz hasła?",
@@ -1118,119 +1119,220 @@
     "requestNewLink": "Poproś o nowy link"
   },
   "privacyPage": {
-    "title": "Polityka Prywatności - Two Steps Studio",
-    "lastUpdated": "Ostatnia aktualizacja: 23 lipca 2026",
-    "s1Title": "1. Wprowadzenie",
-    "s1P1": "Witamy w Two Steps Studio („TSS”, „my”, „nas” lub „nasze”).",
-    "s1P2": "Niniejsza Polityka Prywatności wyjaśnia, w jaki sposób zbieramy, wykorzystujemy, przechowujemy i chronimy informacje podczas korzystania z naszych stron internetowych, gier, aplikacji, społeczności Discord oraz innych usług świadczonych przez Two Steps Studio.",
-    "s1P3": "Korzystając z naszych usług, akceptujesz zasady opisane w niniejszej Polityce Prywatności.",
-    "s2Title": "2. Informacje, które zbieramy",
-    "s2Intro": "W zależności od sposobu korzystania z naszych usług możemy zbierać:",
-    "s2ProvidedTitle": "Informacje podane przez Ciebie:",
-    "s2Provided1": "Nazwa użytkownika lub wyświetlana nazwa",
-    "s2Provided2": "Adres e-mail (jeśli kontaktujesz się z nami lub zakładasz konto)",
-    "s2Provided3": "Wiadomości lub opinie przesłane do nas",
-    "s2Provided4": "Informacje podane podczas rekrutacji lub aktywności w społeczności",
-    "s2AutoTitle": "Informacje zbierane automatycznie:",
-    "s2Auto1": "Informacje o urządzeniu",
-    "s2Auto2": "Informacje o systemie operacyjnym",
-    "s2Auto3": "Dane o użytkowaniu gier/aplikacji",
-    "s2Auto4": "Raporty błędów i logi awarii",
-    "s2Auto5": "Podstawowe dane analityczne",
-    "s2Outro": "Nie zbieramy celowo wrażliwych danych osobowych, chyba że jest to wymagane dla konkretnej usługi i po odpowiednim poinformowaniu.",
-    "s3Title": "3. Jak wykorzystujemy informacje",
-    "s3Intro": "Zebrane informacje możemy wykorzystywać do:",
-    "s3Item1": "Świadczenia i ulepszania naszych gier i usług",
-    "s3Item2": "Naprawiania błędów i problemów technicznych",
-    "s3Item3": "Odpowiadania na zapytania użytkowników",
-    "s3Item4": "Zapewniania bezpieczeństwa",
-    "s3Item5": "Rozumienia sposobu korzystania z naszych produktów przez użytkowników",
-    "s3Item6": "Poprawiania jakości korzystania z usług",
-    "s4Title": "4. Usługi stron trzecich",
-    "s4Intro": "Nasze usługi mogą korzystać z platform stron trzecich, w tym:",
-    "s4Item1": "Silniki gier i powiązane usługi",
-    "s4Item2": "Dostawcy hostingu",
-    "s4Item3": "Usługi analityczne",
-    "s4Item4": "Platformy komunikacyjne, takie jak Discord",
-    "s4Outro": "Usługi te mogą zbierać informacje zgodnie z własnymi politykami prywatności.",
-    "s5Title": "5. Przechowywanie i bezpieczeństwo danych",
-    "s5P1": "Podejmujemy rozsądne środki w celu ochrony informacji użytkowników przed nieautoryzowanym dostępem, utratą lub niewłaściwym wykorzystaniem.",
-    "s5P2": "Żadna usługa internetowa nie może jednak zagwarantować pełnego bezpieczeństwa.",
-    "s6Title": "6. Prywatność dzieci",
-    "s6P1": "Nasze usługi nie są przeznaczone specjalnie dla dzieci poniżej wieku wymaganego przez obowiązujące przepisy.",
-    "s6P2": "Jeśli dowiemy się, że zebraliśmy dane osobowe dziecka bez odpowiedniej zgody, podejmiemy kroki w celu ich usunięcia.",
-    "s7Title": "7. Twoje prawa",
-    "s7Intro": "W zależności od lokalizacji możesz mieć prawa dotyczące swoich danych osobowych, w tym:",
-    "s7Item1": "Dostęp do swoich danych",
-    "s7Item2": "Żądanie sprostowania",
-    "s7Item3": "Żądanie usunięcia",
-    "s7Item4": "Sprzeciw wobec określonych czynności przetwarzania",
-    "s7Outro": "Aby złożyć takie żądanie, skontaktuj się z nami za pośrednictwem oficjalnych kanałów komunikacji.",
-    "s8Title": "8. Zmiany niniejszej Polityki Prywatności",
-    "s8P1": "Możemy okresowo aktualizować niniejszą Politykę Prywatności.",
-    "s8P2": "Wszelkie zmiany zostaną opublikowane na tej stronie wraz z zaktualizowaną datą.",
-    "s9Title": "9. Kontakt",
-    "s9P1": "W sprawach związanych z prywatnością skontaktuj się z Two Steps Studio poprzez naszą oficjalną stronę internetową lub kanały społecznościowe.",
-    "s9Brand": "Two Steps Studio"
+    "title": "Polityka prywatności",
+    "lastUpdated": "Ostatnia aktualizacja: [UZUPEŁNIJ: data publikacji]",
+    "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
+    "sections": [
+      {
+        "title": "1. Kto odpowiada za Twoje dane",
+        "p": [
+          "Administratorem danych osobowych jest [UZUPEŁNIJ: imię i nazwisko lub nazwa firmy], [UZUPEŁNIJ: adres], NIP [UZUPEŁNIJ], REGON [UZUPEŁNIJ], dalej „Two Steps Studio” lub „my”.",
+          "W sprawach danych osobowych napisz na [UZUPEŁNIJ: e-mail do spraw prywatności]."
+        ]
+      },
+      {
+        "title": "2. Jakie dane zbieramy",
+        "items": [
+          "Konto: adres e-mail, nazwa użytkownika, awatar, hasło (przechowywane wyłącznie jako skrót), a przy logowaniu przez Discord lub Google także identyfikator i nazwa z tego serwisu.",
+          "Aktywność w społeczności: posty, komentarze, reakcje, obserwowani, zgłoszenia, projekty i wpisy, które publikujesz.",
+          "Dane z naszego bota na Discordzie: poziom, XP, monety, ekwipunek, czas na kanałach głosowych.",
+          "Formularze: treść wiadomości z formularza kontaktowego, zgłoszenia rekrutacyjne, adres e-mail zapisany do newslettera.",
+          "Płatności: informacja o zakupie i kwocie. Danymi karty zajmuje się Stripe, my ich nie widzimy.",
+          "Dane techniczne: adres IP i informacje o przeglądarce w logach serwera, używane do ochrony przed nadużyciami.",
+          "Statystyki odwiedzin: zbiorcze dane o odsłonach z PostHog w trybie bez plików cookie, bez identyfikowania Cię między wizytami."
+        ]
+      },
+      {
+        "title": "3. Po co i na jakiej podstawie",
+        "items": [
+          "Prowadzenie konta i funkcji społeczności - umowa (art. 6 ust. 1 lit. b RODO).",
+          "Odpowiedzi na wiadomości i rozpatrzenie zgłoszeń rekrutacyjnych - Twoja prośba i nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. b i f RODO).",
+          "Newsletter - Twoja zgoda (art. 6 ust. 1 lit. a RODO), którą możesz wycofać w każdej chwili.",
+          "Płatności i rozliczenia - obowiązki prawne, np. podatkowe (art. 6 ust. 1 lit. c RODO).",
+          "Bezpieczeństwo, ochrona przed spamem i nadużyciami, moderacja - nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).",
+          "Statystyki odwiedzin - nasz prawnie uzasadniony interes w ulepszaniu strony (art. 6 ust. 1 lit. f RODO)."
+        ]
+      },
+      {
+        "title": "4. Komu przekazujemy dane",
+        "p": [
+          "Korzystamy z dostawców, którzy przetwarzają dane w naszym imieniu:"
+        ],
+        "items": [
+          "Supabase - baza danych i logowanie, region [UZUPEŁNIJ: region projektu Supabase].",
+          "[UZUPEŁNIJ: dostawca serwera VPS] - serwer, na którym działa strona, w UE.",
+          "Cloudflare - połączenie ze stroną i ochrona przed atakami.",
+          "PostHog (serwery w UE) - statystyki odwiedzin.",
+          "Resend - wysyłka e-maili.",
+          "Stripe - płatności.",
+          "Discord i Google - gdy logujesz się przez te serwisy lub korzystasz z naszego serwera Discord."
+        ],
+        "after": [
+          "Nie sprzedajemy danych i nie używamy ich do reklam."
+        ]
+      },
+      {
+        "title": "5. Przekazywanie poza Europejski Obszar Gospodarczy",
+        "p": [
+          "Część dostawców (np. Cloudflare, Stripe, Resend, Discord, Google) ma siedzibę w USA. Przekazanie odbywa się na podstawie EU-US Data Privacy Framework albo standardowych klauzul umownych zatwierdzonych przez Komisję Europejską."
+        ]
+      },
+      {
+        "title": "6. Jak długo przechowujemy dane",
+        "items": [
+          "Dane konta i aktywności - do usunięcia konta.",
+          "Wiadomości z formularza kontaktowego - [UZUPEŁNIJ: np. 12 miesięcy] od ostatniej odpowiedzi.",
+          "Zgłoszenia rekrutacyjne - [UZUPEŁNIJ: np. 6 miesięcy] od zakończenia rekrutacji.",
+          "Newsletter - do wypisania się.",
+          "Dane o płatnościach - 5 lat od końca roku podatkowego (przepisy podatkowe).",
+          "Logi serwera - [UZUPEŁNIJ: np. 30 dni]."
+        ]
+      },
+      {
+        "title": "7. Pliki cookie i pamięć przeglądarki",
+        "p": [
+          "Używamy tylko tego, co jest potrzebne do działania strony, dlatego nie pytamy o zgodę na cookie:"
+        ],
+        "items": [
+          "Ciasteczka sesji Supabase (sb-…-auth-token) - utrzymują zalogowanie.",
+          "NEXT_LOCALE - zapamiętuje wybrany język.",
+          "Pamięć przeglądarki (localStorage) - motyw, ustawienia interfejsu i powiadomień."
+        ],
+        "after": [
+          "Nie używamy ciasteczek reklamowych ani śledzących. Statystyki PostHog działają bez plików cookie."
+        ]
+      },
+      {
+        "title": "8. Twoje prawa",
+        "items": [
+          "Dostęp do danych i ich kopia.",
+          "Sprostowanie danych.",
+          "Usunięcie danych - konto usuniesz sam w Ustawienia → Usuń konto, resztę na prośbę.",
+          "Ograniczenie przetwarzania.",
+          "Przeniesienie danych.",
+          "Sprzeciw wobec przetwarzania opartego na prawnie uzasadnionym interesie.",
+          "Wycofanie zgody w dowolnym momencie, bez wpływu na wcześniejsze przetwarzanie.",
+          "Skarga do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
+        ],
+        "after": [
+          "Na prośbę odpowiadamy w ciągu miesiąca."
+        ]
+      },
+      {
+        "title": "9. Dzieci",
+        "p": [
+          "Konto mogą założyć osoby, które ukończyły [UZUPEŁNIJ: np. 16] lat. Młodsze osoby potrzebują zgody rodzica lub opiekuna. Jeśli dowiemy się, że konto założyła młodsza osoba bez takiej zgody, usuniemy je."
+        ]
+      },
+      {
+        "title": "10. Zmiany polityki",
+        "p": [
+          "O istotnych zmianach poinformujemy na stronie, a zalogowanych użytkowników także w powiadomieniach. Data ostatniej zmiany jest na górze."
+        ]
+      },
+      {
+        "title": "11. Kontakt",
+        "p": [
+          "[UZUPEŁNIJ: e-mail do spraw prywatności] albo formularz na stronie kontaktowej."
+        ]
+      }
+    ]
   },
   "termsPage": {
-    "title": "Regulamin Świadczenia Usług - Two Steps Studio",
-    "lastUpdated": "Ostatnia aktualizacja: 23 lipca 2026",
-    "s1Title": "1. Wprowadzenie",
-    "s1P1": "Niniejszy Regulamin Świadczenia Usług („Regulamin”) reguluje korzystanie z usług świadczonych przez Two Steps Studio („TSS”, „my”, „nas” lub „nasze”), w tym gier, stron internetowych, aplikacji i platform społecznościowych.",
-    "s1P2": "Uzyskując dostęp do naszych usług lub korzystając z nich, akceptujesz niniejszy Regulamin.",
-    "s2Title": "2. Korzystanie z naszych usług",
-    "s2P1": "Możesz korzystać z naszych usług wyłącznie w celach zgodnych z prawem.",
-    "s2P2": "Zobowiązujesz się nie:",
-    "s2Item1": "Modyfikować, poddawać inżynierii wstecznej ani wykorzystywać naszego oprogramowania bez zezwolenia",
-    "s2Item2": "Używać cheatów, hacków, exploitów lub nieautoryzowanych narzędzi",
-    "s2Item3": "Zakłócać działania naszych usług lub społeczności",
-    "s2Item4": "Podszywać się pod członków lub przedstawicieli TSS",
-    "s2Item5": "Rozpowszechniać naszych treści bez autoryzacji",
-    "s3Title": "3. Gry i oprogramowanie",
-    "s3P1": "Nasze gry i aplikacje są dostarczane w stanie „takim, jaki jest”.",
-    "s3P2": "Możemy:",
-    "s3Item1": "Aktualizować lub modyfikować funkcje",
-    "s3Item2": "Naprawiać błędy",
-    "s3Item3": "Zmieniać lub wycofywać części naszych usług",
-    "s3P3": "Nie gwarantujemy, że każda usługa będzie zawsze dostępna lub wolna od błędów.",
-    "s4Title": "4. Własność intelektualna",
-    "s4P1": "Wszystkie treści stworzone przez Two Steps Studio, w tym między innymi:",
-    "s4Item1": "Gry",
-    "s4Item2": "Kod",
-    "s4Item3": "Grafiki",
-    "s4Item4": "Logotypy",
-    "s4Item5": "Elementy marki",
-    "s4Item6": "Audio",
-    "s4Item7": "Projekty",
-    "s4P2": "są własnością Two Steps Studio lub odpowiednich twórców, chyba że zaznaczono inaczej.",
-    "s4P3": "Nie możesz wykorzystywać, kopiować, sprzedawać ani rozpowszechniać naszych treści bez zezwolenia.",
-    "s5Title": "5. Zasady społeczności",
-    "s5P1": "Uczestnicząc w społecznościach TSS, w tym na serwerach Discord, użytkownicy muszą:",
-    "s5Item1": "Szanować innych członków",
-    "s5Item2": "Przestrzegać zasad społeczności",
-    "s5Item3": "Unikać nękania, spamu lub szkodliwych zachowań",
-    "s5Item4": "Stosować się do poleceń moderatorów",
-    "s5P2": "Zastrzegamy sobie prawo do usuwania użytkowników naruszających te zasady.",
-    "s6Title": "6. Treści użytkownika",
-    "s6P1": "Jeśli przesyłasz do TSS opinie, pomysły, zgłoszenia lub inne treści, zezwalasz nam na wykorzystanie tych informacji w celu ulepszania naszych usług.",
-    "s6P2": "Pozostajesz odpowiedzialny za wszelkie przesyłane przez siebie treści.",
-    "s7Title": "7. Usługi stron trzecich",
-    "s7P1": "Nasze usługi mogą zawierać linki lub integracje z usługami stron trzecich.",
-    "s7P2": "TSS nie ponosi odpowiedzialności za treści, zasady ani działania platform stron trzecich.",
-    "s8Title": "8. Ograniczenie odpowiedzialności",
-    "s8P1": "W maksymalnym zakresie dozwolonym przez prawo, Two Steps Studio nie ponosi odpowiedzialności za:",
-    "s8Item1": "Straty spowodowane korzystaniem z naszych usług",
-    "s8Item2": "Utratę danych",
-    "s8Item3": "Przerwy w działaniu usług",
-    "s8Item4": "Problemy spowodowane przez usługi stron trzecich",
-    "s9Title": "9. Zmiany niniejszego Regulaminu",
-    "s9P1": "Możemy aktualizować niniejszy Regulamin w dowolnym momencie.",
-    "s9P2": "Dalsze korzystanie z naszych usług po wprowadzeniu zmian oznacza akceptację zaktualizowanego Regulaminu.",
-    "s10Title": "10. Kontakt",
-    "s10P1": "W przypadku pytań dotyczących niniejszego Regulaminu skontaktuj się z Two Steps Studio poprzez:",
-    "s10WebsiteLabel": "Strona internetowa:",
-    "s10Brand": "Two Steps Studio"
+    "title": "Regulamin",
+    "lastUpdated": "Ostatnia aktualizacja: [UZUPEŁNIJ: data publikacji]",
+    "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
+    "sections": [
+      {
+        "title": "1. Usługodawca",
+        "p": [
+          "Stronę, konta i społeczność prowadzi [UZUPEŁNIJ: imię i nazwisko lub nazwa firmy], [UZUPEŁNIJ: adres], NIP [UZUPEŁNIJ], REGON [UZUPEŁNIJ], e-mail [UZUPEŁNIJ: e-mail kontaktowy], dalej „Two Steps Studio” lub „my”.",
+          "Regulamin określa zasady korzystania ze strony, gier, aplikacji i serwera Discord Two Steps Studio. Korzystając z nich, akceptujesz regulamin i politykę prywatności."
+        ]
+      },
+      {
+        "title": "2. Wymagania techniczne",
+        "p": [
+          "Do korzystania ze strony wystarczy aktualna przeglądarka z włączonym JavaScriptem i dostęp do internetu. Aplikacja desktopowa ma własne wymagania podane na stronie pobierania."
+        ]
+      },
+      {
+        "title": "3. Konto",
+        "items": [
+          "Konto mogą założyć osoby, które ukończyły [UZUPEŁNIJ: np. 16] lat; młodsze za zgodą rodzica lub opiekuna.",
+          "Odpowiadasz za bezpieczeństwo swojego hasła i za to, co dzieje się na Twoim koncie.",
+          "Konto możesz usunąć w każdej chwili w Ustawienia → Usuń konto.",
+          "Możemy zablokować lub usunąć konto, które łamie regulamin; napiszemy wtedy, dlaczego."
+        ]
+      },
+      {
+        "title": "4. Zasady korzystania",
+        "p": [
+          "Zobowiązujesz się nie:"
+        ],
+        "items": [
+          "publikować treści niezgodnych z prawem, nękających, nienawistnych, spamu ani cudzych danych bez zgody,",
+          "podszywać się pod innych ani pod członków Two Steps Studio,",
+          "używać cheatów, exploitów, botów ani narzędzi zakłócających działanie usług,",
+          "modyfikować ani rozpowszechniać naszego oprogramowania i treści bez zgody."
+        ]
+      },
+      {
+        "title": "5. Treści użytkowników i zgłoszenia",
+        "items": [
+          "Za to, co publikujesz (posty, komentarze, projekty), odpowiadasz Ty. Zostają Twoje, a nam dajesz niewyłączną, bezpłatną licencję na ich wyświetlanie w ramach usług, dopóki ich nie usuniesz.",
+          "Każdą treść możesz zgłosić przyciskiem „Zgłoś”. Treść zgłoszoną przez kilka osób ukrywamy automatycznie do decyzji moderatora.",
+          "O usunięciu Twojej treści informujemy z podaniem powodu. Możesz się od tej decyzji odwołać, pisząc na [UZUPEŁNIJ: e-mail kontaktowy]."
+        ]
+      },
+      {
+        "title": "6. Płatności",
+        "items": [
+          "Ceny na stronie są cenami końcowymi w złotych i zawierają podatki [UZUPEŁNIJ: czy jesteś płatnikiem VAT].",
+          "Płatności obsługuje Stripe. Zakup jest zawarty z chwilą potwierdzenia płatności.",
+          "Nie ma ukrytych opłat ani automatycznie odnawianych subskrypcji, chyba że wyraźnie o tym piszemy przy produkcie."
+        ]
+      },
+      {
+        "title": "7. Odstąpienie od umowy i zwroty",
+        "items": [
+          "Jako konsument możesz odstąpić od umowy zawartej przez internet w ciągu 14 dni bez podania przyczyny, pisząc na [UZUPEŁNIJ: e-mail kontaktowy]. Zwrot otrzymasz tą samą metodą płatności w ciągu 14 dni.",
+          "Przy treściach cyfrowych (np. beaty, pliki do pobrania) prawo odstąpienia wygasa, gdy na Twoją wyraźną prośbę zaczniemy dostarczanie przed upływem 14 dni i potwierdzisz, że o tym wiesz.",
+          "Przy usługach prawo odstąpienia wygasa po pełnym wykonaniu usługi, jeśli zgodziłeś się na rozpoczęcie przed upływem 14 dni.",
+          "Wirtualne monety i przedmioty zdobywane w społeczności nie mają wartości pieniężnej i nie podlegają wymianie na pieniądze."
+        ]
+      },
+      {
+        "title": "8. Reklamacje",
+        "p": [
+          "Reklamację dotyczącą usług lub zakupów wyślij na [UZUPEŁNIJ: e-mail kontaktowy], opisując problem. Odpowiemy w ciągu 14 dni. Jako konsument możesz też skorzystać z pozasądowych sposobów rozwiązywania sporów, np. przez rzecznika konsumentów albo platformę ODR (ec.europa.eu/consumers/odr)."
+        ]
+      },
+      {
+        "title": "9. Własność intelektualna",
+        "p": [
+          "Gry, kod, grafiki, logotypy, muzyka i inne treści Two Steps Studio należą do nas lub ich twórców, chyba że zaznaczono inaczej. Nie możesz ich kopiować, sprzedawać ani rozpowszechniać bez zgody."
+        ]
+      },
+      {
+        "title": "10. Odpowiedzialność",
+        "p": [
+          "Staramy się, żeby usługi działały bez przerw i błędów, ale nie możemy tego zagwarantować. Nie odpowiadamy za działanie serwisów zewnętrznych (np. Discord, Steam). Nie wyłącza to praw, które przysługują Ci jako konsumentowi z mocy prawa."
+        ]
+      },
+      {
+        "title": "11. Zmiany regulaminu",
+        "p": [
+          "O zmianach informujemy na stronie co najmniej 14 dni przed ich wejściem w życie. Jeśli się z nimi nie zgadzasz, możesz usunąć konto przed tą datą."
+        ]
+      },
+      {
+        "title": "12. Kontakt",
+        "p": [
+          "[UZUPEŁNIJ: e-mail kontaktowy] albo formularz na stronie kontaktowej. W sprawach nieuregulowanych stosuje się prawo polskie; nie odbiera to konsumentom ochrony, jaką dają przepisy ich kraju."
+        ]
+      }
+    ]
   },
   "regulaminBody": {
     "heading": "REGULAMIN TWO STEPS STUDIO",
@@ -1691,5 +1793,25 @@
     "invalid": "Nazwa ma zły format.",
     "error": "Nie udało się zapisać.",
     "view": "Zobacz mój profil"
+  },
+  "deleteAccount": {
+    "title": "Usuń konto",
+    "description": "Usuwa Twój profil, poziom, ekwipunek, posty i komentarze oraz login. Tego nie da się cofnąć. Jeśli masz saldo w PLN, najpierw napisz do nas, żeby je rozliczyć.",
+    "button": "Usuń konto",
+    "dialogTitle": "Na pewno usunąć konto?",
+    "dialogDescription": "Wszystkie Twoje dane na stronie zostaną usunięte na stałe. Jeśli korzystasz z Discorda, bot może założyć nowy, pusty profil, gdy znowu napiszesz na serwerze.",
+    "confirmWord": "USUŃ",
+    "confirmLabel": "Wpisz USUŃ, żeby potwierdzić",
+    "confirmButton": "Usuń na zawsze",
+    "deleting": "Usuwanie...",
+    "cancel": "Anuluj",
+    "success": "Konto zostało usunięte.",
+    "errorBalance": "Masz saldo w PLN. Napisz do nas przez stronę kontaktu, żeby je rozliczyć przed usunięciem konta.",
+    "errorGeneric": "Nie udało się usunąć konta. Spróbuj ponownie albo napisz do nas."
+  },
+  "formPrivacy": {
+    "form": "Podane dane wykorzystamy tylko do odpowiedzi na to zgłoszenie.",
+    "newsletter": "Zapisując się, zgadzasz się na wiadomości e-mail od nas. Wypiszesz się w każdej chwili.",
+    "link": "Polityka prywatności"
   }
 }

@@ -1,8 +1,11 @@
-import React from "react";
+"use client";
+
+import { useLanguage } from "@/hooks/use-translation";
 import packageJson from "../../package.json";
 import Link from "@/components/locale-link";
 
 export function Footer() {
+    const { t } = useLanguage();
 
     return (
         <footer className="py-6 px-4 border-t border-[var(--border-color)] mt-6 w-full">
@@ -13,7 +16,7 @@ export function Footer() {
                     href="/terms"
                     className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                     >
-                    Terms of Use
+                    {t.termsPage.title}
                 </Link>
             </div>
 
@@ -35,7 +38,7 @@ export function Footer() {
                 href="/privacy"
                 className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                 >
-                Privacy Policy
+                {t.privacyPage.title}
             </Link>
         </div>
 </div>

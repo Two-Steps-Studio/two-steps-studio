@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useEffect, useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
@@ -155,6 +156,7 @@ export default function RekrutacjaPage() {
                 </>
               )}
             </Button>
+            <FormPrivacyNote />
           </form>
 
           <div className="flex flex-col gap-3">

@@ -1086,7 +1086,8 @@
     "unexpectedError": "An unexpected error occurred",
     "acceptPrefix": "I accept the ",
     "termsLinkText": "terms",
-    "acceptSuffix": " and the privacy policy"
+    "acceptSuffix": " and the ",
+    "privacyLinkText": "privacy policy"
   },
   "forgotPassword": {
     "title": "Forgot your password?",
@@ -1118,119 +1119,220 @@
     "requestNewLink": "Request a new link"
   },
   "privacyPage": {
-    "title": "Privacy Policy - Two Steps Studio",
-    "lastUpdated": "Last updated: July 23, 2026",
-    "s1Title": "1. Introduction",
-    "s1P1": "Welcome to Two Steps Studio (\"TSS\", \"we\", \"us\", or \"our\").",
-    "s1P2": "This Privacy Policy explains how we collect, use, store, and protect information when you use our websites, games, applications, Discord community, and other services provided by Two Steps Studio.",
-    "s1P3": "By using our services, you agree to the practices described in this Privacy Policy.",
-    "s2Title": "2. Information We Collect",
-    "s2Intro": "Depending on how you use our services, we may collect:",
-    "s2ProvidedTitle": "Information you provide:",
-    "s2Provided1": "Username or display name",
-    "s2Provided2": "Email address (if you contact us or create an account)",
-    "s2Provided3": "Messages or feedback sent to us",
-    "s2Provided4": "Information provided during recruitment or community activities",
-    "s2AutoTitle": "Automatically collected information:",
-    "s2Auto1": "Device information",
-    "s2Auto2": "Operating system information",
-    "s2Auto3": "Game/application usage data",
-    "s2Auto4": "Error reports and crash logs",
-    "s2Auto5": "Basic analytics information",
-    "s2Outro": "We do not intentionally collect sensitive personal information unless required for a specific service and with appropriate notice.",
-    "s3Title": "3. How We Use Information",
-    "s3Intro": "We may use collected information to:",
-    "s3Item1": "Provide and improve our games and services",
-    "s3Item2": "Fix bugs and technical issues",
-    "s3Item3": "Respond to user requests",
-    "s3Item4": "Maintain security",
-    "s3Item5": "Understand how users interact with our products",
-    "s3Item6": "Improve user experience",
-    "s4Title": "4. Third-Party Services",
-    "s4Intro": "Our services may use third-party platforms, including:",
-    "s4Item1": "Game engines and related services",
-    "s4Item2": "Hosting providers",
-    "s4Item3": "Analytics services",
-    "s4Item4": "Communication platforms such as Discord",
-    "s4Outro": "These services may collect information according to their own privacy policies.",
-    "s5Title": "5. Data Storage and Security",
-    "s5P1": "We take reasonable measures to protect user information from unauthorized access, loss, or misuse.",
-    "s5P2": "However, no online service can guarantee complete security.",
-    "s6Title": "6. Children's Privacy",
-    "s6P1": "Our services are not specifically designed for children under the age required by applicable laws.",
-    "s6P2": "If we learn that we have collected personal information from a child without appropriate permission, we will take steps to remove it.",
-    "s7Title": "7. Your Rights",
-    "s7Intro": "Depending on your location, you may have rights regarding your personal information, including:",
-    "s7Item1": "Accessing your data",
-    "s7Item2": "Requesting correction",
-    "s7Item3": "Requesting deletion",
-    "s7Item4": "Objecting to certain processing activities",
-    "s7Outro": "To request these actions, contact us through our official communication channels.",
-    "s8Title": "8. Changes to This Privacy Policy",
-    "s8P1": "We may update this Privacy Policy from time to time.",
-    "s8P2": "Any changes will be posted on this page with an updated date.",
-    "s9Title": "9. Contact",
-    "s9P1": "For privacy-related questions, contact Two Steps Studio through our official website or community channels.",
-    "s9Brand": "Two Steps Studio"
+    "title": "Privacy policy",
+    "lastUpdated": "Last updated: [TO FILL IN: publication date]",
+    "draftNote": "Fields in square brackets must be filled in before publishing.",
+    "sections": [
+      {
+        "title": "1. Who is responsible for your data",
+        "p": [
+          "The controller of your personal data is [TO FILL IN: full name or company name], [TO FILL IN: address], tax ID (NIP) [TO FILL IN], REGON [TO FILL IN], \"Two Steps Studio\" or \"we\".",
+          "For anything about personal data, write to [TO FILL IN: privacy e-mail]."
+        ]
+      },
+      {
+        "title": "2. What data we collect",
+        "items": [
+          "Account: e-mail address, username, avatar, password (stored only as a hash), and when you sign in with Discord or Google, your id and name from that service.",
+          "Community activity: posts, comments, reactions, follows, reports, and the projects and entries you publish.",
+          "Data from our Discord bot: level, XP, coins, inventory, time in voice channels.",
+          "Forms: messages from the contact form, recruitment applications, the e-mail address you sign up to the newsletter with.",
+          "Payments: what you bought and the amount. Card details are handled by Stripe; we never see them.",
+          "Technical data: IP address and browser details in server logs, used to protect against abuse.",
+          "Visit statistics: aggregated page views from PostHog in cookieless mode, without recognising you between visits."
+        ]
+      },
+      {
+        "title": "3. Why and on what legal basis",
+        "items": [
+          "Running your account and community features - contract (Art. 6(1)(b) GDPR).",
+          "Answering messages and reviewing recruitment applications - your request and our legitimate interest (Art. 6(1)(b) and (f) GDPR).",
+          "Newsletter - your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time.",
+          "Payments and accounting - legal obligations such as tax law (Art. 6(1)(c) GDPR).",
+          "Security, spam and abuse protection, moderation - our legitimate interest (Art. 6(1)(f) GDPR).",
+          "Visit statistics - our legitimate interest in improving the site (Art. 6(1)(f) GDPR)."
+        ]
+      },
+      {
+        "title": "4. Who we share data with",
+        "p": [
+          "We use providers that process data on our behalf:"
+        ],
+        "items": [
+          "Supabase - database and sign-in, region [TO FILL IN: Supabase project region].",
+          "[TO FILL IN: VPS provider] - the server the site runs on, in the EU.",
+          "Cloudflare - connection to the site and attack protection.",
+          "PostHog (EU servers) - visit statistics.",
+          "Resend - sending e-mails.",
+          "Stripe - payments.",
+          "Discord and Google - when you sign in with them or use our Discord server."
+        ],
+        "after": [
+          "We don't sell data and don't use it for advertising."
+        ]
+      },
+      {
+        "title": "5. Transfers outside the European Economic Area",
+        "p": [
+          "Some providers (e.g. Cloudflare, Stripe, Resend, Discord, Google) are based in the USA. Transfers rely on the EU-US Data Privacy Framework or the European Commission's standard contractual clauses."
+        ]
+      },
+      {
+        "title": "6. How long we keep data",
+        "items": [
+          "Account and activity data - until you delete your account.",
+          "Contact form messages - [TO FILL IN: e.g. 12 months] after our last reply.",
+          "Recruitment applications - [TO FILL IN: e.g. 6 months] after the recruitment ends.",
+          "Newsletter - until you unsubscribe.",
+          "Payment records - 5 years from the end of the tax year (tax law).",
+          "Server logs - [TO FILL IN: e.g. 30 days]."
+        ]
+      },
+      {
+        "title": "7. Cookies and browser storage",
+        "p": [
+          "We only use what the site needs to work, so we don't ask for cookie consent:"
+        ],
+        "items": [
+          "Supabase session cookies (sb-…-auth-token) - keep you signed in.",
+          "NEXT_LOCALE - remembers your language.",
+          "Browser storage (localStorage) - theme, interface and notification settings."
+        ],
+        "after": [
+          "We use no advertising or tracking cookies. PostHog statistics run without cookies."
+        ]
+      },
+      {
+        "title": "8. Your rights",
+        "items": [
+          "Access to your data and a copy of it.",
+          "Rectification.",
+          "Erasure - delete your account yourself in Settings → Delete account; anything else on request.",
+          "Restriction of processing.",
+          "Data portability.",
+          "Objection to processing based on legitimate interest.",
+          "Withdrawing consent at any time, without affecting earlier processing.",
+          "A complaint to the Polish data protection authority, Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
+        ],
+        "after": [
+          "We answer requests within one month."
+        ]
+      },
+      {
+        "title": "9. Children",
+        "p": [
+          "You can create an account from the age of [TO FILL IN: e.g. 16]. Younger users need a parent's or guardian's consent. If we learn that a younger person created an account without it, we will delete it."
+        ]
+      },
+      {
+        "title": "10. Changes to this policy",
+        "p": [
+          "We announce significant changes on the site, and signed-in users also get a notification. The date of the last change is at the top."
+        ]
+      },
+      {
+        "title": "11. Contact",
+        "p": [
+          "[TO FILL IN: privacy e-mail] or the form on the contact page."
+        ]
+      }
+    ]
   },
   "termsPage": {
-    "title": "Terms of Service - Two Steps Studio",
-    "lastUpdated": "Last updated: July 23, 2026",
-    "s1Title": "1. Introduction",
-    "s1P1": "These Terms of Service (\"Terms\") govern your use of services provided by Two Steps Studio (\"TSS\", \"we\", \"us\", or \"our\"), including games, websites, applications, and community platforms.",
-    "s1P2": "By accessing or using our services, you agree to these Terms.",
-    "s2Title": "2. Use of Our Services",
-    "s2P1": "You may use our services only for lawful purposes.",
-    "s2P2": "You agree not to:",
-    "s2Item1": "Modify, reverse engineer, or exploit our software without permission",
-    "s2Item2": "Use cheats, hacks, exploits, or unauthorized tools",
-    "s2Item3": "Disrupt our services or communities",
-    "s2Item4": "Impersonate TSS members or representatives",
-    "s2Item5": "Distribute our content without authorization",
-    "s3Title": "3. Games and Software",
-    "s3P1": "Our games and applications are provided \"as is\".",
-    "s3P2": "We may:",
-    "s3Item1": "Update or modify features",
-    "s3Item2": "Fix bugs",
-    "s3Item3": "Change or discontinue parts of our services",
-    "s3P3": "We do not guarantee that every service will always be available or error-free.",
-    "s4Title": "4. Intellectual Property",
-    "s4P1": "All content created by Two Steps Studio, including but not limited to:",
-    "s4Item1": "Games",
-    "s4Item2": "Code",
-    "s4Item3": "Artwork",
-    "s4Item4": "Logos",
-    "s4Item5": "Branding",
-    "s4Item6": "Audio",
-    "s4Item7": "Designs",
-    "s4P2": "is owned by Two Steps Studio or its respective creators unless stated otherwise.",
-    "s4P3": "You may not use, copy, sell, or distribute our content without permission.",
-    "s5Title": "5. Community Rules",
-    "s5P1": "When participating in TSS communities, including Discord servers, users must:",
-    "s5Item1": "Respect other members",
-    "s5Item2": "Follow community guidelines",
-    "s5Item3": "Avoid harassment, spam, or harmful behavior",
-    "s5Item4": "Follow instructions from moderators",
-    "s5P2": "We reserve the right to remove users who violate these rules.",
-    "s6Title": "6. User Content",
-    "s6P1": "If you submit feedback, ideas, reports, or other content to TSS, you allow us to use this information to improve our services.",
-    "s6P2": "You remain responsible for any content you submit.",
-    "s7Title": "7. Third-Party Services",
-    "s7P1": "Our services may include links or integrations with third-party services.",
-    "s7P2": "TSS is not responsible for the content, policies, or actions of third-party platforms.",
-    "s8Title": "8. Limitation of Liability",
-    "s8P1": "To the maximum extent permitted by law, Two Steps Studio is not responsible for:",
-    "s8Item1": "Losses caused by use of our services",
-    "s8Item2": "Data loss",
-    "s8Item3": "Service interruptions",
-    "s8Item4": "Issues caused by third-party services",
-    "s9Title": "9. Changes to These Terms",
-    "s9P1": "We may update these Terms at any time.",
-    "s9P2": "Continued use of our services after changes means you accept the updated Terms.",
-    "s10Title": "10. Contact",
-    "s10P1": "If you have questions regarding these Terms, contact Two Steps Studio through:",
-    "s10WebsiteLabel": "Website:",
-    "s10Brand": "Two Steps Studio"
+    "title": "Terms of service",
+    "lastUpdated": "Last updated: [TO FILL IN: publication date]",
+    "draftNote": "Fields in square brackets must be filled in before publishing.",
+    "sections": [
+      {
+        "title": "1. Service provider",
+        "p": [
+          "The site, accounts and community are run by [TO FILL IN: full name or company name], [TO FILL IN: address], tax ID (NIP) [TO FILL IN], REGON [TO FILL IN], e-mail [TO FILL IN: contact e-mail], \"Two Steps Studio\" or \"we\".",
+          "These terms cover the Two Steps Studio website, games, apps and Discord server. By using them you accept these terms and the privacy policy."
+        ]
+      },
+      {
+        "title": "2. Technical requirements",
+        "p": [
+          "A current browser with JavaScript enabled and an internet connection is all the site needs. The desktop app lists its own requirements on the download page."
+        ]
+      },
+      {
+        "title": "3. Account",
+        "items": [
+          "You can create an account from the age of [TO FILL IN: e.g. 16]; younger users need a parent's or guardian's consent.",
+          "You are responsible for keeping your password safe and for what happens on your account.",
+          "You can delete your account at any time in Settings → Delete account.",
+          "We may block or delete an account that breaks these terms, and we will tell you why."
+        ]
+      },
+      {
+        "title": "4. Rules of use",
+        "p": [
+          "You agree not to:"
+        ],
+        "items": [
+          "post illegal, harassing or hateful content, spam, or other people's personal data without consent,",
+          "impersonate others or members of Two Steps Studio,",
+          "use cheats, exploits, bots or tools that disrupt the services,",
+          "modify or distribute our software and content without permission."
+        ]
+      },
+      {
+        "title": "5. User content and reports",
+        "items": [
+          "You are responsible for what you post (posts, comments, projects). It stays yours; you give us a non-exclusive, free licence to show it within our services until you remove it.",
+          "You can report any content with the \"Report\" button. Content reported by several people is hidden automatically until a moderator decides.",
+          "If we remove your content, we tell you why. You can appeal by writing to [TO FILL IN: contact e-mail]."
+        ]
+      },
+      {
+        "title": "6. Payments",
+        "items": [
+          "Prices on the site are final prices in Polish złoty and include taxes [TO FILL IN: VAT status].",
+          "Payments are handled by Stripe. A purchase is concluded once the payment is confirmed.",
+          "There are no hidden fees and no auto-renewing subscriptions unless clearly stated on the product."
+        ]
+      },
+      {
+        "title": "7. Withdrawal and refunds",
+        "items": [
+          "As a consumer you can withdraw from an online purchase within 14 days without giving a reason by writing to [TO FILL IN: contact e-mail]. You get your money back by the same payment method within 14 days.",
+          "For digital content (e.g. beats, downloads) the right of withdrawal ends once, at your explicit request, we start delivery within the 14 days and you confirm you know this.",
+          "For services the right of withdrawal ends once the service is fully performed, if you agreed to it starting within the 14 days.",
+          "Virtual coins and items earned in the community have no monetary value and cannot be exchanged for money."
+        ]
+      },
+      {
+        "title": "8. Complaints",
+        "p": [
+          "Send complaints about services or purchases to [TO FILL IN: contact e-mail], describing the problem. We reply within 14 days. As a consumer you can also use out-of-court dispute resolution, e.g. a consumer ombudsman or the EU ODR platform (ec.europa.eu/consumers/odr)."
+        ]
+      },
+      {
+        "title": "9. Intellectual property",
+        "p": [
+          "Games, code, graphics, logos, music and other Two Steps Studio content belong to us or their creators unless stated otherwise. You may not copy, sell or distribute them without permission."
+        ]
+      },
+      {
+        "title": "10. Liability",
+        "p": [
+          "We try to keep the services running without interruptions or errors but cannot guarantee it. We are not responsible for third-party services (e.g. Discord, Steam). This does not limit your statutory consumer rights."
+        ]
+      },
+      {
+        "title": "11. Changes to these terms",
+        "p": [
+          "We announce changes on the site at least 14 days before they take effect. If you don't agree, you can delete your account before that date."
+        ]
+      },
+      {
+        "title": "12. Contact",
+        "p": [
+          "[TO FILL IN: contact e-mail] or the form on the contact page. Polish law applies to matters not covered here; this does not take away the protection consumers have under the law of their own country."
+        ]
+      }
+    ]
   },
   "regulaminBody": {
     "heading": "TWO STEPS STUDIO REGULATIONS",
@@ -1691,5 +1793,25 @@
     "invalid": "This name has the wrong format.",
     "error": "Could not save.",
     "view": "View my profile"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "description": "Deletes your profile, level, inventory, posts and comments, and your login. This can't be undone. If you have a PLN balance, contact us first to settle it.",
+    "button": "Delete account",
+    "dialogTitle": "Delete your account?",
+    "dialogDescription": "All your data on the site will be permanently removed. If you use Discord, the bot may create a new, empty profile when you write on the server again.",
+    "confirmWord": "DELETE",
+    "confirmLabel": "Type DELETE to confirm",
+    "confirmButton": "Delete forever",
+    "deleting": "Deleting...",
+    "cancel": "Cancel",
+    "success": "Your account has been deleted.",
+    "errorBalance": "You have a PLN balance. Contact us through the contact page to settle it before deleting your account.",
+    "errorGeneric": "Couldn't delete your account. Try again or contact us."
+  },
+  "formPrivacy": {
+    "form": "We only use the details you give us to answer this request.",
+    "newsletter": "By subscribing you agree to receive e-mails from us. You can unsubscribe at any time.",
+    "link": "Privacy policy"
   }
 }
