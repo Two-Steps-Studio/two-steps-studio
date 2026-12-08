@@ -1,4 +1,12 @@
+import { Suspense } from "react";
 import LoginPage from "./login";
 
-export default LoginPage;
-
+// LoginPage reads useSearchParams(), which needs a Suspense boundary
+// now that there is no route-wide loading.tsx.
+export default function Page() {
+  return (
+    <Suspense>
+      <LoginPage />
+    </Suspense>
+  );
+}
