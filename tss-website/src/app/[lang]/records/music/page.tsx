@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import type { MusicTrack } from "@/types/games-records";
 import MusicPageClient from "./MusicPageClient";
@@ -16,6 +17,8 @@ export default async function MusicPage() {
       .limit(200);
     initialTracks = (data || []) as MusicTrack[];
   } catch (error) {
+    // Let Next see the cookies() bail-out instead of logging it as a failure.
+    unstable_rethrow(error);
     console.error("Błąd pobierania utworów:", error);
   }
 

@@ -220,7 +220,7 @@
     "wallet": "Portfel",
     "bank": "Bank",
     "plnBalance": "Saldo PLN",
-    "goToShop": "Przejdź do sklepu",
+    "goToShop": "Kosmetyki",
     "multiplierUntil": "do",
     "promoCodePlaceholder": "Masz kod promocyjny?",
     "redeemCode": "Odbierz",
@@ -229,7 +229,8 @@
     "money": "Pieniądze",
     "unknown": "Nieznany",
     "levelLabel": "Poziom",
-    "coinsShort": "monet"
+    "coinsShort": "monet",
+    "referralCopy": "Kopiuj link polecający"
   },
   "regulamin": {
     "title": "Regulamin Two Steps Studio",

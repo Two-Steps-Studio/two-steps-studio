@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import type { Podcast } from "@/types/games-records";
 import PodcastsPageClient from "./PodcastsPageClient";
@@ -16,6 +17,8 @@ export default async function PodcastyPage() {
       .limit(200);
     initialPodcasts = (data || []) as Podcast[];
   } catch (error) {
+    // Let Next see the cookies() bail-out instead of logging it as a failure.
+    unstable_rethrow(error);
     console.error("Błąd pobierania podcastów:", error);
   }
 
