@@ -38,9 +38,10 @@ describe("rebuild-all.sql", () => {
     await db.exec(MORE_STUBS);
     await db.exec(file);
     await db.exec(file);
-    const { rows } = await db.query<{ n: number }>(
-      "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('projects','posts','notifications','submissions')"
-    );
-    expect(rows[0].n).toBe(4);
+    // The file ends with a check query: every row must say true.
+    const results = await db.exec(file);
+    const check = results[results.length - 1].rows as { exists: boolean }[];
+    expect(check.length).toBe(8);
+    expect(check.every((r) => r.exists)).toBe(true);
   }, 60_000);
 });

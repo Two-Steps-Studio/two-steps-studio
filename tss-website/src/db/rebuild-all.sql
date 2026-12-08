@@ -1479,3 +1479,17 @@ BEGIN
 END $$;
 
 COMMIT;
+
+-- ===========================================================
+-- After all parts: let the API (PostgREST) see the new tables right away,
+-- and show what is there. Every row should say true.
+-- ===========================================================
+
+NOTIFY pgrst, 'reload schema';
+
+SELECT t AS "table", to_regclass('public.' || t) IS NOT NULL AS "exists"
+FROM unnest(ARRAY['projects', 'project_members', 'posts', 'post_comments', 'submissions', 'notifications']) AS t
+UNION ALL
+SELECT 'news.slug', EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'news' AND column_name = 'slug')
+UNION ALL
+SELECT 'profiles.handle', EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'handle');

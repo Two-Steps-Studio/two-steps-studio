@@ -12,6 +12,7 @@ import {
   type PostProject,
   type ReactionKind,
 } from "@/lib/community";
+import { describeDbError } from "@/lib/db-error";
 
 // Community reads (add-community.sql) through the visitor's own session:
 // RLS hides hidden posts (except from their author) and posts about
@@ -107,7 +108,7 @@ export async function listPosts(filter: FeedFilter, before?: string): Promise<Po
     if (error) throw error;
     return hydrate(supabase, (data ?? []) as PostRow[], await getViewerId());
   } catch (error) {
-    console.error("[community] list posts failed:", error);
+    console.error("[community] list posts failed:", describeDbError(error));
     return [];
   }
 }
@@ -125,7 +126,7 @@ export const getPost = cache(async (id: string): Promise<Post | null> => {
     const [post] = await hydrate(supabase, [data as PostRow], await getViewerId());
     return post;
   } catch (error) {
-    console.error("[community] get post failed:", error);
+    console.error("[community] get post failed:", describeDbError(error));
     return null;
   }
 });
@@ -144,7 +145,7 @@ export async function listComments(postId: string): Promise<Comment[]> {
     const authors = await authorsById(supabase, rows.map((r) => r.author_id));
     return rows.map((r) => ({ ...r, author: authors.get(r.author_id) ?? null }));
   } catch (error) {
-    console.error("[community] list comments failed:", error);
+    console.error("[community] list comments failed:", describeDbError(error));
     return [];
   }
 }
@@ -166,7 +167,7 @@ export async function getFollowState(target: FollowTarget): Promise<{ count: num
     ]);
     return { count: count ?? 0, following: !!mine.data };
   } catch (error) {
-    console.error("[community] follow state failed:", error);
+    console.error("[community] follow state failed:", describeDbError(error));
     return { count: 0, following: false };
   }
 }
@@ -186,7 +187,7 @@ export async function listMyProjects(viewerId: string): Promise<{ id: string; ti
       return p ? [{ id: p.id, title: p.title_pl }] : [];
     });
   } catch (error) {
-    console.error("[community] my projects failed:", error);
+    console.error("[community] my projects failed:", describeDbError(error));
     return [];
   }
 }

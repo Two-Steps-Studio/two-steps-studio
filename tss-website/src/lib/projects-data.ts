@@ -8,6 +8,7 @@ import {
   type Project,
 } from "@/lib/projects";
 import type { GameWithDetails, MusicTrack, PodcastSeries } from "@/types/games-records";
+import { describeDbError } from "@/lib/db-error";
 
 // Reads go through the visitor's own session, so RLS decides what they see
 // (public + unlisted for everyone, private for members). Errors are logged
@@ -30,7 +31,7 @@ export async function listIslandProjects(island: Island): Promise<Project[]> {
     if (error) throw error;
     return (data ?? []) as unknown as Project[];
   } catch (error) {
-    console.error(`[projects] list ${island} failed:`, error);
+    console.error(`[projects] list ${island} failed:`, describeDbError(error));
     return [];
   }
 }
@@ -49,7 +50,7 @@ export async function listRecentProjects(limit = 6): Promise<Project[]> {
     if (error) throw error;
     return (data ?? []) as unknown as Project[];
   } catch (error) {
-    console.error("[projects] list recent failed:", error);
+    console.error("[projects] list recent failed:", describeDbError(error));
     return [];
   }
 }
@@ -67,7 +68,7 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | nu
     if (error) throw error;
     return (data as unknown as Project) ?? null;
   } catch (error) {
-    console.error(`[projects] get ${slug} failed:`, error);
+    console.error(`[projects] get ${slug} failed:`, describeDbError(error));
     return null;
   }
 });
@@ -105,7 +106,7 @@ export async function getProjectAuthors(projectId: string): Promise<ProjectAutho
       role: m.role,
     }));
   } catch (error) {
-    console.error(`[projects] authors ${projectId} failed:`, error);
+    console.error(`[projects] authors ${projectId} failed:`, describeDbError(error));
     return [];
   }
 }
@@ -126,7 +127,7 @@ export async function getProjectGame(projectId: string): Promise<GameWithDetails
     if (error) throw error;
     return (data as GameWithDetails) ?? null;
   } catch (error) {
-    console.error(`[projects] game for ${projectId} failed:`, error);
+    console.error(`[projects] game for ${projectId} failed:`, describeDbError(error));
     return null;
   }
 }
@@ -197,7 +198,7 @@ export async function getProjectForEdit(
       })),
     };
   } catch (error) {
-    console.error("[projects] edit load failed:", error);
+    console.error("[projects] edit load failed:", describeDbError(error));
     return null;
   }
 }
@@ -231,7 +232,7 @@ export async function getProjectRecords(
       podcasts: (podcasts.data ?? []) as ProjectPodcast[],
     };
   } catch (error) {
-    console.error(`[projects] records for ${projectId} failed:`, error);
+    console.error(`[projects] records for ${projectId} failed:`, describeDbError(error));
     return { tracks: [], podcasts: [] };
   }
 }
