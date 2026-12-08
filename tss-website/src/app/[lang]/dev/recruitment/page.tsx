@@ -67,7 +67,7 @@ export default function RecruitmentPage() {
   };
 
   return (
-      <div className="container mx-auto p-6 mt-20 max-w-7xl">
+      <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
         {/* Hero Section */}
         <div className="relative mb-16 md:aspect-video p-8 md:p-12 rounded-[2.5rem] overflow-hidden bg-black/40 border border-[var(--border-color)] backdrop-blur-md shadow-2xl flex flex-col items-center justify-center">
           <img

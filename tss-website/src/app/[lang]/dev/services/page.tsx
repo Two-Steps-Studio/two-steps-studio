@@ -87,7 +87,7 @@ export default function DevServicesPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-6xl pb-20">
+    <div className="container mx-auto p-6 md:mt-6 max-w-6xl pb-20">
       <div className="mb-12 text-center">
         <h1 className="text-5xl font-black tracking-tight text-[var(--text)] font-[family-name:var(--font-space)] mb-4">
           {t.servicesPage.title}

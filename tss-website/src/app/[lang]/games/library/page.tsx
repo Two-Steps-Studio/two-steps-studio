@@ -39,7 +39,7 @@ export default function GameLibraryPage() {
 
   if (!hasGames) {
     return (
-      <div className="container mx-auto p-6 mt-20 max-w-3xl text-center">
+      <div className="container mx-auto p-6 md:mt-6 max-w-3xl text-center">
         <Library className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
         <h1 className="text-2xl font-bold text-[var(--text)] mb-2">{t.gamesLibrary.title}</h1>
         <p className="text-[var(--text-muted)] mb-6">{t.gamesLibrary.desktopOnly}</p>
@@ -51,7 +51,7 @@ export default function GameLibraryPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-5xl">
+    <div className="container mx-auto p-6 md:mt-6 max-w-5xl">
       <Link href="/games" className="inline-flex items-center gap-2 text-[var(--color-games)] hover:text-[var(--color-games)]/80 mb-6">
         <ArrowLeft size={18} /> <span>{t.gamesLibrary.backToGames}</span>
       </Link>

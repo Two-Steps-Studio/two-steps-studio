@@ -92,7 +92,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6 mt-20 max-w-7xl">
+      <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
         <div className="flex items-center justify-center py-20">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--color-records)]"></div>
         </div>
@@ -102,7 +102,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
   if (error || !track) {
     return (
-      <div className="container mx-auto p-6 mt-20 max-w-7xl">
+      <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
         <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
           <strong>Błąd:</strong> {error || "Utwór nie został znaleziony"}
         </div>
@@ -115,7 +115,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-7xl">
+    <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
       <div className="mb-8">
         <Link
           href="/records/music"

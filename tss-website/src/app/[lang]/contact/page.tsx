@@ -71,7 +71,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-6xl">
+    <div className="container mx-auto p-6 md:mt-6 max-w-6xl">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Contact Info */}
         <div className="space-y-6">
@@ -90,9 +90,9 @@ export default function ContactPage() {
                 <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
                 <div className="min-w-0">
                   <h3 className="font-bold text-[var(--text)] mb-1">{t.contact.emailLabel}</h3>
-                  <a href="mailto:two.steps.studio.contact@gmail.com" className="break-all text-[var(--text-muted)] hover:text-[var(--text)]">
-                    two.steps.studio.contact@gmail.com
-                  </a>
+                  <p className="break-all text-[var(--text-muted)]">
+                    <a href="mailto:two.steps.studio.contact@gmail.com" className="hover:text-[var(--text)]">two.steps.studio.contact@gmail.com</a>
+                  </p>
                 </div>
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function ContactPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[var(--text)]">{t.contact.responseTimeLabel}</span>
-                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                <Badge className="bg-green-500/15 text-green-800 border-green-600/30 dark:text-green-300">
                   {t.contact.responseTimeValue}
                 </Badge>
               </div>
@@ -111,7 +111,7 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <Card className="glass rounded-[2rem] p-8 h-fit">
+        <Card className="glass rounded-[2rem] p-2 md:p-8 h-fit">
           <CardHeader className="pb-4">
             <CardTitle className="text-2xl">{t.contact.formTitle}</CardTitle>
           </CardHeader>

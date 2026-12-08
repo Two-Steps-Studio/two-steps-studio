@@ -11,7 +11,7 @@ export default function ServiceSuccessPage() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="container mx-auto p-6 mt-20 max-w-xl text-center pb-20">
+    <div className="container mx-auto p-6 md:mt-6 max-w-xl text-center pb-20">
       {/* One-time post-checkout confirmation - the app's actual "delight
           budget" (rare, high-emotion moment), previously spent nowhere. */}
       <motion.div
