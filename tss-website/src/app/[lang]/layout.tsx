@@ -43,6 +43,10 @@ const metropolis = localFont({
   ],
   variable: "--font-metropolis",
   display: "swap",
+  // 12 files (6 weights x italic): preloading them made every page fetch
+  // ~650 KB of fonts, most never used. Unpreloaded, the browser downloads
+  // only the weights a page actually renders.
+  preload: false,
 });
 
 // Display font for headings only: big and bubbly (owner's call

@@ -108,7 +108,9 @@ export function ProjectPage({
                     {a.avatar_url ? (
                       <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
                     ) : (
-                      <span className={cn("h-9 w-9 rounded-full", theme.bg)} aria-hidden="true" />
+                      <span className={cn("flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold", theme.bg, theme.ink)} aria-hidden="true">
+                        {(a.username ?? a.handle ?? "?").charAt(0).toUpperCase()}
+                      </span>
                     )}
                     <span className="flex flex-col">
                       <span className="text-sm font-semibold">{a.username ?? a.handle ?? a.id}</span>
