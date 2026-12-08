@@ -24,7 +24,9 @@ const walkers: { look: string; island?: number; offset: number }[] = [
   { look: "studio", island: 0, offset: 0.3 },
   { look: "games", island: 1, offset: 0.7 },
   { look: "records", island: 2, offset: 0.2 },
-  { look: "dev", island: 3, offset: 0.55 },
+  { look: "films", island: 3, offset: 0.4 },
+  { look: "dev", island: 4, offset: 0.55 },
+  { look: "films", offset: 0.65 },
 ];
 
 function Walker({ look, route, offset, scale }: { look: string; route: readonly Point[]; offset: number; scale: number }) {

@@ -325,6 +325,15 @@ picture:has(img[src$=".avif"]) {
   background: rgba(139, 139, 139, 0.8);
 }
 
+/* Footer: one walker strolls along the ground strip. */
+@keyframes footer-stroll {
+  from { left: -3rem; }
+  to { left: 100%; }
+}
+.footer-stroll {
+  animation: footer-stroll 38s linear infinite;
+}
+
 /* Discover city (components/world): walkers bob a little as they walk, and
    an island lifts slightly under the pointer. */
 @keyframes city-step {

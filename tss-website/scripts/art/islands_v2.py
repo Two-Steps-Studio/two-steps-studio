@@ -160,6 +160,7 @@ ACC = {
     'games': f'<rect x="-20" y="-21" width="40" height="16" rx="8" {S}/><path d="M-13 -13 h7 M-9.5 -16.5 v7" {T}/><circle cx="8" cy="-14" r="2" fill="#111"/><circle cx="13" cy="-10" r="2" fill="#111"/>',
     'records': f'<path d="M-27 -40 Q-27 -76 0 -76 Q27 -76 27 -40" fill="none" stroke="#111" stroke-width="3.6"/><rect x="-33" y="-46" width="9" height="16" rx="4" {S}/><rect x="24" y="-46" width="9" height="16" rx="4" {S}/>',
     'dev': f'<rect x="-18" y="-22" width="36" height="20" rx="3" {S}/><path d="M-24 -2 h48" {S}/><path d="M-7 -16 l-5 4 l5 4 M7 -16 l5 4 l-5 4" {D}/>',
+    'films': f'<path d="M14 -30 l26 -8 l2 6 l-26 8 z" {S}/><rect x="14" y="-24" width="28" height="18" {S}/><path d="M20 -33 l3 -6 M29 -35 l3 -6" {T}/>',
     'studio': f'<path d="M24 -18 l18 -26" fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round"/><path d="M40 -42 q5 -9 9 -5 q2 5 -7 9 z" {S}/>',
     None: '',
 }
@@ -372,6 +373,63 @@ def cottage(s=1, variant=0):
     return g(0, 0, b, s)
 
 
+def cinema(s=1):
+    b = shadow(210, 32)
+    b += '<path d="M-90 0 v-96 h180 v96 z" ' + S + '/><path d="M90 0 l28 -13 v-92 l-28 9" ' + S + '/>'
+    b += '<path d="M-100 -96 h200 l-10 -40 h-180 z" ' + S + '/><path d="M100 -96 l28 -13 l-10 -36 l-28 9" ' + S + '/>'
+    b += ''.join(f'<circle cx="{-84+i*14}" cy="-142" r="4" {S} stroke-width="1.4"/>' for i in range(13))
+    b += '<rect x="-60" y="-126" width="120" height="22" rx="3" ' + S + '/>'
+    b += '<text x="0" y="-108" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="17" letter-spacing="3" fill="#111">FILMS</text>'
+    b += '<path d="M-26 0 v-46 h52 v46" ' + S + '/><path d="M0 -46 v46" ' + D + '/><circle cx="-5" cy="-22" r="2" fill="#111"/><circle cx="5" cy="-22" r="2" fill="#111"/>'
+    for x in (-78, 42):
+        b += f'<rect x="{x}" y="-82" width="36" height="50" rx="2" {S}/><path d="M{x+6} -74 h24 M{x+6} -40 h24" {D}/><path d="M{x+10} -64 q8 -10 16 0 q-8 10 -16 0 z" {D}/>'
+    b += '<path d="M-90 -6 h180" ' + D + '/>'
+    return g(0, 0, b, s)
+
+
+def movie_camera(s=1):
+    b = shadow(60, 12) + '<path d="M0 -40 L-22 0 M0 -40 L22 0 M0 -40 L4 4" ' + T + '/>'
+    b += '<rect x="-24" y="-66" width="40" height="26" rx="3" ' + S + '/><path d="M16 -60 l14 -6 v26 l-14 -6 z" ' + S + '/>'
+    b += '<circle cx="-14" cy="-78" r="11" ' + S + '/><circle cx="8" cy="-78" r="11" ' + S + '/><circle cx="-14" cy="-78" r="3" ' + D + '/><circle cx="8" cy="-78" r="3" ' + D + '/>'
+    return g(0, 0, b, s)
+
+
+def clapper(s=1):
+    b = shadow(40, 8) + '<rect x="-18" y="-24" width="36" height="24" ' + S + '/><path d="M-12 -18 h24 M-12 -11 h18 M-12 -5 h12" ' + D + '/>'
+    b += '<path d="M-18 -24 l34 -10 l2 7 l-34 10 z" ' + S + '/><path d="M-10 -27 l4 -7 M0 -30 l4 -7 M10 -33 l4 -6" ' + T + '/>'
+    return g(0, 0, b, s)
+
+
+def directors_chair(s=1):
+    b = shadow(40, 9) + '<path d="M-14 0 L14 -26 M14 0 L-14 -26" ' + T + '/><path d="M-16 -26 h32 v-4 h-32 z" ' + S + '/>'
+    b += '<path d="M-14 -30 v-26 M14 -30 v-26" ' + T + '/><rect x="-16" y="-54" width="32" height="12" ' + S + '/>'
+    return g(0, 0, b, s)
+
+
+def spotlight(s=1):
+    b = shadow(40, 9) + '<path d="M0 0 v-40 M-14 0 l14 -18 l14 18" ' + T + '/>'
+    b += '<path d="M-8 -40 h16 l6 -22 h-28 z" ' + S + '/><ellipse cx="0" cy="-62" rx="14" ry="5" ' + S + '/>'
+    b += '<path d="M-10 -72 l-10 -16 M0 -74 v-18 M10 -72 l10 -16" ' + D + '/>'
+    return g(0, 0, b, s)
+
+
+def film_reels(s=1):
+    b = shadow(52, 10)
+    for x, y, r in [(-12, -14, 14), (12, -12, 12), (0, -36, 12)]:
+        b += f'<circle cx="{x}" cy="{y}" r="{r}" {S}/><circle cx="{x}" cy="{y}" r="3" {D}/>'
+        b += ''.join(f'<circle cx="{x+r*0.55*math.cos(a):.1f}" cy="{y+r*0.55*math.sin(a):.1f}" r="2.4" {D}/>' for a in (0, 2.1, 4.2))
+    b += '<path d="M24 -10 q14 4 12 -10 q-2 -10 12 -12" ' + T + '/>'
+    return g(0, 0, b, s)
+
+
+def popcorn_cart(s=1):
+    b = shadow(70, 12) + '<rect x="-28" y="-46" width="50" height="36" ' + S + '/><path d="M-28 -10 h50" ' + T + '/>'
+    b += '<circle cx="-18" cy="-4" r="6" ' + S + '/><circle cx="14" cy="-4" r="6" ' + S + '/><path d="M22 -30 h12 v-8" ' + T + '/>'
+    b += '<path d="M-32 -46 h58 l-6 -14 h-46 z" ' + S + '/>'
+    b += ''.join(f'<circle cx="{-20+i*7}" cy="{-22-(i%2)*6}" r="3.4" {S} stroke-width="1.2"/>' for i in range(7))
+    return g(0, 0, b, s)
+
+
 def mushrooms(s=1):
     b = shadow(40, 7)
     for x, h, r in [(-10, 16, 9), (6, 22, 11), (16, 10, 6)]:
@@ -546,6 +604,10 @@ def island(kind, W=1000, seed=1):
                 (-0.5, -0.02, server_rack, (1.15,)), (-0.38, 0.0, server_rack, (1.05,)), (0.46, 0.0, workbench, (1.15,)),
                 (0.28, -0.18, robot, (1.05,)), (0.62, 0.28, crates, (1.0,)), (-0.62, 0.28, barrel, (1.0,)),
                 (0.2, 0.14, signpost, ()), (-0.22, -0.16, barrel, (0.85,)), (-0.8, -0.38, tent, (0.85,))],
+        'films': [(0.0, -0.6, cinema, (1.2,)), (-0.46, -0.4, cottage, (0.95, 0)), (0.5, -0.36, spotlight, (1.1,)),
+                  (-0.48, -0.02, movie_camera, (1.15,)), (-0.3, 0.06, directors_chair, (1.0,)), (0.42, 0.02, popcorn_cart, (1.05,)),
+                  (-0.6, 0.28, film_reels, (1.0,)), (0.62, 0.28, clapper, (1.2,)), (0.22, 0.14, signpost, ()),
+                  (-0.18, -0.16, spotlight, (0.85,)), (0.8, -0.32, tent, (0.85,))],
         'studio': [(-0.05, -0.58, house, (1.3,)), (0.5, -0.42, windmill, (1.15,)), (-0.46, -0.42, cottage, (0.95, 1)),
                    (-0.5, 0.0, easel, (1.15,)), (-0.36, 0.14, paint_cans, (1.0,)), (0.44, 0.04, well, (1.05,)),
                    (0.62, 0.28, garden, (1.0,)), (-0.7, -0.08, fence, (4,)), (0.2, 0.16, mailbox, (1.2,)),
@@ -601,7 +663,7 @@ def walker_sprites():
     """One <symbol> per walker look, used by the city component via <use>."""
     out = ''
     for name, acc, face in [('games', 'games', 'happy'), ('records', 'records', 'happy'), ('dev', 'dev', 'wonder'),
-                            ('studio', 'studio', 'happy'), ('plain', None, 'wonder')]:
+                            ('studio', 'studio', 'happy'), ('films', 'films', 'happy'), ('plain', None, 'wonder')]:
         out += f'<symbol id="walker-{name}" viewBox="-50 -90 100 100" overflow="visible">{sprite(ACC[acc], face, 1)}</symbol>'
     return f'<svg xmlns="http://www.w3.org/2000/svg">{dedupe_attrs(out)}</svg>\n'
 
@@ -610,7 +672,7 @@ def write_all():
     import json
     LOW.update({flowers, rock, bush, pond, mushrooms})
     meta_all = {}
-    for i, kind in enumerate(['games', 'records', 'dev', 'studio']):
+    for i, kind in enumerate(['games', 'records', 'dev', 'studio', 'films']):
         body, meta = island(kind, 1000, seed=i + 3)
         meta_all[kind] = meta
         with open(os.path.join(OUT, f'island-{kind}.svg'), 'w') as f:
