@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getProfileId } from "@/lib/profile-id";
 import { supabaseAdmin, isSupabaseAdminInitialized } from "@/lib/supabase-admin";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
 
@@ -51,9 +52,9 @@ export async function POST(req: Request) {
   }
 
   // SECURITY: Only allow uploading to your own profile. `profiles.id` is the
-  // Discord snowflake (user_metadata.provider_id), not the Supabase Auth
+  // Discord snowflake (see getProfileId), not the Supabase Auth
   // UUID - mirrors the same lookup requireAuth() uses internally.
-  const ownDiscordId = (auth.user.user_metadata as any)?.provider_id || auth.user.id;
+  const ownDiscordId = getProfileId(auth.user);
   if (userId !== ownDiscordId) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

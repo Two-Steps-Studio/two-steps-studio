@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getProfileId } from "@/lib/profile-id";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
@@ -20,10 +21,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Podaj kod." }, { status: 400 });
   }
 
-  // profiles.id is the Discord snowflake (user_metadata.provider_id) or,
+  // profiles.id is the Discord snowflake (see getProfileId) or,
   // for an email-registered account, its own Supabase Auth UUID - same
   // convention as the rest of the site (api/user/settings/route.ts).
-  const discordId = (user.user_metadata as any)?.provider_id || user.id;
+  const discordId = getProfileId(user);
 
   const service = createServiceClient();
   const { data, error } = await service.rpc("redeem_promo_code", {

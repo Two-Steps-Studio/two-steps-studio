@@ -310,7 +310,7 @@ export function requireAnyScope(auth: ApiAuthContext | NextResponse, requiredSco
  * UUID. api_keys.owner_id has a hard FK to profiles(id), which only ever
  * contains snowflakes - passing the auth UUID here fails every insert with
  * a foreign key violation (verified live). Callers must resolve
- * (user.user_metadata as any)?.provider_id || user.id first, same as every
+ * getProfileId(user) (src/lib/profile-id.ts) first, same as every
  * other profiles-touching route.
  */
 export async function createApiKey(
