@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { useIsElectron, useDeepLinks } from "@/hooks/useElectron";
 
 interface AuthContextType {

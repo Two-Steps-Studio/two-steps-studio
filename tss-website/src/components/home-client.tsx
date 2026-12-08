@@ -3,9 +3,8 @@
 import dynamic from "next/dynamic";
 import { useLanguage } from "../hooks/use-translation";
 import { Star, ArrowRight, Rocket, Gamepad2, Mic2, Code2, Trophy, Library, FileVideo } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { motion } from "framer-motion";
-import { HomeHero } from "./home-hero";
 
 export const metadata = {
   title: 'Two Steps Studio — Beatmaps, Games and Community',
@@ -124,8 +123,6 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
 
   return (
     <div className="flex flex-col gap-16 md:gap-32 pb-20">
-      <HomeHero language={language} content={content} />
-
       {/* Marquee Section */}
       <div className="relative py-4 overflow-hidden border-y border-[var(--border-color)] bg-black/5 dark:bg-white/5 backdrop-blur-sm -mx-4 md:-mx-8">
         <motion.div 
@@ -137,7 +134,7 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
             <div key={i} className="flex gap-12 items-center">
               {content.marquee.map((item) => (
                   <div key={item} className="flex items-center gap-4 pr-4">
-                    <Star size={16} className="text-[var(--color-general)] fill-current" />
+                    <Star size={16} className="text-ocean-ink fill-current" />
                       <span className="text-2xl font-black tracking-tight opacity-80">{item}</span>
                   </div>
               ))}
@@ -244,7 +241,7 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
               {translations.home.newsSubtitle}
             </p>
           </div>
-          <Link href="/news" className="group flex items-center gap-3 text-lg font-black uppercase tracking-widest text-[var(--color-general)]">
+          <Link href="/news" className="group flex items-center gap-3 text-lg font-black uppercase tracking-widest text-ocean-ink">
             {translations.home.viewAll}
             <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[var(--color-general)] group-hover:text-white transition-all">
               <ArrowRight size={20} />
@@ -280,7 +277,7 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
               whileInView={{ opacity: 1, y: 0 }}
               className="relative z-10 w-full"
             >
-              <Rocket size={120} className="mb-10 animate-float mx-auto text-[var(--color-general)]" />
+              <Rocket size={120} className="mb-10 animate-float mx-auto text-ocean-ink" />
                 <h2 className="text-5xl md:text-8xl font-black tracking-tight mb-8 italic leading-none pr-4 text-white">
                   {translations.home.newsletterTitle}
                 </h2>

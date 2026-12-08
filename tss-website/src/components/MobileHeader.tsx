@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { useSectionTheme } from "@/hooks/use-section-theme";
 import { useLanguage } from "@/hooks/use-translation";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";

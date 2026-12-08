@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Gamepad2, Calendar, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 
 export function GameCategoryCard({
   title,

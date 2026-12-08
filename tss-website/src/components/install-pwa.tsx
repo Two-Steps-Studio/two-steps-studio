@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { Monitor, Laptop, Gamepad2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/use-translation";
@@ -33,7 +33,7 @@ export function InstallPWA() {
           >
             <div className="flex -space-x-2 px-2">
               {mounted && [Laptop, Monitor, Gamepad2].filter(Boolean).map((Icon: any, i) => (
-                <div key={i} className="w-8 h-8 rounded-full bg-black border border-[var(--border-color)] flex items-center justify-center text-[var(--color-general)]">
+                <div key={i} className="w-8 h-8 rounded-full bg-black border border-[var(--border-color)] flex items-center justify-center text-ocean-ink">
                   <Icon size={14} />
                 </div>
               ))}
@@ -54,7 +54,7 @@ export function InstallPWA() {
               variant="outline"
               className="h-16 px-12 rounded-2xl border-2 border-[var(--color-general)]/30 hover:border-[var(--color-general)] bg-white/5 hover:bg-[var(--color-general)]/10 text-[var(--text)] transition-all flex items-center gap-3 group/btn shadow-2xl backdrop-blur-md font-black text-xl shadow-[var(--color-general)]/10"
             >
-              <Gamepad2 className="group-hover/btn:rotate-12 transition-transform text-[var(--color-general)]" />
+              <Gamepad2 className="group-hover/btn:rotate-12 transition-transform text-ocean-ink" />
               <div className="flex flex-col items-start leading-none">
                 <span className="text-xs opacity-50 mb-1 font-bold uppercase tracking-wider">{t.home.ourApp}</span>
                 <span>{t.home.installApp}</span>

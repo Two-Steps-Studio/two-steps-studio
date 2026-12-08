@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Calendar, Tag } from "lucide-react";
 import { useLanguage } from "@/hooks/use-translation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useTheme } from "next-themes";
 
 interface NewsItem {
@@ -45,7 +45,7 @@ export function NewsFeed({ initialNews = [] }: { initialNews?: NewsItem[] }) {
             />
             <div className="absolute top-4 left-4">
               <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur-md text-[0.625rem] font-black uppercase tracking-widest transition-colors ${!isDark ? 'bg-neutral-800/80 text-neutral-100' : 'bg-black/60 text-white'}`}>
-                <Tag size={10} className="text-[var(--color-general)]" />
+                <Tag size={10} className="text-ocean-ink" />
                 {item.category}
               </span>
             </div>
@@ -56,7 +56,7 @@ export function NewsFeed({ initialNews = [] }: { initialNews?: NewsItem[] }) {
               <Calendar size={12} />
               {new Date(item.published_at).toLocaleDateString()}
             </div>
-            <h3 className="text-2xl font-black tracking-tight mb-4 group-hover:text-[var(--color-general)] transition-colors leading-tight">
+            <h3 className="text-2xl font-black tracking-tight mb-4 group-hover:text-ocean-ink transition-colors leading-tight">
               {item.title}
             </h3>
             <p className={`text-sm line-clamp-3 mb-6 font-medium leading-relaxed transition-colors ${!isDark ? 'text-neutral-600' : 'text-zinc-400'}`}>
@@ -65,7 +65,7 @@ export function NewsFeed({ initialNews = [] }: { initialNews?: NewsItem[] }) {
             <div className="mt-auto">
               <Link
                 href={`/news/${item.id}`}
-                className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest hover:gap-4 transition-all text-[var(--color-general)]"
+                className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest hover:gap-4 transition-all text-ocean-ink"
               >
                 {t.home.readMore}
                 <ArrowRight size={14} />

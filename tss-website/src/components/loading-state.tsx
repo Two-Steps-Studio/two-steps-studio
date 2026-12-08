@@ -30,9 +30,9 @@ export function LoadingState({
         animate={{ opacity: 1, scale: 1 }}
         className="relative"
       >
-        <Spinner className="size-8 text-[var(--color-general)]" />
+        <Spinner className="size-8 text-ocean-ink" />
         <div className="absolute inset-0 animate-ping opacity-20">
-          <Spinner className="size-8 text-[var(--color-general)]" />
+          <Spinner className="size-8 text-ocean-ink" />
         </div>
       </motion.div>
 

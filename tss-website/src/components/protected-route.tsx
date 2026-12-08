@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { useEffect, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -18,7 +18,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-[var(--color-general)]" size={48} />
+        <Loader2 className="animate-spin text-ocean-ink" size={48} />
       </div>
     );
   }

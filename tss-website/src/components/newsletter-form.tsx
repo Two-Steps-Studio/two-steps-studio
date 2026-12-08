@@ -78,7 +78,7 @@ export function NewsletterForm() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-4 text-[var(--color-general)] font-bold flex items-center justify-center gap-2"
+            className="mt-4 text-ocean-ink font-bold flex items-center justify-center gap-2"
           >
             <CheckCircle2 size={16} />
             {t.home.subscribeSuccess}

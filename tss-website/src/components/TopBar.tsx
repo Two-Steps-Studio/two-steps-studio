@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import { Moon, Sun, User as UserIcon, Menu, Bell, Search, Command, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useSidebar } from "@/hooks/use-sidebar";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -158,7 +158,7 @@ export function TopBar({ className }: { className?: string }) {
             </button>
 
             <div className="hidden md:flex items-center relative max-w-md w-full group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[var(--color-general)] " size={18} />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-ocean-ink " size={18} />
               <input
                   maxLength={50}
                   type="text"
@@ -203,7 +203,7 @@ export function TopBar({ className }: { className?: string }) {
                   {/* Balans PLN */}
                   <div className="hidden md:flex flex-col items-end mr-2">
                     <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
-                    <span className="text-sm font-black text-[var(--color-general)]">
+                    <span className="text-sm font-black text-ocean-ink">
                       {plnBalance} zł
                     </span>
                   </div>
@@ -215,7 +215,7 @@ export function TopBar({ className }: { className?: string }) {
                         {/* Nazwa użytkownika */}
                         <div className="hidden sm:flex flex-col items-end mr-1">
                           <span className="text-xs text-muted-foreground font-medium text-[var(--text)]">{t.nav.greeting}</span>
-                          <span className="text-sm font-black text-[var(--color-general)] truncate max-w-[160px]">
+                          <span className="text-sm font-black text-ocean-ink truncate max-w-[160px]">
                             {displayName || t.nav.userFallback}
                           </span>
                         </div>

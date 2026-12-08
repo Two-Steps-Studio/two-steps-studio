@@ -9,22 +9,20 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname, useRouter } from "@/lib/locale-navigation";
 import {
   DEFAULT_LOCALE,
   LOCALES,
-  loadMessages,
   messages as bundledMessages,
   type Locale,
   type LocaleMessages,
 } from "@/locales";
-import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/lib/supabase";
+import { LOCALE_COOKIE, stripLocale, withLocale } from "@/lib/i18n";
 
 // EN is bundled eagerly, so real strings are available synchronously on the
 // very first render — server and client alike.
 const DEFAULT_MESSAGES = bundledMessages[DEFAULT_LOCALE];
 
-const STORAGE_KEY = "tss-i18n-locale";
 
 /**
  * Hybrid `t` — Proxy-backed object that also works as a dot-path function.
@@ -36,14 +34,14 @@ export type TranslationT = LocaleMessages & ((path: string) => string);
 interface TranslationContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  availableLocales: Locale[];
+  availableLocales: readonly Locale[];
 
   // Back-compat aliases for the previous `useLanguage` API. Existing consumers
   // destructure `language`, `setLanguage`, `availableLanguages`. These keep
   // working unchanged so the rename is purely additive.
   language: Locale;
   setLanguage: (locale: Locale) => void;
-  availableLanguages: Locale[];
+  availableLanguages: readonly Locale[];
 
   t: TranslationT;
 }
@@ -115,67 +113,24 @@ const fallbackValue: TranslationContextValue = {
   t: buildHybridT(DEFAULT_MESSAGES),
 };
 
-export function TranslationProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
-  // Seeded with the eagerly bundled default locale rather than null, so the
-  // first render already has strings. Starting from null meant every SSR and
-  // hydration pass rendered through the fallback.
-  const [messages, setMessages] = useState<LocaleMessages>(DEFAULT_MESSAGES);
+export function TranslationProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+  // The URL (/pl/..., /en/...) is the source of truth: the server layout
+  // passes the locale in, so SSR and hydration render the same language.
+  const messages = bundledMessages[locale];
+  const router = useRouter();
+  const pathname = usePathname();
 
-  // Initial load: synchronously serve EN (already eager), then hydrate from
-  // localStorage and switch if necessary.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const saved =
-        typeof window !== "undefined"
-          ? (localStorage.getItem(STORAGE_KEY) as Locale | null)
-          : null;
-      const initial: Locale =
-        saved && (LOCALES as readonly string[]).includes(saved) ? saved : DEFAULT_LOCALE;
-      const data = await loadMessages(initial);
-      if (cancelled) return;
-      setLocaleState(initial);
-      setMessages(data);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const setLocale = useCallback((next: Locale) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, next);
-    }
-    setLocaleState(next);
-    void loadMessages(next).then((data) => {
-      setMessages(data);
-    });
-  }, []);
-
-  const { user } = useAuth();
-
-  // A logged-in user's saved language preference (profiles.language) wins
-  // over whatever's in localStorage - covers logging in on a different
-  // browser/device than where the preference was originally set.
-  useEffect(() => {
-    if (!user || !supabase) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("language")
-        .eq("id", user.id)
-        .single();
-      const dbLocale = data?.language as Locale | undefined;
-      if (!cancelled && dbLocale && (LOCALES as readonly string[]).includes(dbLocale)) {
-        setLocale(dbLocale);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, setLocale]);
+  // Switching language = going to the same page under the other prefix.
+  // The cookie makes unprefixed links (and the next visit) keep the choice.
+  const setLocale = useCallback(
+    (next: Locale) => {
+      if (next === locale) return;
+      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      router.push(withLocale(stripLocale(pathname), next) + search);
+    },
+    [locale, pathname, router]
+  );
 
   const value = useMemo<TranslationContextValue>(
     () => ({

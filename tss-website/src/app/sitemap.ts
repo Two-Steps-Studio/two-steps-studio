@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase-server'
+import { LOCALES, withLocale } from '@/lib/i18n'
 
 // Dynamic detail pages (games/[id], records/music/[id], news/[id],
 // records/podcasts/[id]) - the actual majority of the site's indexable
@@ -193,5 +194,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const dynamicUrls = await getDynamicUrls(baseUrl)
 
-  return [...staticUrls, ...dynamicUrls]
+  // Every page exists once per language (/pl/..., /en/...); each entry
+  // lists its translations so search engines connect them (hreflang).
+  return [...staticUrls, ...dynamicUrls].flatMap((entry) => {
+    const path = entry.url.slice(baseUrl.length) || '/'
+    const languages = Object.fromEntries(LOCALES.map((l) => [l, `${baseUrl}${withLocale(path, l)}`]))
+    return LOCALES.map((l) => ({ ...entry, url: languages[l], alternates: { languages } }))
+  })
 }

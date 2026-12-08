@@ -1,4 +1,4 @@
-// Verifies src/locales/{pl,en,de}.json all define exactly the same set of
+// Verifies src/locales/{pl,en}.json all define exactly the same set of
 // keys (nested objects flattened to dot paths). Referenced by
 // src/app/translations/page.tsx's "how to add a translation" instructions
 // as `npm run i18n:check` - the script itself never existed until now.
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOCALES_DIR = path.join(__dirname, "..", "src", "locales");
-const LOCALES = ["pl", "en", "de"];
+const LOCALES = ["pl", "en"];
 // pl.json is the reference locale - src/app/translations/page.tsx's step 1
 // tells contributors to add new keys there first.
 const REFERENCE_LOCALE = "pl";

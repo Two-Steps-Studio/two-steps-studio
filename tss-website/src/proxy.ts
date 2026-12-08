@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { createServerClient } from "@supabase/ssr";
+import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
 // --- Rate Limiting & Security ---
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
@@ -185,6 +186,26 @@ export async function proxy(request: NextRequest) {
     );
   }
 
+  // Locale prefix (/pl, /en). Pages without one get redirected to the
+  // visitor's language: cookie, then Accept-Language, then Polish. API
+  // routes, the OAuth callback and files (anything with an extension) have
+  // no language and pass through.
+  const rawPath = request.nextUrl.pathname;
+  const hasNoLocaleScope =
+    rawPath.startsWith("/api/") || rawPath.startsWith("/auth/") || /\.[a-z0-9]+$/i.test(rawPath);
+  const locale = localeFromPath(rawPath);
+  if (!locale && !hasNoLocaleScope) {
+    const url = request.nextUrl.clone();
+    url.pathname = withLocale(rawPath, preferredLocale(
+      request.cookies.get(LOCALE_COOKIE)?.value,
+      request.headers.get("accept-language")
+    ));
+    return NextResponse.redirect(url);
+  }
+  // Route checks below compare against unprefixed paths ("/profile").
+  const pathname = stripLocale(rawPath);
+  const localized = (path: string) => (locale ? withLocale(path, locale) : path);
+
   // Only create Supabase client if credentials exist
   let user = null;
   let supabase = null;
@@ -200,14 +221,20 @@ export async function proxy(request: NextRequest) {
   // prefixes below actually consult `user`, so for everything else — most
   // notably /api/*, where each route already calls requireAuth() and would
   // repeat the very same lookup — skip the client entirely and return early.
-  const pathname = request.nextUrl.pathname;
   const AUTH_AWARE_PREFIXES = [
     "/profile", "/settings", "/notifications", // protected
     "/login", "/registration",                    // redirect-if-signed-in
     "/dev", "/games", "/records",                 // project access + category visibility
   ];
+  // Remember the language in the URL for unprefixed links and the next visit.
+  const remember = (res: NextResponse) => {
+    if (locale && request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
+      res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    }
+    return res;
+  };
   if (!AUTH_AWARE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return response;
+    return remember(response);
   }
 
   // getUser() is a network round trip to Supabase Auth to validate the JWT
@@ -255,7 +282,7 @@ export async function proxy(request: NextRequest) {
   // Protected routes
   const protectedRoutes = ["/profile", "/settings", "/notifications"];
   const isProtectedRoute = protectedRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route)
+    pathname.startsWith(route)
   );
 
   // profiles.id is the Discord snowflake (see getProfileId), not
@@ -266,7 +293,7 @@ export async function proxy(request: NextRequest) {
   const discordId = user ? getProfileId(user) : null;
 
   // Games routes - check if Games category is visible
-  const isGamesRoute = request.nextUrl.pathname.startsWith("/games");
+  const isGamesRoute = pathname.startsWith("/games");
   if (isGamesRoute && user && supabase) {
     try {
       const { data: profile } = await supabase
@@ -277,7 +304,7 @@ export async function proxy(request: NextRequest) {
 
       // Default to true if not set
       if (!profile || profile.games_visible === false) {
-        return NextResponse.redirect(new URL("/?category-disabled=games", request.url));
+        return NextResponse.redirect(new URL(localized("/?category-disabled=games"), request.url));
       }
     } catch (error) {
       console.error("Games visibility check failed:", error);
@@ -285,7 +312,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Records routes - check if Records category is visible
-  const isRecordsRoute = request.nextUrl.pathname.startsWith("/records");
+  const isRecordsRoute = pathname.startsWith("/records");
   if (isRecordsRoute && user && supabase) {
     try {
       const { data: profile } = await supabase
@@ -296,7 +323,7 @@ export async function proxy(request: NextRequest) {
 
       // Default to true if not set
       if (!profile || profile.records_visible === false) {
-        return NextResponse.redirect(new URL("/?category-disabled=records", request.url));
+        return NextResponse.redirect(new URL(localized("/?category-disabled=records"), request.url));
       }
     } catch (error) {
       console.error("Records visibility check failed:", error);
@@ -306,19 +333,19 @@ export async function proxy(request: NextRequest) {
   // Auth routes (redirect to profile if already logged in)
   const authRoutes = ["/login", "/registration"];
   const isAuthRoute = authRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route)
+    pathname.startsWith(route)
   );
 
   if (isProtectedRoute && !user) {
-    securityLog(request.url, "UNAUTHORIZED_ACCESS", undefined, ip, `Attempted access to: ${request.nextUrl.pathname}`);
-    return NextResponse.redirect(new URL("/login", request.url));
+    securityLog(request.url, "UNAUTHORIZED_ACCESS", undefined, ip, `Attempted access to: ${pathname}`);
+    return NextResponse.redirect(new URL(localized("/login"), request.url));
   }
 
   if (isAuthRoute && user) {
-    return NextResponse.redirect(new URL("/profile", request.url));
+    return NextResponse.redirect(new URL(localized("/profile"), request.url));
   }
 
-  return response;
+  return remember(response);
 }
 
 export const config = {

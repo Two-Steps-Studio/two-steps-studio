@@ -87,7 +87,7 @@ export default function FirstRunExperience() {
       <div className="w-full max-w-2xl rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-8 shadow-2xl">
         <div className="mb-8 text-center">
           <h1 className="mb-2 text-4xl font-bold text-[var(--text)]">
-            Witaj w <span className="text-[var(--color-general)]">Two Steps Studio!</span>
+            Witaj w <span className="text-ocean-ink">Two Steps Studio!</span>
           </h1>
           <p className="text-[var(--text)]/60">Wersja {appInfo?.version ?? '—'}</p>
         </div>
@@ -96,7 +96,7 @@ export default function FirstRunExperience() {
           <div className="space-y-6">
             <div className="mb-6 text-center">
               <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[var(--color-general)]/30">
-                <Settings className="h-10 w-10 text-[var(--color-general)]" />
+                <Settings className="h-10 w-10 text-ocean-ink" />
               </div>
               <h2 className="mb-2 text-2xl font-semibold text-[var(--text)]">Pierwsze uruchomienie</h2>
               <p className="text-[var(--text)]/60">Skonfiguruj aplikację według swoich preferencji</p>
@@ -142,7 +142,7 @@ export default function FirstRunExperience() {
           <div className="space-y-6">
             <div className="mb-6 text-center">
               <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[var(--color-general)]/30">
-                <RotateCcw className="h-10 w-10 text-[var(--color-general)]" />
+                <RotateCcw className="h-10 w-10 text-ocean-ink" />
               </div>
               <h2 className="mb-2 text-2xl font-semibold text-[var(--text)]">Sprawdź aktualizacje</h2>
               <p className="text-[var(--text)]/60">Upewnij się, że masz najnowszą wersję</p>
@@ -159,7 +159,7 @@ export default function FirstRunExperience() {
                 </div>
               ) : updateAvailable ? (
                 <div className="space-y-4">
-                  <Download className="mx-auto h-10 w-10 text-[var(--color-general)]" />
+                  <Download className="mx-auto h-10 w-10 text-ocean-ink" />
                   <p className="font-medium text-[var(--text)]">Dostępna jest nowa wersja</p>
                   <button
                     onClick={() => void downloadUpdate()}

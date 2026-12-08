@@ -84,7 +84,7 @@ export function LanguageSelect({
               className={cn(
                 "w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                 language === locale
-                  ? "bg-[var(--color-general)]/20 text-[var(--color-general)]"
+                  ? "bg-[var(--color-general)]/20 text-ocean-ink"
                   : "hover:bg-white/5 hover:text-white dark:hover:text-black",
               )}
             >
