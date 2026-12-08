@@ -76,7 +76,7 @@ export async function GET(request: Request) {
       });
     }
 
-    // The public catalog (/games, /games/shop) fetches with
+    // The public catalog (/games) fetches with
     // visibility=public&status=published, which the query below already
     // scopes to those rows -- no session needed to read those. Any other
     // listing must have a session: checking only `visibility !== 'public'`

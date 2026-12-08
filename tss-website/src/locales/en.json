@@ -72,7 +72,11 @@
     "records": "Records",
     "dev": "Dev",
     "notifications": "Alerts",
-    "discover": "Discover"
+    "discover": "Discover",
+    "films": "Films",
+    "islands": "Islands",
+    "community": "Community",
+    "journal": "Journal"
   },
   "nav": {
     "home": "Home",
@@ -104,7 +108,10 @@
     "userFallback": "User",
     "discover": "Discover",
     "islands": "Islands",
-    "journal": "Journal"
+    "journal": "Journal",
+    "community": "Community",
+    "films": "Films",
+    "collaborate": "Collaborate"
   },
   "sections": {
     "games": {
@@ -1713,6 +1720,10 @@
       "title": "Records",
       "lead": "Music, beats and podcasts from our recording studio."
     },
+    "films": {
+      "title": "Films",
+      "lead": "Films, animation and trailers: from script to premiere."
+    },
     "dev": {
       "title": "Dev",
       "lead": "Tools, apps and experiments we build for ourselves and for you."
@@ -1753,6 +1764,11 @@
       "developer": "Developer",
       "publisher": "Publisher",
       "releaseDate": "Release date"
+    },
+    "records": {
+      "tracks": "Tracks",
+      "podcasts": "Podcasts",
+      "listen": "Listen on Spotify"
     }
   },
   "journal": {
@@ -1794,6 +1810,171 @@
     "invalid": "This name has the wrong format.",
     "error": "Could not save.",
     "view": "View my profile"
+  },
+  "community": {
+    "title": "Community",
+    "lead": "Short posts from people at TSS: what you make, play and build. Live chat happens on Discord.",
+    "all": "Everything",
+    "following": "Following",
+    "feedLabel": "Which feed",
+    "composerPlaceholder": "What's up?",
+    "composerProject": "About a project (optional)",
+    "composerNoProject": "No project",
+    "publish": "Publish",
+    "publishing": "Publishing...",
+    "signInToPost": "Sign in to post, comment and react.",
+    "signIn": "Sign in",
+    "empty": "Nothing here yet. Write the first post.",
+    "emptyFollowing": "You don't follow anyone yet. Follow people and projects and their posts show up here.",
+    "more": "Older posts",
+    "comments": "Comments",
+    "commentCount": "Comments: {count}",
+    "commentPlaceholder": "Write a comment...",
+    "comment": "Comment",
+    "noComments": "No comments.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this for good?",
+    "edited": "edited",
+    "hiddenNotice": "This post is hidden and only you can see it until a moderator checks it.",
+    "report": "Report",
+    "reportTitle": "Report content",
+    "reportLead": "Moderators will see your report. Three reports from different people hide a post until they decide.",
+    "reportNote": "More details (optional)",
+    "reportSend": "Send report",
+    "reported": "Thanks, report sent.",
+    "alreadyReported": "You already reported this.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Abuse or harassment",
+      "nsfw": "Adult content",
+      "other": "Other"
+    },
+    "follow": "Follow",
+    "unfollow": "Following",
+    "followers": "Followers: {count}",
+    "rateLimited": "Too much at once. Try again in a moment.",
+    "error": "Something went wrong. Try again.",
+    "back": "Back to Community",
+    "react": "Reaction: {name}",
+    "posts": "Posts",
+    "noPosts": "No posts.",
+    "needDiscord": "Posting needs a Discord-linked account."
+  },
+  "projectForm": {
+    "newTitle": "New project",
+    "editTitle": "Edit project",
+    "newLead": "A community project: a game, music, a tool or an idea. You can move it to another island later and invite co-authors.",
+    "newButton": "New project",
+    "edit": "Edit",
+    "titlePl": "Title (PL)",
+    "titleEn": "Title (EN, optional)",
+    "slug": "Address",
+    "slugHint": "Lowercase letters, digits and dashes. Page address: /{island}/{slug}",
+    "island": "Island",
+    "islands": {
+      "games": "Games - games",
+      "records": "Records - music",
+      "dev": "Dev - code and tools",
+      "studio": "Studio",
+      "films": "Films - films"
+    },
+    "status": "Stage",
+    "visibility": "Visibility",
+    "visibilities": {
+      "public": "Public - in lists and search",
+      "unlisted": "Unlisted - by link only",
+      "private": "Private - authors only"
+    },
+    "summaryPl": "Short description (PL)",
+    "summaryEn": "Short description (EN)",
+    "bodyPl": "Description (PL)",
+    "bodyEn": "Description (EN)",
+    "cover": "Cover (https link, optional)",
+    "create": "Create project",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Saved.",
+    "slugTaken": "This address is taken.",
+    "slugInvalid": "The address is malformed or reserved.",
+    "coverInvalid": "The cover must be an https link.",
+    "rateLimited": "Too many new projects, try again tomorrow.",
+    "error": "Could not save.",
+    "needDiscord": "Projects need a Discord-linked account.",
+    "members": "Authors",
+    "membersLead": "Owners manage authors, editors change the content.",
+    "invite": "Invite",
+    "inviteHandle": "Profile name (without @)",
+    "inviteRole": "Role",
+    "invited": "invited",
+    "remove": "Remove",
+    "leave": "Leave project",
+    "noProfile": "No profile with that name.",
+    "alreadyMember": "This person is already in the project.",
+    "danger": "Deleting",
+    "deleteProject": "Delete project",
+    "confirmDelete": "Sure? This cannot be undone.",
+    "lastOwner": "A project needs at least one owner.",
+    "invitations": "Project invitations",
+    "accept": "Join",
+    "decline": "Decline",
+    "signIn": "Sign in to create projects."
+  },
+  "collaborate": {
+    "title": "Collaborate",
+    "lead": "Got a project, an idea or a business proposal? Write to us and we will get back by e-mail or on Discord.",
+    "kinds": {
+      "collaboration": {
+        "title": "Project together",
+        "text": "A game, music, film or tool you want to make with us."
+      },
+      "idea": {
+        "title": "Idea",
+        "text": "Something TSS could make, add or improve."
+      },
+      "business": {
+        "title": "Business contact",
+        "text": "Partnerships, sponsorship, commissions and press."
+      }
+    },
+    "join": {
+      "title": "Join the team",
+      "text": "We are looking for people for projects and for Discord. Applications go through recruitment.",
+      "cta": "Go to recruitment"
+    },
+    "formTitle": "Write to us",
+    "kindLabel": "What is it about",
+    "name": "Name or nickname",
+    "email": "E-mail",
+    "discord": "Discord (optional)",
+    "company": "Company (optional)",
+    "subject": "Subject",
+    "message": "Message",
+    "link": "Link (optional: portfolio, document, prototype)",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Thank you! Your submission reached the team. We will reply to your e-mail.",
+    "rateLimited": "Too many submissions at once. Try tomorrow or write on Discord.",
+    "invalid": "Check the form: the e-mail and link must be valid.",
+    "error": "Could not send. Try again.",
+    "privacy": "We keep submissions for 12 months after they are closed, then delete them."
+  },
+  "inbox": {
+    "title": "Notifications",
+    "lead": "Replies, reactions, new followers and posts in projects you follow.",
+    "empty": "No notifications yet. Follow people and projects in Community and something will show up here.",
+    "markAll": "Mark all as read",
+    "someone": "Someone",
+    "kinds": {
+      "comment": "{actor} commented on your post",
+      "reaction": "{actor} reacted {reaction} to your post",
+      "follow": "{actor} follows you",
+      "project_post": "{actor} posted in {project}",
+      "invite": "{actor} invites you to {project}",
+      "moderationHidden": "A moderator hid your post or comment",
+      "moderationRestored": "A moderator restored your post or comment"
+    },
+    "invitesHint": "Accept the invitation on your profile page.",
+    "signIn": "Sign in to see your notifications."
   },
   "deleteAccount": {
     "title": "Delete account",

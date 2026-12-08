@@ -9,6 +9,7 @@ import { useLanguage } from "@/hooks/use-translation";
 import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
+import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { supabase } from "@/lib/supabase";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -28,9 +29,9 @@ export function MobileHeader() {
   const { logo, color: sectionColor } = useSectionTheme();
   const { t } = useLanguage();
   const { user, loading } = useAuth();
+  const unread = useUnreadNotifications(user);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
-  const [unread, setUnread] = useState<number>(0);
 
   useEffect(() => {
     if (!user) return;
@@ -92,13 +93,6 @@ export function MobileHeader() {
       client.removeChannel(channel);
     };
   }, [user]);
-
-  // Odczyt licznika powiadomień po hydratacji
-  useEffect(() => {
-    if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-      setUnread(Number(localStorage.getItem("notif_unread_count") || "0"));
-    }
-  }, []);
 
   return (
     <header className="lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">

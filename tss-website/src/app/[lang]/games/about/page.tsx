@@ -32,7 +32,7 @@ export default function Page() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
                 {[
                     { name: t.gamesAbout.navGames, href: "/games" },
-                    { name: t.gamesAbout.navShop, href: "/games/shop" },
+                    { name: t.gamesAbout.navShop, href: "/games" },
                 ].map((item, i) => (
                     <Link
                         key={i}

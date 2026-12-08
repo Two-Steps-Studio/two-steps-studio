@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { localizeProject, projectPath, type Island } from "@/lib/projects";
 import {
   getProjectAuthors,
   getProjectBySlug,
   getProjectGame,
+  getProjectRecords,
   getSlugForGameId,
   listIslandProjects,
 } from "@/lib/projects-data";
 import { listJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { IslandPage } from "./IslandPage";
+import { islandArt } from "./island-theme";
+import { FollowButton } from "@/components/community/FollowButton";
+import { PostsSection } from "@/components/community/PostsSection";
+import { getFollowState, getViewerId } from "@/lib/community-data";
 import { ProjectPage } from "./ProjectPage";
 
 // The four island pages and their project pages are the same thing with a
@@ -40,7 +46,7 @@ export function islandRoute(island: Island) {
       title,
       description,
       alternates: alternates(`/${island}`, lang),
-      openGraph: { title, description, images: [{ url: `/art/lineart/island-${island}.svg` }] },
+      openGraph: { title, description, images: [{ url: islandArt(island) }] },
     };
   }
 
@@ -61,7 +67,7 @@ export function projectRoute(island: Island) {
     if (!project) return {};
     const text = localizeProject(project, lang);
     const title = `${text.title} - Two Steps Studio`;
-    const image = project.cover_url ?? `/art/lineart/island-${project.island}.svg`;
+    const image = project.cover_url ?? islandArt(project.island);
     return {
       title,
       description: text.summary ?? undefined,
@@ -87,12 +93,49 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game, devlog] = await Promise.all([
+    const [authors, game, records, devlog, follow, viewerId] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
+      project.island === "records" ? getProjectRecords(project.id) : Promise.resolve(undefined),
       listJournal({ projectId: project.id, limit: 6 }),
+      getFollowState({ projectId: project.id }),
+      getViewerId(),
     ]);
-    return <ProjectPage project={project} authors={authors} game={game} devlog={devlog} lang={lang} />;
+    const isMember = !!viewerId && authors.some((a) => a.id === viewerId);
+    return (
+      <ProjectPage
+        project={project}
+        authors={authors}
+        game={game}
+        records={records}
+        devlog={devlog}
+        lang={lang}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <FollowButton
+              target={{ projectId: project.id }}
+              initialFollowing={follow.following}
+              initialCount={follow.count}
+              signedIn={!!viewerId}
+            />
+            {isMember && (
+              <Link
+                href={withLocale(`/projects/${project.id}/edit`, lang)}
+                className="rounded-md border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--surface-hover)]"
+              >
+                {messages[lang].projectForm.edit}
+              </Link>
+            )}
+          </div>
+        }
+      >
+        <PostsSection
+          filter={{ kind: "project", projectId: project.id }}
+          lang={lang}
+          composerProject={isMember ? { id: project.id, title: project.title_pl } : null}
+        />
+      </ProjectPage>
+    );
   }
 
   return { generateMetadata, Page };

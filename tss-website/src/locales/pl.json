@@ -72,7 +72,11 @@
     "records": "Muzyka",
     "dev": "Dev",
     "notifications": "Powiad.",
-    "discover": "Odkrywaj"
+    "discover": "Odkrywaj",
+    "films": "Filmy",
+    "islands": "Wyspy",
+    "community": "Społeczn.",
+    "journal": "Journal"
   },
   "nav": {
     "home": "Strona główna",
@@ -104,7 +108,10 @@
     "userFallback": "Użytkownik",
     "discover": "Odkrywaj",
     "islands": "Wyspy",
-    "journal": "Journal"
+    "journal": "Journal",
+    "community": "Społeczność",
+    "films": "Films",
+    "collaborate": "Współpraca"
   },
   "sections": {
     "games": {
@@ -1713,6 +1720,10 @@
       "title": "Records",
       "lead": "Muzyka, beaty i podcasty z naszego studia nagrań."
     },
+    "films": {
+      "title": "Films",
+      "lead": "Filmy, animacje i trailery: od scenariusza do premiery."
+    },
     "dev": {
       "title": "Dev",
       "lead": "Narzędzia, aplikacje i eksperymenty, które budujemy dla siebie i dla Was."
@@ -1753,6 +1764,11 @@
       "developer": "Twórca",
       "publisher": "Wydawca",
       "releaseDate": "Data wydania"
+    },
+    "records": {
+      "tracks": "Utwory",
+      "podcasts": "Podcasty",
+      "listen": "Słuchaj na Spotify"
     }
   },
   "journal": {
@@ -1794,6 +1810,171 @@
     "invalid": "Nazwa ma zły format.",
     "error": "Nie udało się zapisać.",
     "view": "Zobacz mój profil"
+  },
+  "community": {
+    "title": "Społeczność",
+    "lead": "Krótkie wpisy od ludzi z TSS: co robicie, co gracie, co tworzycie. Rozmowy na żywo są na Discordzie.",
+    "all": "Wszystko",
+    "following": "Obserwowane",
+    "feedLabel": "Który feed",
+    "composerPlaceholder": "Co słychać?",
+    "composerProject": "O projekcie (opcjonalnie)",
+    "composerNoProject": "Bez projektu",
+    "publish": "Opublikuj",
+    "publishing": "Publikuję...",
+    "signInToPost": "Zaloguj się, żeby pisać, komentować i reagować.",
+    "signIn": "Zaloguj się",
+    "empty": "Nic tu jeszcze nie ma. Napisz pierwszy wpis.",
+    "emptyFollowing": "Nie obserwujesz jeszcze nikogo. Obserwuj ludzi i projekty, a ich wpisy pojawią się tutaj.",
+    "more": "Starsze wpisy",
+    "comments": "Komentarze",
+    "commentCount": "Komentarze: {count}",
+    "commentPlaceholder": "Napisz komentarz...",
+    "comment": "Skomentuj",
+    "noComments": "Brak komentarzy.",
+    "delete": "Usuń",
+    "confirmDelete": "Na pewno usunąć?",
+    "edited": "edytowano",
+    "hiddenNotice": "Ten wpis jest ukryty i widzisz go tylko Ty, dopóki moderator go nie sprawdzi.",
+    "report": "Zgłoś",
+    "reportTitle": "Zgłoś treść",
+    "reportLead": "Moderatorzy zobaczą zgłoszenie. Trzy zgłoszenia od różnych osób ukrywają wpis do czasu decyzji.",
+    "reportNote": "Dodatkowe informacje (opcjonalnie)",
+    "reportSend": "Wyślij zgłoszenie",
+    "reported": "Dziękujemy, zgłoszenie wysłane.",
+    "alreadyReported": "Już to zgłosiłeś(-aś).",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Obraźliwe lub nękanie",
+      "nsfw": "Treści dla dorosłych",
+      "other": "Inne"
+    },
+    "follow": "Obserwuj",
+    "unfollow": "Obserwujesz",
+    "followers": "Obserwujący: {count}",
+    "rateLimited": "Za dużo naraz. Spróbuj za chwilę.",
+    "error": "Coś poszło nie tak. Spróbuj ponownie.",
+    "back": "Wróć do Społeczności",
+    "react": "Reakcja: {name}",
+    "posts": "Wpisy",
+    "noPosts": "Brak wpisów.",
+    "needDiscord": "Pisanie wymaga konta połączonego z Discordem."
+  },
+  "projectForm": {
+    "newTitle": "Nowy projekt",
+    "editTitle": "Edytuj projekt",
+    "newLead": "Projekt społeczności: gra, muzyka, narzędzie albo pomysł. Możesz go potem przenieść na inną wyspę i zaprosić współautorów.",
+    "newButton": "Nowy projekt",
+    "edit": "Edytuj",
+    "titlePl": "Tytuł (PL)",
+    "titleEn": "Tytuł (EN, opcjonalnie)",
+    "slug": "Adres",
+    "slugHint": "Małe litery, cyfry i myślniki. Adres strony: /{island}/{slug}",
+    "island": "Wyspa",
+    "islands": {
+      "games": "Games - gry",
+      "records": "Records - muzyka",
+      "dev": "Dev - kod i narzędzia",
+      "studio": "Studio",
+      "films": "Films - filmy"
+    },
+    "status": "Etap",
+    "visibility": "Widoczność",
+    "visibilities": {
+      "public": "Publiczny - w listach i wyszukiwarce",
+      "unlisted": "Niepubliczny - tylko przez link",
+      "private": "Prywatny - tylko autorzy"
+    },
+    "summaryPl": "Krótki opis (PL)",
+    "summaryEn": "Krótki opis (EN)",
+    "bodyPl": "Opis (PL)",
+    "bodyEn": "Opis (EN)",
+    "cover": "Okładka (link https, opcjonalnie)",
+    "create": "Utwórz projekt",
+    "save": "Zapisz zmiany",
+    "saving": "Zapisuję...",
+    "saved": "Zapisano.",
+    "slugTaken": "Ten adres jest już zajęty.",
+    "slugInvalid": "Adres ma zły format albo jest zarezerwowany.",
+    "coverInvalid": "Okładka musi być linkiem https.",
+    "rateLimited": "Za dużo nowych projektów, spróbuj jutro.",
+    "error": "Nie udało się zapisać.",
+    "needDiscord": "Projekty wymagają konta połączonego z Discordem.",
+    "members": "Autorzy",
+    "membersLead": "Właściciele zarządzają autorami, edytorzy zmieniają treść.",
+    "invite": "Zaproś",
+    "inviteHandle": "Nazwa profilu (bez @)",
+    "inviteRole": "Rola",
+    "invited": "zaproszony(-a)",
+    "remove": "Usuń",
+    "leave": "Opuść projekt",
+    "noProfile": "Nie ma profilu o tej nazwie.",
+    "alreadyMember": "Ta osoba jest już w projekcie.",
+    "danger": "Usuwanie",
+    "deleteProject": "Usuń projekt",
+    "confirmDelete": "Na pewno? Tego nie da się cofnąć.",
+    "lastOwner": "Projekt musi mieć co najmniej jednego właściciela.",
+    "invitations": "Zaproszenia do projektów",
+    "accept": "Dołącz",
+    "decline": "Odrzuć",
+    "signIn": "Zaloguj się, żeby tworzyć projekty."
+  },
+  "collaborate": {
+    "title": "Współpraca",
+    "lead": "Masz projekt, pomysł albo propozycję biznesową? Napisz, a odezwiemy się mailowo albo na Discordzie.",
+    "kinds": {
+      "collaboration": {
+        "title": "Wspólny projekt",
+        "text": "Gra, muzyka, film albo narzędzie, które chcesz zrobić z nami."
+      },
+      "idea": {
+        "title": "Pomysł",
+        "text": "Coś, co TSS mogłoby zrobić, dodać albo poprawić."
+      },
+      "business": {
+        "title": "Kontakt biznesowy",
+        "text": "Partnerstwa, sponsoring, zlecenia i prasa."
+      }
+    },
+    "join": {
+      "title": "Dołącz do zespołu",
+      "text": "Szukamy ludzi do projektów i na Discorda. Zgłoszenia przyjmujemy w rekrutacji.",
+      "cta": "Przejdź do rekrutacji"
+    },
+    "formTitle": "Napisz do nas",
+    "kindLabel": "Czego dotyczy",
+    "name": "Imię lub nick",
+    "email": "E-mail",
+    "discord": "Discord (opcjonalnie)",
+    "company": "Firma (opcjonalnie)",
+    "subject": "Temat",
+    "message": "Wiadomość",
+    "link": "Link (opcjonalnie: portfolio, dokument, prototyp)",
+    "send": "Wyślij",
+    "sending": "Wysyłam...",
+    "sent": "Dziękujemy! Zgłoszenie trafiło do zespołu. Odpowiemy na podany e-mail.",
+    "rateLimited": "Za dużo zgłoszeń naraz. Spróbuj jutro albo napisz na Discordzie.",
+    "invalid": "Sprawdź pola formularza: e-mail i link muszą być poprawne.",
+    "error": "Nie udało się wysłać. Spróbuj ponownie.",
+    "privacy": "Zgłoszenia trzymamy 12 miesięcy od zamknięcia, potem je usuwamy."
+  },
+  "inbox": {
+    "title": "Powiadomienia",
+    "lead": "Odpowiedzi, reakcje, nowi obserwujący i wpisy w projektach, które obserwujesz.",
+    "empty": "Nie masz jeszcze powiadomień. Obserwuj ludzi i projekty w Społeczności, a coś się tu pojawi.",
+    "markAll": "Oznacz wszystkie jako przeczytane",
+    "someone": "Ktoś",
+    "kinds": {
+      "comment": "{actor} skomentował(a) Twój wpis",
+      "reaction": "{actor} zareagował(a) {reaction} na Twój wpis",
+      "follow": "{actor} obserwuje Cię",
+      "project_post": "{actor} napisał(a) w projekcie {project}",
+      "invite": "{actor} zaprasza Cię do projektu {project}",
+      "moderationHidden": "Moderator ukrył Twój wpis lub komentarz",
+      "moderationRestored": "Moderator przywrócił Twój wpis lub komentarz"
+    },
+    "invitesHint": "Zaproszenie przyjmiesz na stronie profilu.",
+    "signIn": "Zaloguj się, żeby zobaczyć powiadomienia."
   },
   "deleteAccount": {
     "title": "Usuń konto",

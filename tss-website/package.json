@@ -12,7 +12,9 @@
   },
   "license": "SEE LICENSE IN LICENSE.txt",
   "scripts": {
+    "predev": "node scripts/art/art-manifest.mjs",
     "dev": "next dev -p 6767",
+    "prebuild": "node scripts/art/art-manifest.mjs",
     "build": "next build",
     "analyze": "ANALYZE=true next build",
     "dev:electron": "next dev -p 6767",

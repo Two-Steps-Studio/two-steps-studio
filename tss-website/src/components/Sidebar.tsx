@@ -23,9 +23,11 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const { logo } = useSectionTheme();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
-  const [categoryVisibility, setCategoryVisibility] = useState({
+  // Films has no "hide this section" setting (yet), so it is always shown.
+  const [categoryVisibility, setCategoryVisibility] = useState<Record<NavItem["island"] & string, boolean>>({
     games: true,
     records: true,
+    films: true,
     dev: true,
   });
 
@@ -47,6 +49,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
           if (profile) {
             setCategoryVisibility({
+              films: true,
               games: profile.games_visible ?? true,
               records: profile.records_visible ?? true,
               dev: profile.dev_visible ?? true,

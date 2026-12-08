@@ -30,6 +30,7 @@
   --color-games: #dc3545;
   --color-records: #ad83f8;
   --color-dev: #ffcb2f;
+  --color-films: #3f9d4a;
   /* Referenced by home-site-stats.tsx / online-chart.tsx (var(--color-e-sport))
      and documented in CLAUDE.md's theme table, but never actually defined
      here like its siblings above - those two components rendered with an
@@ -90,6 +91,9 @@
   --color-dev-art: #ffcb2f;
   --color-dev-bg: var(--dev-bg);
   --color-dev-ink: var(--dev-ink);
+  --color-films-art: #3f9d4a;
+  --color-films-bg: var(--films-bg);
+  --color-films-ink: var(--films-ink);
 
   /* Project status - independent of the island colour, always shown with
      a text label too. */
@@ -135,6 +139,8 @@
   --records-ink: #6b3fc4;
   --dev-bg: #fff3cc;
   --dev-ink: #7a5a00;
+  --films-bg: #e3f3e5;
+  --films-ink: #22662c;
 
   --status-concept: #6b3fc4;
   --status-development: #8a5a00;
@@ -166,6 +172,8 @@
   --records-ink: #c4a6ff;
   --dev-bg: rgba(255, 203, 47, 0.14);
   --dev-ink: #ffd666;
+  --films-bg: rgba(63, 157, 74, 0.16);
+  --films-ink: #7fd48a;
 
   --status-concept: #c4a6ff;
   --status-development: #ffd666;

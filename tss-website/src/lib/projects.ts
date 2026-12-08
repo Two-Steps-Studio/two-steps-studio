@@ -6,7 +6,7 @@ import type { ProjectStatus } from "@/components/ui/status-badge";
 
 export type { ProjectStatus };
 
-export const ISLANDS = ["studio", "games", "records", "dev"] as const;
+export const ISLANDS = ["studio", "games", "records", "dev", "films"] as const;
 export type Island = (typeof ISLANDS)[number];
 export type ProjectRelation = "original" | "partnership" | "community" | "experiment";
 
@@ -83,3 +83,21 @@ export function localizeProject(
 export function projectPath(p: Pick<Project, "island" | "slug">): string {
   return `/${p.island}/${p.slug}`;
 }
+
+/** A slug suggestion from a title: "Zażółć Gęślą Jaźń!" -> "zazolc-gesla-jazn". */
+export function slugify(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/ł/g, "l")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+  return (RESERVED_SLUGS as readonly string[]).includes(slug) ? `${slug}-project` : slug;
+}
+
+export const PROJECT_STATUSES = ["concept", "development", "released", "archived"] as const;
+export const PROJECT_VISIBILITIES = ["public", "unlisted", "private"] as const;
+export type ProjectVisibility = (typeof PROJECT_VISIBILITIES)[number];

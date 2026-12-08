@@ -20,7 +20,7 @@ export function SectionTitle({
   id?: string;
   as?: "h1" | "h2";
   tone?: string;
-  sprite?: "plain" | "games" | "records" | "dev" | "studio";
+  sprite?: "plain" | "games" | "records" | "dev" | "studio" | "films";
   align?: "left" | "center";
   action?: ReactNode;
   className?: string;

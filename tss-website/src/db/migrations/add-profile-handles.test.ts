@@ -68,3 +68,20 @@ describe("profile handles", () => {
     expect(await handleOf("1")).toBe("kenic_abc");
   });
 });
+
+describe("add-films-island.sql", () => {
+  it("lets projects and profile banners use the Films island", async () => {
+    const read = (f: string) => readFileSync(path.join(__dirname, f), "utf8");
+    await db.exec(read("add-projects.sql"));
+    await expect(
+      db.query("INSERT INTO public.projects (slug, island, title_pl) VALUES ('film-a', 'films', 'Film')")
+    ).rejects.toThrow(/projects_island_check/);
+    await db.exec(read("add-films-island.sql"));
+    await db.exec(read("add-films-island.sql"));
+    await db.query("INSERT INTO public.projects (slug, island, title_pl) VALUES ('film-a', 'films', 'Film')");
+    await db.query("UPDATE public.profiles SET profile_island = 'films' WHERE id = '1'");
+    await expect(
+      db.query("UPDATE public.profiles SET profile_island = 'esport' WHERE id = '1'")
+    ).rejects.toThrow(/profiles_island_check/);
+  });
+});

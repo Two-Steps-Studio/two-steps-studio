@@ -91,7 +91,7 @@ export function MiniSprite({
   walk = false,
   className,
 }: {
-  look?: "plain" | "games" | "records" | "dev" | "studio";
+  look?: "plain" | "games" | "records" | "dev" | "studio" | "films";
   walk?: boolean;
   className?: string;
 }) {
