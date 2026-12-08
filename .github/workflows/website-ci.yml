@@ -1,8 +1,9 @@
 name: Website CI
 
 # Lint, unit tests, translation check and a production build for
-# tss-website on every PR and push to main that touches it. Nothing is
-# deployed from here - Vercel builds and deploys on its own.
+# tss-website on every PR and push to main that touches it, plus a build
+# of the production Docker image. Nothing is deployed from here - see
+# tss-website/docs/deploy.md.
 
 on:
   pull_request:
@@ -69,3 +70,15 @@ jobs:
       # them (pages that need data render dynamically at request time).
       - name: Build
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Same image the VPS runs (tss-website/Dockerfile), built without
+      # secrets - it must build from a clean checkout.
+      - name: Build image
+        run: docker build -t tss-website tss-website

@@ -164,8 +164,12 @@ export async function proxy(request: NextRequest) {
   // stripe-signature header itself, which is the real gate.
   const isStripeWebhook = request.nextUrl.pathname === "/api/stripe/webhook";
 
+  // Docker HEALTHCHECK and uptime monitors are non-browser clients by
+  // definition; the route returns nothing but { ok: true }.
+  const isHealthCheck = request.nextUrl.pathname === "/api/health";
+
   // Detect bots before rate limiting
-  if (!isExternalApiRoute && !isStripeWebhook) {
+  if (!isExternalApiRoute && !isStripeWebhook && !isHealthCheck) {
     const botDetection = await detectBot(request);
     if (botDetection.isBot) {
       return handleBotRequest(request, botDetection.botType || '');
@@ -326,8 +330,9 @@ export const config = {
      * - favicon.ico (favicon file)
      * - api/ (API routes - handled separately if needed, or included)
      * - manifest.webmanifest (PWA manifest)
+     * - ingest (PostHog proxy, see rewrites in next.config.ts)
      * Feel free to modify this pattern to include more paths.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$|manifest.webmanifest).*)",
+    "/((?!_next/static|_next/image|ingest|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$|manifest.webmanifest).*)",
   ],
 };

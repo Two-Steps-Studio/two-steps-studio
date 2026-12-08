@@ -1,0 +1,34 @@
+# Website + Discord bot on one VPS. Usage and setup: tss-website/docs/deploy.md
+#   docker compose --env-file tss-website/.env.production up -d --build
+# Add --profile tunnel to also start the Cloudflare Tunnel (no open ports).
+
+include:
+  - tss-dc-bot/docker-compose.yml
+
+services:
+  tss-website:
+    build:
+      context: tss-website
+      # NEXT_PUBLIC_* are inlined into the browser bundle at build time.
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
+    container_name: tss-website
+    restart: unless-stopped
+    env_file: tss-website/.env.production
+    # Only reachable from the VPS itself; traffic comes in through the tunnel.
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    container_name: tss-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - tss-website

@@ -6,10 +6,13 @@ const isElectron = process.env.ELECTRON === 'true';
 
 const nextConfig: NextConfig = {
   turbopack: {},
-  // The desktop build ships a self-contained Node server (`.next/standalone`)
-  // that Electron boots with its own bundled Node, so the packaged app needs
-  // neither a Node install on the user's machine nor the full node_modules tree.
-  output: isElectron ? 'standalone' : undefined,
+  // Self-contained Node server (`.next/standalone`): the Docker image
+  // (Dockerfile) and the Electron desktop build both run it, so neither
+  // needs the full node_modules tree.
+  output: 'standalone',
+  // PostHog's API uses trailing slashes; without this Next would redirect
+  // /ingest/e/ to /ingest/e before the rewrite below runs.
+  skipTrailingSlashRedirect: true,
   // C:/tss has its own package.json + lockfile, so Next would otherwise infer
   // the monorepo root and nest the output under .next/standalone/tss-website.
   outputFileTracingRoot: __dirname,
@@ -94,11 +97,11 @@ const nextConfig: NextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.jsdelivr.io https://va.vercel-scripts.com https://www.googletagmanager.com https://*.supabase.co",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.jsdelivr.io https://*.supabase.co",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https: http:",
-              "connect-src 'self' https://api.supabase.co https://*.supabase.co wss: https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com",
+              "connect-src 'self' https://api.supabase.co https://*.supabase.co wss:",
               "frame-src 'self' https://lottiefiles.com",
               "object-src 'none'",
               "base-uri 'self'",
@@ -190,6 +193,14 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+    ];
+  },
+  // PostHog (EU) behind our own origin: CSP stays 'self' and ad blockers
+  // that block posthog.com don't drop the events.
+  async rewrites() {
+    return [
+      { source: '/ingest/static/:path*', destination: 'https://eu-assets.i.posthog.com/static/:path*' },
+      { source: '/ingest/:path*', destination: 'https://eu.i.posthog.com/:path*' },
     ];
   },
   async redirects() {

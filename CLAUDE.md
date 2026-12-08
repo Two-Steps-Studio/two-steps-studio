@@ -121,6 +121,8 @@ No build step required - runs directly with Node.js.
 - **Auth**: Supabase Auth with middleware protection
 - **Database**: Supabase (PostgreSQL)
 - **Desktop**: Electron wrapper that runs Next.js server internally
+- **Hosting**: Docker image (`tss-website/Dockerfile`, Next `output: 'standalone'`) on our own EU VPS behind a Cloudflare Tunnel, next to the bot - root `docker-compose.yml`, steps in `tss-website/docs/deploy.md`. Vercel was removed on 2026-12-08.
+- **Analytics**: PostHog EU in cookieless mode (`src/components/Analytics.tsx`), proxied through `/ingest` rewrites in `next.config.ts`. Google Analytics and Vercel Analytics were removed on 2026-12-08.
 
 ### Theme System
 The app uses a dynamic color theme system defined in `globals.css`:
@@ -178,6 +180,7 @@ Both projects use the same Supabase instance:
 ### Website
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_POSTHOG_KEY` (optional; unset = no analytics)
 
 ### Bot
 - `SUPABASE_URL`
