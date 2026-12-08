@@ -330,7 +330,7 @@ picture:has(img[src$=".avif"]) {
 /* Bubbly display titles get a solid offset shadow in the section's colour
    (set --accent on the title or a parent; ocean by default). */
 .title-pop {
-  text-shadow: 0.06em 0.06em 0 var(--accent, var(--color-ocean-art));
+  text-shadow: 0.035em 0.035em 0 var(--accent, var(--color-ocean-art));
 }
 
 @keyframes footer-stroll {

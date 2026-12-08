@@ -6,8 +6,7 @@ import { RopeBridge } from "./RopeBridge";
 // The Discover city: the island line art laid out by layoutCity(), rope
 // bridges between neighbours and sprites walking the streets (SVG
 // animateMotion, so no JS runs per frame). Island art comes from artSrc(),
-// so kenic's painted islands replace the line art by file name. Each island
-// sits in a soft glow of its department colour.
+// so kenic's painted islands replace the line art by file name.
 
 export interface CityIsland {
   kind: IslandKind;
@@ -16,13 +15,6 @@ export interface CityIsland {
 }
 
 const ART = "/art/lineart";
-const GLOW: Record<IslandKind, string> = {
-  studio: "var(--color-ocean-art)",
-  games: "var(--color-games-art)",
-  records: "var(--color-records-art)",
-  films: "var(--color-films-art)",
-  dev: "var(--color-dev-art)",
-};
 const SPEED = 55; // city units per second
 const SKY = 150; // empty room above the tallest prop in each island file
 
@@ -70,20 +62,6 @@ export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]
         viewBox={`-40 ${top} ${city.width + 80} ${city.height - top}`}
         className="block h-[52vh] max-h-[860px] min-h-[340px] md:h-[64vh] w-auto max-w-none select-none"
       >
-        <defs>
-          {city.islands.map((s) => (
-            <radialGradient key={s.kind} id={`glow-${s.kind}`}>
-              <stop offset="0%" style={{ stopColor: GLOW[s.kind], stopOpacity: 0.55 }} />
-              <stop offset="60%" style={{ stopColor: GLOW[s.kind], stopOpacity: 0.18 }} />
-              <stop offset="100%" style={{ stopColor: GLOW[s.kind], stopOpacity: 0 }} />
-            </radialGradient>
-          ))}
-        </defs>
-        <g aria-hidden="true">
-          {city.islands.map((s) => (
-            <ellipse key={s.kind} cx={s.x + s.width / 2} cy={s.y + s.height * 0.5} rx={s.width * 0.62} ry={s.height * 0.46} fill={`url(#glow-${s.kind})`} />
-          ))}
-        </g>
         {city.islands.map((s, i) => {
           const art = <image href={artSrc(`island-${s.kind}`)} x={s.x} y={s.y} width={s.width} height={s.height} />;
           const href = islands[i].href;
