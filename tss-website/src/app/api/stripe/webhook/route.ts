@@ -62,6 +62,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ received: true });
       }
 
+      // Same rule as service orders below: "completed" also fires for
+      // delayed payment methods before the money arrives - those come back
+      // as async_payment_succeeded once it's actually paid.
+      if (session.payment_status !== "paid") {
+        console.log('[Webhook] Beat session not paid yet, skipping:', session.id);
+        return NextResponse.json({ received: true });
+      }
+
       try {
         // Insert first, relying on beat_sales.stripe_session_id's UNIQUE
         // constraint (db/migrations/beat-sales-idempotency.sql) for

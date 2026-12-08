@@ -59,8 +59,6 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://twostepsstudio.gg'
   const today = new Date()
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
 
   const staticUrls: MetadataRoute.Sitemap = [
     {
@@ -71,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/journal`,
-      lastModified: tomorrow,
+      lastModified: today,
       changeFrequency: 'daily' as const,
       priority: 0.9,
     },

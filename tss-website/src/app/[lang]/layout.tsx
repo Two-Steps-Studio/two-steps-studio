@@ -59,9 +59,17 @@ const display = Titan_One({
   display: "swap",
 });
 
+// One honest sentence per language for search results and link previews
+// (was "Welcome to Two Steps Studio" everywhere) - same line as the
+// homepage lead.
+const DESCRIPTIONS = {
+  pl: "Gry, muzyka i narzędzia, robione przez małe studio Two Steps Studio i jego społeczność.",
+  en: "Games, music and tools made by Two Steps Studio, a small studio, and its community.",
+};
+
 const baseMetadata: Metadata = {
   title: "Two Steps Studio",
-  description: "Welcome to Two Steps Studio",
+  description: DESCRIPTIONS.pl,
   manifest: "/manifest.json",
   metadataBase: new URL('https://twostepsstudio.gg'),
   // Files already existed in public/ (favicon.ico, icon-192.png, icon-512.png)
@@ -88,7 +96,7 @@ const baseMetadata: Metadata = {
   },
   openGraph: {
     title: 'Two Steps Studio',
-    description: 'Welcome to Two Steps Studio',
+    description: DESCRIPTIONS.pl,
     url: 'https://twostepsstudio.gg',
     siteName: 'Two Steps Studio',
     type: 'website',
@@ -97,10 +105,14 @@ const baseMetadata: Metadata = {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
+  const description = lang === "en" ? DESCRIPTIONS.en : DESCRIPTIONS.pl;
+  // No `alternates` here: every page inherited the homepage's hreflang
+  // (pl -> /pl, en -> /en), telling search engines that /pl/games is a
+  // translation of the homepage. Pages set their own (see page.tsx).
   return {
     ...baseMetadata,
-    alternates: { languages: { pl: "/pl", en: "/en", "x-default": "/pl" } },
-    openGraph: { ...baseMetadata.openGraph, locale: lang === "en" ? "en_US" : "pl_PL" },
+    description,
+    openGraph: { ...baseMetadata.openGraph, description, locale: lang === "en" ? "en_US" : "pl_PL" },
   };
 }
 
@@ -110,8 +122,9 @@ export function generateJsonLd() {
     '@type': 'Organization',
     name: 'Two Steps Studio',
     url: 'https://twostepsstudio.gg',
-    logo: 'https://twostepsstudio.gg/logo.png',
-    description: 'Welcome to Two Steps Studio',
+    // /logo.png never existed (404); the 512px app icon does.
+    logo: 'https://twostepsstudio.gg/icon-512.png',
+    description: DESCRIPTIONS.en,
     sameAs: [
       'https://discord.gg/twostepsstudio',
     ],

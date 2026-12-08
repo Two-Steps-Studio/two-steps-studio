@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
+import { checkRateLimit } from "@/lib/api-rate-limit";
 
 export async function POST(request: Request) {
   let supabase;
@@ -13,6 +14,13 @@ export async function POST(request: Request) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
     return NextResponse.json({ error: "Zaloguj się, żeby odebrać kod." }, { status: 401 });
+  }
+
+  // Codes are short and guessable - without a limit a script could try
+  // the whole space from one account.
+  const rateLimit = checkRateLimit(`promo:${user.id}`, "promo");
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Za dużo prób. Spróbuj za kilka minut." }, { status: 429 });
   }
 
   const body = await request.json().catch(() => null);

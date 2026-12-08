@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
@@ -70,6 +71,7 @@ export function NewsletterForm() {
             )}
           </Button>
         </div>
+        <div className="mt-2"><FormPrivacyNote kind="newsletter" /></div>
       </form>
 
       <AnimatePresence>

@@ -31,13 +31,23 @@ export async function GET(request: Request) {
   }
 
   try {
-    const upstream = await fetch(parsed.toString());
+    // SECURITY: Discord's CDN also serves user-uploaded attachments (HTML,
+    // SVG, anything), and this route re-serves them from our own origin -
+    // passing their Content-Type through would make any Discord upload a
+    // page running on twostepsstudio.gg. Only raster images get through,
+    // and redirects are refused so the host allowlist can't be sidestepped.
+    const upstream = await fetch(parsed.toString(), { redirect: "error" });
+    const contentType = upstream.headers.get("content-type") || "";
     if (!upstream.ok || !upstream.body) {
       return NextResponse.json({ error: "Upstream error" }, { status: 502 });
     }
+    if (!/^image\/(png|jpeg|gif|webp)$/i.test(contentType.split(";")[0].trim())) {
+      return NextResponse.json({ error: "Not an image" }, { status: 415 });
+    }
     return new NextResponse(upstream.body, {
       headers: {
-        "Content-Type": upstream.headers.get("content-type") || "image/png",
+        "Content-Type": contentType,
+        "Content-Disposition": "inline",
         // Discord avatar hashes change the URL when the avatar changes, so
         // this is safe to cache aggressively at both the browser and CDN.
         "Cache-Control": "public, max-age=86400, s-maxage=604800, immutable",

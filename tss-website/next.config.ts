@@ -86,8 +86,11 @@ const nextConfig: NextConfig = {
             value: 'DENY',
           },
           {
+            // '0', not '1; mode=block': the old XSS auditor is gone from every
+            // current browser, and where it lingered it could be abused to
+            // blank out parts of a page. CSP below is the real protection.
             key: 'X-XSS-Protection',
-            value: '1; mode=block',
+            value: '0',
           },
           {
             key: 'X-Content-Type-Options',
@@ -97,12 +100,16 @@ const nextConfig: NextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.jsdelivr.io https://*.supabase.co",
+              // No CDN hosts: nothing loads scripts from jsDelivr or Supabase,
+              // and both serve files anyone can upload, which would let an
+              // injected <script src> straight past this policy.
+              // 'unsafe-eval' stays for the Unity WebGL build in /unity-game.
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
               "font-src 'self' https://fonts.gstatic.com",
-              "img-src 'self' data: blob: https: http:",
-              "connect-src 'self' https://api.supabase.co https://*.supabase.co wss:",
-              "frame-src 'self' https://lottiefiles.com",
+              "img-src 'self' data: blob: https:",
+              "connect-src 'self' https://api.supabase.co https://*.supabase.co wss://*.supabase.co",
+              "frame-src 'self'",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",
