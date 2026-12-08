@@ -2,14 +2,14 @@
 # installers and signs them for the updater. Then it creates a DRAFT GitHub
 # release with the installers, their .sig files and latest.json, which the
 # app's updater reads (tauri.conf.json -> plugins.updater.endpoints).
-# Publishing the draft is a manual step. Once published,
-# sync-desktop-release.yml puts the Windows installer on /download.
+# Publishing the draft is a manual step. Once published, /download offers
+# its installers (read from GitHub, src/lib/desktop-release-server.ts).
 #
 # Trigger: push a tag `desktop-v<version>` that matches
 # tss-desktop/src-tauri/tauri.conf.json, or run it from the Actions tab.
 # Needs the TAURI_SIGNING_PRIVATE_KEY(_PASSWORD) secrets - see
-# tss-desktop/RELEASING.md - and NEXT_PUBLIC_SUPABASE_URL (already used by
-# sync-desktop-release.yml) for the game download host.
+# tss-desktop/RELEASING.md - and NEXT_PUBLIC_SUPABASE_URL for the game
+# download host.
 name: Desktop release
 
 on:

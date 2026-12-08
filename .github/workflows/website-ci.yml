@@ -43,8 +43,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          # Same as sync-desktop-release.yml: supabase-js needs Node 22's
-          # native WebSocket.
+          # supabase-js needs Node 22's native WebSocket.
           node-version: 22
           cache: npm
           cache-dependency-path: tss-website/package-lock.json

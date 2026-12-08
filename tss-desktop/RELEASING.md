@@ -22,7 +22,7 @@ Updates are signed. The app only installs an update signed with the matching key
 3. `.github/workflows/desktop-release.yml` builds the Windows and Linux installers and creates a draft GitHub release with `latest.json`.
 4. Check the draft, then publish it. Once it is published:
    - the apps see the update, because `latest.json` is read from the newest release;
-   - `sync-desktop-release.yml` puts the Windows installer on /download.
+   - /download offers its installers within 10 minutes (the site reads the newest `desktop-v*` release from GitHub).
 
 ## Local build
 

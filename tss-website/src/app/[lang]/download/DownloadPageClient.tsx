@@ -3,7 +3,6 @@
 import {
   Download,
   Monitor,
-  Package,
   CheckCircle2,
   Clock,
   HardDrive,
@@ -11,14 +10,16 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { formatBytes, type DesktopRelease } from '@/lib/desktop-release';
+import { formatBytes, type DesktopOs, type DesktopRelease } from '@/lib/desktop-release';
 import { useLanguage } from '@/hooks/use-translation';
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '-';
-  return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long' }).format(date);
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', { dateStyle: 'long' }).format(date);
 }
+
+const OS_ORDER: DesktopOs[] = ['windows', 'linux'];
 
 export default function DownloadPageClient({
   initialRelease,
@@ -27,7 +28,7 @@ export default function DownloadPageClient({
   initialRelease: DesktopRelease | null;
   initialStatus: 'ready' | 'empty' | 'error';
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const release = initialRelease;
   const status = initialStatus;
 
@@ -51,7 +52,7 @@ export default function DownloadPageClient({
           <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] shadow-lg">
             <Monitor className="h-10 w-10 text-ocean-ink" />
           </div>
-          <h1 className="mb-4 text-4xl font-bold text-[var(--text)] sm:text-5xl">
+          <h1 className="title-pop mb-4 text-4xl sm:text-5xl">
             {t.download.title}
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-[var(--text)]/70">
@@ -69,7 +70,7 @@ export default function DownloadPageClient({
                   </CardTitle>
                   <CardDescription className="text-[var(--text)]/70">
                     {status === 'ready' && release
-                      ? `${t.download.versionWord} ${release.version} • ${release.minimumOs ?? t.download.fallbackDesc}${t.download.releasedWord}${formatDate(release.releasedAt)}`
+                      ? `${t.download.versionWord} ${release.version}${t.download.releasedWord}${formatDate(release.releasedAt, language)}`
                       : t.download.fallbackDesc}
                   </CardDescription>
                 </div>
@@ -108,31 +109,31 @@ export default function DownloadPageClient({
               )}
 
               {status === 'ready' && release && (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {release.artifacts.map((artifact) => {
-                    const isInstaller = artifact.kind === 'installer';
-                    const Icon = isInstaller ? Download : Package;
+                <div className="grid gap-6 md:grid-cols-2">
+                  {OS_ORDER.map((os) => {
+                    const downloads = release.downloads.filter((d) => d.os === os);
+                    if (downloads.length === 0) return null;
                     return (
-                      <a
-                        key={artifact.kind}
-                        href={artifact.url}
-                        download={artifact.filename}
-                        className={`flex h-16 items-center justify-center gap-2 rounded-xl px-4 text-lg font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-general)] ${
-                          isInstaller
-                            ? 'bg-[var(--color-general)] text-black hover:opacity-90'
-                            : 'border border-[var(--border-color)] text-[var(--text)] hover:border-[var(--color-general)]'
-                        }`}
-                      >
-                        <Icon className="h-5 w-5 shrink-0" />
-                        <span>{artifact.label}</span>
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-sm font-medium ${
-                            isInstaller ? 'bg-black/15' : 'bg-[var(--text)]/10'
-                          }`}
-                        >
-                          {formatBytes(artifact.sizeBytes)}
-                        </span>
-                      </a>
+                      <div key={os} className="space-y-3">
+                        <h2 className="font-semibold text-[var(--text)]">{t.download.os[os]}</h2>
+                        {downloads.map((d, i) => (
+                          <a
+                            key={d.format}
+                            href={d.url}
+                            className={`flex h-14 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-general)] ${
+                              i === 0
+                                ? 'bg-[var(--color-general)] text-black hover:opacity-90'
+                                : 'border border-[var(--border-color)] text-[var(--text)] hover:border-[var(--color-general)]'
+                            }`}
+                          >
+                            <Download className="h-5 w-5 shrink-0" />
+                            <span>{t.download.formats[d.format]}</span>
+                            <span className={`rounded-md px-2 py-0.5 text-sm font-medium ${i === 0 ? 'bg-black/15' : 'bg-[var(--text)]/10'}`}>
+                              {formatBytes(d.sizeBytes)}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
                     );
                   })}
                 </div>
@@ -209,6 +210,13 @@ export default function DownloadPageClient({
                   <li>{t.download.installStep4}</li>
                   <li>{t.download.installStep5}</li>
                 </ol>
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-semibold text-[var(--text)]">{t.download.linuxTitle}</h3>
+                <ul className="list-inside list-disc space-y-1 text-sm text-[var(--text)]/75">
+                  <li>{t.download.linuxStep1}</li>
+                  <li>{t.download.linuxStep2}</li>
+                </ul>
               </div>
             </CardContent>
           </Card>
