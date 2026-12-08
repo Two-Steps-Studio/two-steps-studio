@@ -703,8 +703,6 @@
   "gamesAbout": {
     "title": "O grach",
     "subtitle": "Tworzymy gry, które łączą nasze pomysły, technologie i pasję do interaktywnej rozrywki. Od pierwszego prototypu po gotową grę - każdy projekt zaczyna się od pomysłu.",
-    "navGames": "Games",
-    "navShop": "Shop",
     "ourGamesTitle": "Nasze gry",
     "ourGamesDesc": "Gry to jeden z głównych sposobów, w jaki Two Steps Studio realizuje kreatywne pomysły. Eksperymentujemy z różnymi gatunkami, mechanikami i stylami, tworząc projekty, które pozwalają nam rozwijać zarówno umiejętności, jak i własne uniwersa.",
     "prototypeTitle": "Od prototypu do gry",
@@ -795,7 +793,7 @@
     "title": "Shop",
     "subtitle": "Miejsce, w którym znajdziesz gry, dodatki i inne produkty związane z naszymi projektami. Sprawdź, co jest już dostępne i co pojawi się w przyszłości.",
     "navGames": "Games",
-    "navAbout": "About"
+    "navAbout": "O grach"
   },
   "gamesLibrary": {
     "title": "Biblioteka gier",

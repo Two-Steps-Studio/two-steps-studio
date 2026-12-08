@@ -19,7 +19,10 @@ ALTER TABLE public.news
   ADD COLUMN IF NOT EXISTS project_id uuid REFERENCES public.projects(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS slug text,
   ADD COLUMN IF NOT EXISTS title_en text,
-  ADD COLUMN IF NOT EXISTS content_en text;
+  ADD COLUMN IF NOT EXISTS content_en text,
+  -- Read by the Journal; older databases never had these two.
+  ADD COLUMN IF NOT EXISTS author text,
+  ADD COLUMN IF NOT EXISTS image_url text;
 
 DO $$ BEGIN
   ALTER TABLE public.news ADD CONSTRAINT news_kind_check
