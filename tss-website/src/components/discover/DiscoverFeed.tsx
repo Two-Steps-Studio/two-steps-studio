@@ -5,6 +5,7 @@ import { PostCard } from "@/components/community/PostCard";
 import { JournalCard } from "@/components/journal/JournalCard";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
+import { ISLAND_THEME } from "@/components/projects/island-theme";
 import { Button } from "@/components/ui/button";
 import { getViewerId, listPosts } from "@/lib/community-data";
 import { withLocale, type Locale } from "@/lib/i18n";
@@ -29,7 +30,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
     <div className="flex flex-col gap-16 md:gap-24">
       {projects.length > 0 && (
         <section aria-labelledby="discover-projects" className="flex flex-col gap-8">
-          <SectionTitle id="discover-projects" subtitle={t.projectsLead} sprite="games" tone="text-games-ink">
+          <SectionTitle id="discover-projects" subtitle={t.projectsLead} sprite="games" tone="text-games-ink" accent={ISLAND_THEME.games.accent}>
             {t.projects}
           </SectionTitle>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -64,6 +65,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
           subtitle={t.communityLead}
           sprite="records"
           tone="text-records-ink"
+          accent={ISLAND_THEME.records.accent}
           action={<MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>}
         >
           {t.community}
@@ -75,13 +77,13 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
             ))}
           </div>
         ) : (
-          <p className="glass rounded-[var(--radius-card)] p-6 text-muted-foreground">{t.communityEmpty}</p>
+          <p className="rounded-[var(--radius-card)] border-2 border-dashed border-records-art bg-records-bg p-6">{t.communityEmpty}</p>
         )}
       </section>
 
-      <section className="glass flex flex-col items-start gap-4 rounded-[var(--radius-card)] p-6 md:flex-row md:items-center md:justify-between md:p-10">
+      <section className={`relative flex flex-col items-start gap-4 overflow-hidden rounded-[var(--radius-card)] border-2 border-[var(--text)] bg-dev-bg p-6 md:flex-row md:items-center md:justify-between md:p-10 ${ISLAND_THEME.dev.accent}`}>
         <div className="flex max-w-xl flex-col gap-2">
-          <h2 className="text-3xl md:text-4xl">{t.collaborate}</h2>
+          <h2 className="title-pop text-3xl md:text-4xl">{t.collaborate}</h2>
           <p className="text-muted-foreground">{t.collaborateLead}</p>
         </div>
         <Button asChild size="lg">
