@@ -1,20 +1,17 @@
-import type { GameElectronAPI } from "@/types/electron";
+import type { GamesAPI } from "@/types/desktop-games";
 
-// The game manager of whichever desktop app the page runs in, behind the
-// Electron API shape useGameDownload already speaks:
-// - Electron: window.electron.games (electron/preload.js);
-// - Tauri (tss-desktop): commands from src-tauri/src/games.rs, which the
-//   app grants to this site's origin only (capabilities/games.json).
-// null in a plain browser.
+// The desktop app's game manager (tss-desktop/src-tauri/src/games.rs),
+// which the app grants to this site's origin only
+// (capabilities/games.json). null in a plain browser.
 
 type TauriGlobal = {
   core: { invoke: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T> };
   event: { listen: <T>(event: string, handler: (e: { payload: T }) => void) => Promise<() => void> };
 };
 
-let tauriGames: GameElectronAPI | null = null;
+let tauriGames: GamesAPI | null = null;
 
-function fromTauri(tauri: TauriGlobal): GameElectronAPI {
+function fromTauri(tauri: TauriGlobal): GamesAPI {
   const call = <T,>(cmd: string, args?: Record<string, unknown>) => tauri.core.invoke<T>(cmd, args);
   const on = <T,>(event: string) => (callback: (data: T) => void) => {
     void tauri.event.listen<T>(event, (e) => callback(e.payload));
@@ -39,9 +36,8 @@ function fromTauri(tauri: TauriGlobal): GameElectronAPI {
   };
 }
 
-export function getGamesApi(): GameElectronAPI | null {
+export function getGamesApi(): GamesAPI | null {
   if (typeof window === "undefined") return null;
-  if (window.electron?.games) return window.electron.games;
   const tauri = (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
   if (document.documentElement.dataset.desktop !== "tauri" || !tauri?.core || !tauri.event) return null;
   tauriGames ??= fromTauri(tauri);

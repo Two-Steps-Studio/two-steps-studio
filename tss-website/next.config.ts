@@ -2,13 +2,11 @@ import type { NextConfig } from "next";
 import path from "node:path";
 
 const LOADER = path.resolve(__dirname, "src/visual-edits/component-tagger-loader.js");
-const isElectron = process.env.ELECTRON === 'true';
 
 const nextConfig: NextConfig = {
   turbopack: {},
   // Self-contained Node server (`.next/standalone`): the Docker image
-  // (Dockerfile) and the Electron desktop build both run it, so neither
-  // needs the full node_modules tree.
+  // (Dockerfile) runs it without the full node_modules tree.
   output: 'standalone',
   // PostHog's API uses trailing slashes; without this Next would redirect
   // /ingest/e/ to /ingest/e before the rewrite below runs.
@@ -17,7 +15,6 @@ const nextConfig: NextConfig = {
   // the monorepo root and nest the output under .next/standalone/tss-website.
   outputFileTracingRoot: __dirname,
   images: {
-    unoptimized: isElectron,
     // SECURITY: `/_next/image` is a public endpoint that fetches whatever
     // URL it's given -- wildcarding remotePatterns to '**' (any host, http
     // included) turned the image optimizer into an open fetcher/proxy

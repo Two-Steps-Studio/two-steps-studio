@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Library, ArrowLeft } from "lucide-react";
-import { useHasGamesApi, useGameLibrary } from "@/hooks/useElectron";
+import { useHasGamesApi, useGameLibrary } from "@/hooks/use-desktop";
 import { GameInstallControls } from "@/components/Games/GameInstallControls";
 import type { Game } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function GameLibraryPage() {
   const { t } = useLanguage();
-  const isElectron = useHasGamesApi();
+  const hasGames = useHasGamesApi();
   const { library, isLoading } = useGameLibrary();
   const [gamesById, setGamesById] = useState<Record<number, Game>>({});
 
@@ -37,7 +37,7 @@ export default function GameLibraryPage() {
     })();
   }, [gameIds.length]);
 
-  if (!isElectron) {
+  if (!hasGames) {
     return (
       <div className="container mx-auto p-6 mt-20 max-w-3xl text-center">
         <Library className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />

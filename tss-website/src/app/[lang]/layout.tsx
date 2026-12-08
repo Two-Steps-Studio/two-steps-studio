@@ -21,7 +21,6 @@ import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import FirstRunExperience from "@/components/Electron/FirstRunExperience";
 import Analytics from "@/components/Analytics";
 
 // Metropolis (Chris M. Simpson) - self-hosted from the @typehaus/metropolis
@@ -154,7 +153,6 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
-        <FirstRunExperience />
         <ErrorReporter />
         <Providers locale={lang}>
           <SidebarLayout />

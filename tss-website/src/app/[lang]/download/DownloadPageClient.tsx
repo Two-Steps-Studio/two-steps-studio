@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { formatBytes, type DesktopRelease } from '@/lib/desktop-release';
 import { useLanguage } from '@/hooks/use-translation';
 
@@ -209,16 +208,6 @@ export default function DownloadPageClient({
                   </li>
                   <li>{t.download.installStep4}</li>
                   <li>{t.download.installStep5}</li>
-                </ol>
-              </div>
-              <Separator className="bg-[var(--border-color)]" />
-              <div className="space-y-2">
-                <h3 className="font-semibold text-[var(--text)]">{t.download.portableTitle}</h3>
-                <ol className="list-inside list-decimal space-y-1 text-sm text-[var(--text)]/75">
-                  <li>{t.download.portableStep1}</li>
-                  <li>{t.download.portableStep2}</li>
-                  <li>{t.download.portableStep3}</li>
-                  <li>{t.download.portableStep4}</li>
                 </ol>
               </div>
             </CardContent>
