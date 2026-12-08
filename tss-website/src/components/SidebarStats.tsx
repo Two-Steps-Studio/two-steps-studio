@@ -40,7 +40,7 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
               </div>
               <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.home.totalMembers}</span>
             </div>
-            <span className="text-xs font-black text-[var(--text)] whitespace-nowrap shrink-0">{(stats.total_members || 0).toLocaleString()}</span>
+            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{(stats.total_members || 0).toLocaleString()}</span>
           </div>
 
           <div className="flex items-center justify-between">
@@ -50,7 +50,7 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
               </div>
               <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.nav.online}</span>
             </div>
-            <span className="text-xs font-black text-[var(--text)] whitespace-nowrap shrink-0">{(stats.online_users || 0).toString()}</span>
+            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{(stats.online_users || 0).toString()}</span>
           </div>
 
           <div className="flex items-center justify-between">
@@ -60,7 +60,7 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
               </div>
               <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{translations.nav.voiceTimeShort}</span>
             </div>
-            <span className="text-xs font-black text-[var(--text)] whitespace-nowrap shrink-0">{formatVoiceTime(stats.total_voice_minutes || 0)}</span>
+            <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{formatVoiceTime(stats.total_voice_minutes || 0)}</span>
           </div>
         </div>
       </div>

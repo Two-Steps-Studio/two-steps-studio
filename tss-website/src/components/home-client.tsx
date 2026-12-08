@@ -70,7 +70,7 @@ const t = {
             ctaPrimary: "POBIERZ NASZ APLIKACJĘ ",
             ctaSecondary: "DOŁĄCZ DO NAS",
         },
-        marquee: ["Nowe projekty", "E-sport", "Games", "Records", "DEV", "Community",],
+        marquee: ["Nowe projekty", "Games", "Records", "DEV", "Community",],
         sections: {
             games: { title: "Games", desc: "Interaktywne światy.", stats: "0 gier" },
             records: { title: "Records", desc: "Brzmienie pasji.", stats: "0 utwory" },

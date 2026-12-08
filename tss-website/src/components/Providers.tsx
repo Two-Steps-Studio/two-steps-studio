@@ -1,6 +1,7 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "./ui/sonner";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import { ColorThemeProvider } from "@/hooks/use-color-theme";
@@ -15,7 +16,12 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
         <AuthProvider>
           <TranslationProvider locale={locale}>
             <SidebarProvider>
-              {children}
+              {/* framer-motion ignores the CSS reduced-motion rule in
+                  globals.css; this makes every motion component follow
+                  the OS "reduce motion" setting too. */}
+              <MotionConfig reducedMotion="user">
+                {children}
+              </MotionConfig>
               <Toaster />
             </SidebarProvider>
           </TranslationProvider>
