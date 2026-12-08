@@ -3,6 +3,7 @@
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import { useLanguage } from "@/hooks/use-translation";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 export default function AboutPage() {
     const { t } = useLanguage();
@@ -10,23 +11,9 @@ export default function AboutPage() {
         <div className="container mx-auto max-w-7xl">
             <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devAbout.title} className="mb-10" />
 
-            {/* Quick Navigation */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-                {[
-                    { name: t.devAbout.navDev, href: "/dev" },
-                    { name: t.devAbout.navRecruitment, href: "/dev/recruitment" },
-                ].map((item, i) => (
-                    <a
-                        key={i}
-                        href={item.href}
-                        className="rounded-3xl border border-[var(--color-dev)]/20 bg-[var(--color-dev)]/5 hover:bg-[var(--color-dev)]/10 transition-all p-5 shadow-sm group"
-                    >
-                        <div className="text-lg font-bold text-black dark:text-white group-hover:text-[var(--color-dev)] transition-colors">
-                            {item.name}
-                        </div>
-                    </a>
-                ))}
-            </div>
+            <IslandSubnav island="dev" label={t.islandPage.sections} items={[
+              { name: t.devAbout.navRecruitment, href: "/dev/recruitment" },
+            ]} />
 
             {/* Main Content */}
             <div className="space-y-8">

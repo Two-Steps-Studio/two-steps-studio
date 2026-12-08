@@ -276,7 +276,6 @@
   "devAbout": {
     "title": "O nas",
     "subtitle": "DEV to część Two Steps Studio skupiona na tworzeniu oprogramowania, narzędzi i technologii. To tutaj rozwijamy pomysły, eksperymentujemy i zamieniamy koncepcje w działające projekty.",
-    "navDev": "DEV",
     "navRecruitment": "Rekrutacja",
     "whatWeBuildTitle": "Co tworzymy?",
     "whatWeBuildP1": "Nie ograniczamy się do jednego rodzaju projektów. Tworzymy oprogramowanie, narzędzia i systemy, które pozwalają nam realizować własne pomysły i rozwiązywać konkretne problemy.",
@@ -291,7 +290,6 @@
   "devRecruitmentPage": {
     "title": "Dołącz do Two Steps Studio",
     "subtitle": "Szukamy osób, które chcą tworzyć, eksperymentować i rozwijać własne pomysły razem z nami. Nie musisz wiedzieć wszystkiego - ważniejsza jest chęć nauki, zaangażowanie i gotowość do pracy nad prawdziwymi projektami.",
-    "navDev": "DEV",
     "navAbout": "O nas",
     "introText": "Odpowiedz na kilka pytań poniżej i opowiedz nam trochę o sobie i swoich umiejętnościach.",
     "formTitle": "Dołącz do zespołu",

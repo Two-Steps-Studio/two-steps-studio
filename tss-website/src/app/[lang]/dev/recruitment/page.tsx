@@ -10,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { Send, Loader2 } from "lucide-react";
 import { useLanguage } from "@/hooks/use-translation";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
+import { SectionHero } from "@/components/projects/SectionHero";
 
 export default function RecruitmentPage() {
   const { t } = useLanguage();
@@ -67,41 +69,12 @@ export default function RecruitmentPage() {
   };
 
   return (
-      <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
-        {/* Hero Section */}
-        <div className="relative mb-16 md:aspect-video p-8 md:p-12 rounded-[2.5rem] overflow-hidden bg-black/40 border border-[var(--border-color)] backdrop-blur-md shadow-2xl flex flex-col items-center justify-center">
-          <img
-              src="/assets/HeroSection/dev-recruitment.avif"
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-dev)]/20 via-transparent to-transparent opacity-50" />
-          <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-[var(--color-dev)]/20 blur-3xl animate-pulse" />
-      
-          <div className="relative z-10 space-y-4 text-center">
-            <h1 className="text-5xl md:text-8xl font-bold text-[var(--text)] font-[family-name:var(--font-space)] tracking-tight">
-              <span className="text-[var(--color-dev)]">{t.devRecruitmentPage.title}</span>
-            </h1>
-          </div>
-        </div>
-      
-        {/* Quick Navigation */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          {[
-            { name: t.devRecruitmentPage.navDev, href: "/dev" },
-            { name: t.devRecruitmentPage.navAbout, href: "/dev/about" },
-          ].map((item, i) => (
-              <a
-                  key={i}
-                  href={item.href}
-                  className="rounded-3xl border border-[var(--color-dev)]/20 bg-[var(--color-dev)]/5 hover:bg-[var(--color-dev)]/10 transition-all p-5 shadow-sm group"
-              >
-                <div className="text-lg font-bold text-[var(--text)] group-hover:text-[var(--color-dev)] transition-colors">
-                  {item.name}
-                </div>
-              </a>
-          ))}
-        </div>
+      <div className="container mx-auto max-w-7xl">
+        <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devRecruitmentPage.title} className="mb-10" />
+
+        <IslandSubnav island="dev" label={t.islandPage.sections} items={[
+          { name: t.devRecruitmentPage.navAbout, href: "/dev/about" },
+        ]} />
 
         <p className="text-center text-[var(--text)] font-[family-name:var(--font-outfit)] text-lg max-w-2xl mx-auto">
           {t.devRecruitmentPage.introText}
