@@ -1039,8 +1039,8 @@
     "frameLabel": "Avatar frame",
     "noFrame": "None",
     "noFramesOwnedPrefix": "You don't own any frame yet - ",
-    "noBackgroundsOwnedPrefix": "You only have the default background - get more in the shop: ",
-    "visitShop": "visit the shop",
+    "noBackgroundsOwnedPrefix": "You only have the default background - ",
+    "visitShop": "see cosmetics",
     "nickColorLabel": "Nick color",
     "defaultColor": "Default",
     "noColorsOwnedPrefix": "You don't own any color yet - ",
@@ -1753,7 +1753,8 @@
     "taken": "This name is taken.",
     "invalid": "This name has the wrong format.",
     "error": "Could not save.",
-    "view": "View my profile"
+    "view": "View my profile",
+    "metaDescription": "{name} on Two Steps Studio: projects, achievements and community posts."
   },
   "community": {
     "title": "Community",
@@ -2045,6 +2046,14 @@
     "regulations": {
       "title": "Regulations",
       "description": "The full Two Steps Studio regulations - rules for the website and Discord server, accounts, levels, economy and penalties."
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "description": "We will send a link to set a new password for your Two Steps Studio account."
+    },
+    "resetPassword": {
+      "title": "New password",
+      "description": "Set a new password for your Two Steps Studio account."
     }
   },
   "pageError": {
