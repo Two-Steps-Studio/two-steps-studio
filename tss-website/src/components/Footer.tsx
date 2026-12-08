@@ -12,7 +12,7 @@ export function Footer() {
         <footer className="mt-6 w-full px-4 pb-6">
             {/* The city's ground runs along the bottom of every page, and
                 someone is always on their way somewhere. */}
-            <div className="relative mb-6 h-24 overflow-hidden rounded-t-[2rem] bg-[linear-gradient(180deg,transparent,var(--films-bg))] text-[var(--text)]" aria-hidden="true">
+            <div className="relative mb-6 h-24 overflow-hidden text-[var(--text)]" aria-hidden="true">
                 <Cloud className="absolute left-[8%] top-2 h-8 w-16 text-ocean-art" />
                 <Cloud className="absolute right-[18%] top-4 h-6 w-12 text-records-art" />
                 <MiniSprite look="studio" className="absolute bottom-1 left-[22%] h-12 w-12" />
