@@ -67,7 +67,7 @@ export default function NewsPageClient({ initialNews }: { initialNews: NewsItem[
             >
               <div className="absolute top-4 right-4 z-10">
                 {item.published_at ? (
-                  <Badge className="bg-[var(--color-general)]/20 text-[var(--color-general)] border-[var(--border-color)]">
+                  <Badge className="bg-[var(--color-general)]/20 text-ocean-ink border-[var(--border-color)]">
                     <Clock size={14} className="mr-1" />
                     {new Date(item.published_at).toLocaleDateString("pl-PL", {
                       day: "numeric",

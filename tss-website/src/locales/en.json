@@ -71,7 +71,8 @@
     "games": "Games",
     "records": "Records",
     "dev": "Dev",
-    "notifications": "Alerts"
+    "notifications": "Alerts",
+    "discover": "Discover"
   },
   "nav": {
     "home": "Home",
@@ -100,7 +101,10 @@
     "balance": "Balance",
     "greeting": "Welcome",
     "openMenu": "Open menu",
-    "userFallback": "User"
+    "userFallback": "User",
+    "discover": "Discover",
+    "islands": "Islands",
+    "journal": "Journal"
   },
   "sections": {
     "games": {
@@ -1579,5 +1583,11 @@
     "successTitle": "Thank you for your order!",
     "successMessage": "Your payment was received. We will contact you shortly about the details.",
     "backToServices": "Back to services"
+  },
+  "projectStatus": {
+    "concept": "Concept",
+    "development": "In development",
+    "released": "Released",
+    "archived": "Archived"
   }
 }

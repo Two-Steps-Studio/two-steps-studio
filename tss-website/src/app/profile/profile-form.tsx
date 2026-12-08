@@ -234,7 +234,7 @@ export default function ProfileForm({
 
       <CardHeader className="relative z-10 border-b border-[var(--border-color)] pb-6">
         <CardTitle className="font-[family-name:var(--font-space)] text-xl flex items-center gap-2">
-          <User className="text-[var(--color-general)]" /> {t.profileForm.editProfile}
+          <User className="text-ocean-ink" /> {t.profileForm.editProfile}
         </CardTitle>
       </CardHeader>
 
@@ -282,7 +282,7 @@ export default function ProfileForm({
                 frames/nick colors. */}
             {ownedBackgrounds.length === 0 && (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/shop" className="text-[var(--color-general)] underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             )}
             <div className="flex flex-wrap gap-2">
@@ -321,7 +321,7 @@ export default function ProfileForm({
             </Label>
             {ownedFrames.length === 0 ? (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noFramesOwnedPrefix}<Link href="/shop" className="text-[var(--color-general)] underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noFramesOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -362,7 +362,7 @@ export default function ProfileForm({
             </Label>
             {ownedNickColors.length === 0 ? (
               <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
-                {t.profileForm.noColorsOwnedPrefix}<Link href="/shop" className="text-[var(--color-general)] underline">{t.profileForm.visitShop}</Link>.
+                {t.profileForm.noColorsOwnedPrefix}<Link href="/shop" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">

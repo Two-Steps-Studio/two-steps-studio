@@ -154,7 +154,7 @@ export default function LoginPage() {
                 <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 font-bold text-xs uppercase tracking-widest">{t.auth.password}</Label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-[var(--color-general)] hover:underline font-bold"
+                  className="text-xs text-ocean-ink hover:underline font-bold"
                 >
                   {t.auth.forgotPassword}
                 </Link>
@@ -254,7 +254,7 @@ export default function LoginPage() {
           <div className="text-center text-sm">
             <p className="text-[var(--text-muted)]">
               {t.auth.noAccount}{" "}
-              <Link href="/registration" className="text-[var(--text)] hover:text-[var(--color-general)] font-black hover:underline transition-colors">
+              <Link href="/registration" className="text-[var(--text)] hover:text-ocean-ink font-black hover:underline transition-colors">
                 {t.auth.registerLink}
               </Link>
             </p>
@@ -267,7 +267,7 @@ export default function LoginPage() {
                    sessionStorage.clear();
                    window.location.reload();
                 }}
-                className="text-[0.625rem] text-[var(--color-general)] hover:underline opacity-40 font-black tracking-widest uppercase"
+                className="text-[0.625rem] text-ocean-ink hover:underline opacity-40 font-black tracking-widest uppercase"
              >
                 {t.loginExtra.clearSession}
              </button>

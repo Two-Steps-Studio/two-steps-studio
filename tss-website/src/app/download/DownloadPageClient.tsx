@@ -50,7 +50,7 @@ export default function DownloadPageClient({
       <div className="container mx-auto px-4 py-16">
         <header className="mb-12 text-center">
           <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] shadow-lg">
-            <Monitor className="h-10 w-10 text-[var(--color-general)]" />
+            <Monitor className="h-10 w-10 text-ocean-ink" />
           </div>
           <h1 className="mb-4 text-4xl font-bold text-[var(--text)] sm:text-5xl">
             {t.download.title}
@@ -183,7 +183,7 @@ export default function DownloadPageClient({
                 <ul className="space-y-2">
                   {release.notes.map((note) => (
                     <li key={note} className="flex items-start gap-2 text-[var(--text)]/85">
-                      <span className="mt-1 text-[var(--color-general)]">•</span>
+                      <span className="mt-1 text-ocean-ink">•</span>
                       {note}
                     </li>
                   ))}
@@ -233,7 +233,7 @@ export default function DownloadPageClient({
             {t.download.footerContactPrefix}{' '}
             <a
               href="mailto:support@twostepsstudio.gg"
-              className="font-medium text-[var(--color-general)] underline underline-offset-4"
+              className="font-medium text-ocean-ink underline underline-offset-4"
             >
               support@twostepsstudio.gg
             </a>

@@ -112,7 +112,7 @@ export default function ResetPasswordPage() {
         <CardContent className="relative z-10">
           {status === "checking" && (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-[var(--color-general)]" />
+              <Loader2 className="h-8 w-8 animate-spin text-ocean-ink" />
             </div>
           )}
 
@@ -120,7 +120,7 @@ export default function ResetPasswordPage() {
             <div className="text-center space-y-4 py-4">
               <p className="text-[var(--text)] font-bold">{t.resetPassword.invalidSessionTitle}</p>
               <p className="text-sm text-[var(--text-muted)]">{t.resetPassword.invalidSessionDesc}</p>
-              <Link href="/forgot-password" className="inline-block text-[var(--color-general)] hover:underline font-medium text-sm">
+              <Link href="/forgot-password" className="inline-block text-ocean-ink hover:underline font-medium text-sm">
                 {t.resetPassword.requestNewLink}
               </Link>
             </div>
@@ -128,7 +128,7 @@ export default function ResetPasswordPage() {
 
           {status === "valid" && done && (
             <div className="text-center space-y-4 py-4">
-              <CheckCircle2 className="w-12 h-12 mx-auto text-[var(--color-general)]" />
+              <CheckCircle2 className="w-12 h-12 mx-auto text-ocean-ink" />
               <p className="text-[var(--text)] font-bold">{t.resetPassword.successTitle}</p>
               <p className="text-sm text-[var(--text-muted)]">{t.resetPassword.successDesc}</p>
             </div>

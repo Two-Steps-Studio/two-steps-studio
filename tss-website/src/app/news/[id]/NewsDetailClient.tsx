@@ -70,7 +70,7 @@ export default function NewsDetailClient({ params }: { params: Promise<{ id: str
       <div className="mb-8">
         <Link
           href="/news"
-          className="inline-flex items-center gap-2 text-[var(--color-general)] hover:text-[var(--color-general)]/80 transition-colors"
+          className="inline-flex items-center gap-2 text-ocean-ink hover:text-ocean-ink/80 transition-colors"
         >
           <ArrowLeft size={18} />
           <span>{t.news.title}</span>
@@ -80,7 +80,7 @@ export default function NewsDetailClient({ params }: { params: Promise<{ id: str
       <Card className="glass rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/10 bg-white/5">
         <CardHeader className="p-8 pb-4">
           <div className="mb-4">
-            <Badge className="bg-[var(--color-general)]/20 text-[var(--color-general)] border-[var(--border-color)]">
+            <Badge className="bg-[var(--color-general)]/20 text-ocean-ink border-[var(--border-color)]">
               <Clock size={14} className="mr-1" />
               {new Date(item.published_at).toLocaleDateString("pl-PL", {
                 day: "numeric",

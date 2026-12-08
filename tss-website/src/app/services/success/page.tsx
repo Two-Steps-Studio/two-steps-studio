@@ -19,7 +19,7 @@ export default function ServiceSuccessPage() {
         animate={{ opacity: 1, scale: 1 }}
         transition={shouldReduceMotion ? { duration: 0.2 } : { type: "spring", bounce: 0.25, duration: 0.5 }}
       >
-        <CheckCircle2 className="mx-auto mb-6 text-[var(--color-general)]" size={64} />
+        <CheckCircle2 className="mx-auto mb-6 text-ocean-ink" size={64} />
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}

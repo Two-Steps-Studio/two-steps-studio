@@ -39,6 +39,7 @@
   --color-dark: #000000;
   --color-border: var(--border-color);
 
+  --font-display: var(--font-bricolage), var(--font-metropolis), sans-serif;
   --font-space: var(--font-metropolis), "Metropolis", sans-serif;
   --font-space-grotesk: var(--font-metropolis), "Metropolis", sans-serif;
   --font-outfit: var(--font-metropolis), "Metropolis", sans-serif;
@@ -72,6 +73,33 @@
   --color-destructive: var(--destructive);
   --color-input: var(--border-color);
   --color-ring: var(--color-general);
+
+  /* The Colorful Universe - every island colour in three roles:
+     -art  the illustration colour (fills, never text on light surfaces),
+     -bg   a quiet tint for section backgrounds and chips,
+     -ink  text/icons/actions on paper or card (min. 4.5:1 in both themes). */
+  --color-ocean-art: #1bbdbd;
+  --color-ocean-bg: var(--ocean-bg);
+  --color-ocean-ink: var(--ocean-ink);
+  --color-games-art: #dc3545;
+  --color-games-bg: var(--games-bg);
+  --color-games-ink: var(--games-ink);
+  --color-records-art: #ad83f8;
+  --color-records-bg: var(--records-bg);
+  --color-records-ink: var(--records-ink);
+  --color-dev-art: #ffcb2f;
+  --color-dev-bg: var(--dev-bg);
+  --color-dev-ink: var(--dev-ink);
+
+  /* Project status - independent of the island colour, always shown with
+     a text label too. */
+  --color-status-concept: var(--status-concept);
+  --color-status-development: var(--status-development);
+  --color-status-released: var(--status-released);
+  --color-status-archived: var(--status-archived);
+
+  --color-paper: var(--bg);
+  --color-ink: var(--text);
 }
 
 .space-grotesk {
@@ -82,51 +110,69 @@
 :root {
   --color-general-current: #1bbdbd;
   --color-general-rgb: 27, 189, 189;
-  --bg: #e6e6e6; /* Tryb Jasny: #e6e6e6 */
-  --text: #000000;
-  --sidebar-bg: rgba(255, 255, 255, 0.9);
+  /* Warm paper and ink instead of grey + pure black: the hand-drawn
+     illustrations sit on it like on a sketchbook page. */
+  --bg: #f7f4ee;
+  --text: #1a1a1a;
+  --sidebar-bg: #fbf9f5;
   --card-bg: #ffffff;
-  --border-color: rgba(0, 0, 0, 0.08);
-  /* Semantic surface/text tokens that follow the .dark/.light class rather
-     than prefers-color-scheme (Tailwind's `dark:` variant is media-based in
-     this project, so it can disagree with the user's chosen theme). */
-  --text-muted: rgba(0, 0, 0, 0.66);
-  --surface: rgba(0, 0, 0, 0.04);
-  --surface-hover: rgba(0, 0, 0, 0.07);
-  /* Teal accent darkened for use as *text* on light backgrounds — the raw
-     --color-general (#1bbdbd) only reaches ~2:1 against a light surface. */
+  --border-color: rgba(26, 26, 26, 0.1);
+  --text-muted: #5c5a55;
+  --surface: rgba(26, 26, 26, 0.04);
+  --surface-hover: rgba(26, 26, 26, 0.07);
   --color-general-accessible: #0a6a6a;
-  /* Same reds as the existing text-red-600 / dark:text-red-400 convention. */
   --destructive: #dc2626;
   --selection-bg: var(--color-general);
   --selection-text: #ffffff;
-  --transition-speed: 0.4s;
+  --transition-speed: 0.2s;
   --transition-timing: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --ocean-bg: #dff4f3;
+  --ocean-ink: #0a6a6a;
+  --games-bg: #fbe3e5;
+  --games-ink: #b4232f;
+  --records-bg: #efe7ff;
+  --records-ink: #6b3fc4;
+  --dev-bg: #fff3cc;
+  --dev-ink: #7a5a00;
+
+  --status-concept: #6b3fc4;
+  --status-development: #8a5a00;
+  --status-released: #1f7a3a;
+  --status-archived: #5c5a55;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(26, 26, 26, 0.06), 0 4px 16px -8px rgba(26, 26, 26, 0.12);
 }
 
-/* Globalny dark mode - nadpisuje wszystkie motywy */
 .dark {
-  --color-dark: #000000;
-  --bg: #070707;
-  --text: #ffffff;
-  --sidebar-bg: rgba(0, 0, 0, 0.9);
-  --card-bg: #020202;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --text-muted: rgba(255, 255, 255, 0.66);
-  --surface: rgba(255, 255, 255, 0.05);
-  --surface-hover: rgba(255, 255, 255, 0.09);
-  --color-general-accessible: #1bbdbd;
+  --bg: #141416;
+  --text: #f3f1ec;
+  --sidebar-bg: #18181b;
+  --card-bg: #1c1c1f;
+  --border-color: rgba(243, 241, 236, 0.1);
+  --text-muted: #a8a6a0;
+  --surface: rgba(243, 241, 236, 0.05);
+  --surface-hover: rgba(243, 241, 236, 0.09);
+  --color-general-accessible: #4fd6d6;
   --destructive: #f87171;
   --selection-bg: var(--color-general);
-}
 
-/* Light mode - używa wartości z :root */
-.light {
-  --bg: rgb(240, 240, 240);
-  --text: #000000;
-  --sidebar-bg: rgba(255, 255, 255, 0.9);
-  --card-bg: #ffffff;
-  --border-color: rgba(0, 0, 0, 0.1);
+  --ocean-bg: rgba(27, 189, 189, 0.14);
+  --ocean-ink: #4fd6d6;
+  --games-bg: rgba(220, 53, 69, 0.16);
+  --games-ink: #ff7a85;
+  --records-bg: rgba(173, 131, 248, 0.16);
+  --records-ink: #c4a6ff;
+  --dev-bg: rgba(255, 203, 47, 0.14);
+  --dev-ink: #ffd666;
+
+  --status-concept: #c4a6ff;
+  --status-development: #ffd666;
+  --status-released: #6fdc8c;
+  --status-archived: #a8a6a0;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
 /* Base Styles */
@@ -154,7 +200,7 @@ body {
    utility classes still win here (class specificity beats this tag
    selector), so none of those existing overrides are affected. */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-space);
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
   font-weight: 800
 }
@@ -172,44 +218,13 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Surfaces are flat paper cards now (no blur, mesh or noise): the
+   illustrations carry the visual character. `.glass` stays as the class
+   name ~20 existing pages use, restyled to the new card. */
 .glass {
   background: var(--card-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--border-color);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-  transition: all var(--transition-speed) var(--transition-timing);
-}
-
-.dark .glass {
-  box-shadow: 0 20px 60px -15px rgba(var(--text-rgb), 0.6);
-}
-
-/* Custom Effects */
-.bg-mesh {
-  position: fixed;
-  inset: 0;
-  background-image:
-          radial-gradient(at 0% 0%, rgba(var(--color-general-rgb), 0.15) 0px, transparent 45%),
-          radial-gradient(at 100% 100%, rgba(var(--color-general-rgb), 0.1) 0px, transparent 45%);
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Interactive elements */
-.btn-premium {
-  background: var(--color-general);
-  color: var(--text);
-  font-weight: 800;
-  border-radius: 1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 20px -5px rgba(var(--color-general-rgb), 0.4);
-}
-
-.btn-premium:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-  box-shadow: 0 15px 30px -8px rgba(var(--color-general-rgb), 0.6);
+  box-shadow: var(--shadow-card);
 }
 
 /* Mobile-first responsive styles */

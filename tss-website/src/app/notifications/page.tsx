@@ -151,7 +151,7 @@ export default function NotificationsPage() {
                 {t.settings.newsDesc}
               </p>
             </div>
-            <Badge className="bg-[var(--color-general)]/20 text-[var(--color-general)] border-[var(--border-color)]">
+            <Badge className="bg-[var(--color-general)]/20 text-ocean-ink border-[var(--border-color)]">
               <Bell size={14} className="mr-2" /> {unreadCount}
             </Badge>
           </div>

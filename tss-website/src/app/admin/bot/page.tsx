@@ -81,7 +81,7 @@ function DiscordIdPicker({
         <button
           type="button"
           onClick={() => setUserToggled(!manualMode)}
-          className="text-xs text-[var(--color-general)] hover:underline"
+          className="text-xs text-ocean-ink hover:underline"
         >
           {manualMode ? "Wybierz z listy" : "Wpisz ID ręcznie"}
         </button>
@@ -145,7 +145,7 @@ export default function AdminBotPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-[var(--color-general)]" size={28} />
+        <Loader2 className="animate-spin text-ocean-ink" size={28} />
       </div>
     );
   }
@@ -153,7 +153,7 @@ export default function AdminBotPage() {
   if (forbidden) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-center px-4">
-        <ShieldAlert size={40} className="text-[var(--color-general)]" />
+        <ShieldAlert size={40} className="text-ocean-ink" />
         <h1 className="text-xl font-bold">Brak dostępu</h1>
         <p className="text-sm text-[var(--text-muted)]">Ten panel jest tylko dla adminów Two Steps Studio.</p>
       </div>
@@ -307,7 +307,7 @@ function UsersTab() {
 
         {loadingUsers ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="animate-spin text-[var(--color-general)]" size={22} />
+            <Loader2 className="animate-spin text-ocean-ink" size={22} />
           </div>
         ) : users.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)] text-center py-8">Brak wyników.</p>
@@ -410,7 +410,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        {savedAt && Date.now() - savedAt < 3000 && <Check size={16} className="text-[var(--color-general)]" />}
+        {savedAt && Date.now() - savedAt < 3000 && <Check size={16} className="text-ocean-ink" />}
         <Button size="sm" onClick={save} disabled={!dirty || saving}>
           <Save size={14} className="mr-1" /> {saving ? "..." : "Zapisz"}
         </Button>
@@ -472,7 +472,7 @@ function LogsTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-[var(--color-general)]" size={22} />
+        <Loader2 className="animate-spin text-ocean-ink" size={22} />
       </div>
     );
   }
@@ -614,7 +614,7 @@ function EngagementTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-[var(--color-general)]" size={22} />
+        <Loader2 className="animate-spin text-ocean-ink" size={22} />
       </div>
     );
   }
@@ -656,7 +656,7 @@ function EngagementTab() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <PartyPopper size={16} className="text-[var(--color-general)]" /> Giveaway ({giveaways.length})
+              <PartyPopper size={16} className="text-ocean-ink" /> Giveaway ({giveaways.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 max-h-[500px] overflow-y-auto">
@@ -683,7 +683,7 @@ function EngagementTab() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Ticket size={16} className="text-[var(--color-general)]" /> Tickety ({tickets.length})
+              <Ticket size={16} className="text-ocean-ink" /> Tickety ({tickets.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 max-h-[500px] overflow-y-auto">
@@ -747,7 +747,7 @@ function NewGiveawayForm({ onQueued, channels }: { onQueued: () => void; channel
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <PartyPopper size={16} className="text-[var(--color-general)]" /> Nowy giveaway
+          <PartyPopper size={16} className="text-ocean-ink" /> Nowy giveaway
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -834,7 +834,7 @@ function NewTicketPanelForm({ onQueued, channels }: { onQueued: () => void; chan
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Ticket size={16} className="text-[var(--color-general)]" /> Nowy panel ticketów
+          <Ticket size={16} className="text-ocean-ink" /> Nowy panel ticketów
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

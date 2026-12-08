@@ -461,7 +461,7 @@ export default function ProfilePage() {
                                             </Badge>
                                         )}
                                         {multiplierActive && (
-                                            <Badge variant="outline" className="border-[var(--color-general)]/40 bg-[var(--color-general)]/20 backdrop-blur-sm text-[var(--color-general)] gap-1.5">
+                                            <Badge variant="outline" className="border-[var(--color-general)]/40 bg-[var(--color-general)]/20 backdrop-blur-sm text-ocean-ink gap-1.5">
                                                 <Zap size={12} /> x{profile.multiplier} {t.profile.multiplierUntil} {new Date(profile.multiplier_expires_at).toLocaleDateString("pl-PL")}
                                             </Badge>
                                         )}
@@ -502,7 +502,7 @@ export default function ProfilePage() {
                     <CardContent className="p-6 flex flex-col md:flex-row items-center gap-4">
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                             <div className="h-11 w-11 rounded-full bg-[var(--color-general)]/15 flex items-center justify-center shrink-0">
-                                <Gift size={20} className="text-[var(--color-general)]" />
+                                <Gift size={20} className="text-ocean-ink" />
                             </div>
                             <div className="min-w-0">
                                 <p className="font-bold text-sm text-[var(--text)]">{t.profile.referralTitle}</p>
@@ -531,27 +531,27 @@ export default function ProfilePage() {
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)]  font-bold italic flex items-center">
-                            <Star size={18} className="mr-2 text-[var(--color-general)]" /> {t.profile.statistics}
+                            <Star size={18} className="mr-2 text-ocean-ink" /> {t.profile.statistics}
                         </CardHeader>
                         <CardContent className="p-6 space-y-4">
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
                                 <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.wallet}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-[var(--color-general)]">{(profile?.money ?? 0).toLocaleString()}</span>
+                                    <span className="text-xl font-black text-ocean-ink">{(profile?.money ?? 0).toLocaleString()}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
                                 <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.bank}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-[var(--color-general)]">{profile?.bank || 0}</span>
+                                    <span className="text-xl font-black text-ocean-ink">{profile?.bank || 0}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} className="opacity-80" />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
                                 <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.plnBalance}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-[var(--color-general)]">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
+                                    <span className="text-xl font-black text-ocean-ink">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
                                 </div>
                             </div>
                             <Link href="/shop" className="block">
@@ -588,7 +588,7 @@ export default function ProfilePage() {
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem] flex-1 flex flex-col min-h-0">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 flex flex-col gap-3 pb-4 flex-shrink-0">
                             <div className="flex items-center text-[var(--text)] font-bold italic">
-                                <Trophy size={18} className="mr-2 text-[var(--color-general)]" /> {t.profile.leaderboard}
+                                <Trophy size={18} className="mr-2 text-ocean-ink" /> {t.profile.leaderboard}
                             </div>
                             <div className="flex gap-2 w-full">
                                 <button
@@ -630,7 +630,7 @@ export default function ProfilePage() {
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="flex-1 min-w-0">
-                                            <div className={cn("font-bold truncate text-sm", u.id === discordId ? "text-[var(--color-general)]" : "")}>{u.username || u.discord_name || u.email?.split("@")[0] || (u.discord_id ? u.discord_id.slice(0, 14) : t.profile.unknown)}</div>
+                                            <div className={cn("font-bold truncate text-sm", u.id === discordId ? "text-ocean-ink" : "")}>{u.username || u.discord_name || u.email?.split("@")[0] || (u.discord_id ? u.discord_id.slice(0, 14) : t.profile.unknown)}</div>
                                             <div className="text-xs opacity-50">
                                                 {topTab === "level" ? `${t.profile.levelLabel} ${u.level}` : `${(u.money / 1000).toFixed(1)}K ${t.profile.coinsShort}`}
                                             </div>
@@ -648,7 +648,7 @@ export default function ProfilePage() {
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
-                            <Award size={18} className="mr-2 text-[var(--color-general)]" /> {t.profile.achievements}
+                            <Award size={18} className="mr-2 text-ocean-ink" /> {t.profile.achievements}
                         </CardHeader>
                         <CardContent className="p-6">
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -711,7 +711,7 @@ export default function ProfilePage() {
             <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
                 <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
                     <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
-                        <Bell size={18} className="mr-2 text-[var(--color-general)]" /> {t.settings.title}
+                        <Bell size={18} className="mr-2 text-ocean-ink" /> {t.settings.title}
                     </CardHeader>
                     <CardContent className="p-8">
                         <ProfileForm

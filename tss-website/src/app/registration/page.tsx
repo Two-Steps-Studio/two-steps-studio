@@ -131,10 +131,10 @@ export default function RegisterPage() {
                 type="checkbox"
                 checked={formData.termsAccepted}
                 onChange={(e) => setFormData({ ...formData, termsAccepted: e.target.checked })}
-                className="mt-1 h-4 w-4 rounded border-zinc-400 text-[var(--color-general)] focus:ring-[var(--color-general)]"
+                className="mt-1 h-4 w-4 rounded border-zinc-400 text-ocean-ink focus:ring-[var(--color-general)]"
               />
               <Label htmlFor="terms" className="text-xs text-[var(--text-muted)] font-[family-name:var(--font-outfit)] leading-tight cursor-pointer">
-                {t.registrationExtra.acceptPrefix}<a href="/terms" target="_blank" className="text-[var(--color-general)] hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}
+                {t.registrationExtra.acceptPrefix}<a href="/terms" target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}
               </Label>
             </div>
             <Button
@@ -153,7 +153,7 @@ export default function RegisterPage() {
             </Button>
             <div className="text-center text-sm text-[var(--text-muted)] mt-4 font-[family-name:var(--font-outfit)]">
               {t.auth.alreadyHaveAccount}{" "}
-              <Link href="/login" className="text-[var(--color-general)] hover:underline font-medium">
+              <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                 {t.auth.loginLink}
               </Link>
             </div>

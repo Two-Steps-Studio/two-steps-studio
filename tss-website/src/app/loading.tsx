@@ -32,7 +32,7 @@ export default function Loading() {
               ease: "easeInOut"
             }}
           >
-            <Sparkles className="text-[var(--color-general)]" size={32} />
+            <Sparkles className="text-ocean-ink" size={32} />
           </motion.div>
         </div>
       </motion.div>

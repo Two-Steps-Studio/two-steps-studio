@@ -1,0 +1,42 @@
+import type { LucideIcon } from "lucide-react";
+import { Compass, Gamepad2, Music2, Code, Newspaper } from "lucide-react";
+
+export type Island = "games" | "records" | "dev";
+
+export type NavItem = {
+  href: string;
+  /** Key in the `nav` translations. */
+  labelKey: "discover" | "games" | "records" | "dev" | "journal";
+  icon: LucideIcon;
+  island?: Island;
+};
+
+// One source for the sidebar and the mobile bar. The menu follows what a
+// visitor came to do (decision 2026-12-08): Discover first, then the
+// islands (each a sub-site of its section), then the Journal. Community and
+// Collaborate join here when their pages exist.
+export const MAIN_NAV: NavItem[] = [
+  { href: "/", labelKey: "discover", icon: Compass },
+];
+
+export const ISLAND_NAV: NavItem[] = [
+  { href: "/games", labelKey: "games", icon: Gamepad2, island: "games" },
+  { href: "/records", labelKey: "records", icon: Music2, island: "records" },
+  { href: "/dev", labelKey: "dev", icon: Code, island: "dev" },
+];
+
+export const SECONDARY_NAV: NavItem[] = [
+  { href: "/news", labelKey: "journal", icon: Newspaper },
+];
+
+export function isActivePath(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Tailwind classes for an island's active nav item / chip. */
+export const ISLAND_CLASSES: Record<Island, { dot: string; active: string }> = {
+  games: { dot: "bg-games-art", active: "bg-games-bg text-games-ink" },
+  records: { dot: "bg-records-art", active: "bg-records-bg text-records-ink" },
+  dev: { dot: "bg-dev-art", active: "bg-dev-bg text-dev-ink" },
+};

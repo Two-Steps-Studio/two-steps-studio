@@ -59,7 +59,7 @@ export function UpdaterPanel() {
           onClick={handleCheck}
           disabled={isChecking || isDownloading}
           variant="outline"
-          className="border-[var(--color-general)]/40 text-[var(--color-general)] hover:bg-[var(--color-general)]/15"
+          className="border-[var(--color-general)]/40 text-ocean-ink hover:bg-[var(--color-general)]/15"
         >
           {isChecking ? (
             <>
@@ -173,7 +173,7 @@ function Banner({
 }) {
   const palette: Record<Tone, string> = {
     success: 'border-green-500/30 bg-green-500/10 text-green-300',
-    info: 'border-[var(--color-general)]/30 bg-[var(--color-general)]/10 text-[var(--color-general)]',
+    info: 'border-[var(--color-general)]/30 bg-[var(--color-general)]/10 text-ocean-ink',
     error: 'border-red-500/30 bg-red-500/10 text-red-300',
   };
   return (

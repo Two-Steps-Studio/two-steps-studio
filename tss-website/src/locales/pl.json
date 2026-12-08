@@ -71,7 +71,8 @@
     "games": "Gry",
     "records": "Muzyka",
     "dev": "Dev",
-    "notifications": "Powiad."
+    "notifications": "Powiad.",
+    "discover": "Odkrywaj"
   },
   "nav": {
     "home": "Strona główna",
@@ -100,7 +101,10 @@
     "balance": "Saldo",
     "greeting": "Witaj",
     "openMenu": "Otwórz menu",
-    "userFallback": "Użytkownik"
+    "userFallback": "Użytkownik",
+    "discover": "Odkrywaj",
+    "islands": "Wyspy",
+    "journal": "Journal"
   },
   "sections": {
     "games": {
@@ -1579,5 +1583,11 @@
     "successTitle": "Dziękujemy za zamówienie!",
     "successMessage": "Płatność została przyjęta. Skontaktujemy się z Tobą wkrótce w sprawie szczegółów realizacji.",
     "backToServices": "Wróć do usług"
+  },
+  "projectStatus": {
+    "concept": "Koncept",
+    "development": "W produkcji",
+    "released": "Wydany",
+    "archived": "Archiwum"
   }
 }

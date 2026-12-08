@@ -65,10 +65,10 @@ export default function ForgotPasswordPage() {
         <CardContent className="relative z-10">
           {sent ? (
             <div className="text-center space-y-4 py-4">
-              <MailCheck className="w-12 h-12 mx-auto text-[var(--color-general)]" />
+              <MailCheck className="w-12 h-12 mx-auto text-ocean-ink" />
               <p className="text-[var(--text)] font-bold">{t.forgotPassword.successTitle}</p>
               <p className="text-sm text-[var(--text-muted)]">{t.forgotPassword.successDesc}</p>
-              <Link href="/login" className="inline-block text-[var(--color-general)] hover:underline font-medium text-sm">
+              <Link href="/login" className="inline-block text-ocean-ink hover:underline font-medium text-sm">
                 {t.forgotPassword.backToLogin}
               </Link>
             </div>
@@ -104,7 +104,7 @@ export default function ForgotPasswordPage() {
                 )}
               </Button>
               <div className="text-center text-sm text-[var(--text-muted)] mt-4 font-[family-name:var(--font-outfit)]">
-                <Link href="/login" className="text-[var(--color-general)] hover:underline font-medium">
+                <Link href="/login" className="text-ocean-ink hover:underline font-medium">
                   {t.forgotPassword.backToLogin}
                 </Link>
               </div>

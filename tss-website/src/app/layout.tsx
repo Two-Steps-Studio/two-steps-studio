@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { validateEnv } from "@/lib/env-validation";
 import localFont from "next/font/local";
+import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { VisualEditsMessenger } from "orchids-visual-edits";
 import ErrorReporter from "@/components/ErrorReporter";
@@ -12,7 +13,6 @@ import { MobileHeader } from "@/components/MobileHeader";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import PWAController from "@/components/PWAController";
 import { PageTransition } from "@/components/PageTransition";
-import { NoiseOverlay } from "@/components/ui/noise-overlay";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import InstallPrompt from "@/components/InstallPrompt";
 import { PresencePing } from "@/components/presence-ping";
@@ -43,6 +43,15 @@ const metropolis = localFont({
     { path: "../fonts/metropolis/Metropolis-900-Italic.woff2", weight: "900", style: "italic" },
   ],
   variable: "--font-metropolis",
+  display: "swap",
+});
+
+// Display font for headings only (decision 2026-12-08). Downloaded at build
+// time and self-hosted by next/font, so no request goes to Google at
+// runtime. latin-ext carries the Polish diacritics.
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
@@ -111,21 +120,16 @@ export default function RootLayout({
     // localStorage-backed) with no server-visible signal to switch this
     // per-request, so this matches the app's actual default rather than
     // attempting per-request negotiation.
-    <html lang="en" suppressHydrationWarning className={metropolis.variable}>
+    <html lang="en" suppressHydrationWarning className={`${metropolis.variable} ${bricolage.variable}`}>
       <head>
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#f7f4ee" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(generateJsonLd()) }}
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
-        <NoiseOverlay />
         <FirstRunExperience />
-        <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none opacity-5">
-          <div className="absolute top-[-15%] left-[-5%] w-[60%] h-[60%] bg-[var(--color-general)]/5 blur-[160px] rounded-full animate-pulse" />
-          <div className="absolute bottom-[-15%] right-[-5%] w-[60%] h-[60%] bg-[var(--color-records)]/5 blur-[160px] rounded-full animate-pulse" style={{ animationDelay: "3s" }} />
-        </div>
         <ErrorReporter />
         <Providers>
           <SidebarProvider>
@@ -134,7 +138,7 @@ export default function RootLayout({
           <PresencePing />
           <MobileHeader />
           <PWAController />
-          <div className="flex-1 lg:ml-[240px] lg:border-l lg:border-zinc-700/30 flex flex-col pt-[60px] transition-[margin] duration-300">
+          <div className="flex-1 lg:ml-[240px] lg:border-l lg:border-[var(--border-color)] flex flex-col pt-[60px] transition-[margin] duration-300">
             <TopBar className="hidden lg:flex" />
             <main className="p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
               <ErrorBoundary>

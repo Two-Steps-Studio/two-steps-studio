@@ -142,7 +142,7 @@ export default function ShopPage() {
           {t.shopPage.subtitle}
         </p>
         {money !== null && (
-          <Badge className="mt-4 bg-[var(--color-general)]/15 text-[var(--color-general)] border border-[var(--color-general)]/30 px-4 py-1.5 text-sm gap-2">
+          <Badge className="mt-4 bg-[var(--color-general)]/15 text-ocean-ink border border-[var(--color-general)]/30 px-4 py-1.5 text-sm gap-2">
             <Coins size={14} /> {t.shopPage.yourBalance}: {money.toLocaleString()}
           </Badge>
         )}
@@ -203,7 +203,7 @@ export default function ShopPage() {
                       <CardContent className="p-4 pt-0 relative z-10">
                         <div className="flex items-center justify-between">
                           <span className="text-xl font-black text-[var(--text)]  flex items-center gap-1.5">
-                            <Coins size={16} className="text-[var(--color-general)]" /> {product.price}
+                            <Coins size={16} className="text-ocean-ink" /> {product.price}
                           </span>
                           <Button
                             onClick={() => handleBuy(product)}

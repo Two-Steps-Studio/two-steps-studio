@@ -50,7 +50,7 @@ export default function RegulaminPage() {
       <Card className="w-full max-w-4xl glass rounded-[2.5rem] shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50" />
         <CardHeader className="text-center space-y-4 relative z-10">
-          <FileText className="w-16 h-16 mx-auto text-[var(--color-general)] opacity-80" />
+          <FileText className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
           <CardTitle className="text-3xl font-bold text-center">{t.regulamin.title}</CardTitle>
           <CardDescription className="text-center max-w-2xl mx-auto">
             {t.regulamin.subtitle}

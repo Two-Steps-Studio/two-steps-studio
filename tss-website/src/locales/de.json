@@ -71,7 +71,8 @@
     "games": "Games",
     "records": "Records",
     "dev": "Dev",
-    "notifications": "Benachr."
+    "notifications": "Benachr.",
+    "discover": "Entdecken"
   },
   "nav": {
     "home": "Startseite",
@@ -100,7 +101,10 @@
     "balance": "Guthaben",
     "greeting": "Willkommen",
     "openMenu": "Menü öffnen",
-    "userFallback": "Benutzer"
+    "userFallback": "Benutzer",
+    "discover": "Entdecken",
+    "islands": "Inseln",
+    "journal": "Journal"
   },
   "sections": {
     "games": {
@@ -1579,5 +1583,11 @@
     "successTitle": "Danke für deine Bestellung!",
     "successMessage": "Deine Zahlung ist eingegangen. Wir melden uns in Kürze wegen der Details.",
     "backToServices": "Zurück zu den Leistungen"
+  },
+  "projectStatus": {
+    "concept": "Konzept",
+    "development": "In Entwicklung",
+    "released": "Veröffentlicht",
+    "archived": "Archiviert"
   }
 }

@@ -79,7 +79,7 @@ export default function RekrutacjaPage() {
       <Card className="w-full max-w-2xl glass rounded-[2.5rem] shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
         <div className={`absolute inset-0 bg-gradient-to-br from-[var(--color-general)]/10 via-transparent to-transparent opacity-50 transition-colors ${!darkMode ? 'bg-gradient-to-br from-[var(--bg)]/10 via-transparent to-transparent' : ''}`} />
         <CardHeader className="text-center space-y-4 relative z-10">
-          <Users className="w-16 h-16 mx-auto text-[var(--color-general)] opacity-80" />
+          <Users className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
           <CardTitle className="text-3xl font-bold text-center">{t.rekrutacja.title}</CardTitle>
           <CardDescription className="text-center relative z-10 transition-colors">
             {t.rekrutacja.subtitle}
@@ -169,7 +169,7 @@ export default function RekrutacjaPage() {
 
           <div className={`text-center text-xs pt-4 border-t transition-colors ${!darkMode ? 'text-neutral-500 border-neutral-200' : 'text-neutral-400 border-white/5'}`}>
             <p>
-              {t.rekrutacja.needHelp} <Link href="/contact" className="text-[var(--color-general)] hover:underline">{t.rekrutacja.contactLink}</Link>
+              {t.rekrutacja.needHelp} <Link href="/contact" className="text-ocean-ink hover:underline">{t.rekrutacja.contactLink}</Link>
             </p>
           </div>
         </CardContent>

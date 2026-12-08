@@ -86,7 +86,7 @@ export default function ContactPage() {
           <Card className="glass rounded-[2rem] p-6 border border-[var(--border-color)]">
             <div className="space-y-4">
               <div className="flex items-start gap-4">
-                <Mail className="w-6 h-6 text-[var(--color-general)] flex-shrink-0" />
+                <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
                 <div>
                   <h3 className="font-bold text-[var(--text)] mb-1">{t.contact.emailLabel}</h3>
                   <p className="text-[var(--text-muted)] font-[family-name:var(--font-outfit)]">
