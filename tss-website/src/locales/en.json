@@ -956,7 +956,9 @@
     "send": "Send",
     "errorTitle": "Sending error",
     "errorDesc": "Please try again later",
-    "defaultSubject": "Message"
+    "defaultSubject": "Message",
+    "rateLimited": "Too many messages at once. Try again in 10 minutes or write on Discord.",
+    "invalid": "Check the form: the e-mail must be valid and the message can't be empty."
   },
   "download": {
     "title": "Download the desktop app",

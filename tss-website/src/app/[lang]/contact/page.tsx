@@ -40,10 +40,10 @@ export default function ContactPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, subject, message }),
       });
-      const data = await res.json();
-
+      // The API answers in Polish only; pick the message by status so /en
+      // gets English.
       if (!res.ok) {
-        throw new Error(data.error || t.contact.errorDesc);
+        throw new Error(res.status === 429 ? t.contact.rateLimited : res.status === 400 ? t.contact.invalid : t.contact.errorDesc);
       }
 
       setSent(true);
