@@ -6,8 +6,6 @@ import { validateEnv } from "@/lib/env-validation";
 import localFont from "next/font/local";
 import { Titan_One } from "next/font/google";
 import "../globals.css";
-import { VisualEditsMessenger } from "orchids-visual-edits";
-import ErrorReporter from "@/components/ErrorReporter";
 import { Providers } from "@/components/Providers";
 import AdminConsole from "@/components/AdminConsole";
 import { TopBar } from "@/components/TopBar";
@@ -21,7 +19,6 @@ import InstallPrompt from "@/components/InstallPrompt";
 import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Analytics from "@/components/Analytics";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 
@@ -157,7 +154,6 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning data-rendered-at={new Date().toISOString()}>
-        <ErrorReporter />
         <Providers locale={lang}>
           <SidebarLayout />
           <PresencePing />
@@ -167,11 +163,9 @@ export default async function RootLayout({
             <TopBar className="hidden lg:flex" />
             <main className="p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
               <OfflineBanner />
-              <ErrorBoundary>
-                <PageTransition>
-                  {children}
-                </PageTransition>
-              </ErrorBoundary>
+              <PageTransition>
+                {children}
+              </PageTransition>
             </main>
             <Footer />
           </div>
@@ -180,7 +174,6 @@ export default async function RootLayout({
         </Providers>
         <ServiceWorkerRegister />
         <InstallPrompt />
-        <VisualEditsMessenger />
         <Analytics />
       </body>
     </html>

@@ -2058,6 +2058,12 @@
       "description": "The full Two Steps Studio regulations - rules for the website and Discord server, accounts, levels, economy and penalties."
     }
   },
+  "pageError": {
+    "title": "Something broke",
+    "lead": "This page didn't load because of an error on our side. Try again in a moment.",
+    "retry": "Try again",
+    "home": "Discover"
+  },
   "notFound": {
     "title": "This page isn't on any island",
     "lead": "The address may have changed or the page was removed. Head back to the city or check the Journal.",
