@@ -127,7 +127,7 @@ export const getPost = cache(async (id: string): Promise<Post | null> => {
     return post;
   } catch (error) {
     console.error("[community] get post failed:", describeDbError(error));
-    return null;
+    throw error; // an outage is a 500, not "this post does not exist"
   }
 });
 
