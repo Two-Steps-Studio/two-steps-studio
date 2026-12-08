@@ -23,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
  *  person's profile and balance; the next person at this computer must not
  *  see them offline. Every way of signing out ends in SIGNED_OUT. */
 async function clearPrivateCaches() {
+  localStorage.removeItem("pln_balance");
   if (!("caches" in window)) return;
   const keys = await caches.keys();
   await Promise.all(keys.filter((k) => k.startsWith("tss-pages-") || k.startsWith("tss-api-")).map((k) => caches.delete(k)));

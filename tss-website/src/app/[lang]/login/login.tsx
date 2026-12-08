@@ -256,18 +256,6 @@ export default function LoginPage() {
             </p>
           </div>
           
-          <div className="flex flex-col gap-2 pt-4 border-t border-[var(--border-color)] w-full items-center">
-             <button 
-                onClick={() => {
-                   localStorage.clear();
-                   sessionStorage.clear();
-                   window.location.reload();
-                }}
-                className="text-[0.625rem] text-ocean-ink hover:underline opacity-40 font-black tracking-widest uppercase"
-             >
-                {t.loginExtra.clearSession}
-             </button>
-          </div>
         </CardFooter>
       </Card>
     </div>

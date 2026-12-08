@@ -184,15 +184,18 @@ export function TopBar({ className }: { className?: string }) {
 
             <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
             
-                  {/* Balans PLN */}
-                  <div className="hidden md:flex flex-col items-end mr-2">
-                    <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
-                    <span className="text-sm font-black tabular-nums text-ocean-ink">
-                      {plnBalance} zł
-                    </span>
-                  </div>
-
-            <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
+                  {/* Balans PLN - tylko dla zalogowanych, gość nie ma salda */}
+                  {user && (
+                    <>
+                      <div className="hidden md:flex flex-col items-end mr-2">
+                        <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
+                        <span className="text-sm font-black tabular-nums text-ocean-ink">
+                          {plnBalance} zł
+                        </span>
+                      </div>
+                      <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
+                    </>
+                  )}
             
                   {!loading && user ? (
                       <div className="flex items-center gap-1">

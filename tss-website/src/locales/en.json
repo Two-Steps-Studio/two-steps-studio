@@ -11,8 +11,6 @@
     "notifications": "Notifications & Preferences",
     "news": "News & Announcements",
     "newsDesc": "Information about new games and projects.",
-    "esport": "e-sport updates",
-    "esportDesc": "Match results and tournament notifications.",
     "dev": "DEV updates",
     "devDesc": "Notifications about new tools and project progress.",
     "markAllRead": "Mark all as read",
@@ -82,7 +80,6 @@
     "home": "Home",
     "profile": "Profile",
     "games": "Games",
-    "esport": "E-sport",
     "studio": "Studio",
     "dev": "Dev",
     "notifications": "Notifications",
@@ -159,10 +156,6 @@
     "ourApp": "OUR APP",
     "connectionError": "Connection error",
     "somethingWrong": "Something went wrong",
-    "onlineOnSite": "Online on site",
-    "accountsCreated": "Accounts created",
-    "onlineLoggedIn": "Online, logged in",
-    "onlineAnonymous": "Online, anonymous",
     "totalMembers": "Members",
     "voiceTime": "Voice channel time"
   },
@@ -1070,8 +1063,7 @@
     "discordErrorTitle": "Discord login error",
     "unexpectedErrorTitle": "An unexpected error occurred",
     "checkConnection": "Check your internet connection or try again shortly.",
-    "googleErrorTitle": "Google login error",
-    "clearSession": "Clear session data"
+    "googleErrorTitle": "Google login error"
   },
   "registrationExtra": {
     "termsRequiredTitle": "You must accept the terms",

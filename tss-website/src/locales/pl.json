@@ -11,8 +11,6 @@
     "notifications": "Powiadomienia i Preferencje",
     "news": "Nowości i Ogłoszenia",
     "newsDesc": "Informacje o nowych grach i projektach.",
-    "esport": "Aktualizacje E-sport",
-    "esportDesc": "Wyniki meczów i powiadomienia o turniejach.",
     "dev": "DEV updates",
     "devDesc": "Powiadomienia o nowych narzędziach i postępach w projektach.",
     "markAllRead": "Oznacz wszystko jako przeczytane",
@@ -82,7 +80,6 @@
     "home": "Strona główna",
     "profile": "Profil",
     "games": "Games",
-    "esport": "E-sport",
     "studio": "Studio",
     "dev": "Dev",
     "notifications": "Powiadomienia",
@@ -159,10 +156,6 @@
     "ourApp": "NASZA APLIKACJA",
     "connectionError": "Błąd połączenia",
     "somethingWrong": "Coś poszło nie tak",
-    "onlineOnSite": "Online na stronie",
-    "accountsCreated": "Kont utworzonych",
-    "onlineLoggedIn": "Online zalogowani",
-    "onlineAnonymous": "Online anonimowi",
     "totalMembers": "Członkowie",
     "voiceTime": "Czas na głosowym"
   },
@@ -1070,8 +1063,7 @@
     "discordErrorTitle": "Błąd logowania Discord",
     "unexpectedErrorTitle": "Wystąpił nieoczekiwany błąd",
     "checkConnection": "Sprawdź połączenie internetowe lub spróbuj za chwilę.",
-    "googleErrorTitle": "Błąd logowania Google",
-    "clearSession": "Wyczyść pamięć sesji"
+    "googleErrorTitle": "Błąd logowania Google"
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
