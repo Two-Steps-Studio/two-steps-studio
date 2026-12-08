@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { RESERVED_SLUGS, isProjectSlug, localizeProject, projectPath } from "./projects";
+import { RESERVED_SLUGS, isProjectSlug, localizeProject, projectPath, slugify } from "./projects";
 
 const base = { title_pl: "Gra", title_en: null, summary_pl: "Opis", summary_en: null, body_pl: "Treść", body_en: null };
 
@@ -41,5 +41,18 @@ describe("slugs", () => {
 
   it("builds the island path", () => {
     expect(projectPath({ island: "games", slug: "space-run" })).toBe("/games/space-run");
+  });
+});
+
+describe("slugify", () => {
+  it("turns a Polish title into a valid slug", () => {
+    expect(slugify("Zażółć Gęślą Jaźń!")).toBe("zazolc-gesla-jazn");
+    expect(slugify("  Noc w lesie 2  ")).toBe("noc-w-lesie-2");
+    expect(isProjectSlug(slugify("Łódź --- Story"))).toBe(true);
+  });
+
+  it("never suggests a reserved name", () => {
+    expect(slugify("Shop")).toBe("shop-project");
+    expect(isProjectSlug(slugify("New"))).toBe(true);
   });
 });

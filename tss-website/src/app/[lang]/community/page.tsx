@@ -55,7 +55,15 @@ export default async function CommunityPage({ params, searchParams }: Props) {
       </header>
 
       {viewerId ? (
-        <PostComposer projects={myProjects} />
+        <>
+          <PostComposer projects={myProjects} />
+          <Link
+            href={withLocale("/projects/new", lang)}
+            className="-mt-3 self-end text-sm font-semibold text-ocean-ink hover:underline"
+          >
+            + {messages[lang].projectForm.newButton}
+          </Link>
+        </>
       ) : (
         <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] p-4">
           <p className="text-sm">{t.signInToPost}</p>

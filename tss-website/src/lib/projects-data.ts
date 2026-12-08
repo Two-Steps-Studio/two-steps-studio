@@ -138,3 +138,47 @@ export async function getProjectById(id: string): Promise<Project | null> {
     return null;
   }
 }
+
+export type EditableProject = Project & { visibility: "public" | "unlisted" | "private" };
+export type ProjectMemberRow = {
+  profile_id: string;
+  role: "owner" | "editor";
+  status: "invited" | "active";
+  handle: string | null;
+  username: string | null;
+};
+
+/**
+ * A project with every member row (invitations too) for its edit page.
+ * RLS returns invited rows only to members, so a stranger gets no roles.
+ */
+export async function getProjectForEdit(
+  id: string
+): Promise<{ project: EditableProject; members: ProjectMemberRow[] } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  try {
+    const [{ data: project, error }, { data: rows }] = await Promise.all([
+      supabase.from("projects").select(`${PROJECT_PAGE_COLUMNS}, visibility`).eq("id", id).maybeSingle(),
+      supabase.from("project_members").select("profile_id, role, status").eq("project_id", id),
+    ]);
+    if (error) throw error;
+    if (!project) return null;
+    const members = (rows ?? []) as Omit<ProjectMemberRow, "handle" | "username">[];
+    const { data: people } = members.length
+      ? await supabase.from("public_profiles").select("id, handle, username").in("id", members.map((m) => m.profile_id))
+      : { data: [] };
+    const byId = new Map((people ?? []).map((p) => [p.id as string, p]));
+    return {
+      project: project as unknown as EditableProject,
+      members: members.map((m) => ({
+        ...m,
+        handle: (byId.get(m.profile_id)?.handle as string | undefined) ?? null,
+        username: (byId.get(m.profile_id)?.username as string | undefined) ?? null,
+      })),
+    };
+  } catch (error) {
+    console.error("[projects] edit load failed:", error);
+    return null;
+  }
+}

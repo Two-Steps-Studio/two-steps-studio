@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import ProfileForm from "./profile-form";
 import { PublicProfileSettings } from "@/components/profile/PublicProfileSettings";
+import { ProjectInvitations } from "@/components/projects/ProjectInvitations";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
@@ -724,6 +725,8 @@ export default function ProfilePage() {
                     </CardContent>
                 </Card>
             </div>
+
+            {discordId && <ProjectInvitations profileId={discordId} />}
 
             {/* ── PROFIL PUBLICZNY (/u/<handle>) ── */}
             {discordId && (

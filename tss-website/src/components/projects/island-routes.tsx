@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { localizeProject, projectPath, type Island } from "@/lib/projects";
 import {
@@ -106,12 +107,22 @@ export function projectRoute(island: Island) {
         devlog={devlog}
         lang={lang}
         actions={
-          <FollowButton
-            target={{ projectId: project.id }}
-            initialFollowing={follow.following}
-            initialCount={follow.count}
-            signedIn={!!viewerId}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <FollowButton
+              target={{ projectId: project.id }}
+              initialFollowing={follow.following}
+              initialCount={follow.count}
+              signedIn={!!viewerId}
+            />
+            {isMember && (
+              <Link
+                href={withLocale(`/projects/${project.id}/edit`, lang)}
+                className="rounded-md border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--surface-hover)]"
+              >
+                {messages[lang].projectForm.edit}
+              </Link>
+            )}
+          </div>
         }
       >
         <PostsSection
