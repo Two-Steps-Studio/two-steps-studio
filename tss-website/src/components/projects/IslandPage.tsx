@@ -39,7 +39,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
   const sections = SECTIONS[island];
 
   return (
-    <div className="flex flex-col gap-10 md:gap-14">
+    <div className={cn("flex flex-col gap-10 md:gap-14", theme.accent)}>
       <section
         className={cn(
           "grid items-center gap-6 overflow-hidden rounded-[var(--radius-card)] px-6 pt-8 md:grid-cols-[1fr_1.1fr] md:px-10 md:py-6",
@@ -47,7 +47,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
         )}
       >
         <div className="flex flex-col gap-4">
-          <h1 className={cn("text-5xl tracking-tight md:text-7xl", theme.ink)}>{copy.title}</h1>
+          <h1 className="title-pop text-5xl tracking-tight md:text-7xl">{copy.title}</h1>
           <p className="max-w-md text-base text-[var(--text)] md:text-lg">{copy.lead}</p>
           {sections.length > 0 && (
             <nav aria-label={m.islandPage.sections} className="flex flex-wrap gap-2 pt-2">
@@ -55,7 +55,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
                 <Link
                   key={s.href}
                   href={withLocale(s.href, lang)}
-                  className="inline-flex items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-[var(--surface-hover)]"
+                  className="inline-flex items-center rounded-full border-2 border-[var(--text)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_var(--accent)] transition-transform hover:-translate-y-0.5"
                 >
                   {s.label(m)}
                 </Link>
@@ -73,7 +73,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
       </section>
 
       <section aria-labelledby="island-projects" className="flex flex-col gap-5">
-        <SectionTitle id="island-projects" tone={theme.ink} sprite={island} className="mb-2">
+        <SectionTitle id="island-projects" tone={theme.ink} accent={theme.accent} sprite={island} className="mb-2">
           {m.islandPage.projects}
         </SectionTitle>
         {projects.length > 0 ? (
@@ -83,7 +83,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
             ))}
           </div>
         ) : (
-          <div className="glass flex flex-col items-center gap-3 rounded-[var(--radius-card)] px-6 py-10 text-center">
+          <div className={cn("flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--accent)] px-6 py-10 text-center", theme.bg)}>
             <img src={artSrc("empty-nothing-here")} alt="" aria-hidden="true" className="h-40 w-auto" />
             <p className="text-lg font-semibold">{m.islandPage.empty}</p>
             <p className="text-sm text-muted-foreground">{m.islandPage.emptyHint}</p>
