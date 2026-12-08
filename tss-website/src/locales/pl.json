@@ -53,7 +53,7 @@
     "discordSynced": "Dane Discord zsynchronizowane pomyślnie!",
     "syncError": "Nie udało się zsynchronizować danych",
     "themes": {
-      "default": "Morski (Domyślny)",
+      "default": "Morski (domyślny)",
       "cyberpunk": "Cyberpunk",
       "midnight": "Midnight",
       "nature": "Nature",
@@ -87,15 +87,15 @@
     "online": "Online",
     "voiceTimeShort": "Głos",
     "channels": "Kanały",
-    "mainMenu": "Menu Główne",
+    "mainMenu": "Menu główne",
     "searchPlaceholder": "Szukaj projektów, gier...",
     "newProject": "Wiadomości",
     "management": "Management",
     "homeAriaLabel": "Strona główna",
     "closeMenuAriaLabel": "Zamknij menu",
     "Shop": "Sklep",
-    "darkMode": "Tryb Ciemny",
-    "lightMode": "Tryb Jasny",
+    "darkMode": "Tryb ciemny",
+    "lightMode": "Tryb jasny",
     "records": "Records",
     "balance": "Saldo",
     "greeting": "Witaj",
@@ -111,20 +111,20 @@
   "sections": {
     "games": {
       "subtitle": "Odkryj najnowsze tytuły i recenzje.",
-      "preview": "Podgląd Gry",
-      "title": "Tytuł Gry",
+      "preview": "Podgląd gry",
+      "title": "Tytuł gry",
       "desc": "Krótki opis gry i jej najważniejszych cech."
     },
     "esport": {
       "subtitle": "Śledź rozgrywki i rankingi naszych drużyn.",
-      "upcoming": "Nadchodzące Mecze",
+      "upcoming": "Nadchodzące mecze",
       "today": "Dzisiaj",
       "vs": "vs"
     },
     "records": {
       "subtitle": "Nasze produkcje muzyczne i rekordy.",
-      "newRelease": "Nowe Wydanie",
-      "listenNow": "Słuchaj Teraz"
+      "newRelease": "Nowe wydanie",
+      "listenNow": "Słuchaj teraz"
     },
     "dev": {
       "subtitle": "Nasze projekty i narzędzia deweloperskie.",
@@ -188,16 +188,16 @@
     "rank": "Ranga",
     "nextLevel": "Do następnego poziomu",
     "memberSince": "Użytkownik od",
-    "personalInfo": "Informacje Osobiste",
-    "username": "Nazwa Użytkownika",
-    "saveChanges": "Zapisz Zmiany",
-    "recentActivity": "Ostatnia Aktywność",
+    "personalInfo": "Informacje osobiste",
+    "username": "Nazwa użytkownika",
+    "saveChanges": "Zapisz zmiany",
+    "recentActivity": "Ostatnia aktywność",
     "management": "Zarządzanie",
-    "dangerZone": "Strefa Niebezpieczna",
-    "logout": "Wyloguj Się",
+    "dangerZone": "Strefa niebezpieczna",
+    "logout": "Wyloguj się",
     "logoutDesc": "Bezpiecznie wyloguj się z konta.",
     "logoutSessionsWarning": "Wylogowanie zakończy wszystkie aktywne sesje.",
-    "editProfileTitle": "Edytuj Profil",
+    "editProfileTitle": "Edytuj profil",
     "usernamePlaceholder": "Wpisz nazwę...",
     "uploadFileLabel": "Wgraj plik z komputera",
     "uploadingText": "Wgrywanie...",
@@ -224,7 +224,7 @@
     "multiplierUntil": "do",
     "promoCodePlaceholder": "Masz kod promocyjny?",
     "redeemCode": "Odbierz",
-    "leaderboard": "Tabela Wyników",
+    "leaderboard": "Tabela wyników",
     "levels": "Poziomy",
     "money": "Pieniądze",
     "unknown": "Nieznany",
@@ -241,7 +241,7 @@
     "title": "Rekrutacja do studia",
     "subtitle": "Dołącz do naszego zespołu!",
     "email": "Email",
-    "name": "Imię i Nazwisko",
+    "name": "Imię i nazwisko",
     "emailPlaceholder": "twój@email.com",
     "namePlaceholder": "Twój nick",
     "discord": "Discord",
@@ -1040,8 +1040,8 @@
     "loginRequired": "Zaloguj się, aby kupować"
   },
   "profileForm": {
-    "editProfile": "Edytuj Profil",
-    "usernameLabel": "Nazwa Użytkownika",
+    "editProfile": "Edytuj profil",
+    "usernameLabel": "Nazwa użytkownika",
     "usernamePlaceholder": "Wpisz nazwę...",
     "uploadFileLabel": "Wgraj plik z komputera",
     "uploading": "Wgrywanie...",
@@ -1056,7 +1056,7 @@
     "defaultColor": "Domyślny",
     "noColorsOwnedPrefix": "Nie masz jeszcze żadnego koloru - ",
     "saving": "Zapisywanie...",
-    "saveChanges": "Zapisz Zmiany",
+    "saveChanges": "Zapisz zmiany",
     "genericUploadError": "Błąd wgrywania pliku",
     "genericSaveError": "Błąd zapisu zmian",
     "connectionUploadError": "Błąd połączenia podczas wgrywania pliku",
@@ -1389,7 +1389,7 @@
     "lastUpdatedFooter": "Ostatnia aktualizacja: 2026-04-02"
   },
   "adminGames": {
-    "title": "Zarządzanie Grą",
+    "title": "Zarządzanie grą",
     "subtitle": "Zarządzaj grami i wydaniami",
     "noAccessTitle": "Brak dostępu",
     "noAccessDescription": "Nie masz uprawnień administratora do przeglądania tej strony.",
@@ -1397,7 +1397,7 @@
     "noGames": "Brak gier do wyświetlenia"
   },
   "adminPage": {
-    "title": "Panel Administratora",
+    "title": "Panel administratora",
     "subtitle": "Zarządzaj użytkownikami i systemem",
     "searchPlaceholder": "Szukaj użytkowników po nazwie...",
     "usersLabel": "Użytkownicy",
@@ -1444,11 +1444,11 @@
     "install": "Instaluj"
   },
   "pageTranslationsAdmin": {
-    "title": "Zarządzanie Tłumaczeniami",
+    "title": "Zarządzanie tłumaczeniami",
     "subtitle": "Podgląd struktury tłumaczeń i dostępnych języków w aplikacji.",
-    "templateTitle": "Template Tłumaczenia",
+    "templateTitle": "Szablon tłumaczenia",
     "templateDesc": "Przykład struktury tłumaczenia",
-    "availableLanguagesTitle": "Dostępne Języki",
+    "availableLanguagesTitle": "Dostępne języki",
     "availableLanguagesDesc": "Obecnie wspierane języki",
     "howToAddTitle": "Jak dodać nowe tłumaczenie",
     "step1Title": "Edytuj pliki locale:",
@@ -1495,7 +1495,7 @@
     "filesLabel": "Pliki"
   },
   "devGamesAdmin": {
-    "title": "Zarządzanie Grami",
+    "title": "Zarządzanie grami",
     "subtitle": "Zarządzaj katalogiem gier Two Steps Studio",
     "addGame": "Dodaj grę",
     "searchPlaceholder": "Szukaj gier, deweloperów...",
@@ -1556,7 +1556,7 @@
     }
   },
   "devMusicAdmin": {
-    "title": "Zarządzanie Muzyką",
+    "title": "Zarządzanie muzyką",
     "subtitle": "Zarządzaj katalogiem muzyki Two Steps Studio",
     "addTrack": "Dodaj utwór",
     "searchPlaceholder": "Szukaj utworów, artystów, albumów...",
@@ -1605,7 +1605,7 @@
     }
   },
   "devPodcastsAdmin": {
-    "title": "Zarządzanie Podcastami",
+    "title": "Zarządzanie podcastami",
     "subtitle": "Zarządzaj katalogiem podcastów Two Steps Studio",
     "addPodcast": "Dodaj podcast",
     "searchPlaceholder": "Szukaj podcastów, prowadzących...",
@@ -1638,7 +1638,7 @@
     }
   },
   "servicesPage": {
-    "title": "Nasze Usługi",
+    "title": "Nasze usługi",
     "subtitle": "Profesjonalne wsparcie w dziedzinie grafiki, kodowania i produkcji muzycznej dla Twojego projektu.",
     "order": "Zamów",
     "loadError": "Błąd podczas ładowania usług.",
