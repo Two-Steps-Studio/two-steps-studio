@@ -67,6 +67,16 @@ function getClientIp(request: NextRequest): string {
 }
 
 // --- Bot Detection & Protection ---
+// Crawlers we want: search engines, AI search/answer engines (so the site
+// can be cited in ChatGPT, Claude, Perplexity, Google AI Overviews) and
+// link-preview bots (Discord, X, Slack... - a shared link with no preview
+// card was the visible symptom of blocking them). They go through the
+// normal flow below, locale redirect included - returning
+// NextResponse.next() early used to send Googlebot to a 404 for any
+// unprefixed URL like /games.
+const ALLOWED_BOTS =
+  /googlebot|google-inspectiontool|storebot-google|bingbot|duckduckbot|applebot|yandex|baiduspider|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|perplexitybot|perplexity-user|ccbot|discordbot|twitterbot|slackbot|linkedinbot|telegrambot|whatsapp|facebookexternalhit|meta-externalagent|redditbot|mastodon|embedly/i;
+
 const BOT_PATTERNS = [
   /bot|crawler|spider|scraper/i,
   /curl|wget|python|ruby|perl|node\.js|java/i,
@@ -125,11 +135,6 @@ function handleBotRequest(request: NextRequest, botType: string): NextResponse {
     );
   }
 
-  // Allow basic user agents with "bot" in name (Googlebot, Bingbot, etc.)
-  if (/googlebot|bingbot|baidu|yandex/i.test(botType)) {
-    return NextResponse.next();
-  }
-
   // Default: block unknown bots
   return NextResponse.json(
     { error: "Access denied" },
@@ -176,7 +181,8 @@ export async function proxy(request: NextRequest) {
   // Detect bots before rate limiting
   if (!isExternalApiRoute && !isStripeWebhook && !isHealthCheck) {
     const botDetection = await detectBot(request);
-    if (botDetection.isBot) {
+    const isAllowedBot = ALLOWED_BOTS.test(request.headers.get("user-agent") || "");
+    if (botDetection.isBot && !isAllowedBot) {
       return handleBotRequest(request, botDetection.botType || '');
     }
   }

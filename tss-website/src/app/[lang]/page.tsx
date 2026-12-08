@@ -1,7 +1,18 @@
 import { createClient } from "@/lib/supabase-server";
 import { HomeClient } from "@/components/home-client";
 import { DiscoverHero } from "@/components/discover-hero";
+import type { Metadata } from "next";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    alternates: {
+      canonical: `/${isLocale(lang) ? lang : DEFAULT_LOCALE}`,
+      languages: { pl: "/pl", en: "/en", "x-default": "/pl" },
+    },
+  };
+}
 
 // See games/page.tsx for why the homepage's news section moved from a
 // client useEffect(fetch()) to a server-side fetch passed down as props -
