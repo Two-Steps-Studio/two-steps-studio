@@ -22,6 +22,7 @@ const SECTIONS: Record<Island, { href: string; label: (m: M) => string }[]> = {
     { href: "/records/podcasts", label: (m) => m.recordsPage.navPodcasts },
     { href: "/records/beats", label: (m) => m.recordsPage.navBeats },
   ],
+  films: [],
   dev: [
     { href: "/dev/tools", label: (m) => m.devPage.navTools },
     { href: "/dev/services", label: (m) => m.devPage.navServices },

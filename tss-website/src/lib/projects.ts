@@ -6,7 +6,7 @@ import type { ProjectStatus } from "@/components/ui/status-badge";
 
 export type { ProjectStatus };
 
-export const ISLANDS = ["studio", "games", "records", "dev"] as const;
+export const ISLANDS = ["studio", "games", "records", "dev", "films"] as const;
 export type Island = (typeof ISLANDS)[number];
 export type ProjectRelation = "original" | "partnership" | "community" | "experiment";
 

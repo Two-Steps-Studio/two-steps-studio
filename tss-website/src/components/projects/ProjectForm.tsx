@@ -22,7 +22,7 @@ import { supabase } from "@/lib/supabase";
 
 // Community projects only offer the three themed islands; Studio is the
 // studio's own island (its projects are added by the team).
-const FORM_ISLANDS: Island[] = ["games", "records", "dev"];
+const FORM_ISLANDS: Island[] = ["games", "records", "films", "dev"];
 
 export type ProjectFormValues = {
   title_pl: string;

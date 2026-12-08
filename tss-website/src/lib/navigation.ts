@@ -1,12 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Gamepad2, Music2, Code, Newspaper, Users } from "lucide-react";
+import { Compass, Gamepad2, Music2, Code, Clapperboard, Newspaper, Users } from "lucide-react";
 
-export type Island = "games" | "records" | "dev";
+export type Island = "games" | "records" | "films" | "dev";
 
 export type NavItem = {
   href: string;
   /** Key in the `nav` translations. */
-  labelKey: "discover" | "games" | "records" | "dev" | "community" | "journal";
+  labelKey: "discover" | "games" | "records" | "films" | "dev" | "community" | "journal";
   icon: LucideIcon;
   island?: Island;
 };
@@ -22,6 +22,7 @@ export const MAIN_NAV: NavItem[] = [
 export const ISLAND_NAV: NavItem[] = [
   { href: "/games", labelKey: "games", icon: Gamepad2, island: "games" },
   { href: "/records", labelKey: "records", icon: Music2, island: "records" },
+  { href: "/films", labelKey: "films", icon: Clapperboard, island: "films" },
   { href: "/dev", labelKey: "dev", icon: Code, island: "dev" },
 ];
 
@@ -39,5 +40,6 @@ export function isActivePath(pathname: string, href: string): boolean {
 export const ISLAND_CLASSES: Record<Island, { dot: string; active: string }> = {
   games: { dot: "bg-games-art", active: "bg-games-bg text-games-ink" },
   records: { dot: "bg-records-art", active: "bg-records-bg text-records-ink" },
+  films: { dot: "bg-films-art", active: "bg-films-bg text-films-ink" },
   dev: { dot: "bg-dev-art", active: "bg-dev-bg text-dev-ink" },
 };

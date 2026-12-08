@@ -72,7 +72,11 @@
     "records": "Records",
     "dev": "Dev",
     "notifications": "Alerts",
-    "discover": "Discover"
+    "discover": "Discover",
+    "films": "Films",
+    "islands": "Islands",
+    "community": "Community",
+    "journal": "Journal"
   },
   "nav": {
     "home": "Home",
@@ -105,7 +109,8 @@
     "discover": "Discover",
     "islands": "Islands",
     "journal": "Journal",
-    "community": "Community"
+    "community": "Community",
+    "films": "Films"
   },
   "sections": {
     "games": {
@@ -1611,6 +1616,10 @@
       "title": "Records",
       "lead": "Music, beats and podcasts from our recording studio."
     },
+    "films": {
+      "title": "Films",
+      "lead": "Films, animation and trailers: from script to premiere."
+    },
     "dev": {
       "title": "Dev",
       "lead": "Tools, apps and experiments we build for ourselves and for you."
@@ -1757,7 +1766,8 @@
       "games": "Games - games",
       "records": "Records - music",
       "dev": "Dev - code and tools",
-      "studio": "Studio"
+      "studio": "Studio",
+      "films": "Films - films"
     },
     "status": "Stage",
     "visibility": "Visibility",
