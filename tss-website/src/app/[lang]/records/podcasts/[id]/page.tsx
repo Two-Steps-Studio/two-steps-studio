@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase-server";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/page-metadata";
 import PodcastDetailClient from "./PodcastDetailClient";
+import { islandOgImage } from "@/components/projects/island-theme";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -48,14 +49,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title: podcast.title,
         description: podcast.description || undefined,
-        images: podcast.thumbnail_url ? [{ url: podcast.thumbnail_url }] : undefined,
+        images: [{ url: podcast.thumbnail_url ?? islandOgImage("records") }],
         type: "website",
       },
       twitter: {
-        card: podcast.thumbnail_url ? "summary_large_image" : "summary",
+        card: "summary_large_image",
         title: podcast.title,
         description: podcast.description || undefined,
-        images: podcast.thumbnail_url ? [podcast.thumbnail_url] : undefined,
+        images: [podcast.thumbnail_url ?? islandOgImage("records")],
       },
     };
   } catch {
