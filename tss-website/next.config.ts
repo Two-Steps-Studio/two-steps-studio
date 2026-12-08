@@ -186,7 +186,8 @@ const nextConfig: NextConfig = {
       // origin, no iframes - and the browser still asks the user first.
       // Everything else in the policy stays identical to the catch-all.
       {
-        source: '/dev/tools',
+        // Pages live under /pl and /en: '/dev/tools' alone never matched.
+        source: '/:lang(pl|en)/dev/tools',
         headers: [
           {
             key: 'Permissions-Policy',

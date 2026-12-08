@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import type { Beat, BeatPackage, BeatTier } from "@/lib/beats";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 const TIERS: BeatTier[] = ["free", "basic", "premium", "unlimited", "exclusive"];
 
@@ -150,24 +152,10 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         <audio ref={audioRef} onEnded={() => setPlayingId(null)} className="hidden" />
         <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsPage.navBeats} className="mb-10" />
 
-      {/* Quick Navigation */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-        {[
-          { name: t.recordsBeats.navRecords, href: "/records" },
-          { name: t.recordsBeats.navPodcasts, href: "/records/podcasts" },
-          { name: t.recordsBeats.navMusic, href: "/records/music"}
-        ].map((item, i) => (
-            <a
-                key={i}
-                href={item.href}
-                className="rounded-3xl border border-[var(--color-records)]/20 bg-[var(--color-records)]/5 hover:bg-[var(--color-records)]/10 transition-all p-5 shadow-sm group"
-            >
-              <div className="text-lg font-bold text-black dark:text-white group-hover:text-[var(--color-records)] transition-colors">
-                {item.name}
-              </div>
-            </a>
-        ))}
-      </div>
+      <IslandSubnav island="records" label={t.islandPage.sections} items={[
+        { name: t.recordsBeats.navPodcasts, href: "/records/podcasts" },
+        { name: t.recordsBeats.navMusic, href: "/records/music" },
+      ]} />
 
       {/* Filtry tierów */}
       <div className="mb-8 flex flex-wrap gap-2">
@@ -204,17 +192,13 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
 
       {/* Lista beatów */}
       {filteredBeats.length === 0 ? (
-        <Card className="w-full glass rounded-[2.5rem] shadow-2xl">
-          <CardContent className="p-12 text-center">
-            <Music className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-            <h2 className="text-2xl font-bold mb-2 text-[var(--text)]">{t.recordsBeats.emptyTitle}</h2>
-            <p className="text-[var(--text-muted)]">
-              {selectedTier === "all"
-                ? t.recordsBeats.emptyNone
-                : `${t.recordsBeats.emptyCategoryPrefix}${TIER_CONFIG[selectedTier].label}${t.recordsBeats.emptyCategorySuffix}`}
-            </p>
-          </CardContent>
-        </Card>
+        <IslandEmpty
+          island="records"
+          title={t.recordsBeats.emptyTitle}
+          hint={selectedTier === "all"
+            ? t.recordsBeats.emptyNone
+            : `${t.recordsBeats.emptyCategoryPrefix}${TIER_CONFIG[selectedTier].label}${t.recordsBeats.emptyCategorySuffix}`}
+        />
       ) : (
         <div className="space-y-8">
           {filteredBeats.map((beat) => (

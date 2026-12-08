@@ -10,6 +10,8 @@ import Link from "@/components/locale-link";
 import type { Podcast } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 export default function PodcastsPageClient({ initialPodcasts }: { initialPodcasts: Podcast[] }) {
   const { t } = useLanguage();
@@ -37,24 +39,10 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
       <div className="container mx-auto max-w-7xl">
         <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsPodcasts.title} className="mb-10" />
 
-      {/* Quick Navigation */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-        {[
-          { name: t.recordsPodcasts.navRecords, href: "/records" },
-          { name: t.recordsPodcasts.navBeats, href: "/records/beats" },
-          { name: t.recordsPodcasts.navMusic, href: "/records/music"}
-        ].map((item, i) => (
-            <a
-                key={i}
-                href={item.href}
-                className="rounded-3xl border border-[var(--color-records)]/20 bg-[var(--color-records)]/5 hover:bg-[var(--color-records)]/10 transition-all p-5 shadow-sm group"
-            >
-              <div className="text-lg font-bold text-black dark:text-white group-hover:text-[var(--color-records)] transition-colors">
-                {item.name}
-              </div>
-            </a>
-        ))}
-      </div>
+      <IslandSubnav island="records" label={t.islandPage.sections} items={[
+        { name: t.recordsPodcasts.navBeats, href: "/records/beats" },
+        { name: t.recordsPodcasts.navMusic, href: "/records/music" },
+      ]} />
 
       {/* Search and Filters */}
       <div className="mb-8 space-y-4">
@@ -105,17 +93,11 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
 
       {/* Podcasts List */}
       {filteredPodcasts.length === 0 ? (
-        <Card className="w-full rounded-[2.5rem] bg-[var(--card-bg)] border border-[var(--border-color)]">
-          <CardContent className="p-12 text-center">
-            <Mic2 className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-            <h2 className="text-2xl font-bold mb-2 text-[var(--text)]">{t.recordsPodcasts.emptyTitle}</h2>
-            <p className="text-[var(--text-muted)]">
-              {searchQuery || selectedSeason !== "all"
-                ? t.recordsPodcasts.emptyFiltered
-                : t.recordsPodcasts.emptyNone}
-            </p>
-          </CardContent>
-        </Card>
+        <IslandEmpty
+          island="records"
+          title={t.recordsPodcasts.emptyTitle}
+          hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : t.recordsPodcasts.emptyNone}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPodcasts.map((podcast) => (

@@ -11,6 +11,8 @@ import { GameInstallControls } from "@/components/Games/GameInstallControls";
 import type { Game } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 export default function GameLibraryPage() {
   const { t } = useLanguage();
@@ -39,13 +41,13 @@ export default function GameLibraryPage() {
 
   if (!hasGames) {
     return (
-      <div className="container mx-auto p-6 md:mt-6 max-w-3xl text-center">
-        <Library className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-        <h1 className="text-2xl font-bold text-[var(--text)] mb-2">{t.gamesLibrary.title}</h1>
-        <p className="text-[var(--text-muted)] mb-6">{t.gamesLibrary.desktopOnly}</p>
-        <Link href="/download" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors">
-          {t.gamesLibrary.downloadDesktop}
-        </Link>
+      <div className="container mx-auto max-w-7xl">
+        <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
+        <IslandEmpty island="games" title={t.gamesLibrary.desktopOnly}>
+          <Button asChild size="lg" className="mt-2">
+            <Link href="/download">{t.gamesLibrary.downloadDesktop}</Link>
+          </Button>
+        </IslandEmpty>
       </div>
     );
   }

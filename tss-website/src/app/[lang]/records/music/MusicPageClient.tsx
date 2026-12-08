@@ -10,6 +10,8 @@ import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 const GENRES: MusicGenre[] = ['pop', 'rock', 'hip_hop', 'electronic', 'classical', 'jazz', 'blues', 'country', 'reggae', 'metal', 'indie', 'other'];
 
@@ -59,24 +61,10 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
     <div className="container mx-auto max-w-7xl">
       <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsMusic.title} className="mb-10" />
 
-      {/* Quick Navigation */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-        {[
-          { name: t.recordsMusic.navRecords, href: "/records" },
-          { name: t.recordsMusic.navBeats, href: "/records/beats" },
-          { name: t.recordsMusic.navPodcasts, href: "/records/podcasts" }
-        ].map((item, i) => (
-          <a
-            key={i}
-            href={item.href}
-            className="rounded-3xl border border-[var(--color-records)]/20 bg-[var(--color-records)]/5 hover:bg-[var(--color-records)]/10 transition-all p-5 shadow-sm group"
-          >
-            <div className="text-lg font-bold text-black dark:text-white group-hover:text-[var(--color-records)] transition-colors">
-              {item.name}
-            </div>
-          </a>
-        ))}
-      </div>
+      <IslandSubnav island="records" label={t.islandPage.sections} items={[
+        { name: t.recordsMusic.navBeats, href: "/records/beats" },
+        { name: t.recordsMusic.navPodcasts, href: "/records/podcasts" },
+      ]} />
 
       {/* Search and Filters */}
       <div className="mb-8 space-y-4">
@@ -125,17 +113,11 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
 
       {/* Tracks List */}
       {filteredTracks.length === 0 ? (
-        <Card className="w-full rounded-[2.5rem] bg-[var(--card-bg)] border border-[var(--border-color)]">
-          <CardContent className="p-12 text-center">
-            <Music className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-            <h2 className="text-2xl font-bold mb-2 text-[var(--text)]">{t.recordsMusic.emptyTitle}</h2>
-            <p className="text-[var(--text-muted)]">
-              {searchQuery || selectedGenre !== "all"
-                ? t.recordsMusic.emptyFiltered
-                : t.recordsMusic.emptyNone}
-            </p>
-          </CardContent>
-        </Card>
+        <IslandEmpty
+          island="records"
+          title={t.recordsMusic.emptyTitle}
+          hint={searchQuery || selectedGenre !== "all" ? t.recordsMusic.emptyFiltered : t.recordsMusic.emptyNone}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTracks.map((track) => (
