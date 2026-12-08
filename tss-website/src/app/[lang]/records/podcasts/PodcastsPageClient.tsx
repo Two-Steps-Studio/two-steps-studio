@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mic2, Calendar, Search, Filter, Play } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import type { Podcast } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 

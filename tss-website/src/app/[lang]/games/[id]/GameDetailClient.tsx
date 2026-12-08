@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Calendar, Download, Eye, Gamepad2, Monitor, Cpu, HardDrive, Tag, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { GameInstallControls } from "@/components/Games/GameInstallControls";
 import type { GameWithDetails } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";

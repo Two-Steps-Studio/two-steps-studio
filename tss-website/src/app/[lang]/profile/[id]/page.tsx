@@ -7,7 +7,7 @@
 // "public" here means "any logged-in member", not the open internet.
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "@/lib/locale-navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

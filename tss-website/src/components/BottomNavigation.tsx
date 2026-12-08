@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/locale-link";
+import { usePathname } from "@/lib/locale-navigation";
 import { User } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useLanguage } from "@/hooks/use-translation";

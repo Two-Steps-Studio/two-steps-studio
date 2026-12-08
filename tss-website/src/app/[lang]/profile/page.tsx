@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import ProfileForm from "./profile-form";
@@ -17,7 +17,7 @@ import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins
 import { toast } from "sonner";
 import LogoutButton from "./logout-button";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { BACKGROUND_OPTIONS } from "./profile-form";
 import AvatarFrame from "@/components/AvatarFrame";

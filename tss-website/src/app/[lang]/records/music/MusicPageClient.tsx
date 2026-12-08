@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Music, Search, Filter, Play, Clock, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 

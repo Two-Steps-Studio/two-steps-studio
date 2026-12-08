@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import { Moon, Sun, User as UserIcon, Menu, Bell, Search, Command, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useSidebar } from "@/hooks/use-sidebar";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";

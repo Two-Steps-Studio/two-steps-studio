@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "@/lib/locale-navigation";
+import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useLanguage } from "@/hooks/use-translation";
 import { useIsElectron } from "@/hooks/useElectron";

@@ -1,9 +1,11 @@
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LOCALES, isLocale } from "@/lib/i18n";
 import { validateEnv } from "@/lib/env-validation";
 import localFont from "next/font/local";
 import { Bricolage_Grotesque } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { VisualEditsMessenger } from "orchids-visual-edits";
 import ErrorReporter from "@/components/ErrorReporter";
 import { Providers } from "@/components/Providers";
@@ -17,7 +19,6 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import InstallPrompt from "@/components/InstallPrompt";
 import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
-import { SidebarProvider } from "@/hooks/use-sidebar";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import FirstRunExperience from "@/components/Electron/FirstRunExperience";
@@ -29,18 +30,18 @@ import Analytics from "@/components/Analytics";
 // src/fonts/metropolis/LICENSE.txt.
 const metropolis = localFont({
   src: [
-    { path: "../fonts/metropolis/Metropolis-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-400-Italic.woff2", weight: "400", style: "italic" },
-    { path: "../fonts/metropolis/Metropolis-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-500-Italic.woff2", weight: "500", style: "italic" },
-    { path: "../fonts/metropolis/Metropolis-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-600-Italic.woff2", weight: "600", style: "italic" },
-    { path: "../fonts/metropolis/Metropolis-700.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-700-Italic.woff2", weight: "700", style: "italic" },
-    { path: "../fonts/metropolis/Metropolis-800.woff2", weight: "800", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-800-Italic.woff2", weight: "800", style: "italic" },
-    { path: "../fonts/metropolis/Metropolis-900.woff2", weight: "900", style: "normal" },
-    { path: "../fonts/metropolis/Metropolis-900-Italic.woff2", weight: "900", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-400.woff2", weight: "400", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-400-Italic.woff2", weight: "400", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-500.woff2", weight: "500", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-500-Italic.woff2", weight: "500", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-600.woff2", weight: "600", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-600-Italic.woff2", weight: "600", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-700.woff2", weight: "700", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-700-Italic.woff2", weight: "700", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-800.woff2", weight: "800", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-800-Italic.woff2", weight: "800", style: "italic" },
+    { path: "../../fonts/metropolis/Metropolis-900.woff2", weight: "900", style: "normal" },
+    { path: "../../fonts/metropolis/Metropolis-900-Italic.woff2", weight: "900", style: "italic" },
   ],
   variable: "--font-metropolis",
   display: "swap",
@@ -55,7 +56,7 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Two Steps Studio",
   description: "Welcome to Two Steps Studio",
   manifest: "/manifest.json",
@@ -87,10 +88,18 @@ export const metadata: Metadata = {
     description: 'Welcome to Two Steps Studio',
     url: 'https://twostepsstudio.gg',
     siteName: 'Two Steps Studio',
-    locale: 'en_US',
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    ...baseMetadata,
+    alternates: { languages: { pl: "/pl", en: "/en", "x-default": "/pl" } },
+    openGraph: { ...baseMetadata.openGraph, locale: lang === "en" ? "en_US" : "pl_PL" },
+  };
+}
 
 export function generateJsonLd() {
   return {
@@ -106,21 +115,21 @@ export function generateJsonLd() {
   };
 }
 
-export default function RootLayout({
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({
   children,
-}: Readonly<{
+  params,
+}: {
   children: React.ReactNode;
-}>) {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
   return (
-    // DEFAULT_LOCALE (src/locales/index.ts) is "en" and openGraph.locale
-    // below is already "en_US" - lang="pl" disagreed with both, which is
-    // a real language-targeting signal search engines use (and would
-    // make a screen reader apply Polish phonetics to English content).
-    // Language selection itself is client-only (use-translation.tsx,
-    // localStorage-backed) with no server-visible signal to switch this
-    // per-request, so this matches the app's actual default rather than
-    // attempting per-request negotiation.
-    <html lang="en" suppressHydrationWarning className={`${metropolis.variable} ${bricolage.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${metropolis.variable} ${bricolage.variable}`}>
       <head>
         <meta name="theme-color" content="#f7f4ee" />
         <script
@@ -131,10 +140,8 @@ export default function RootLayout({
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
         <FirstRunExperience />
         <ErrorReporter />
-        <Providers>
-          <SidebarProvider>
-            <SidebarLayout />
-          </SidebarProvider>
+        <Providers locale={lang}>
+          <SidebarLayout />
           <PresencePing />
           <MobileHeader />
           <PWAController />

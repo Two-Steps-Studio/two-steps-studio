@@ -1,7 +1,7 @@
 "use client";
 
 import { Gamepad2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import type { Game } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";

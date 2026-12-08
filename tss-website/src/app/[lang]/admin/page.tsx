@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Shield, Bot, Gamepad2, UserPlus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 
 // Used to be a full user-management panel (project_limit/subscription_plan
 // editing) for a "dev projects" feature that turned out to have no

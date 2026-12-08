@@ -4,7 +4,7 @@ import { useEffect, useState, use } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, User } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
 
 interface NewsItem {

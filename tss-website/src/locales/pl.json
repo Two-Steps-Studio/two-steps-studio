@@ -1589,5 +1589,12 @@
     "development": "W produkcji",
     "released": "Wydany",
     "archived": "Archiwum"
+  },
+  "discoverHero": {
+    "title": "Two Steps Studio",
+    "lead": "Gry, muzyka i narzędzia, robione przez małe studio i jego społeczność. Każda wyspa to jeden dział - kliknij, żeby wejść.",
+    "cityLabel": "Miasto z wysp Two Steps Studio: Studio, Games, Records i Dev połączone mostami, po których chodzą duszki",
+    "ctaDownload": "Pobierz aplikację",
+    "ctaJoin": "Dołącz do nas"
   }
 }

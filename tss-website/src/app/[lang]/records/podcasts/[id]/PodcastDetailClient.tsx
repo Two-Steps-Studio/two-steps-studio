@@ -17,7 +17,7 @@ import {
   Mic2,
   User
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import type { PodcastWithSeries } from "@/types/games-records";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";

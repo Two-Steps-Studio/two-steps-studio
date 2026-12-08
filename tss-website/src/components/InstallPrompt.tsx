@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download as DownloadIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
 
 export default function InstallPrompt() {

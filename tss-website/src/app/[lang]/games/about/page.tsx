@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import { useLanguage } from "@/hooks/use-translation";
 

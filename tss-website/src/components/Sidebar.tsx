@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import Image from "next/image";
 import { X, Sun, Moon, Settings } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/locale-navigation";
 import { cn } from "../lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
 import { useEffect, useState } from "react";

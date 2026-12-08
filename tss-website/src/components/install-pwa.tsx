@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { Monitor, Laptop, Gamepad2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/use-translation";

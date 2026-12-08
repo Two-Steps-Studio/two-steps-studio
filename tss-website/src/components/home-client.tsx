@@ -3,9 +3,8 @@
 import dynamic from "next/dynamic";
 import { useLanguage } from "../hooks/use-translation";
 import { Star, ArrowRight, Rocket, Gamepad2, Mic2, Code2, Trophy, Library, FileVideo } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { motion } from "framer-motion";
-import { HomeHero } from "./home-hero";
 
 export const metadata = {
   title: 'Two Steps Studio — Beatmaps, Games and Community',
@@ -124,8 +123,6 @@ export function HomeClient({ initialNews = [] }: { initialNews?: HomeNewsItem[] 
 
   return (
     <div className="flex flex-col gap-16 md:gap-32 pb-20">
-      <HomeHero language={language} content={content} />
-
       {/* Marquee Section */}
       <div className="relative py-4 overflow-hidden border-y border-[var(--border-color)] bg-black/5 dark:bg-white/5 backdrop-blur-sm -mx-4 md:-mx-8">
         <motion.div 

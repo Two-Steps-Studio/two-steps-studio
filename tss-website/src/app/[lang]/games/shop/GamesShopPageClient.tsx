@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Gamepad2, Search, Filter, Download, Eye, ArrowUp, ArrowDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { GameInstallControls } from "@/components/Games/GameInstallControls";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import type { Game, GameCategory } from "@/types/games-records";

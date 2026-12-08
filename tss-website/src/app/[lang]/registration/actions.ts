@@ -11,7 +11,7 @@ const registerSchema = z.object({
   email: z.string().email("Niepoprawny format adresu e-mail"),
   password: z.string().min(8, "Hasło musi mieć co najmniej 8 znaków"),
   fullName: z.string().min(2, "Imię i nazwisko jest wymagane"),
-  language: z.enum(["pl", "en", "de"]).default("en"),
+  language: z.enum(["pl", "en"]).default("pl"),
   ref: z.string().optional(),
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";

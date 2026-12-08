@@ -15,7 +15,7 @@ import { useIsElectron } from "@/hooks/useElectron";
 import SettingsPanel from "@/components/Electron/SettingsPanel";
 import UpdaterPanel from "@/components/Electron/UpdaterPanel";
 import { LanguageSelect } from "@/components/LanguageSelect";
-import packageJson from "../../../package.json";
+import packageJson from "../../../../package.json";
 
 type Prefs = {
   animations: boolean;

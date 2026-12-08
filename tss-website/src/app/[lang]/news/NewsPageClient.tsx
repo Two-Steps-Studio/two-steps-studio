@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/locale-navigation";
 import { ArrowRight, Newspaper, Clock, User } from "lucide-react";
 import { useLanguage } from "@/hooks/use-translation";
 

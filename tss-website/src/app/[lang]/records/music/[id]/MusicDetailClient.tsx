@@ -18,7 +18,7 @@ import {
   ExternalLink,
   VolumeX
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 
