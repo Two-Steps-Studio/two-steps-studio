@@ -1,14 +1,6 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "About Games - Two Steps Studio",
-  description: "Poznaj proces tworzenia gier w Two Steps Studio - od pierwszego prototypu, przez eksperymentowanie z mechanikami, po gotowe produkcje.",
-  openGraph: {
-    title: "About Games - Two Steps Studio",
-    description: "Poznaj proces tworzenia gier w Two Steps Studio - od pierwszego prototypu, przez eksperymentowanie z mechanikami, po gotowe produkcje.",
-    url: "https://twostepsstudio.gg/games/about",
-  },
-};
+export const generateMetadata = pageMetadata("gamesAbout", "/games/about");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

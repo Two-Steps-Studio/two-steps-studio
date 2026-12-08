@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase-server";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/page-metadata";
 import PodcastDetailClient from "./PodcastDetailClient";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ lang: string; id: string }> };
 
 // cache() dedupes this within a single request, so generateMetadata()
 // below and the JSON-LD fetch in the page body share one query instead
@@ -29,15 +31,18 @@ const getPublicPodcast = cache(async (podcastId: number) => {
 // games/[id]/page.tsx's generateMetadata - this page had no split (and
 // so no real metadata) at all before.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { lang, id } = await params;
   const podcastId = parseInt(id, 10);
   if (Number.isNaN(podcastId)) return {};
+  // Own canonical, or the page inherits the list's from the layout.
+  const alternates = localeAlternates(`/records/podcasts/${podcastId}`, isLocale(lang) ? lang : DEFAULT_LOCALE);
 
   try {
     const podcast = await getPublicPodcast(podcastId);
-    if (!podcast) return {};
+    if (!podcast) return { alternates };
 
     return {
+      alternates,
       title: `${podcast.title} - Two Steps Studio`,
       description: podcast.description || undefined,
       openGraph: {
@@ -54,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch {
-    return {};
+    return { alternates };
   }
 }
 

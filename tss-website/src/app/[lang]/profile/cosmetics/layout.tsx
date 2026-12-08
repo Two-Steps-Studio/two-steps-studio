@@ -1,9 +1,6 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Kosmetyki profilu - Two Steps Studio",
-  robots: { index: false },
-};
+export const generateMetadata = pageMetadata("cosmetics", "/profile/cosmetics", { robots: { index: false } });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

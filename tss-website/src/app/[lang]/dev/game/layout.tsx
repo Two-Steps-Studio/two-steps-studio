@@ -1,14 +1,6 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Game Build - Two Steps Studio",
-  // Not public yet -- keep it out of search results even though the page
-  // itself is already admin-gated and excluded from robots.txt.
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const generateMetadata = pageMetadata("devGame", "/dev/game", { robots: { index: false, follow: false } });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

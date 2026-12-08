@@ -1,14 +1,6 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Podcast Management - Two Steps Studio",
-  description: "DEV panel for adding, editing and removing podcasts in the Two Steps Studio database.",
-  openGraph: {
-    title: "Podcast Management - Two Steps Studio",
-    description: "DEV panel for adding, editing and removing podcasts in the Two Steps Studio database.",
-    url: "https://twostepsstudio.gg/dev/podcasts",
-  },
-};
+export const generateMetadata = pageMetadata("devPodcasts", "/dev/podcasts", { robots: { index: false, follow: false } });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

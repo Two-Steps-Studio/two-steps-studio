@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase-server";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/page-metadata";
 import MusicDetailClient from "./MusicDetailClient";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ lang: string; id: string }> };
 
 // cache() dedupes this within a single request, so generateMetadata()
 // below and the JSON-LD fetch in the page body share one query instead
@@ -27,19 +29,22 @@ const getPublicTrack = cache(async (trackId: number) => {
 // site-wide default - MusicDetailClient is "use client" and fetches its
 // own data in the browser, which link-preview crawlers never execute.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { lang, id } = await params;
   const trackId = parseInt(id, 10);
   if (Number.isNaN(trackId)) return {};
+  // Own canonical, or the page inherits the list's from the layout.
+  const alternates = localeAlternates(`/records/music/${trackId}`, isLocale(lang) ? lang : DEFAULT_LOCALE);
 
   try {
     const track = await getPublicTrack(trackId);
-    if (!track) return {};
+    if (!track) return { alternates };
 
     const title = track.artist ? `${track.title} - ${track.artist}` : track.title;
     const description = track.description || (track.artist ? `${track.artist} - Two Steps Studio Records` : undefined);
     const image = track.cover_image_url || undefined;
 
     return {
+      alternates,
       title: `${title} - Two Steps Studio`,
       description,
       openGraph: {
@@ -56,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch {
-    return {};
+    return { alternates };
   }
 }
 

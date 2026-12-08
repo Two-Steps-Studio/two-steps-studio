@@ -18,7 +18,7 @@ const setLocalStorage = (key: string, value: string) => {
 /**
  * Notification storage keys
  */
-const NOTIF_KEYS = ['notif-news', 'notif-esport', 'notif-dev'] as const;
+const NOTIF_KEYS = ['notif-news', 'notif-dev'] as const;
 const UI_KEYS = ['ui-animations', 'ui-sounds', 'ui-quality'] as const;
 
 // Nowy klucz do filtrowania widoku sidebara (domyślnie true = pokazuj wszystkie kategorie)
