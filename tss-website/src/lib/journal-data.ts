@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase-server";
 import { JOURNAL_COLUMNS, type JournalEntry, type JournalKind } from "@/lib/journal";
+import { describeDbError } from "@/lib/db-error";
 
 // Only published entries (published_at set and not in the future), the same
 // gate api/news uses. createClient() stays outside the try: see
@@ -22,7 +23,7 @@ export async function listJournal(opts: { kind?: JournalKind; projectId?: string
     if (error) throw error;
     return (data ?? []) as unknown as JournalEntry[];
   } catch (error) {
-    console.error("[journal] list failed:", error);
+    console.error("[journal] list failed:", describeDbError(error));
     return [];
   }
 }
@@ -41,7 +42,7 @@ export const getJournalEntry = cache(async (slug: string): Promise<JournalEntry 
     if (error) throw error;
     return (data as unknown as JournalEntry) ?? null;
   } catch (error) {
-    console.error(`[journal] get ${slug} failed:`, error);
+    console.error(`[journal] get ${slug} failed:`, describeDbError(error));
     return null;
   }
 });

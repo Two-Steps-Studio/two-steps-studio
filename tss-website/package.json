@@ -28,7 +28,8 @@
     "lint:prettier:fix": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "db:bundle": "node scripts/db/bundle-migrations.mjs"
   },
   "dependencies": {
     "@babel/parser": "^7.28.5",

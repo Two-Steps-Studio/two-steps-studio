@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import type { Author, PostProject } from "@/lib/community";
 import { getViewerId } from "@/lib/community-data";
+import { describeDbError } from "@/lib/db-error";
 
 // The signed-in person's notifications (add-notifications.sql). RLS limits
 // rows to their own; actors and projects are read the same way as posts.
@@ -51,7 +52,7 @@ export async function listNotifications(): Promise<Notification[]> {
       project: project_id ? projectMap.get(project_id) ?? null : null,
     }));
   } catch (error) {
-    console.error("[notifications] list failed:", error);
+    console.error("[notifications] list failed:", describeDbError(error));
     return [];
   }
 }

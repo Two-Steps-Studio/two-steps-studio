@@ -182,6 +182,8 @@ Both projects use the same Supabase instance:
 
 ## Database Schema Notes
 
+The rebuild's migrations are also bundled into `tss-website/src/db/rebuild-all.sql` (one file to paste into the Supabase SQL Editor, safe to run repeatedly). After adding or changing a migration, add it to `ORDER` in `scripts/db/bundle-migrations.mjs` and run `npm run db:bundle`; `src/db/rebuild-all.test.ts` fails when the file is stale or does not survive a second run.
+
 ### Profiles table - każdy użytkownik ma własny balans w PLN
 ```sql
 ALTER TABLE profiles

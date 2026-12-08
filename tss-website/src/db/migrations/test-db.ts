@@ -24,6 +24,6 @@ export const STUBS = `
   CREATE TABLE public.music_tracks (id serial PRIMARY KEY);
   CREATE TABLE public.podcast_series (id serial PRIMARY KEY);
   CREATE TABLE public.news (id serial PRIMARY KEY, title text NOT NULL, content text,
-    image_url text, category text, author text, published_at timestamptz);
+    category text, published_at timestamptz);
   GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 `;

@@ -1,58 +1,104 @@
 /**
- * Shared types and constants for the published desktop release manifest.
- *
- * The manifest is a single small JSON object in Supabase Storage. It is
- * deliberately host-agnostic: each artifact carries an absolute URL, so the
- * binaries can live in the same bucket, on GitHub Releases, or behind a CDN
- * without the website needing to know which.
+ * The desktop app (tss-desktop/, Tauri) is released on this repo's GitHub
+ * Releases with a `desktop-v<version>` tag (tss-desktop/RELEASING.md).
+ * /download reads the newest such release straight from GitHub - the same
+ * place the app's updater reads latest.json from - so there is nothing to
+ * sync after a release. Pure helpers here, the fetch is in
+ * desktop-release-server.ts.
  */
 
-export const DESKTOP_RELEASES_BUCKET = "desktop-releases";
-export const DESKTOP_RELEASE_MANIFEST = "latest.json";
+export const DESKTOP_REPO = "Two-Steps-Studio/two-steps-studio";
+export const DESKTOP_TAG_PREFIX = "desktop-v";
 
-export type DesktopArtifactKind = "installer" | "portable";
+export type DesktopOs = "windows" | "linux";
+export type DesktopFormat = "exe" | "msi" | "appimage" | "deb" | "rpm";
 
-export interface DesktopArtifact {
-  kind: DesktopArtifactKind;
-  /** Human label shown on the download button, e.g. "Instalator". */
-  label: string;
+export interface DesktopDownload {
+  os: DesktopOs;
+  format: DesktopFormat;
   filename: string;
   sizeBytes: number;
-  /** Absolute URL the browser downloads from. */
   url: string;
-  /** electron-builder's sha512, when the artifact was published from a build. */
-  sha512?: string;
 }
 
 export interface DesktopRelease {
   version: string;
   /** ISO 8601. */
   releasedAt: string;
-  platform: "windows" | "mac" | "linux";
-  /** Free-form requirement line rendered above the system requirements list. */
-  minimumOs?: string;
   notes: string[];
-  artifacts: DesktopArtifact[];
+  downloads: DesktopDownload[];
 }
 
-export function isDesktopRelease(value: unknown): value is DesktopRelease {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Partial<DesktopRelease>;
-  return (
-    typeof candidate.version === "string" &&
-    typeof candidate.releasedAt === "string" &&
-    Array.isArray(candidate.artifacts) &&
-    candidate.artifacts.every(
-      (artifact) =>
-        typeof artifact?.filename === "string" &&
-        typeof artifact?.url === "string" &&
-        typeof artifact?.sizeBytes === "number"
-    )
-  );
+// What tauri-action uploads, in the order the page offers them. Updater
+// files (.sig, latest.json, .tar.gz/.zip bundles) are not downloads.
+const FORMATS: { format: DesktopFormat; os: DesktopOs; test: (name: string) => boolean }[] = [
+  { format: "exe", os: "windows", test: (n) => n.endsWith("-setup.exe") },
+  { format: "msi", os: "windows", test: (n) => n.endsWith(".msi") },
+  { format: "appimage", os: "linux", test: (n) => n.endsWith(".AppImage") },
+  { format: "deb", os: "linux", test: (n) => n.endsWith(".deb") },
+  { format: "rpm", os: "linux", test: (n) => n.endsWith(".rpm") },
+];
+
+interface GitHubAsset {
+  name?: unknown;
+  size?: unknown;
+  browser_download_url?: unknown;
+}
+
+interface GitHubRelease {
+  tag_name?: unknown;
+  draft?: unknown;
+  prerelease?: unknown;
+  published_at?: unknown;
+  body?: unknown;
+  assets?: unknown;
+}
+
+/** Release notes as a list: one entry per non-empty line, "- "/"* " stripped. */
+function notesFrom(body: unknown): string[] {
+  if (typeof body !== "string") return [];
+  return body
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[-*]\s+/, "").trim())
+    .filter((line) => line.length > 0 && !line.startsWith("#"));
+}
+
+/**
+ * The newest published desktop release from GitHub's /releases list (newest
+ * first), or null. Skips drafts, prereleases, the old Electron v1.x tags and
+ * releases without a single downloadable installer.
+ */
+export function desktopReleaseFromGitHub(releases: unknown): DesktopRelease | null {
+  if (!Array.isArray(releases)) return null;
+  for (const raw of releases as GitHubRelease[]) {
+    if (raw.draft !== false || raw.prerelease !== false) continue;
+    if (typeof raw.tag_name !== "string" || !raw.tag_name.startsWith(DESKTOP_TAG_PREFIX)) continue;
+    const assets = Array.isArray(raw.assets) ? (raw.assets as GitHubAsset[]) : [];
+    const downloads: DesktopDownload[] = [];
+    for (const { format, os, test } of FORMATS) {
+      const asset = assets.find((a) => typeof a.name === "string" && test(a.name));
+      if (!asset || typeof asset.browser_download_url !== "string") continue;
+      downloads.push({
+        os,
+        format,
+        filename: asset.name as string,
+        sizeBytes: typeof asset.size === "number" ? asset.size : 0,
+        url: asset.browser_download_url,
+      });
+    }
+    if (downloads.length === 0) continue;
+    return {
+      version: raw.tag_name.slice(DESKTOP_TAG_PREFIX.length),
+      releasedAt: typeof raw.published_at === "string" ? raw.published_at : "",
+      notes: notesFrom(raw.body),
+      downloads,
+    };
+  }
+  return null;
 }
 
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "—";
+  if (!Number.isFinite(bytes) || bytes <= 0) return "-";
   const units = ["B", "KB", "MB", "GB"];
   const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   const value = bytes / 1024 ** exponent;

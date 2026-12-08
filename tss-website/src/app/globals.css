@@ -244,6 +244,13 @@ h1, h2, h3, h4, h5, h6 {
       min-width: 44px;
       padding: 0.75rem 1rem;
     }
+    /* Not for links inside running text: the padding pushed the words of
+       a sentence apart ("Akceptuję   regulamin   i   politykę"). */
+    :where(p, label, li, span, small) a {
+      min-height: 0;
+      min-width: 0;
+      padding: 0;
+    }
   }
 
   /* Hide desktop sidebar on mobile */
