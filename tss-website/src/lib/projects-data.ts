@@ -1,0 +1,127 @@
+import { cache } from "react";
+import { createClient } from "@/lib/supabase-server";
+import {
+  PROJECT_CARD_COLUMNS,
+  PROJECT_PAGE_COLUMNS,
+  isProjectSlug,
+  type Island,
+  type Project,
+} from "@/lib/projects";
+import type { GameWithDetails } from "@/types/games-records";
+
+// Reads go through the visitor's own session, so RLS decides what they see
+// (public + unlisted for everyone, private for members). Errors are logged
+// and read as "nothing there": a Supabase hiccup shows an empty island, not
+// a crashed page. createClient() stays outside the try: it reads cookies(),
+// and catching that signal would let Next prerender the page as static.
+
+/** Public projects of one island, featured first. Unlisted ones stay out. */
+export async function listIslandProjects(island: Island): Promise<Project[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_CARD_COLUMNS)
+      .eq("island", island)
+      .eq("visibility", "public")
+      .order("featured", { ascending: false })
+      .order("updated_at", { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    return (data ?? []) as unknown as Project[];
+  } catch (error) {
+    console.error(`[projects] list ${island} failed:`, error);
+    return [];
+  }
+}
+
+/** cache(): generateMetadata and the page share one query per request. */
+export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
+  if (!isProjectSlug(slug)) return null;
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_PAGE_COLUMNS)
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as unknown as Project) ?? null;
+  } catch (error) {
+    console.error(`[projects] get ${slug} failed:`, error);
+    return null;
+  }
+});
+
+export interface ProjectAuthor {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  role: "owner" | "editor";
+}
+
+export async function getProjectAuthors(projectId: string): Promise<ProjectAuthor[]> {
+  const supabase = await createClient();
+  try {
+    const { data: members, error } = await supabase
+      .from("project_members")
+      .select("profile_id, role")
+      .eq("project_id", projectId)
+      .eq("status", "active")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    if (!members?.length) return [];
+    // Two queries: public_profiles is a view, so there is no FK to embed.
+    const { data: profiles } = await supabase
+      .from("public_profiles")
+      .select("id, username, avatar_url")
+      .in("id", members.map((m) => m.profile_id));
+    const byId = new Map((profiles ?? []).map((p) => [p.id as string, p]));
+    return members.map((m) => ({
+      id: m.profile_id,
+      username: byId.get(m.profile_id)?.username ?? null,
+      avatar_url: byId.get(m.profile_id)?.avatar_url ?? null,
+      role: m.role,
+    }));
+  } catch (error) {
+    console.error(`[projects] authors ${projectId} failed:`, error);
+    return [];
+  }
+}
+
+/** The published game behind a Games project, with screenshots and requirements. */
+export async function getProjectGame(projectId: string): Promise<GameWithDetails | null> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("games")
+      .select("*, game_screenshots(*), game_requirements(*)")
+      .eq("project_id", projectId)
+      .eq("visibility", "public")
+      .eq("status", "published")
+      .order("id", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as GameWithDetails) ?? null;
+  } catch (error) {
+    console.error(`[projects] game for ${projectId} failed:`, error);
+    return null;
+  }
+}
+
+/** Old /games/<id> links: the slug of the project that game now belongs to. */
+export async function getSlugForGameId(gameId: number): Promise<string | null> {
+  const supabase = await createClient();
+  try {
+    const { data } = await supabase
+      .from("games")
+      .select("projects(slug)")
+      .eq("id", gameId)
+      .maybeSingle();
+    const project = (data as { projects: { slug: string } | null } | null)?.projects;
+    return project?.slug ?? null;
+  } catch {
+    return null;
+  }
+}

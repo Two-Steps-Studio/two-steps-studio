@@ -1596,5 +1596,60 @@
     "cityLabel": "A city of Two Steps Studio islands: Studio, Games, Records and Dev joined by bridges, with sprites walking around",
     "ctaDownload": "Download the app",
     "ctaJoin": "Join us"
+  },
+  "islandPage": {
+    "studio": {
+      "title": "Studio",
+      "lead": "The people, the process and how we work. Every TSS project starts here."
+    },
+    "games": {
+      "title": "Games",
+      "lead": "The games we make - from the first sketch to release."
+    },
+    "records": {
+      "title": "Records",
+      "lead": "Music, beats and podcasts from our recording studio."
+    },
+    "dev": {
+      "title": "Dev",
+      "lead": "Tools, apps and experiments we build for ourselves and for you."
+    },
+    "projects": "Projects",
+    "sections": "On this island",
+    "empty": "No projects on this island yet.",
+    "emptyHint": "The first ones will show up here soon.",
+    "metaDescription": "{island} - an island of Two Steps Studio. {lead}"
+  },
+  "projectPage": {
+    "back": "Back to the {island} island",
+    "authors": "Authors",
+    "owner": "Owner",
+    "editor": "Editor",
+    "plOnly": "Parts of this page are not translated yet, so they are shown in Polish.",
+    "relation": {
+      "original": "TSS Original",
+      "partnership": "Partnership",
+      "community": "Community",
+      "experiment": "Experiment"
+    },
+    "game": {
+      "play": "Play",
+      "screenshots": "Screenshots",
+      "requirements": "System requirements",
+      "minimum": "Minimum",
+      "recommended": "Recommended",
+      "os": "OS",
+      "processor": "Processor",
+      "memory": "RAM",
+      "graphics": "Graphics",
+      "storage": "Storage",
+      "changelog": "Changelog",
+      "links": "Stores",
+      "info": "Details",
+      "version": "Version",
+      "developer": "Developer",
+      "publisher": "Publisher",
+      "releaseDate": "Release date"
+    }
   }
 }

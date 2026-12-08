@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase-server'
 import { LOCALES, withLocale } from '@/lib/i18n'
 
-// Dynamic detail pages (games/[id], records/music/[id], news/[id],
+// Dynamic detail pages (projects at /<island>/<slug>, records/music/[id], news/[id],
 // records/podcasts/[id]) - the actual majority of the site's indexable
 // content - were never queried here, only the static section pages
 // below. Missing from the sitemap means no sitemap-driven priority/
@@ -12,9 +12,10 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   try {
     const supabase = await createClient()
 
-    const [games, tracks, podcasts, news] = await Promise.all([
-      supabase.from('games').select('id, updated_at')
-        .eq('visibility', 'public').eq('status', 'published'),
+    const [projects, tracks, podcasts, news] = await Promise.all([
+      // Unlisted projects stay out: reachable by link only.
+      supabase.from('projects').select('island, slug, updated_at')
+        .eq('visibility', 'public'),
       supabase.from('music_tracks').select('id, updated_at')
         .eq('visibility', 'public'),
       supabase.from('podcasts').select('id, updated_at')
@@ -24,9 +25,9 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     ])
 
     return [
-      ...(games.data || []).map((g) => ({
-        url: `${baseUrl}/games/${g.id}`,
-        lastModified: g.updated_at ? new Date(g.updated_at) : new Date(),
+      ...(projects.data || []).map((p) => ({
+        url: `${baseUrl}/${p.island}/${p.slug}`,
+        lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.7,
       })),
@@ -82,6 +83,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/records`,
+      lastModified: today,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/studio`,
       lastModified: today,
       changeFrequency: 'weekly' as const,
       priority: 0.8,

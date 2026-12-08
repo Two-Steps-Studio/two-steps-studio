@@ -1596,5 +1596,60 @@
     "cityLabel": "Miasto z wysp Two Steps Studio: Studio, Games, Records i Dev połączone mostami, po których chodzą duszki",
     "ctaDownload": "Pobierz aplikację",
     "ctaJoin": "Dołącz do nas"
+  },
+  "islandPage": {
+    "studio": {
+      "title": "Studio",
+      "lead": "Ludzie, proces i to, jak pracujemy. Tu zaczyna się każdy projekt TSS."
+    },
+    "games": {
+      "title": "Games",
+      "lead": "Gry, które robimy - od pierwszego szkicu do premiery."
+    },
+    "records": {
+      "title": "Records",
+      "lead": "Muzyka, beaty i podcasty z naszego studia nagrań."
+    },
+    "dev": {
+      "title": "Dev",
+      "lead": "Narzędzia, aplikacje i eksperymenty, które budujemy dla siebie i dla Was."
+    },
+    "projects": "Projekty",
+    "sections": "Na wyspie",
+    "empty": "Na tej wyspie nie ma jeszcze projektów.",
+    "emptyHint": "Pierwsze pojawią się tu wkrótce.",
+    "metaDescription": "{island} - wyspa Two Steps Studio. {lead}"
+  },
+  "projectPage": {
+    "back": "Wróć na wyspę {island}",
+    "authors": "Autorzy",
+    "owner": "Właściciel",
+    "editor": "Edytor",
+    "plOnly": "Część tej strony nie ma jeszcze tłumaczenia.",
+    "relation": {
+      "original": "TSS Original",
+      "partnership": "Partnerstwo",
+      "community": "Społeczność",
+      "experiment": "Eksperyment"
+    },
+    "game": {
+      "play": "Zagraj",
+      "screenshots": "Zrzuty ekranu",
+      "requirements": "Wymagania systemowe",
+      "minimum": "Minimalne",
+      "recommended": "Zalecane",
+      "os": "System",
+      "processor": "Procesor",
+      "memory": "RAM",
+      "graphics": "Karta graficzna",
+      "storage": "Miejsce na dysku",
+      "changelog": "Historia zmian",
+      "links": "Sklepy",
+      "info": "Informacje",
+      "version": "Wersja",
+      "developer": "Twórca",
+      "publisher": "Wydawca",
+      "releaseDate": "Data wydania"
+    }
   }
 }
