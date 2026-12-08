@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
+import { getGamesApi } from '@/lib/desktop-games';
 import type {
   ElectronAPI, UpdateInfo, DownloadProgress, SessionData, AppInfo,
   LibraryEntry, GameSyncProgress, GameSyncCompleteEvent, GameSyncErrorEvent,
@@ -30,6 +31,11 @@ export function useIsDesktopApp(): boolean {
     () => window.electron?.isElectron === true || document.documentElement.dataset.desktop === "tauri",
     () => false
   );
+}
+
+/** A desktop app's game manager is available (Electron or Tauri). */
+export function useHasGamesApi(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => getGamesApi() !== null, () => false);
 }
 
 /**
@@ -499,9 +505,9 @@ const gameEventListeners: Record<GameEventName, Set<(data: any) => void>> = {
 let gameEventBusInitialized = false;
 
 function ensureGameEventBus() {
-  if (gameEventBusInitialized || typeof window === 'undefined' || !window.electron?.games) return;
+  if (gameEventBusInitialized || typeof window === 'undefined' || !getGamesApi()) return;
   gameEventBusInitialized = true;
-  const g = window.electron.games;
+  const g = getGamesApi()!;
   g.onSyncProgress((data) => gameEventListeners.progress.forEach((cb) => cb(data)));
   g.onSyncComplete((data) => gameEventListeners.complete.forEach((cb) => cb(data)));
   g.onSyncError((data) => gameEventListeners.error.forEach((cb) => cb(data)));
@@ -526,7 +532,7 @@ function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enable
  * state — see electron/game-manager.js's game-library.json).
  */
 export function useGameLibrary() {
-  const isElectron = useIsElectron();
+  const isElectron = useHasGamesApi();
   const [library, setLibrary] = useState<Record<string, LibraryEntry>>({});
   const [isLoading, setIsLoading] = useState(true);
 
@@ -535,7 +541,7 @@ export function useGameLibrary() {
       setIsLoading(false);
       return;
     }
-    const result = await window.electron.games.getLibrary();
+    const result = await getGamesApi()!.getLibrary();
     if (result.success && result.library) {
       setLibrary(result.library);
     }
@@ -575,7 +581,7 @@ export type GameDownloadStatus =
  * same state-machine shape as useAutoUpdater() above.
  */
 export function useGameDownload(gameId: number, platform: string = 'windows') {
-  const isElectron = useIsElectron();
+  const isElectron = useHasGamesApi();
   const { library, refresh: refreshLibrary } = useGameLibrary();
   const gameIdStr = String(gameId);
   const libraryEntry = library[gameIdStr] || null;
@@ -619,7 +625,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
   useEffect(() => {
     if (!isElectron) return;
     let cancelled = false;
-    window.electron.games.getStatus(gameIdStr).then((result) => {
+    getGamesApi()!.getStatus(gameIdStr).then((result) => {
       if (cancelled) return;
       if (result.status === 'running') {
         setPid(result.pid ?? null);
@@ -705,7 +711,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
       modeRef.current = mode;
       setActivePhase(mode === 'update' ? 'updating' : mode === 'repair' ? 'repairing' : 'downloading');
 
-      const result = await window.electron.games.syncStart({
+      const result = await getGamesApi()!.syncStart({
         gameId: gameIdStr,
         releaseId: currentReleaseId,
         version,
@@ -724,7 +730,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   const install = useCallback(async (suggestedFolderName: string) => {
     if (!isElectron) return;
-    const dirResult = await window.electron.games.chooseInstallDir(suggestedFolderName);
+    const dirResult = await getGamesApi()!.chooseInstallDir(suggestedFolderName);
     if (dirResult.canceled || !dirResult.path) return;
     await runSync('install', dirResult.path);
   }, [isElectron, runSync]);
@@ -734,13 +740,13 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   const cancel = useCallback(async () => {
     if (!isElectron) return;
-    await window.electron.games.cancelSync(gameIdStr);
+    await getGamesApi()!.cancelSync(gameIdStr);
   }, [isElectron, gameIdStr]);
 
   const launch = useCallback(async () => {
     if (!isElectron) return;
     setError(null);
-    const result = await window.electron.games.launch(gameIdStr);
+    const result = await getGamesApi()!.launch(gameIdStr);
     if (!result.success) {
       setError(result.error || 'Nie udało się uruchomić gry');
       return;
@@ -750,7 +756,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   const uninstall = useCallback(async () => {
     if (!isElectron) return;
-    const result = await window.electron.games.uninstall(gameIdStr);
+    const result = await getGamesApi()!.uninstall(gameIdStr);
     if (!result.success) {
       setError(result.error || 'Nie udało się odinstalować gry');
       return;

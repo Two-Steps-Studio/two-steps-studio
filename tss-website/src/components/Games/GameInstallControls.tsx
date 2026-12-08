@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2 } from "lucide-react";
-import { useIsElectron, useGameDownload } from "@/hooks/useElectron";
+import { useHasGamesApi, useGameDownload } from "@/hooks/useElectron";
 import { useLanguage } from "@/hooks/use-translation";
 
 interface GameInstallControlsProps {
@@ -29,7 +29,7 @@ function formatBytes(bytes: number): string {
 
 export function GameInstallControls({ gameId, title, compact = false }: GameInstallControlsProps) {
   const { t } = useLanguage();
-  const isElectron = useIsElectron();
+  const isElectron = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
   const { status, progress, error, currentVersion, install, update, repair, cancel, launch, uninstall } = useGameDownload(gameId);
 

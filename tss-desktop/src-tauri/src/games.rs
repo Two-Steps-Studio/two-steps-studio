@@ -1,0 +1,729 @@
+// Game manager: installs, updates, repairs, launches and removes games from
+// TSS releases. A port of the Electron app's electron/game-manager.js with
+// the same commands, payloads and events, so the site's useGameDownload
+// hook works unchanged (src/lib/desktop-games.ts maps it onto these).
+//
+// The site's own origin may call these commands (capabilities/games.json),
+// so they treat every argument as untrusted:
+// - files go only into a folder the person picked in the native dialog
+//   during this run (or a game already installed there);
+// - every manifest path stays inside that folder;
+// - bytes come only from the TSS storage host and must match their SHA-256;
+// - only the executable recorded at install time is ever started, with no
+//   arguments and no shell.
+use std::collections::{HashMap, HashSet};
+use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+use tokio::io::AsyncWriteExt;
+use url::Url;
+
+use crate::windows::MAIN;
+
+#[derive(Default)]
+pub(crate) struct GameState {
+    syncing: Mutex<HashMap<String, Arc<AtomicBool>>>,
+    running: Mutex<HashMap<String, u32>>,
+    /// Folders picked in the dialog during this run.
+    picked: Mutex<HashSet<PathBuf>>,
+    /// Serialises read-modify-write of game-library.json.
+    library: tokio::sync::Mutex<()>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct FileEntry {
+    path: String,
+    size: u64,
+    sha256: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SyncFile {
+    #[serde(flatten)]
+    file: FileEntry,
+    signed_url: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SyncPayload {
+    game_id: String,
+    release_id: String,
+    version: String,
+    platform: String,
+    mode: String,
+    install_dir: PathBuf,
+    executable_path: String,
+    files: Vec<SyncFile>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct LibraryEntry {
+    game_id: String,
+    release_id: String,
+    version: String,
+    platform: String,
+    install_dir: PathBuf,
+    executable_path: String,
+    manifest: Vec<FileEntry>,
+    installed_at: String,
+    updated_at: String,
+}
+
+type Library = HashMap<String, LibraryEntry>;
+
+// --- Pure rules (tested below) -----------------------------------------
+
+/// Same rules as src/lib/game-manifest.ts's isSafeRelativePath.
+pub(crate) fn is_safe_relative_path(p: &str) -> bool {
+    !p.is_empty()
+        && p.len() <= 1024
+        && !p.contains('\0')
+        && !p.contains('\\')
+        && !p.starts_with('/')
+        && !(p.len() >= 2 && p.as_bytes()[1] == b':')
+        && p.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
+}
+
+/// `rel` under `base`, or an error if it could leave it.
+pub(crate) fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
+    if !is_safe_relative_path(rel) {
+        return Err(format!("Nieprawidłowa ścieżka: {rel}"));
+    }
+    let joined = base.join(rel);
+    if joined
+        .components()
+        .any(|c| matches!(c, Component::ParentDir))
+        || !joined.starts_with(base)
+    {
+        return Err(format!("Ścieżka wychodzi poza katalog instalacji: {rel}"));
+    }
+    Ok(joined)
+}
+
+/// Downloads come only over https from the TSS storage host: the Supabase
+/// project baked in at build time (TSS_STORAGE_HOST, set by
+/// desktop-release.yml), or any *.supabase.co in a build without it.
+pub(crate) fn is_allowed_download(url: &str, storage_host: Option<&str>) -> bool {
+    let Ok(url) = Url::parse(url) else {
+        return false;
+    };
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    url.scheme() == "https"
+        && match storage_host {
+            Some(allowed) => host == allowed,
+            None => host.ends_with(".supabase.co"),
+        }
+}
+
+fn storage_host() -> Option<&'static str> {
+    option_env!("TSS_STORAGE_HOST").filter(|h| !h.is_empty())
+}
+
+pub(crate) fn safe_folder_name(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if "\\/:*?\"<>|".contains(c) || c.is_control() {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let cleaned = cleaned.trim().trim_matches('.').trim();
+    if cleaned.is_empty() {
+        "Game".into()
+    } else {
+        cleaned.chars().take(100).collect()
+    }
+}
+
+/// UTC time as an ISO 8601 string, like JavaScript's toISOString().
+pub(crate) fn iso_time(t: SystemTime) -> String {
+    let d = t.duration_since(UNIX_EPOCH).unwrap_or_default();
+    let secs = d.as_secs() as i64;
+    let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // Howard Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:03}Z",
+        rem / 3600,
+        rem / 60 % 60,
+        rem % 60,
+        d.subsec_millis()
+    )
+}
+
+// --- Library file -------------------------------------------------------
+
+fn library_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    Ok(dir.join("game-library.json"))
+}
+
+fn read_library(app: &AppHandle) -> Library {
+    library_path(app)
+        .ok()
+        .and_then(|p| std::fs::read(p).ok())
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default()
+}
+
+fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
+    let path = library_path(app)?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(
+        &tmp,
+        serde_json::to_vec_pretty(library).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    std::fs::rename(tmp, path).map_err(|e| e.to_string())
+}
+
+fn emit(app: &AppHandle, event: &str, payload: Value) {
+    let _ = app.emit_to(MAIN, event, payload);
+}
+
+// --- Commands -----------------------------------------------------------
+
+#[tauri::command]
+pub(crate) fn game_get_library(app: AppHandle) -> Value {
+    json!({ "success": true, "library": read_library(&app) })
+}
+
+#[tauri::command]
+pub(crate) async fn game_choose_install_dir(
+    app: AppHandle,
+    state: State<'_, GameState>,
+    suggested_folder_name: Option<String>,
+) -> Result<Value, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Wybierz lokalizację instalacji")
+        .blocking_pick_folder();
+    let Some(folder) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(json!({ "canceled": true }));
+    };
+    let dir = folder.join(safe_folder_name(
+        suggested_folder_name.as_deref().unwrap_or("Game"),
+    ));
+    state.picked.lock().unwrap().insert(dir.clone());
+    Ok(json!({ "canceled": false, "path": dir }))
+}
+
+#[tauri::command]
+pub(crate) fn game_sync_start(
+    app: AppHandle,
+    state: State<'_, GameState>,
+    payload: SyncPayload,
+) -> Value {
+    match start_sync(&app, &state, payload) {
+        Ok(()) => json!({ "success": true }),
+        Err(error) => json!({ "success": false, "error": error }),
+    }
+}
+
+fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Result<(), String> {
+    if !matches!(payload.mode.as_str(), "install" | "update" | "repair") {
+        return Err("Nieznany tryb synchronizacji".into());
+    }
+    let known_dir = read_library(app)
+        .get(&payload.game_id)
+        .is_some_and(|e| e.install_dir == payload.install_dir);
+    if !known_dir && !state.picked.lock().unwrap().contains(&payload.install_dir) {
+        return Err("Wybierz folder instalacji w oknie wyboru".into());
+    }
+    if !is_safe_relative_path(&payload.executable_path) {
+        return Err(format!(
+            "Nieprawidłowa ścieżka pliku wykonywalnego: {}",
+            payload.executable_path
+        ));
+    }
+    let host = storage_host();
+    for f in &payload.files {
+        safe_join(&payload.install_dir, &f.file.path)?;
+        if f.file.sha256.len() != 64 || !f.file.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!("Nieprawidłowa suma kontrolna: {}", f.file.path));
+        }
+        if !is_allowed_download(&f.signed_url, host) {
+            return Err(format!("Plik spoza magazynu TSS: {}", f.file.path));
+        }
+    }
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let mut syncing = state.syncing.lock().unwrap();
+        if syncing.contains_key(&payload.game_id) {
+            emit(
+                app,
+                "game-sync-error",
+                json!({ "gameId": payload.game_id, "error": "Synchronizacja tej gry już trwa" }),
+            );
+            return Err("Synchronizacja tej gry już trwa".into());
+        }
+        syncing.insert(payload.game_id.clone(), cancel.clone());
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let game_id = payload.game_id.clone();
+        let mode = payload.mode.clone();
+        let version = payload.version.clone();
+        let result = run_sync(&app, payload, &cancel).await;
+        match result {
+            Ok(entry) => {
+                emit(
+                    &app,
+                    "game-sync-complete",
+                    json!({ "gameId": game_id, "mode": mode, "installedVersion": version }),
+                );
+                emit(
+                    &app,
+                    "game-library-updated",
+                    json!({ "gameId": game_id, "entry": entry }),
+                );
+            }
+            Err(_) if cancel.load(Ordering::Relaxed) => {
+                emit(&app, "game-sync-cancelled", json!({ "gameId": game_id }))
+            }
+            Err(error) => emit(
+                &app,
+                "game-sync-error",
+                json!({ "gameId": game_id, "error": error }),
+            ),
+        }
+        app.state::<GameState>()
+            .syncing
+            .lock()
+            .unwrap()
+            .remove(&game_id);
+    });
+    Ok(())
+}
+
+async fn sha256_of(path: &Path) -> Option<String> {
+    let path = path.to_path_buf();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut file = std::fs::File::open(path).ok()?;
+        let mut hasher = Sha256::new();
+        std::io::copy(&mut file, &mut hasher).ok()?;
+        Some(hex(&hasher.finalize()))
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+struct Progress<'a> {
+    app: &'a AppHandle,
+    game_id: &'a str,
+    file_count: usize,
+    bytes_total: u64,
+    bytes_done: u64,
+    last: Instant,
+}
+
+impl Progress<'_> {
+    fn emit(&mut self, phase: &str, file: &str, index: usize, force: bool) {
+        if !force && self.last.elapsed() < Duration::from_millis(200) {
+            return;
+        }
+        self.last = Instant::now();
+        emit(
+            self.app,
+            "game-sync-progress",
+            json!({
+                "gameId": self.game_id, "phase": phase, "fileIndex": index + 1,
+                "fileCount": self.file_count, "currentFile": file,
+                "bytesDone": self.bytes_done, "bytesTotal": self.bytes_total,
+            }),
+        );
+    }
+}
+
+async fn run_sync(
+    app: &AppHandle,
+    p: SyncPayload,
+    cancel: &AtomicBool,
+) -> Result<LibraryEntry, String> {
+    let previous = read_library(app).get(&p.game_id).cloned();
+    tokio::fs::create_dir_all(&p.install_dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let mut progress = Progress {
+        app,
+        game_id: &p.game_id,
+        file_count: p.files.len(),
+        bytes_total: p.files.iter().map(|f| f.file.size).sum(),
+        bytes_done: 0,
+        last: Instant::now() - Duration::from_secs(1),
+    };
+
+    let mut needs_fetch = Vec::with_capacity(p.files.len());
+    for (i, f) in p.files.iter().enumerate() {
+        if cancel.load(Ordering::Relaxed) {
+            return Err("cancelled".into());
+        }
+        let dest = safe_join(&p.install_dir, &f.file.path)?;
+        let up_to_date = p.mode != "install"
+            && sha256_of(&dest).await.as_deref() == Some(f.file.sha256.as_str());
+        if up_to_date {
+            progress.bytes_done += f.file.size;
+        }
+        needs_fetch.push(!up_to_date);
+        progress.emit("verifying", &f.file.path, i, false);
+    }
+
+    let client = http_client()?;
+    for (i, f) in p.files.iter().enumerate() {
+        if !needs_fetch[i] {
+            continue;
+        }
+        let dest = safe_join(&p.install_dir, &f.file.path)?;
+        progress.emit("downloading", &f.file.path, i, true);
+        download(&client, f, &dest, cancel, &mut progress, i).await?;
+    }
+
+    // Update: drop files the new release no longer has. Repair never deletes.
+    if p.mode == "update" {
+        if let Some(prev) = &previous {
+            let keep: HashSet<&str> = p.files.iter().map(|f| f.file.path.as_str()).collect();
+            for old in prev
+                .manifest
+                .iter()
+                .filter(|o| !keep.contains(o.path.as_str()))
+            {
+                if let Ok(path) = safe_join(&p.install_dir, &old.path) {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
+            }
+        }
+    }
+
+    let now = iso_time(SystemTime::now());
+    let entry = LibraryEntry {
+        game_id: p.game_id.clone(),
+        release_id: p.release_id,
+        version: p.version,
+        platform: p.platform,
+        install_dir: p.install_dir,
+        executable_path: p.executable_path,
+        manifest: p.files.into_iter().map(|f| f.file).collect(),
+        installed_at: previous
+            .map(|e| e.installed_at)
+            .unwrap_or_else(|| now.clone()),
+        updated_at: now,
+    };
+    let state = app.state::<GameState>();
+    let _guard = state.library.lock().await;
+    let mut library = read_library(app);
+    library.insert(entry.game_id.clone(), entry.clone());
+    write_library(app, &library)?;
+    Ok(entry)
+}
+
+fn http_client() -> Result<reqwest::Client, String> {
+    if rustls::crypto::CryptoProvider::get_default().is_none() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+    }
+    reqwest::Client::builder()
+        .user_agent(concat!("TSSDesktop/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+const ATTEMPTS: u32 = 4;
+
+/// One file, hashed while it streams, retried on network and 5xx errors.
+/// Progress from a failed attempt is taken back.
+async fn download(
+    client: &reqwest::Client,
+    f: &SyncFile,
+    dest: &Path,
+    cancel: &AtomicBool,
+    progress: &mut Progress<'_>,
+    index: usize,
+) -> Result<(), String> {
+    if let Some(dir) = dest.parent() {
+        tokio::fs::create_dir_all(dir)
+            .await
+            .map_err(|e| e.to_string())?;
+    }
+    let tmp = PathBuf::from(format!("{}.tmp", dest.display()));
+    let mut last_error = String::new();
+    for attempt in 1..=ATTEMPTS {
+        let mut got = 0u64;
+        let result: Result<(), (String, bool)> = async {
+            let mut response = client
+                .get(&f.signed_url)
+                .send()
+                .await
+                .map_err(|e| (e.to_string(), true))?;
+            let status = response.status();
+            if !status.is_success() {
+                let retry =
+                    status.as_u16() == 408 || status.as_u16() == 429 || status.is_server_error();
+                return Err((
+                    format!("Pobieranie nie powiodło się (HTTP {})", status.as_u16()),
+                    retry,
+                ));
+            }
+            let mut out = tokio::fs::File::create(&tmp)
+                .await
+                .map_err(|e| (e.to_string(), false))?;
+            let mut hasher = Sha256::new();
+            while let Some(chunk) = response.chunk().await.map_err(|e| (e.to_string(), true))? {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(("cancelled".into(), false));
+                }
+                hasher.update(&chunk);
+                out.write_all(&chunk)
+                    .await
+                    .map_err(|e| (e.to_string(), false))?;
+                got += chunk.len() as u64;
+                progress.bytes_done += chunk.len() as u64;
+                progress.emit("downloading", &f.file.path, index, false);
+            }
+            out.flush().await.map_err(|e| (e.to_string(), false))?;
+            drop(out);
+            if hex(&hasher.finalize()) != f.file.sha256 {
+                // Could be a cut-off transfer, so it is retried.
+                return Err((
+                    format!("Suma kontrolna pliku się nie zgadza: {}", f.file.path),
+                    true,
+                ));
+            }
+            tokio::fs::rename(&tmp, dest)
+                .await
+                .map_err(|e| (e.to_string(), false))
+        }
+        .await;
+        match result {
+            Ok(()) => return Ok(()),
+            Err((error, retry)) => {
+                let _ = tokio::fs::remove_file(&tmp).await;
+                progress.bytes_done -= got;
+                last_error = error;
+                if !retry || attempt == ATTEMPTS || cancel.load(Ordering::Relaxed) {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(500 << (attempt - 1))).await;
+            }
+        }
+    }
+    Err(last_error)
+}
+
+#[tauri::command]
+pub(crate) fn game_cancel_sync(state: State<'_, GameState>, game_id: String) -> Value {
+    let found = state
+        .syncing
+        .lock()
+        .unwrap()
+        .get(&game_id)
+        .map(|c| c.store(true, Ordering::Relaxed));
+    json!({ "success": found.is_some() })
+}
+
+#[tauri::command]
+pub(crate) fn game_launch(app: AppHandle, state: State<'_, GameState>, game_id: String) -> Value {
+    match launch(&app, &state, &game_id) {
+        Ok(pid) => json!({ "success": true, "pid": pid }),
+        Err(error) => json!({ "success": false, "error": error }),
+    }
+}
+
+fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
+    let entry = read_library(app)
+        .remove(game_id)
+        .ok_or("Gra nie jest zainstalowana")?;
+    if state.running.lock().unwrap().contains_key(game_id) {
+        return Err("Gra jest już uruchomiona".into());
+    }
+    if state.syncing.lock().unwrap().contains_key(game_id) {
+        return Err("Trwa aktualizacja gry - poczekaj aż się zakończy".into());
+    }
+    // Checked again at launch: the library file or the folder could have
+    // been changed since the install (a symlink pointing out, for one).
+    let exe = safe_join(&entry.install_dir, &entry.executable_path)
+        .and_then(|p| p.canonicalize().map_err(|e| e.to_string()))
+        .map_err(|e| format!("Nie znaleziono pliku wykonywalnego: {e}"))?;
+    let dir = entry
+        .install_dir
+        .canonicalize()
+        .map_err(|e| e.to_string())?;
+    if !exe.starts_with(&dir) {
+        return Err("Plik wykonywalny wskazuje poza katalog instalacji".into());
+    }
+    let mut child = std::process::Command::new(&exe)
+        .current_dir(exe.parent().unwrap_or(&dir))
+        .spawn()
+        .map_err(|e| format!("Nie udało się uruchomić gry: {e}"))?;
+    let pid = child.id();
+    state
+        .running
+        .lock()
+        .unwrap()
+        .insert(game_id.to_string(), pid);
+    let app = app.clone();
+    let game_id = game_id.to_string();
+    std::thread::spawn(move || {
+        let status = child.wait();
+        app.state::<GameState>()
+            .running
+            .lock()
+            .unwrap()
+            .remove(&game_id);
+        let code = status.as_ref().ok().and_then(|s| s.code());
+        emit(
+            &app,
+            "game-process-exit",
+            json!({ "gameId": game_id, "code": code, "signal": null }),
+        );
+    });
+    Ok(pid)
+}
+
+#[tauri::command]
+pub(crate) async fn game_uninstall(
+    app: AppHandle,
+    state: State<'_, GameState>,
+    game_id: String,
+) -> Result<Value, String> {
+    if state.running.lock().unwrap().contains_key(&game_id) {
+        return Ok(json!({ "success": false, "error": "Zamknij grę przed odinstalowaniem" }));
+    }
+    if state.syncing.lock().unwrap().contains_key(&game_id) {
+        return Ok(
+            json!({ "success": false, "error": "Poczekaj aż zakończy się instalacja lub aktualizacja gry" }),
+        );
+    }
+    let _guard = state.library.lock().await;
+    let mut library = read_library(&app);
+    let Some(entry) = library.remove(&game_id) else {
+        return Ok(json!({ "success": false, "error": "Gra nie jest zainstalowana" }));
+    };
+    // Only the files this app wrote, then folders left empty: a game
+    // installed into a folder with other files never takes them along.
+    for f in &entry.manifest {
+        if let Ok(path) = safe_join(&entry.install_dir, &f.path) {
+            let _ = tokio::fs::remove_file(&path).await;
+            let mut dir = path.parent().map(Path::to_path_buf);
+            while let Some(d) = dir {
+                if !d.starts_with(&entry.install_dir) || tokio::fs::remove_dir(&d).await.is_err() {
+                    break;
+                }
+                dir = d.parent().map(Path::to_path_buf);
+            }
+        }
+    }
+    write_library(&app, &library)?;
+    emit(
+        &app,
+        "game-library-updated",
+        json!({ "gameId": game_id, "entry": null }),
+    );
+    Ok(json!({ "success": true }))
+}
+
+#[tauri::command]
+pub(crate) fn game_get_status(state: State<'_, GameState>, game_id: String) -> Value {
+    if let Some(pid) = state.running.lock().unwrap().get(&game_id) {
+        return json!({ "status": "running", "pid": pid });
+    }
+    if state.syncing.lock().unwrap().contains_key(&game_id) {
+        return json!({ "status": "syncing" });
+    }
+    json!({ "status": "idle" })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn relative_paths_match_the_site_rules() {
+        for ok in ["game.exe", "data/level1.pak", "a b/c.txt"] {
+            assert!(is_safe_relative_path(ok), "{ok}");
+        }
+        for bad in [
+            "",
+            "/etc/passwd",
+            "../x",
+            "a/../b",
+            "a//b",
+            "./a",
+            "a\\b",
+            "C:/x",
+            "a\0b",
+        ] {
+            assert!(!is_safe_relative_path(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn joins_stay_inside_the_install_folder() {
+        let base = Path::new("/games/Pixel Courier");
+        assert_eq!(safe_join(base, "bin/game").unwrap(), base.join("bin/game"));
+        assert!(safe_join(base, "../other").is_err());
+        assert!(safe_join(base, "/abs").is_err());
+    }
+
+    #[test]
+    fn downloads_only_from_tss_storage() {
+        let url = "https://abc.supabase.co/storage/v1/object/sign/games/x?token=1";
+        assert!(is_allowed_download(url, None));
+        assert!(is_allowed_download(url, Some("abc.supabase.co")));
+        assert!(!is_allowed_download(url, Some("xyz.supabase.co")));
+        assert!(!is_allowed_download("http://abc.supabase.co/x", None));
+        assert!(!is_allowed_download("https://evil.com/x", None));
+        assert!(!is_allowed_download(
+            "https://abc.supabase.co.evil.com/x",
+            None
+        ));
+        assert!(!is_allowed_download("not a url", None));
+    }
+
+    #[test]
+    fn folder_names_are_cleaned() {
+        assert_eq!(safe_folder_name("Pixel: Courier?"), "Pixel_ Courier_");
+        assert_eq!(safe_folder_name(".."), "Game");
+        assert_eq!(safe_folder_name("a/../b"), "a_.._b");
+        assert_eq!(safe_folder_name(""), "Game");
+    }
+
+    #[test]
+    fn iso_time_matches_javascript() {
+        let t = UNIX_EPOCH + Duration::from_millis(1_765_190_400_123);
+        assert_eq!(iso_time(t), "2025-12-08T10:40:00.123Z");
+        assert_eq!(iso_time(UNIX_EPOCH), "1970-01-01T00:00:00.000Z");
+    }
+}

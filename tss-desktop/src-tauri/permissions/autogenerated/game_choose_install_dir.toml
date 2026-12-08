@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-choose-install-dir"
+description = "Enables the game_choose_install_dir command without any pre-configured scope."
+commands.allow = ["game_choose_install_dir"]
+
+[[permission]]
+identifier = "deny-game-choose-install-dir"
+description = "Denies the game_choose_install_dir command without any pre-configured scope."
+commands.deny = ["game_choose_install_dir"]

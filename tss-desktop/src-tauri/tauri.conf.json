@@ -10,7 +10,8 @@
     "windows": [],
     "security": {
       "csp": "default-src 'self'"
-    }
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
