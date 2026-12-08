@@ -16,7 +16,11 @@ import { createClient } from "@/lib/supabase-server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") || "/profile";
+  // SECURITY: `next` is concatenated onto the origin, so "@evil.com" or
+  // ".evil.com" turned this into an open redirect off-site. Only a plain
+  // same-site path is allowed ("/x", never "//x" or "/\x").
+  const rawNext = searchParams.get("next") || "";
+  const next = /^\/(?![/\\])/.test(rawNext) ? rawNext : "/profile";
 
   if (code) {
     try {

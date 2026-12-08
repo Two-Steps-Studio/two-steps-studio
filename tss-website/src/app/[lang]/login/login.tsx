@@ -54,8 +54,6 @@ export default function LoginPage() {
           password: formData.password,
         });
 
-        console.log("Login attempt result:", { data, error });
-
         if (error) {
           toast.error(t.auth.loginError, {
             description: error.message,

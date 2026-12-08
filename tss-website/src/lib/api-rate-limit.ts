@@ -21,6 +21,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   contact: { requests: 5, windowMs: 600000 },  // 5 messages per 10 min per IP: each one sends a real Resend email
   recruitment: { requests: 5, windowMs: 600000 }, // same reasoning as contact - each one is a DB insert + Discord post
   submissions: { requests: 5, windowMs: 600000 }, // Współpraca form; the database also limits per e-mail address
+  promo: { requests: 10, windowMs: 600000 }, // promo code guesses per account
 };
 
 // ============================================
@@ -161,6 +162,13 @@ export function resetRateLimit(identifier: string): void {
  * to a single shared "unknown" bucket.
  */
 export function getSanitizedClientIp(req: { headers: { get(name: string): string | null } }): string {
+  // SECURITY: the site is only reachable through the Cloudflare Tunnel
+  // (docker-compose binds 127.0.0.1), and Cloudflare *appends* to an
+  // incoming X-Forwarded-For - so its first entry is whatever the caller
+  // typed, a free new rate-limit bucket per request. CF-Connecting-IP is
+  // set by Cloudflare itself and can't be forged through the tunnel.
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && isIP(cfIp)) return cfIp;
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     const ip = forwarded.split(",")[0].trim();

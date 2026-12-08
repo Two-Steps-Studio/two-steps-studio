@@ -15,6 +15,7 @@ import { useIsElectron } from "@/hooks/useElectron";
 import SettingsPanel from "@/components/Electron/SettingsPanel";
 import UpdaterPanel from "@/components/Electron/UpdaterPanel";
 import { LanguageSelect } from "@/components/LanguageSelect";
+import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import packageJson from "../../../../package.json";
 
 type Prefs = {
@@ -572,6 +573,10 @@ export default function SettingsPage() {
             <UpdaterPanel />
           </div>
         )}
+
+        <div className="mb-6">
+          <DeleteAccountCard />
+        </div>
 
         <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
           <CardContent className="flex items-center justify-between px-8 py-6">

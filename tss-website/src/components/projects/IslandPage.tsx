@@ -5,6 +5,7 @@ import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { ProjectCard } from "./ProjectCard";
 import { artSrc } from "@/lib/art";
+import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 
 type M = (typeof messages)[Locale];
@@ -72,9 +73,9 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
       </section>
 
       <section aria-labelledby="island-projects" className="flex flex-col gap-5">
-        <h2 id="island-projects" className="text-3xl">
+        <SectionTitle id="island-projects" tone={theme.ink} sprite={island} className="mb-2">
           {m.islandPage.projects}
-        </h2>
+        </SectionTitle>
         {projects.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (

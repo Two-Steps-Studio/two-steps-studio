@@ -1,11 +1,27 @@
-import React from "react";
+"use client";
+
+import { useLanguage } from "@/hooks/use-translation";
 import packageJson from "../../package.json";
 import Link from "@/components/locale-link";
+import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
 
 export function Footer() {
+    const { t } = useLanguage();
 
     return (
-        <footer className="py-6 px-4 border-t border-[var(--border-color)] mt-6 w-full">
+        <footer className="mt-6 w-full px-4 pb-6">
+            {/* The city's ground runs along the bottom of every page, and
+                someone is always on their way somewhere. */}
+            <div className="relative mb-6 h-20 overflow-hidden text-[var(--text)]" aria-hidden="true">
+                <Cloud className="absolute left-[8%] top-1 h-8 w-16" />
+                <Cloud className="absolute right-[18%] top-3 h-6 w-12" />
+                <MiniSprite look="studio" className="absolute bottom-1 left-[22%] h-12 w-12" />
+                <div className="footer-stroll absolute bottom-1 h-12 w-12">
+                    <MiniSprite look="games" walk className="h-12 w-12" />
+                </div>
+                <MiniSprite look="records" className="absolute bottom-1 right-[10%] h-11 w-11 -scale-x-100" />
+                <GrassLine className="absolute inset-x-0 bottom-0 h-7 w-full" />
+            </div>
             <div className="w-full mx-auto flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
 
                 <div className="order-2 sm:order-1">
@@ -13,7 +29,7 @@ export function Footer() {
                     href="/terms"
                     className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                     >
-                    Terms of Use
+                    {t.termsPage.title}
                 </Link>
             </div>
 
@@ -35,7 +51,7 @@ export function Footer() {
                 href="/privacy"
                 className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
                 >
-                Privacy Policy
+                {t.privacyPage.title}
             </Link>
         </div>
 </div>

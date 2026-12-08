@@ -14,6 +14,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
     { kind: "studio", label: m.nav.studio, href: withLocale("/studio", lang) },
     { kind: "games", label: m.nav.games, href: withLocale("/games", lang) },
     { kind: "records", label: m.nav.records, href: withLocale("/records", lang) },
+    { kind: "films", label: m.discoverHero.films, href: withLocale("/films", lang) },
     { kind: "dev", label: m.nav.dev, href: withLocale("/dev", lang) },
   ];
   return (

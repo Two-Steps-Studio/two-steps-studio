@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
 import { useLanguage } from "@/hooks/use-translation";
@@ -87,11 +88,11 @@ export default function ContactPage() {
             <div className="space-y-4">
               <div className="flex items-start gap-4">
                 <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-bold text-[var(--text)] mb-1">{t.contact.emailLabel}</h3>
-                  <p className="text-[var(--text-muted)] font-[family-name:var(--font-outfit)]">
+                  <a href="mailto:two.steps.studio.contact@gmail.com" className="break-all text-[var(--text-muted)] hover:text-[var(--text)] font-[family-name:var(--font-outfit)]">
                     two.steps.studio.contact@gmail.com
-                  </p>
+                  </a>
                 </div>
               </div>
             </div>
@@ -175,6 +176,7 @@ export default function ContactPage() {
                   </>
                 )}
               </Button>
+              <FormPrivacyNote />
             </form>
           </CardContent>
         </Card>

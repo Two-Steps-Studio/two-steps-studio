@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendAccountConfirmationEmail, isResendConfigured } from "@/lib/resend";
-import { checkRateLimit } from "@/lib/api-rate-limit";
+import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 
 import { z } from "zod";
 
@@ -20,8 +20,7 @@ export default async function registerUser(formData: { email: string; password: 
   // here, the only thing standing between a script and either a Resend
   // quota burn or a flood of unconfirmed accounts is the site-wide 600
   // req/min limiter in proxy.ts, which is far too loose for this endpoint.
-  const forwardedFor = (await headers()).get("x-forwarded-for");
-  const ip = forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown";
+  const ip = getSanitizedClientIp({ headers: await headers() });
   const rateLimit = checkRateLimit(`register:${ip}`, "register");
   if (!rateLimit.allowed) {
     return { error: "Zbyt wiele prób rejestracji. Spróbuj ponownie za chwilę." };
@@ -69,6 +68,13 @@ export default async function registerUser(formData: { email: string; password: 
   });
 
   if (authError) {
+    // SECURITY: "already registered" vs. success told anyone which emails
+    // have an account here (user enumeration). An existing address gets
+    // the same answer as a new one; its owner can still log in or reset
+    // the password.
+    if (authError.code === "email_exists" || /already (been )?registered/i.test(authError.message)) {
+      return { success: true, user: null, requiresConfirmation: true };
+    }
     return { error: authError.message };
   }
 

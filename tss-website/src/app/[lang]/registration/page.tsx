@@ -134,7 +134,7 @@ export default function RegisterPage() {
                 className="mt-1 h-4 w-4 rounded border-zinc-400 text-ocean-ink focus:ring-[var(--color-general)]"
               />
               <Label htmlFor="terms" className="text-xs text-[var(--text-muted)] font-[family-name:var(--font-outfit)] leading-tight cursor-pointer">
-                {t.registrationExtra.acceptPrefix}<a href="/terms" target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}
+                <span>{t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.privacyLinkText}</a></span>
               </Label>
             </div>
             <Button
