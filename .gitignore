@@ -37,9 +37,6 @@ dist-electron*/
 *.tsbuildinfo
 *.tsbuildinfo.*
 
-# Vercel
-.vercel/
-
 # =====================================================
 # NODE.JS - tss-dc-bot
 # =====================================================
@@ -267,3 +264,7 @@ storybook-static
 # that rule matches any directory named "logs" anywhere in the tree.
 !guidon/src/app/admin/logs/
 !guidon/src/app/admin/logs/**
+
+# Local tool state (per-person, regenerated)
+.claude/settings.local.json
+graphify-out/
