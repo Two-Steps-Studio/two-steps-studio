@@ -21,6 +21,7 @@ export const ORDER = [
   "add-site-presence-buckets.sql",
   "add-content-columns.sql",
   "add-cosmetics-ownership.sql",
+  "add-admin-tools.sql",
   "add-game-reports.sql",
 ];
 

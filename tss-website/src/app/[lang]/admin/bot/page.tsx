@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useState, type ElementType } from "react";
-import Link from "@/components/locale-link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { DiscordIdPicker, type GuildChannel, type GuildRole } from "@/components/admin/DiscordIdPicker";
+import { AnnouncementForm, ModerationForm } from "@/components/admin/BotActionForms";
+import AuditTab from "@/components/admin/AuditTab";
+import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
 import {
-  Settings, Users, ScrollText, Gift, ShieldAlert, Loader2, ArrowLeft, Search, Save, Check,
+  Settings, Users, ScrollText, Gift, ShieldAlert, Loader2, Search, Save, Check,
   AlertTriangle, UserPlus, TrendingUp, ShoppingBag, MessageSquare, Ticket, PartyPopper,
-  UserX, Ban, VolumeX, LogOut,
+  UserX, Ban, VolumeX, LogOut, History, Undo2,
 } from "lucide-react";
 
 const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "text"; channelType?: "text" | "voice" }> = {
@@ -23,78 +27,12 @@ const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "chann
   BLOCKED_WORDS: { label: "Zablokowane słowa (automod)", hint: "Słowa oddzielone przecinkami - wiadomość z którymkolwiek zostanie usunięta", kind: "text" },
 };
 
-interface GuildChannel { id: string; name: string; type: "text" | "voice"; }
-interface GuildRole { id: string; name: string; }
-
-// Lets an admin pick a real channel/role by name instead of copy-pasting a
-// raw Discord ID - falls back to manual entry when the guild_channels/
-// guild_roles sync hasn't run yet (or for anything the sync missed).
-function DiscordIdPicker({
-  value,
-  onChange,
-  options,
-  kind,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  options: { id: string; name: string }[];
-  kind: "channel" | "role";
-}) {
-  // null = no explicit user choice yet -> auto-follow whether options are
-  // loaded. Without this, a plain useState(options.length === 0) freezes at
-  // its mount-time value: options arrive async (guild-options fetch), so the
-  // field stayed stuck in manual-ID mode forever even after the list loaded,
-  // defeating the whole picker unless the user noticed the small toggle link.
-  const [userToggled, setUserToggled] = useState<boolean | null>(null);
-  const manualMode = userToggled !== null ? userToggled : options.length === 0;
-  const prefix = kind === "channel" ? "#" : "@";
-  const valueMatchesOption = options.some((o) => o.id === value);
-
-  return (
-    <div className="space-y-1">
-      {manualMode ? (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="ID (np. 1234567890123456)"
-          className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
-        />
-      ) : (
-        <select
-          value={valueMatchesOption ? value : ""}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
-        >
-          <option value="">— wybierz —</option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>{prefix}{o.name}</option>
-          ))}
-        </select>
-      )}
-      {!manualMode && value && !valueMatchesOption && (
-        <p className="text-xs text-amber-500">
-          Obecnie ustawione ID: {value} (nie widnieje na liście — kanał/rola mógł zostać usunięty lub zmieniony)
-        </p>
-      )}
-      {options.length > 0 && (
-        <button
-          type="button"
-          onClick={() => setUserToggled(!manualMode)}
-          className="text-xs text-ocean-ink hover:underline"
-        >
-          {manualMode ? "Wybierz z listy" : "Wpisz ID ręcznie"}
-        </button>
-      )}
-    </div>
-  );
-}
-
 const TABS = [
   { id: "settings", label: "Ustawienia bota", icon: Settings },
   { id: "users", label: "Userzy", icon: Users },
   { id: "logs", label: "Logi", icon: ScrollText },
-  { id: "engagement", label: "Giveaway / Tickety", icon: Gift },
+  { id: "engagement", label: "Akcje", icon: Gift },
+  { id: "audit", label: "Dziennik zmian", icon: History },
 ] as const;
 
 export default function AdminBotPage() {
@@ -161,11 +99,8 @@ export default function AdminBotPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       <div>
-        <Link href="/admin" className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)] mb-2">
-          <ArrowLeft size={14} /> Panel admina
-        </Link>
         <h1 className="text-2xl font-bold">Sterowanie botem</h1>
         <p className="text-sm text-[var(--text-muted)]">Ustawienia Discord bota bez ruszania .env czy komend.</p>
       </div>
@@ -246,6 +181,7 @@ export default function AdminBotPage() {
       {tab === "users" && <UsersTab />}
       {tab === "logs" && <LogsTab />}
       {tab === "engagement" && <EngagementTab />}
+      {tab === "audit" && <AuditTab />}
     </div>
   );
 }
@@ -255,6 +191,8 @@ interface BotUser {
   username: string | null;
   avatar_url: string | null;
   level: number;
+  xp: number;
+  discord_id: string | null;
   money: number;
   bank: number;
   vip_status: boolean;
@@ -327,18 +265,21 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
   const [money, setMoney] = useState(user.money ?? 0);
   const [bank, setBank] = useState(user.bank ?? 0);
   const [level, setLevel] = useState(user.level ?? 0);
+  const [xp, setXp] = useState(user.xp ?? 0);
   const [vip, setVip] = useState({ vip_status: user.vip_status, svip_status: user.svip_status, mvip_status: user.mvip_status });
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
-  const dirty =
-    money !== user.money || bank !== user.bank || level !== user.level ||
-    vip.vip_status !== user.vip_status || vip.svip_status !== user.svip_status || vip.mvip_status !== user.mvip_status;
+  // Only what changed goes to the API (and to the audit log).
+  const next = { money, bank, level, xp, ...vip };
+  const patch = Object.fromEntries(
+    Object.entries(next).filter(([key, value]) => user[key as keyof BotUser] !== value),
+  ) as Partial<BotUser>;
+  const dirty = Object.keys(patch).length > 0;
 
   const save = async () => {
     setSaving(true);
     try {
-      const patch = { money, bank, level, ...vip };
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -347,7 +288,12 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
       if (res.ok) {
         onSaved(patch);
         setSavedAt(Date.now());
+      } else {
+        const body = await res.json().catch(() => ({}));
+        toast.error(`Nie zapisano: ${body.error ?? res.status}`);
       }
+    } catch {
+      toast.error("Błąd połączenia");
     } finally {
       setSaving(false);
     }
@@ -361,7 +307,10 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
         ) : (
           <div className="w-8 h-8 rounded-full bg-[var(--card-bg)] border border-[var(--border-color)]" />
         )}
-        <span className="text-sm font-medium truncate">{user.username || user.id}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-sm font-medium truncate">{user.username || user.id}</span>
+          {user.discord_id && <span className="text-[0.6875rem] text-[var(--text-muted)] tabular-nums select-all">{user.discord_id}</span>}
+        </span>
       </div>
 
       <label className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
@@ -371,6 +320,16 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
           value={level}
           onChange={(e) => setLevel(parseInt(e.target.value) || 0)}
           className="w-16 rounded border border-[var(--border-color)] bg-[var(--bg)] px-2 py-1 text-sm"
+        />
+      </label>
+      <label className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
+        XP
+        <input
+          type="number"
+          min={0}
+          value={xp}
+          onChange={(e) => setXp(parseInt(e.target.value) || 0)}
+          className="w-24 rounded border border-[var(--border-color)] bg-[var(--bg)] px-2 py-1 text-sm"
         />
       </label>
       <label className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
@@ -421,7 +380,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
 
 interface ModerationRow {
   id: string;
-  type: "warn" | "kick" | "ban" | "timeout";
+  type: "warn" | "kick" | "ban" | "timeout" | "unban";
   username: string;
   moderator: string;
   reason: string;
@@ -433,6 +392,7 @@ const MODERATION_ICON: Record<ModerationRow["type"], { icon: ElementType; color:
   kick: { icon: UserX, color: "#e74c3c", label: "wyrzucenie" },
   ban: { icon: Ban, color: "#992d22", label: "ban" },
   timeout: { icon: VolumeX, color: "#e67e22", label: "wyciszenie" },
+  unban: { icon: Undo2, color: "#27ae60", label: "odbanowanie" },
 };
 interface ActivityLogRow {
   id: number;
@@ -560,7 +520,7 @@ interface BotCommand {
   type: string;
   status: "pending" | "done" | "failed";
   error: string | null;
-  payload: { prize?: string };
+  payload: { prize?: string; title?: string };
   created_at: string;
 }
 
@@ -628,6 +588,8 @@ function EngagementTab() {
       )}
 
       <div className="grid md:grid-cols-2 gap-4">
+        <AnnouncementForm onQueued={loadCommands} channels={textChannels} />
+        <ModerationForm onQueued={loadCommands} />
         <NewGiveawayForm onQueued={loadCommands} channels={textChannels} />
         <NewTicketPanelForm onQueued={loadCommands} channels={textChannels} />
       </div>
@@ -641,7 +603,8 @@ function EngagementTab() {
             {commands.map((c) => (
               <div key={c.id} className="flex items-center justify-between text-sm">
                 <span className="truncate">
-                  {c.type === "ticket_panel" ? "Panel ticketów" : c.payload?.prize || c.type}
+                  {BOT_COMMAND_LABELS[c.type as BotCommandType] ?? c.type}
+                  {c.payload?.prize || c.payload?.title ? `: ${c.payload.prize || c.payload.title}` : ""}
                 </span>
                 <Badge variant={c.status === "done" ? "default" : c.status === "failed" ? "destructive" : "secondary"}>
                   {c.status === "pending" ? "w kolejce..." : c.status === "done" ? "wysłane" : `błąd: ${c.error}`}

@@ -1,89 +1,127 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail, Library, Music, Mic, Bug } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Shield } from "lucide-react";
 import Link from "@/components/locale-link";
+import { ADMIN_PANELS, type AdminOverview, type BotHealth } from "@/lib/admin-panels";
+import { ADMIN_ICONS } from "@/components/admin/admin-icons";
+import { cn } from "@/lib/utils";
 
-// Used to be a full user-management panel (project_limit/subscription_plan
-// editing) for a "dev projects" feature that turned out to have no
-// surviving UI anywhere else in the site (no page ever linked to
-// /dev/projects) and has since been removed entirely. What's left of this
-// page is the entry point to the admin panels below, none of which has
-// any other nav path.
-// The catalog editors still live under /dev (their own admin check); this
-// page is their only way in.
-const PANELS = [
-  { href: "/admin/bot", icon: Bot, title: "Sterowanie botem", description: "Ustawienia, userzy, logi, giveaway i tickety Discord bota." },
-  { href: "/admin/games", icon: Gamepad2, title: "Wydania gier", description: "Zarządzanie wydaniami gier." },
-  { href: "/dev/games", icon: Library, title: "Katalog gier", description: "Dodawanie i edycja gier, opisów, zrzutów i wymagań." },
-  { href: "/dev/music", icon: Music, title: "Muzyka", description: "Utwory: dodawanie, pliki audio, okładki, albumy." },
-  { href: "/dev/podcasts", icon: Mic, title: "Podcasty", description: "Serie i odcinki podcastów." },
-  { href: "/admin/recruitment", icon: UserPlus, title: "Rekrutacja", description: "Przegląd i statusy zgłoszeń rekrutacyjnych." },
-  { href: "/admin/submissions", icon: Inbox, title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
-  { href: "/admin/reports", icon: Bug, title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
-  { href: "/admin/moderation", icon: Flag, title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
-  { href: "/admin/newsletter", icon: Mail, title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
-];
+const HEALTH: Record<BotHealth, { label: string; dot: string }> = {
+  online: { label: "Bot działa", dot: "bg-emerald-500" },
+  stale: { label: "Bot nie odpowiada", dot: "bg-red-500" },
+  unknown: { label: "Brak danych z bota", dot: "bg-[var(--text-muted)]" },
+};
+
+function timeAgo(iso: string | null) {
+  if (!iso) return "nigdy";
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  if (min < 1) return "przed chwilą";
+  if (min < 60) return `${min} min temu`;
+  const h = Math.round(min / 60);
+  return h < 48 ? `${h} godz. temu` : `${Math.round(h / 24)} dni temu`;
+}
+
+function Stat({ href, label, value, warn }: { href: string; label: string; value: number; warn?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]"
+    >
+      <span className={cn("text-3xl font-bold tabular-nums", value > 0 && warn ? "text-red-600" : "text-[var(--text)]")}>
+        {value}
+      </span>
+      <span className="text-sm text-[var(--text-muted)]">{label}</span>
+    </Link>
+  );
+}
 
 export default function AdminPage() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checked, setChecked] = useState(false);
+  const [data, setData] = useState<AdminOverview | null>(null);
+  const [denied, setDenied] = useState(false);
 
   useEffect(() => {
-    fetch("/api/admin/auth")
-      .then((res) => res.json())
-      .then((data) => setIsAdmin(!!data.isAdmin))
-      .catch(() => setIsAdmin(false))
-      .finally(() => setChecked(true));
+    fetch("/api/admin/overview")
+      .then(async (res) => {
+        if (!res.ok) return setDenied(true);
+        setData(await res.json());
+      })
+      .catch(() => setDenied(true));
   }, []);
 
-  if (!checked) return null;
-
-  if (!isAdmin) {
+  if (denied) {
     return (
-      <div className="min-h-screen p-8">
-        <Card className="max-w-md mx-auto mt-20 bg-[var(--card-bg)]">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              Brak dostępu
-            </CardTitle>
-            <CardDescription>
-              Ta strona jest tylko dla administratorów.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <div className="mx-auto mt-20 flex max-w-md flex-col items-center gap-2 p-8 text-center">
+        <Shield className="h-6 w-6" aria-hidden="true" />
+        <h1 className="text-xl font-bold">Brak dostępu</h1>
+        <p className="text-[var(--text-muted)]">Ta strona jest tylko dla administratorów.</p>
       </div>
     );
   }
+  if (!data) return null;
+
+  const health = HEALTH[data.bot.health];
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-[var(--text)] mb-2 flex items-center gap-3">
-            <Shield className="w-8 h-8" />
-            Admin Panel
-          </h1>
-          <p className="text-[var(--text-muted)]">Wybierz panel do zarządzania.</p>
-        </div>
+    <div className="flex flex-col gap-8 pb-12">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-4xl font-bold text-[var(--text)]">Pulpit</h1>
+        <p className="text-[var(--text-muted)]">Co czeka na Ciebie na stronie i na Discordzie.</p>
+      </header>
 
-        <div className="grid sm:grid-cols-2 gap-4">
-          {PANELS.map(({ href, icon: Icon, title, description }) => (
-            <Link key={href} href={href}>
-              <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                    <Icon className="w-5 h-5" /> {title}
-                  </CardTitle>
-                  <CardDescription>{description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
+      <section aria-labelledby="queue" className="flex flex-col gap-3">
+        <h2 id="queue" className="text-lg font-semibold">Do zrobienia</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat href="/admin/submissions" label="Nowe zgłoszenia współpracy" value={data.submissionsNew} warn />
+          <Stat href="/admin/submissions" label="Rekrutacje do przejrzenia" value={data.recruitmentPending} warn />
+          <Stat href="/admin/moderation" label="Zgłoszenia do moderacji" value={data.reportsOpen} warn />
+          <Stat href="/admin/bot" label="Otwarte tickety na Discordzie" value={data.ticketsOpen} />
         </div>
-      </div>
+      </section>
+
+      <section aria-labelledby="bot" className="flex flex-col gap-3">
+        <h2 id="bot" className="text-lg font-semibold">Discord</h2>
+        <Link
+          href="/admin/bot"
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]"
+        >
+          <span className="flex items-center gap-2 font-semibold">
+            <span className={cn("h-2.5 w-2.5 rounded-full", health.dot)} aria-hidden="true" />
+            {health.label}
+          </span>
+          <span className="text-sm text-[var(--text-muted)]">Ostatni sygnał: {timeAgo(data.bot.recordedAt)}</span>
+          <span className="text-sm text-[var(--text-muted)]">
+            {data.bot.members} członków, {data.bot.online} online
+          </span>
+          {data.botCommandsFailed > 0 && (
+            <span className="text-sm font-semibold text-red-600">
+              {data.botCommandsFailed} nieudanych poleceń z panelu (24 h)
+            </span>
+          )}
+        </Link>
+      </section>
+
+      <section aria-labelledby="panels" className="flex flex-col gap-3">
+        <h2 id="panels" className="text-lg font-semibold">Panele</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ADMIN_PANELS.filter((p) => p.href !== "/admin").map(({ href, icon, title, description }) => {
+            const Icon = ADMIN_ICONS[icon];
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="flex gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]"
+              >
+                <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-semibold text-[var(--text)]">{title}</span>
+                  <span className="text-sm text-[var(--text-muted)]">{description}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
