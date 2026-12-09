@@ -1,4 +1,5 @@
 
+import { messages } from "@/locales";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, isLocale } from "@/lib/i18n";
@@ -151,6 +152,13 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning data-rendered-at={new Date().toISOString()}>
+        {/* First Tab stop: jump past the sidebar and header to the page itself. */}
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[var(--card-bg)] focus:px-4 focus:py-2 focus:font-semibold focus:outline focus:outline-2 focus:outline-[var(--color-general)]"
+        >
+          {messages[lang].nav.skipToContent}
+        </a>
         <Providers locale={lang}>
           <SidebarLayout />
           <PresencePing />
@@ -158,7 +166,7 @@ export default async function RootLayout({
           <PWAController />
           <div className="flex-1 lg:ml-[240px] lg:border-l lg:border-[var(--border-color)] flex flex-col pt-[60px] transition-[margin] duration-300">
             <TopBar className="hidden lg:flex" />
-            <main className="p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
+            <main id="content" tabIndex={-1} className="outline-none p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
               <OfflineBanner />
               <PageTransition>
                 {children}
