@@ -2,12 +2,13 @@ import Form from "next/form";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SEARCH_MAX_LENGTH, searchTerm } from "@/lib/search";
-import { searchProjects } from "@/lib/projects-data";
+import { searchProjects, searchTracks } from "@/lib/projects-data";
 import { searchJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { JournalCard } from "@/components/journal/JournalCard";
+import { RecordsSection } from "@/components/projects/RecordsSection";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 import { Button } from "@/components/ui/button";
 
@@ -25,8 +26,10 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const t = messages[lang].searchPage;
   const term = searchTerm((await searchParams).q);
 
-  const [projects, entries] = term ? await Promise.all([searchProjects(term), searchJournal(term)]) : [[], []];
-  const found = projects.length + entries.length > 0;
+  const [projects, tracks, entries] = term
+    ? await Promise.all([searchProjects(term), searchTracks(term), searchJournal(term)])
+    : [[], [], []];
+  const found = projects.length + tracks.length + entries.length > 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -55,7 +58,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
       {projects.length > 0 && (
         <section aria-labelledby="search-projects" className="flex flex-col gap-4">
-          <h2 id="search-projects" className="text-xl font-semibold">{t.projects}</h2>
+          <h2 id="search-projects" className="text-2xl">{t.projects}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
               <ProjectCard key={p.id} project={p} lang={lang} showIsland />
@@ -64,9 +67,12 @@ export default async function SearchPage({ params, searchParams }: Props) {
         </section>
       )}
 
+      {/* The prompt promises tracks too; same list as on a Records project. */}
+      <RecordsSection tracks={tracks} podcasts={[]} lang={lang} />
+
       {entries.length > 0 && (
         <section aria-labelledby="search-journal" className="flex flex-col gap-4">
-          <h2 id="search-journal" className="text-xl font-semibold">{t.journal}</h2>
+          <h2 id="search-journal" className="text-2xl">{t.journal}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((e) => (
               <JournalCard key={e.id} entry={e} lang={lang} />

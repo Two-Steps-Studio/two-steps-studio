@@ -229,6 +229,25 @@ export async function getProjectForEdit(
 export type ProjectTrack = Pick<MusicTrack, "id" | "title" | "artist" | "duration_seconds" | "cover_image_url" | "spotify_url">;
 export type ProjectPodcast = Pick<PodcastSeries, "id" | "title" | "description" | "cover_image_url">;
 
+/** Public tracks whose title, artist or album match, for /search. */
+export async function searchTracks(term: string, limit = 12): Promise<ProjectTrack[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("music_tracks")
+      .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
+      .eq("visibility", "public")
+      .or(ilikeAny(["title", "artist", "album"], term))
+      .order("release_date", { ascending: false, nullsFirst: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as ProjectTrack[];
+  } catch (error) {
+    console.error("[records] track search failed:", describeDbError(error));
+    return [];
+  }
+}
+
 /** Music and podcasts that belong to a Records project (project_id from add-projects.sql). */
 export async function getProjectRecords(
   projectId: string
