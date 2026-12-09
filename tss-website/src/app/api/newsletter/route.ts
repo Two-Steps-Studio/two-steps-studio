@@ -31,9 +31,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Zbyt wiele żądań. Spróbuj ponownie później.' }, { status: 429 });
   }
 
+  // A malformed address is the visitor's mistake (400), not a server error.
+  const parsed = requestSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Podaj poprawny adres email' }, { status: 400 });
+  }
+  const { email, action } = parsed.data;
+
   try {
-    const body = await req.json();
-    const { email, action } = requestSchema.parse(body);
 
     if (action === 'unsubscribe') {
       const { error: unsubsError } = await supabase
