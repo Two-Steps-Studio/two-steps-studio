@@ -18,6 +18,7 @@ import packageJson from "../../../../package.json";
 
 type Prefs = {
   animations: boolean;
+  seasonal: boolean;
   sounds: boolean;
   quality: boolean;
   notif_news: boolean;
@@ -47,6 +48,7 @@ export default function SettingsPage() {
   const darkMode = resolvedTheme === "dark";
   const [prefs, setPrefs] = useState<Prefs>(() => ({
     animations: true,
+    seasonal: true,
     sounds: false,
     quality: true,
     notif_news: true,
@@ -85,6 +87,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const loadLocalStorage = (): Prefs => ({
       animations: localStorage.getItem("ui-animations") !== "off",
+      seasonal: localStorage.getItem("ui-seasonal") !== "off",
       sounds: localStorage.getItem("ui-sounds") === "on",
       quality: localStorage.getItem("ui-quality") !== "low",
       notif_news: localStorage.getItem("notif-news") !== "off",
@@ -161,6 +164,7 @@ export default function SettingsPage() {
       // correct state already set into React above) using the real keys.
       setPrefs(currentPrefs);
       setUiStorage("ui-animations", currentPrefs.animations);
+      setUiStorage("ui-seasonal", currentPrefs.seasonal ?? true);
       setUiStorage("ui-sounds", currentPrefs.sounds);
       setUiStorage("ui-quality", currentPrefs.quality);
       setNotifStorage("notif-news", currentPrefs.notif_news);
@@ -190,6 +194,7 @@ export default function SettingsPage() {
   } as const;
   const UI_STORAGE_KEYS = {
     animations: "ui-animations",
+    seasonal: "ui-seasonal",
     sounds: "ui-sounds",
     quality: "ui-quality",
   } as const;
@@ -389,6 +394,10 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.animations}</div>
               <Switch aria-label={t.settings.animations} checked={prefs.animations} onCheckedChange={(v) => setPref("animations", v)} />
+            </div>
+            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
+              <div className="font-medium">{t.settings.seasonal}</div>
+              <Switch aria-label={t.settings.seasonal} checked={prefs.seasonal} onCheckedChange={(v) => setPref("seasonal", v)} />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.uiSounds}</div>

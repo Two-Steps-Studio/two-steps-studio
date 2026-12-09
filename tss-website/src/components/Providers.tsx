@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "./ui/sonner";
+import { SeasonalEffects } from "./SeasonalEffects";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import { ColorThemeProvider } from "@/hooks/use-color-theme";
 import { TranslationProvider } from "@/hooks/use-translation";
@@ -48,6 +49,7 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
                 {children}
               </MotionConfig>
               <Toaster />
+              <SeasonalEffects motionOff={motionOff} />
             </SidebarProvider>
           </TranslationProvider>
         </AuthProvider>
