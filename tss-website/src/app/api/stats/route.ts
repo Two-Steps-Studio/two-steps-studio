@@ -4,7 +4,14 @@ import { createServiceClient } from '@/lib/supabase-server';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+// Every open tab polls this once a minute (Sidebar), and each call is three
+// queries for numbers that change slowly, so one result is shared for 30s.
+// Per process, like the rest of the in-memory caches (one container).
+const CACHE_MS = 30_000;
+let cached: { at: number; body: Record<string, number | boolean> } | null = null;
+
 export async function GET() {
+  if (cached && Date.now() - cached.at < CACHE_MS) return NextResponse.json(cached.body);
   let supabase;
   try {
     supabase = createServiceClient();
@@ -56,14 +63,16 @@ export async function GET() {
     const totalVoiceMinutes = unifiedError ? 0 : (unified?.total_voice_minutes ?? 0);
     if (unifiedError) console.error('get_unified_stats RPC error:', unifiedError.message);
 
-    return NextResponse.json({
+    const body = {
       online_users: totalOnline,
       total_members: totalMembers,
       member_count: totalMembers,
       messages_today: discordStats?.messages_today || 0,
       total_voice_minutes: totalVoiceMinutes,
       bot_online: botOnline,
-    });
+    };
+    cached = { at: Date.now(), body };
+    return NextResponse.json(body);
   } catch (err: any) {
     console.error('Unexpected stats error:', err);
     return NextResponse.json({
