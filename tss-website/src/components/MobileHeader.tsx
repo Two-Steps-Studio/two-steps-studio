@@ -105,12 +105,6 @@ export function MobileHeader() {
             style={{ "--section-color": sectionColor } as React.CSSProperties}
             className="group relative flex items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--section-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
           >
-            {/* Glow picks up the current section's colour, so the accent
-                shifts along with the logo itself. */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[var(--section-color)] opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-30"
-            />
             <Image
               key={logo}
               src={logo}
