@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase-server";
-import type { Achievement } from "@/lib/achievements";
+import { fetchAchievements, type Achievement } from "@/lib/achievements";
 import { PROJECT_CARD_COLUMNS, type Island, type Project } from "@/lib/projects";
 
 // Public profile reads (migration add-profile-handles.sql). Only
@@ -100,15 +100,8 @@ export async function getNickColor(itemId: string | null): Promise<string | null
 }
 
 export const listAchievements = cache(async (): Promise<Achievement[]> => {
-  const supabase = await createClient();
   try {
-    const { data } = await supabase
-      .from("achievements")
-      .select("id, name, description, icon, image_url, rarity, requirement_type, requirement_value")
-      .not("requirement_type", "is", null)
-      .order("requirement_type")
-      .order("requirement_value");
-    return (data as Achievement[]) ?? [];
+    return await fetchAchievements(await createClient());
   } catch {
     return [];
   }

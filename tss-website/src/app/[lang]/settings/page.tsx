@@ -14,6 +14,7 @@ import { setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
+import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
 import packageJson from "../../../../package.json";
 
 type Prefs = {
@@ -502,7 +503,7 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
-        
+        <NotificationMutesCard />
       </div>
 
       <div className="mt-6">

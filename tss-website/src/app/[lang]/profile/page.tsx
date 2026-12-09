@@ -21,7 +21,7 @@ import LogoutButton from "./logout-button";
 import Image from "next/image";
 import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { Achievement, RARITY_COLOR, statForRequirement } from "@/lib/achievements";
+import { Achievement, RARITY_COLOR, achievementText, fetchAchievements, statForRequirement } from "@/lib/achievements";
 import { intlLocale } from "@/lib/i18n";
 
 interface RankedUser {
@@ -260,13 +260,7 @@ export default function ProfilePage() {
     // total_voice_minutes rather than a separate user_achievements query.
     useEffect(() => {
         if (!supabase) return;
-        supabase
-            .from("achievements")
-            .select("id, name, description, icon, image_url, rarity, requirement_type, requirement_value")
-            .not("requirement_type", "is", null)
-            .order("requirement_type")
-            .order("requirement_value")
-            .then(({ data }) => setAchievements((data as Achievement[]) || []));
+        fetchAchievements(supabase).then(setAchievements);
     }, []);
 
     if (!authChecked || (loading && !user)) {
@@ -549,6 +543,7 @@ export default function ProfilePage() {
                                     const target = a.requirement_value || 1;
                                     const unlocked = current >= target;
                                     const color = RARITY_COLOR[a.rarity] || RARITY_COLOR.common;
+                                    const text = achievementText(a, language);
                                     const icon = a.requirement_type === "messages"
                                         ? <MessageSquare size={20} />
                                         : a.requirement_type === "voice_minutes"
@@ -558,7 +553,7 @@ export default function ProfilePage() {
                                     return (
                                         <div
                                             key={a.id}
-                                            title={a.description}
+                                            title={text.description}
                                             className={cn(
                                                 "flex items-center gap-3 p-4 rounded-2xl border transition-all",
                                                 unlocked ? "bg-[var(--bg)]" : "bg-[var(--bg)] opacity-40 grayscale"
@@ -580,10 +575,10 @@ export default function ProfilePage() {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="font-bold text-sm text-[var(--text)] truncate">{a.name}</span>
+                                                    <span className="font-bold text-sm text-[var(--text)] truncate">{text.name}</span>
                                                     {!unlocked && <Lock size={11} className="text-[var(--text)] opacity-50 shrink-0" />}
                                                 </div>
-                                                <p className="text-xs text-[var(--text)] opacity-60 truncate">{a.description}</p>
+                                                <p className="text-xs text-[var(--text)] opacity-60 truncate">{text.description}</p>
                                                 {!unlocked && (
                                                     <p className="text-[0.625rem] font-bold opacity-50 text-[var(--text)] mt-0.5">
                                                         {Math.min(current, target).toLocaleString()} / {target.toLocaleString()}
