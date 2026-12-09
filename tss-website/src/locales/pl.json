@@ -2087,6 +2087,10 @@
     "resetPassword": {
       "title": "Nowe hasło",
       "description": "Ustaw nowe hasło do konta Two Steps Studio."
+    },
+    "search": {
+      "title": "Szukaj",
+      "description": "Szukaj projektów i wpisów Journala Two Steps Studio."
     }
   },
   "pageError": {
@@ -2100,5 +2104,14 @@
     "lead": "Adres mógł się zmienić albo strona została usunięta. Wróć do miasta albo zajrzyj do Journala.",
     "home": "Odkrywaj",
     "journal": "Journal"
+  },
+  "searchPage": {
+    "title": "Szukaj",
+    "prompt": "Wpisz w polu wyszukiwania, czego szukasz: nazwę gry, utworu albo projektu.",
+    "resultsFor": "Wyniki dla „{q}”",
+    "projects": "Projekty",
+    "journal": "Journal",
+    "empty": "Nic nie znaleźliśmy dla „{q}”.",
+    "emptyHint": "Spróbuj innego słowa albo zajrzyj na wyspy."
   }
 }

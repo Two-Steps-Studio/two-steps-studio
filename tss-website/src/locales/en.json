@@ -2087,6 +2087,10 @@
     "resetPassword": {
       "title": "New password",
       "description": "Set a new password for your Two Steps Studio account."
+    },
+    "search": {
+      "title": "Search",
+      "description": "Search Two Steps Studio projects and Journal entries."
     }
   },
   "pageError": {
@@ -2100,5 +2104,14 @@
     "lead": "The address may have changed or the page was removed. Head back to the city or check the Journal.",
     "home": "Discover",
     "journal": "Journal"
+  },
+  "searchPage": {
+    "title": "Search",
+    "prompt": "Type what you're looking for in the search box: a game, a track or a project.",
+    "resultsFor": "Results for “{q}”",
+    "projects": "Projects",
+    "journal": "Journal",
+    "empty": "We found nothing for “{q}”.",
+    "emptyHint": "Try another word or have a look around the islands."
   }
 }
