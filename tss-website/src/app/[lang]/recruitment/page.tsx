@@ -97,7 +97,7 @@ export default function RekrutacjaPage() {
                     onClick={() => setFormData((prev) => ({ ...prev, type }))}
                     className={`h-11 rounded-xl text-sm font-bold border transition-colors ${
                       formData.type === type
-                        ? "bg-[var(--color-general)] text-[var(--text)] border-[var(--color-general)]"
+                        ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
                         : `border-[var(--border-color)] text-[var(--text)] ${!darkMode ? "hover:bg-neutral-100" : "hover:bg-white/5"}`
                     }`}
                   >

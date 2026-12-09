@@ -168,7 +168,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
           onClick={() => setSelectedTier("all")}
           className={`rounded-full ${
             selectedTier === "all"
-              ? "bg-[var(--color-records)] text-white"
+              ? "bg-[var(--color-records)] text-on-accent"
               : "border-white/10 text-[var(--text-muted)] hover:text-white"
           }`}
         >
@@ -220,7 +220,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                       />
                     ) : (
                       <div className="h-16 w-16 rounded-2xl border border-[var(--border-color)] bg-[var(--color-records)]/10 flex items-center justify-center">
-                        <Music className="h-6 w-6 text-[var(--color-records)]" />
+                        <Music className="h-6 w-6 text-records-ink" />
                       </div>
                     )}
                     {/* Was a fully-active-looking play button regardless of
@@ -234,7 +234,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                         variant="ghost"
                         size="icon"
                         onClick={() => handlePlay(beat)}
-                        className="h-12 w-12 rounded-full bg-[var(--color-records)]/10 text-[var(--color-records)] hover:bg-[var(--color-records)]/20"
+                        className="h-12 w-12 rounded-full bg-[var(--color-records)]/10 text-records-ink hover:bg-[var(--color-records)]/20"
                       >
                         <Play size={20} className={playingId === beat.id ? "fill-current" : ""} />
                       </Button>

@@ -132,7 +132,7 @@ export default function AdminConsole() {
               <Button
                 onClick={handleAuth}
                 disabled={busy}
-                className="rounded-2xl bg-[var(--color-general)] text-white font-bold"
+                className="rounded-2xl bg-[var(--color-general)] text-on-accent font-bold"
               >
                 Wejdź
               </Button>
@@ -165,7 +165,7 @@ export default function AdminConsole() {
                     }}
                     className="flex-1 rounded-2xl border-[var(--border-color)] bg-[var(--surface)] text-[var(--text)]"
                   />
-                  <Button onClick={runCommand} disabled={busy} className="rounded-2xl bg-[var(--color-general)] text-white font-bold">
+                  <Button onClick={runCommand} disabled={busy} className="rounded-2xl bg-[var(--color-general)] text-on-accent font-bold">
                     Wyślij
                   </Button>
                 </div>

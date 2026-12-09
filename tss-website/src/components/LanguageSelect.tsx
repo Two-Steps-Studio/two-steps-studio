@@ -33,7 +33,7 @@ export function LanguageSelect() {
           )}
         >
           <Languages size={20} />
-          <span className="absolute -top-1 -right-1 bg-[var(--color-general)] text-white text-[0.625rem] px-1.5 rounded-full font-black">
+          <span className="absolute -top-1 -right-1 bg-[var(--color-general)] text-on-accent text-[0.625rem] px-1.5 rounded-full font-black">
             {language.toUpperCase()}
           </span>
         </Button>

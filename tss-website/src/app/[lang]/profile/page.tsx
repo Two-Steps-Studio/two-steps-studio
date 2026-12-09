@@ -401,7 +401,7 @@ export default function ProfilePage() {
                                 onFocus={(e) => e.target.select()}
                                 className="min-w-0 flex-1 md:w-64 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] text-xs px-3 h-10 truncate"
                             />
-                            <Button type="button" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white h-10 shrink-0">
+                            <Button type="button" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent h-10 shrink-0">
                                 {refLinkCopied ? <Check size={16} /> : <Copy size={16} />}
                             </Button>
                         </div>
@@ -479,13 +479,13 @@ export default function ProfilePage() {
                             <div className="flex gap-2 w-full">
                                 <button
                                     onClick={() => setTopTab("level")}
-                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "level" ? "bg-[var(--color-general)] text-[var(--text)]" : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100 "}`}
+                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "level" ? "bg-[var(--color-general)] text-on-accent" : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100 "}`}
                                 >
                                     <Trophy size={14} className="inline mr-1.5 -mt-0.5" /> {t.profile.levels}
                                 </button>
                                 <button
                                     onClick={() => setTopTab("money")}
-                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "money" ? "bg-[var(--color-general)] text-[var(--text)] " : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100"}`}
+                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "money" ? "bg-[var(--color-general)] text-on-accent " : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100"}`}
                                 >
                                     <Coins size={14} className="inline mr-1.5 -mt-0.5" /> {t.profile.money}
                                 </button>

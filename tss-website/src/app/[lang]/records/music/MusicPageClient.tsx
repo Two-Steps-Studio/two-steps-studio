@@ -88,7 +88,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
             onClick={() => setSelectedGenre("all")}
             className={`rounded-full ${
               selectedGenre === "all"
-                ? "bg-[var(--color-records)] text-white"
+                ? "bg-[var(--color-records)] text-on-accent"
                 : "border-white/10 text-[var(--text-muted)] hover:text-white"
             }`}
           >
@@ -101,7 +101,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
               onClick={() => setSelectedGenre(genre)}
               className={`rounded-full ${
                 selectedGenre === genre
-                  ? "bg-[var(--color-records)] text-white"
+                  ? "bg-[var(--color-records)] text-on-accent"
                   : "border-white/10 text-[var(--text-muted)] hover:text-white"
               }`}
             >
@@ -147,7 +147,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
 
               <CardContent className="pt-0 space-y-3">
                 {track.genre && (
-                  <Badge variant="secondary" className="bg-[var(--color-records)]/10 text-[var(--color-records)] border border-[var(--color-records)]/20 text-xs">
+                  <Badge variant="secondary" className="bg-[var(--color-records)]/10 text-records-ink border border-[var(--color-records)]/20 text-xs">
                     {GENRE_LABELS[track.genre]}
                   </Badge>
                 )}
@@ -167,7 +167,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
                   <Button
                     asChild
                     variant="outline"
-                    className="flex-1 w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
+                    className="flex-1 w-full border-[var(--color-records)]/30 text-records-ink hover:bg-[var(--color-records)]/10 rounded-xl"
                   >
                     <Link href={`/records/music/${track.id}`}>{t.recordsMusic.details}</Link>
                   </Button>
@@ -176,7 +176,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
                       onClick={() => window.open(track.spotify_url, '_blank')}
                       variant="outline"
                       size="icon"
-                      className="rounded-xl border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10"
+                      className="rounded-xl border-[var(--color-records)]/30 text-records-ink hover:bg-[var(--color-records)]/10"
                     >
                       <ExternalLink size={16} />
                     </Button>

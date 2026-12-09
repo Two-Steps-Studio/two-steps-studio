@@ -67,7 +67,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
               onClick={() => setSelectedSeason("all")}
               className={`rounded-full ${
                 selectedSeason === "all"
-                  ? "bg-[var(--color-records)] text-white"
+                  ? "bg-[var(--color-records)] text-on-accent"
                   : "border-white/10 text-[var(--text-muted)] hover:text-white"
               }`}
             >
@@ -80,7 +80,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
                 onClick={() => setSelectedSeason(season)}
                 className={`rounded-full ${
                   selectedSeason === season
-                    ? "bg-[var(--color-records)] text-white"
+                    ? "bg-[var(--color-records)] text-on-accent"
                     : "border-white/10 text-[var(--text-muted)] hover:text-white"
                 }`}
               >
@@ -142,7 +142,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
 
                 <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                   {podcast.season && (
-                    <Badge variant="secondary" className="bg-[var(--color-records)]/10 text-[var(--color-records)] border border-[var(--color-records)]/20 text-xs">
+                    <Badge variant="secondary" className="bg-[var(--color-records)]/10 text-records-ink border border-[var(--color-records)]/20 text-xs">
                       {`${t.recordsPodcasts.seasonPrefix}${podcast.season}`}
                     </Badge>
                   )}
@@ -169,7 +169,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
                 <Button
                   asChild
                   variant="outline"
-                  className="flex-1 w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
+                  className="flex-1 w-full border-[var(--color-records)]/30 text-records-ink hover:bg-[var(--color-records)]/10 rounded-xl"
                 >
                   <Link href={`/records/podcasts/${podcast.id}`}>{t.recordsPodcasts.play}</Link>
                 </Button>

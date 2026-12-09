@@ -402,7 +402,7 @@ export default function ProfileForm({
             <Button
               type="submit"
               disabled={loading || uploading}
-              className="w-full md:w-auto px-8 rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold h-12 transition-all duration-300 shadow-[0_0_20px_-5px_var(--color-general)] hover:shadow-[0_0_25px_-5px_var(--color-general)] hover:-translate-y-0.5"
+              className="w-full md:w-auto px-8 rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 transition-all duration-300 shadow-[0_0_20px_-5px_var(--color-general)] hover:shadow-[0_0_25px_-5px_var(--color-general)] hover:-translate-y-0.5"
             >
               {loading ? (
                 <>

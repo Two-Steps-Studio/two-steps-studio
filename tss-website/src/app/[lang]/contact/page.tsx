@@ -165,7 +165,7 @@ export default function ContactPage() {
               <Button
                 type="submit"
                 disabled={loading || sent}
-                className="w-full bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold h-12 rounded-2xl flex items-center justify-center gap-2"
+                className="w-full bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 rounded-2xl flex items-center justify-center gap-2"
               >
                 {loading ? t.contact.sending : sent ? (
                   <>

@@ -153,7 +153,7 @@ export default function MusicAdminPage() {
         </div>
         <Button
           onClick={() => setShowCreateModal(true)}
-          className="bg-[var(--color-records)] text-white hover:bg-[var(--color-records)]/80"
+          className="bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80"
         >
           <Plus size={16} className="mr-2" />
           {t.devMusicAdmin.addTrack}
@@ -613,7 +613,7 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
                 </div>
                 {formData.audio_file_url && (
                   <div className="flex items-center gap-2 p-2 bg-[var(--surface)] rounded-lg">
-                    <Music size={16} className="text-[var(--color-records)]" />
+                    <Music size={16} className="text-records-ink" />
                     <span className="text-sm text-[var(--text-muted)] truncate flex-1">{t.devCrudCommon.audioFileLoaded}</span>
                     <Button
                       type="button"
@@ -704,7 +704,7 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
               <Button type="button" variant="outline" onClick={onClose}>
                 {t.devCrudCommon.cancel}
               </Button>
-              <Button type="submit" className="bg-[var(--color-records)] text-white hover:bg-[var(--color-records)]/80">
+              <Button type="submit" className="bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80">
                 {track ? t.devCrudCommon.saveChanges : t.devMusicAdmin.createTrack}
               </Button>
             </div>
