@@ -147,7 +147,7 @@ export function TopBar({ className }: { className?: string }) {
           <div className="flex items-center gap-2 md:gap-4">
             <div className="flex items-center gap-1.5">
               {mounted && (
-                  <LanguageSelect showImport={false} />
+                  <LanguageSelect />
               )}
 
               {user && (

@@ -3,8 +3,8 @@ import { LOCALES } from '@/lib/i18n'
 
 // Every page lives under /pl or /en, so the page paths are listed once per
 // locale - a bare '/profile/' never matched the real '/pl/profile'.
-// /dashboard and /translations aren't auth-gated but are internal tooling.
-const PAGE_PATHS = ['/profile/', '/settings/', '/notifications/', '/login/', '/registration', '/forgot-password', '/reset-password', '/dev/game/', '/dashboard/', '/translations/', '/admin/'];
+// /dashboard isn't auth-gated but is internal tooling.
+const PAGE_PATHS = ['/profile/', '/settings/', '/notifications/', '/login/', '/registration', '/forgot-password', '/reset-password', '/dev/game/', '/dashboard/', '/admin/'];
 const DISALLOW = [
   // Not /_next/: Google needs the JS and CSS there to render the pages.
   '/api/', '/auth/', '/unity-game/', '/ingest/',

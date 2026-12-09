@@ -27,8 +27,9 @@ const SECTIONS: Record<Island, { href: string; label: (m: M) => string }[]> = {
   films: [],
   dev: [
     { href: "/dev/tools", label: (m) => m.devPage.navTools },
-    { href: "/dev/services", label: (m) => m.devPage.navServices },
-    { href: "/dev/recruitment", label: (m) => m.devPage.navRecruitment },
+    // /dev/services is hidden for now (kenic, 2026-12-09); the page and its
+    // code stay for later.
+    { href: "/recruitment", label: (m) => m.devPage.navRecruitment },
     { href: "/dev/about", label: (m) => m.devPage.navAbout },
   ],
 };
