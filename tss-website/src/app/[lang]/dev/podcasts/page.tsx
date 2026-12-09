@@ -154,6 +154,7 @@ export default function PodcastsAdminPage() {
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
+                aria-label={t.devPodcastsAdmin.searchPlaceholder}
                 placeholder={t.devPodcastsAdmin.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -536,13 +537,14 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             </div>
 
             <div className="space-y-4">
-              <label htmlFor="f-tags" className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
+              <p className="text-sm font-medium">{t.devCrudCommon.filesLabel}</p>
 
               {/* Thumbnail Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">{t.devPodcastsAdmin.thumbnailLabel}</label>
+                <label htmlFor="f-file-1" className="text-xs text-muted-foreground">{t.devPodcastsAdmin.thumbnailLabel}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-1"
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
@@ -581,9 +583,10 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
 
               {/* Audio File Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.audioFile}</label>
+                <label htmlFor="f-file-2" className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.audioFile}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-2"
                     type="file"
                     accept="audio/*"
                     onChange={(e) => {
@@ -622,7 +625,7 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
+              <label htmlFor="f-tags" className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
               <Input
                 id="f-tags"
                 placeholder={t.devPodcastsAdmin.tagsPlaceholder}

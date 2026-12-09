@@ -167,6 +167,7 @@ export default function MusicAdminPage() {
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
+                aria-label={t.devMusicAdmin.searchPlaceholder}
                 placeholder={t.devMusicAdmin.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -549,13 +550,14 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div className="space-y-4">
-              <label htmlFor="f-description" className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
+              <p className="text-sm font-medium">{t.devCrudCommon.filesLabel}</p>
 
               {/* Cover Image Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.cover}</label>
+                <label htmlFor="f-file-1" className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.cover}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-1"
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
@@ -594,9 +596,10 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
 
               {/* Audio File Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.audioFile}</label>
+                <label htmlFor="f-file-2" className="text-xs text-muted-foreground">{t.devMusicAdmin.fields.audioFile}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-2"
                     type="file"
                     accept="audio/*"
                     onChange={(e) => {
@@ -635,7 +638,7 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.description}</label>
+              <label htmlFor="f-description" className="text-sm font-medium">{t.devCrudCommon.description}</label>
               <textarea
                 id="f-description"
                 className="w-full min-h-[80px] px-3 py-2 rounded-lg border border-input bg-background"
@@ -655,19 +658,22 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="f-spotify_url" className="text-sm font-medium">{t.devCrudCommon.externalLinks}</label>
+              <p className="text-sm font-medium">{t.devCrudCommon.externalLinks}</p>
               <Input
                 id="f-spotify_url"
+                aria-label="Spotify URL"
                 placeholder="Spotify URL"
                 value={formData.spotify_url}
                 onChange={(e) => setFormData({ ...formData, spotify_url: e.target.value })}
               />
               <Input
+                aria-label="YouTube URL"
                 placeholder="YouTube URL"
                 value={formData.youtube_url}
                 onChange={(e) => setFormData({ ...formData, youtube_url: e.target.value })}
               />
               <Input
+                aria-label="SoundCloud URL"
                 placeholder="SoundCloud URL"
                 value={formData.soundcloud_url}
                 onChange={(e) => setFormData({ ...formData, soundcloud_url: e.target.value })}
