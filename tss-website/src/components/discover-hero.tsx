@@ -20,7 +20,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
   return (
     <section className="flex flex-col gap-6 pt-6 md:pt-10">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 px-4 text-center">
-        <h1 className="title-pop text-5xl md:text-8xl">{t.title}</h1>
+        <h1 className="title-pop break-words text-4xl sm:text-5xl md:text-8xl">{t.title}</h1>
         <p className="text-base text-muted-foreground md:text-lg">{t.lead}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">

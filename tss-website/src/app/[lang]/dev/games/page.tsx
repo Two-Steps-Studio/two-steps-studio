@@ -151,7 +151,7 @@ export default function GamesAdminPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-black dark:text-white font-[family-name:var(--font-space)]">
             {t.devGamesAdmin.title}

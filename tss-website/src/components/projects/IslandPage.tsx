@@ -49,7 +49,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
         )}
       >
         <div className="flex flex-col gap-4">
-          <h1 className="title-pop text-5xl tracking-tight md:text-7xl">{copy.title}</h1>
+          <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-7xl">{copy.title}</h1>
           <p className="max-w-md text-base text-[var(--text)] md:text-lg">{copy.lead}</p>
           {sections.length > 0 && (
             <nav aria-label={m.islandPage.sections} className="flex flex-wrap gap-2 pt-2">

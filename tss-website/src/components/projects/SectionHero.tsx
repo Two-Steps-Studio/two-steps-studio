@@ -22,7 +22,7 @@ export function SectionHero({ island, islandName, title, lead, className }: {
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {islandName}
         </Link>
-        <h1 className="title-pop text-5xl tracking-tight md:text-6xl">{title}</h1>
+        <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-6xl">{title}</h1>
         {lead && <p className="text-base text-[var(--text)] md:text-lg">{lead}</p>}
       </div>
       {/* Decorative: the island's line art, peeking in from the side. */}
