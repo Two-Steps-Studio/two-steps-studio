@@ -178,8 +178,12 @@ export async function proxy(request: NextRequest) {
   // definition; the route returns nothing but { ok: true }.
   const isHealthCheck = request.nextUrl.pathname === "/api/health";
 
+  // Feed readers (Feedly, Inoreader, Miniflux...) rarely say "Mozilla" and
+  // send Accept: */*, so the heuristics below would block every one of them.
+  const isFeed = /^\/(pl|en)\/journal\/feed\.xml$/.test(request.nextUrl.pathname);
+
   // Detect bots before rate limiting
-  if (!isExternalApiRoute && !isStripeWebhook && !isHealthCheck) {
+  if (!isExternalApiRoute && !isStripeWebhook && !isHealthCheck && !isFeed) {
     const botDetection = await detectBot(request);
     const isAllowedBot = ALLOWED_BOTS.test(request.headers.get("user-agent") || "");
     if (botDetection.isBot && !isAllowedBot) {
