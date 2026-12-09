@@ -183,6 +183,15 @@
       "failed": "Sign-up failed. Please try again.",
       "email_failed": "Your account was created, but we couldn't send the confirmation email. Contact us and we'll confirm it by hand."
     },
+    "supabaseErrors": {
+      "invalid_credentials": "Wrong email or password.",
+      "email_not_confirmed": "Confirm your email first - the link is in our email.",
+      "over_request_rate_limit": "Too many attempts. Try again in a moment.",
+      "over_email_send_rate_limit": "We've already sent an email. Wait a moment before asking for another.",
+      "weak_password": "That password is too weak. Use a longer one with numbers or symbols.",
+      "same_password": "The new password must be different from the current one.",
+      "user_banned": "This account is blocked."
+    },
     "emailConfirmedSuccess": "Email confirmed! You can now log in.",
     "loginTitle": "Welcome back",
     "loginSubtitle": "Log in to your profile, cosmetics and the community.",

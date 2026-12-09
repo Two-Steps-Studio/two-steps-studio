@@ -183,6 +183,15 @@
       "failed": "Rejestracja nie powiodła się. Spróbuj ponownie.",
       "email_failed": "Konto utworzone, ale nie udało się wysłać maila potwierdzającego. Napisz do nas, a potwierdzimy je ręcznie."
     },
+    "supabaseErrors": {
+      "invalid_credentials": "Nieprawidłowy e-mail lub hasło.",
+      "email_not_confirmed": "Najpierw potwierdź adres e-mail - link jest w mailu od nas.",
+      "over_request_rate_limit": "Zbyt wiele prób. Spróbuj ponownie za chwilę.",
+      "over_email_send_rate_limit": "Wysłaliśmy już maila. Odczekaj chwilę, zanim poprosisz o kolejny.",
+      "weak_password": "Hasło jest za słabe. Użyj dłuższego, z cyframi lub znakami.",
+      "same_password": "Nowe hasło musi być inne niż obecne.",
+      "user_banned": "To konto jest zablokowane."
+    },
     "emailConfirmedSuccess": "Email potwierdzony! Możesz się teraz zalogować.",
     "loginTitle": "Witaj ponownie",
     "loginSubtitle": "Zaloguj się do swojego profilu, kosmetyków i społeczności.",
