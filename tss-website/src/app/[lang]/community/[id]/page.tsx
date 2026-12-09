@@ -10,6 +10,7 @@ import { getPost, getViewerId, listComments } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
 import { excerpt } from "@/lib/journal";
+import { islandOgImage } from "@/components/projects/island-theme";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -28,6 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Hidden posts must never be indexed; the rest are fine to index.
     robots: post.hidden_at ? { index: false } : undefined,
     alternates: { canonical: withLocale(`/community/${post.id}`, lang) },
+    // Link previews show the post's own picture, else its project's island.
+    openGraph: {
+      title: name,
+      description: excerpt(post.body),
+      type: "article",
+      images: [post.image_url && !post.hidden_at ? { url: post.image_url } : islandOgImage(post.project?.island ?? "studio")],
+    },
   };
 }
 
