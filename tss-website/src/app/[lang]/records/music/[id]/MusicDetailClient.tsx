@@ -157,7 +157,9 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                     {track.artist}
                   </p>
                   {track.album && (
-                    <p className="text-[var(--text-muted)]">{track.album}</p>
+                    <Link href={`/records/music/album/${encodeURIComponent(track.album)}`} className="w-fit text-[var(--text-muted)] hover:underline">
+                      {track.album}
+                    </Link>
                   )}
                   <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]">
                     <div className="flex items-center gap-2">
@@ -338,7 +340,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
               {track.album && (
                 <div className="flex justify-between items-center">
                   <span className="text-[var(--text-muted)]">{tm.albumLabel}</span>
-                  <span className="text-[var(--text)]">{track.album}</span>
+                  <Link href={`/records/music/album/${encodeURIComponent(track.album)}`} className="text-[var(--text)] hover:underline">{track.album}</Link>
                 </div>
               )}
               {track.release_date && (

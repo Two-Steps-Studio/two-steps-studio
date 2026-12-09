@@ -7,7 +7,13 @@ import { messages } from "@/locales";
 const duration = (s?: number) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
 
 /** Tracks and podcast series of a Records project, linking to their players. */
-export function RecordsSection({ tracks, podcasts, lang }: { tracks: ProjectTrack[]; podcasts: ProjectPodcast[]; lang: Locale }) {
+export function RecordsSection({ tracks, podcasts, lang, podcastsTitle }: {
+  tracks: ProjectTrack[];
+  podcasts: ProjectPodcast[];
+  lang: Locale;
+  /** Heading over the episodes; a series page calls them "Odcinki". */
+  podcastsTitle?: string;
+}) {
   const t = messages[lang].projectPage.records;
   if (tracks.length === 0 && podcasts.length === 0) return null;
   return (
@@ -38,7 +44,7 @@ export function RecordsSection({ tracks, podcasts, lang }: { tracks: ProjectTrac
       )}
       {podcasts.length > 0 && (
         <section aria-labelledby="project-podcasts" className="flex flex-col gap-4">
-          <h2 id="project-podcasts" className="text-2xl">{t.podcasts}</h2>
+          <h2 id="project-podcasts" className="text-2xl">{podcastsTitle ?? t.podcasts}</h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {podcasts.map((p) => (
               <li key={p.id}>
