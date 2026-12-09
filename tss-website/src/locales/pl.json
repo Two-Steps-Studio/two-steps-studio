@@ -1967,7 +1967,8 @@
       "moderationRestored": "Moderator przywrócił Twój wpis lub komentarz"
     },
     "invitesHint": "Zaproszenie przyjmiesz na stronie profilu.",
-    "signIn": "Zaloguj się, żeby zobaczyć powiadomienia."
+    "signIn": "Zaloguj się, żeby zobaczyć powiadomienia.",
+    "settingsLink": "Wybierz, o czym chcesz dostawać powiadomienia"
   },
   "deleteAccount": {
     "title": "Usuń konto",

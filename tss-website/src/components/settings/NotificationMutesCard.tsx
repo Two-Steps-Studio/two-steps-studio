@@ -58,7 +58,7 @@ export function NotificationMutesCard() {
   };
 
   return (
-    <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
+    <Card id="notifications" className="scroll-mt-24 rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
       <CardHeader>
         <CardTitle className="text-[var(--text)]">{s.notifications}</CardTitle>
         <p className="text-sm text-[var(--text-muted)]">{s.notificationsHint}</p>

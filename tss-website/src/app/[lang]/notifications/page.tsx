@@ -65,6 +65,11 @@ export default async function NotificationsPage({ params }: Props) {
       <header className="flex flex-col gap-3">
         <h1 className="break-words text-4xl tracking-tight sm:text-5xl md:text-7xl">{t.title}</h1>
         <p className="text-muted-foreground">{t.lead}</p>
+        {viewerId && (
+          <Link href={withLocale("/settings#notifications", lang)} className="w-fit text-sm font-semibold text-ocean-ink hover:underline">
+            {t.settingsLink}
+          </Link>
+        )}
       </header>
       {!viewerId ? (
         <Link href={withLocale("/login", lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
