@@ -107,6 +107,10 @@ jobs:
       - name: Smoke tests
         run: npm run test:e2e
 
+      # Only React's dev build reports attribute hydration mismatches.
+      - name: Hydration (next dev)
+        run: npm run test:e2e:dev
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25

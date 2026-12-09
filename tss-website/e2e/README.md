@@ -12,6 +12,10 @@ npx playwright install chromium   # once
 npm run test:e2e                  # starts the mock and `next start` itself
 ```
 
-CI runs them in the `e2e` job of `.github/workflows/website-ci.yml`.
+`npm run test:e2e:dev` runs `hydration.spec.ts` against `next dev` (no build
+needed): server HTML and the first client render must match, also with a
+saved theme. Production React stays silent about attribute mismatches.
+
+CI runs both in the `e2e` job of `.github/workflows/website-ci.yml`.
 A page that needs a table the mock doesn't know gets an empty list, like a
 fresh database: add rows to the mock when a test needs them.

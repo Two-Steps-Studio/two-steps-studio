@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useTheme } from "next-themes";
+import { useMounted } from "@/hooks/use-mounted";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -38,6 +39,10 @@ type Integration = {
 export default function SettingsPage() {
   const { t } = useLanguage();
   const { theme: appearance, setTheme } = useTheme();
+  // next-themes only knows the stored theme in the browser: on the server
+  // (and during hydration) no option may look selected, or React reports
+  // a hydration mismatch on aria-pressed and the classes.
+  const mounted = useMounted();
   const [resolvedTheme, setResolvedTheme] = useState<string>("light");
   useEffect(() => {
     setResolvedTheme(typeof window !== "undefined" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light");
@@ -302,7 +307,7 @@ export default function SettingsPage() {
     // which theme was actually active (also with the arguments swapped --
     // getThemeUnselectedClass needs isDark, getThemeSelectedClass takes
     // none), so the picker never visually showed the current selection.
-    const isSelected = value === appearance;
+    const isSelected = mounted && value === appearance;
     return (
       <button
         key={value}
