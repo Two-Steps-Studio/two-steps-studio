@@ -137,7 +137,7 @@
     "newsletterSubtitle": "Zapisz się do newslettera, żeby dostawać informacje o premierach i nowościach ze studia.",
     "emailPlaceholder": "Twój adres email...",
     "subscribe": "Zapisz się",
-    "subscribeSuccess": "Dziękujemy! Zostałeś zapisany.",
+    "subscribeSuccess": "Sprawdź skrzynkę i potwierdź zapis linkiem z maila.",
     "messagesToday": "Wiadomości dzisiaj",
     "onlineNow": "Osób online",
     "installApp": "Pobierz aplikację",
@@ -2094,6 +2094,10 @@
     "search": {
       "title": "Szukaj",
       "description": "Szukaj projektów i wpisów Journala Two Steps Studio."
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "description": "Newsletter Two Steps Studio: zapis, potwierdzenie i wypisanie."
     }
   },
   "pageError": {
@@ -2120,5 +2124,13 @@
     "podcasts": "Podcasty",
     "seeAll": "Wszystkie wyniki dla „{q}”",
     "liveEmpty": "Brak szybkich wyników - Enter szuka wszędzie."
+  },
+  "newsletterPage": {
+    "confirmed": "Zapis potwierdzony. Dzięki - pierwszy newsletter przyjdzie z najbliższym wpisem w Journalu.",
+    "unsubscribed": "Wypisano. Nie dostaniesz już od nas newslettera.",
+    "invalid": "Ten link jest nieważny albo wygasł. Zapisz się jeszcze raz na stronie głównej.",
+    "error": "Coś poszło nie tak po naszej stronie. Spróbuj otworzyć link jeszcze raz za chwilę.",
+    "home": "Strona główna",
+    "journal": "Journal"
   }
 }
