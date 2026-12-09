@@ -15,17 +15,28 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     // sitemap shipped with no projects, tracks or posts at all.
     const supabase = createPublicClient()
 
-    const [projects, tracks, podcasts, news] = await Promise.all([
+    const [projects, tracks, podcasts, news, series] = await Promise.all([
       // Unlisted projects stay out: reachable by link only.
       supabase.from('projects').select('island, slug, updated_at')
         .eq('visibility', 'public'),
-      supabase.from('music_tracks').select('id, updated_at')
+      supabase.from('music_tracks').select('id, album, updated_at')
         .eq('visibility', 'public'),
       supabase.from('podcasts').select('id, updated_at')
         .eq('visibility', 'public'),
       supabase.from('news').select('slug, published_at')
         .not('published_at', 'is', null).lte('published_at', new Date().toISOString()),
+      supabase.from('podcast_series').select('id, updated_at')
+        .eq('visibility', 'public'),
     ])
+
+    // An album page exists for every album name on a public track; its
+    // date is the newest of those tracks.
+    const albums = new Map<string, string | null>()
+    for (const t of tracks.data || []) {
+      if (!t.album) continue
+      const prev = albums.get(t.album)
+      if (prev === undefined || (t.updated_at && (!prev || t.updated_at > prev))) albums.set(t.album, t.updated_at)
+    }
 
     return [
       ...(projects.data || []).map((p) => ({
@@ -44,6 +55,18 @@ async function getDynamicUrls(baseUrl: string): Promise<MetadataRoute.Sitemap> {
         url: `${baseUrl}/records/podcasts/${p.id}`,
         lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
         changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      })),
+      ...[...albums].map(([album, updated]) => ({
+        url: `${baseUrl}/records/music/album/${encodeURIComponent(album)}`,
+        lastModified: updated ? new Date(updated) : new Date(),
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      })),
+      ...(series.data || []).map((s) => ({
+        url: `${baseUrl}/records/podcasts/series/${s.id}`,
+        lastModified: s.updated_at ? new Date(s.updated_at) : new Date(),
+        changeFrequency: 'weekly' as const,
         priority: 0.6,
       })),
       ...(news.data || []).map((n) => ({
