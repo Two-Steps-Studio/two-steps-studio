@@ -23,7 +23,7 @@ import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";
 
 export default function PodcastDetailClient({ params }: { params: Promise<{ id: string }> }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [podcast, setPodcast] = useState<PodcastWithSeries | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -163,7 +163,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
                     {podcast.published_date && (
                       <div className="flex items-center gap-2">
                         <Calendar size={16} />
-                        <span>{new Date(podcast.published_date).toLocaleDateString('pl-PL')}</span>
+                        <span>{new Date(podcast.published_date).toLocaleDateString(language)}</span>
                       </div>
                     )}
                   </div>
@@ -296,7 +296,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
               {podcast.published_date && (
                 <div className="flex justify-between items-center">
                   <span className="text-[var(--text-muted)]">{t.recordsPodcasts.publishDateLabel}</span>
-                  <span className="text-[var(--text)]">{new Date(podcast.published_date).toLocaleDateString('pl-PL')}</span>
+                  <span className="text-[var(--text)]">{new Date(podcast.published_date).toLocaleDateString(language)}</span>
                 </div>
               )}
               <div className="flex justify-between items-center">

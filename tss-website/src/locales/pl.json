@@ -875,7 +875,9 @@
     "albumLabel": "Album:",
     "releaseDateLabel": "Data wydania:",
     "playsLabel": "Odtworzenia:",
-    "tagsLabel": "Tagi"
+    "tagsLabel": "Tagi",
+    "noAudio": "Brak pliku audio",
+    "noAudioDesc": "Ten utwór nie ma jeszcze dodanego audio do odsłuchu."
   },
   "recordsPodcasts": {
     "loadError": "Nie udało się załadować podcastów",
