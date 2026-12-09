@@ -32,6 +32,18 @@ const profiles = [
   { id: "111", handle: "kenic", username: "kenic", avatar_url: null, xp: 5200, equipped_frame: "frame-gold", equipped_nick_color: null, background: null, discord_roles: [], total_messages: 12840, total_voice_minutes: 3410, joined_at: "2024-03-02T10:00:00Z", profile_island: "games", show_projects: true, show_achievements: true, show_stats: true, notifications_muted: ["follow"] },
   { id: "222", handle: "mira", username: "mira", avatar_url: null, xp: 300, equipped_frame: null, equipped_nick_color: null, background: null, discord_roles: [], total_messages: 120, total_voice_minutes: 40, joined_at: "2025-06-01T10:00:00Z", profile_island: "records", show_projects: true, show_achievements: false, show_stats: true },
 ];
+const teams = [
+  { id: "00000000-0000-4000-8000-0000000000a1", slug: "games", kind: "department", name: "Games", description: "Gry studia: od prototypu do wydania.", island: "games", discord_url: "https://discord.com/channels/1/2", guidon_url: "https://useguidon.com/projects/games", sort: 20 },
+  { id: "00000000-0000-4000-8000-0000000000a2", slug: "zeano", kind: "company", name: "ZEANO", description: null, island: null, discord_url: null, guidon_url: null, sort: 70 },
+  { id: "00000000-0000-4000-8000-0000000000a3", slug: "films", kind: "department", name: "Films", description: null, island: "films", discord_url: null, guidon_url: null, sort: 40 },
+];
+const team_members = [{ team_id: teams[0].id, profile_id: "111", role: "lead" }, { team_id: teams[0].id, profile_id: "222", role: "member" }, { team_id: teams[1].id, profile_id: "111", role: "member" }];
+const hoursFromNow = (h) => new Date(Math.round((Date.now() + h * 3600000) / 1800000) * 1800000).toISOString();
+const team_meetings = [
+  { id: "m1", team_id: teams[0].id, title: "Planowanie sprintu", agenda: "Co wchodzi do wersji 0.4\nKto robi menu", starts_at: hoursFromNow(20), duration_min: 60, created_by: "111" },
+  { id: "m2", team_id: teams[0].id, title: "Playtest Skyward Isles", agenda: null, starts_at: hoursFromNow(70), duration_min: 90, created_by: "222" },
+  { id: "m3", team_id: teams[0].id, title: "Przegląd tygodnia", agenda: null, starts_at: hoursFromNow(-50), duration_min: 30, created_by: "111" },
+];
 const achievements = [
   { id: 1, name: "Gaduła", description: "1000 wiadomości", icon: null, image_url: null, rarity: "rare", requirement_type: "messages", requirement_value: 1000 },
   { id: 2, name: "Głos ludu", description: "1000 minut na głosowym", icon: null, image_url: null, rarity: "epic", requirement_type: "voice_minutes", requirement_value: 1000 },
@@ -67,7 +79,7 @@ function session() {
   const head = b64({ alg: "ES256", typ: "JWT", kid: "e2e" }) + "." + b64({ sub: USER_ID, exp: now + 3600, iat: now, role: "authenticated", aud: "authenticated" });
   const sig = crypto.sign("sha256", Buffer.from(head), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url");
   return { access_token: `${head}.${sig}`, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r",
-    user: { id: USER_ID, aud: "authenticated", role: "authenticated", email: "kenic@example.com", app_metadata: { provider: "discord" }, user_metadata: { provider_id: "111", full_name: "kenic" } } };
+    user: { id: USER_ID, aud: "authenticated", role: "authenticated", email: "kenic@example.com", app_metadata: { provider: "discord" }, user_metadata: { provider_id: "111", full_name: "kenic" }, identities: [{ id: "111", identity_id: "i1", user_id: USER_ID, provider: "discord", identity_data: {} }] } };
 }
 function filter(rows, q) {
   for (const [k, v] of q) {
@@ -116,7 +128,7 @@ http.createServer((req, res) => {
   const table = u.pathname.replace("/rest/v1/", "");
   const now = Date.now();
   const discord_online_history = Array.from({ length: 1440 }, (_, i) => ({ online_count: i % 50, recorded_at: new Date(now - (1439 - i) * 60000).toISOString() }));
-  const data = { discord_online_history, projects, games, project_members: members, music_tracks: [{ id: 1, title: "Mosty", artist: "TSS", album: "Wyspy", genre: "other", description: "Opis", lyrics: null, cover_image_url: null, audio_url: null, duration_seconds: 125, release_date: "2026-05-03", plays: 42, tags: ["lofi"], visibility: "public", external_links: null, project_id: "p9" }], podcast_series: [{ id: 5, title: "Rozmowy z wysp", description: "Seria", cover_image_url: null, visibility: "public", project_id: "p9" }], podcasts: [{ id: 7, series_id: 5, title: "Odcinek 1: mosty", description: "Jak powstały mosty.", visibility: "public", published_date: "2026-11-02", duration_seconds: 1800, thumbnail_url: null, audio_file_url: null, episode_number: 1, season: 1 }], public_profiles: profiles, profiles: profiles.map((p) => ({ ...p, pln_balance: p.id === "111" ? 12.5 : 0, settings: p.id === "111" ? { isAdmin: true } : {} })), newsletter_subs: [{ email: "a@b.pl" }, { email: "c@d.pl" }], news, achievements, posts, post_reactions, post_comments, follows, notifications }[table];
+  const data = { discord_online_history, projects, games, project_members: members, music_tracks: [{ id: 1, title: "Mosty", artist: "TSS", album: "Wyspy", genre: "other", description: "Opis", lyrics: null, cover_image_url: null, audio_url: null, duration_seconds: 125, release_date: "2026-05-03", plays: 42, tags: ["lofi"], visibility: "public", external_links: null, project_id: "p9" }], podcast_series: [{ id: 5, title: "Rozmowy z wysp", description: "Seria", cover_image_url: null, visibility: "public", project_id: "p9" }], podcasts: [{ id: 7, series_id: 5, title: "Odcinek 1: mosty", description: "Jak powstały mosty.", visibility: "public", published_date: "2026-11-02", duration_seconds: 1800, thumbnail_url: null, audio_file_url: null, episode_number: 1, season: 1 }], public_profiles: profiles, profiles: profiles.map((p) => ({ ...p, pln_balance: p.id === "111" ? 12.5 : 0, settings: p.id === "111" ? { isAdmin: true } : {} })), newsletter_subs: [{ email: "a@b.pl" }, { email: "c@d.pl" }], news, achievements, posts, post_reactions, post_comments, follows, notifications, teams, team_members, team_meetings }[table];
   let rows = data ? filter(data, u.searchParams) : [];
   // PostgREST paging: offset/limit, capped at max_rows = 1000 like Supabase.
   const off = Number(u.searchParams.get("offset") || 0), lim = Math.min(Number(u.searchParams.get("limit") || 1000), 1000);
