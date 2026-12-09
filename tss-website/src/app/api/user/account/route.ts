@@ -47,10 +47,16 @@ export async function DELETE(request: Request) {
 
   // Real money stays with the user: an account holding a PLN balance is
   // not deleted silently, the user has to contact us to settle it first.
-  const { data: balances } = await admin
+  const { data: balances, error: balanceError } = await admin
     .from("profiles")
     .select("pln_balance")
     .in("id", profileIds);
+  // Fail closed: if the balance can't be read, nothing is deleted. Only a
+  // database without the pln_balance column (42703) has no balance to lose.
+  if (balanceError && balanceError.code !== "42703") {
+    console.error("[account] balance check failed:", balanceError);
+    return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+  }
   if ((balances || []).some((row: { pln_balance?: number | string | null }) => Number(row.pln_balance) > 0)) {
     return NextResponse.json({ error: "balance_not_empty" }, { status: 409 });
   }
