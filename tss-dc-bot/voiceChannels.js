@@ -47,20 +47,44 @@ async function handleVoiceStateUpdate(oldState, newState) {
 
     // Left a channel this feature created, and it's now empty -> clean up.
     if (oldState.channelId && tempChannels.has(oldState.channelId)) {
-        const channel = oldState.channel;
-        if (channel && channel.members.size === 0) {
-            // Only untrack after a confirmed delete - untracking first and
-            // then failing the delete (permissions, API hiccup) left the
-            // channel alive on Discord but dropped from tempChannels, so
-            // nothing would ever retry cleaning it up.
-            try {
-                await channel.delete();
-                tempChannels.delete(oldState.channelId);
-            } catch (e) {
-                console.error('[VOICE] Błąd usuwania kanału:', e.message);
-            }
-        }
+        await deleteIfEmpty(oldState.channel);
     }
 }
 
-module.exports = { handleVoiceStateUpdate };
+async function deleteIfEmpty(channel) {
+    if (!channel || channel.members.size !== 0) return;
+    // Only untrack after a confirmed delete - untracking first and
+    // then failing the delete (permissions, API hiccup) left the
+    // channel alive on Discord but dropped from tempChannels, so
+    // nothing would ever retry cleaning it up.
+    try {
+        await channel.delete();
+        tempChannels.delete(channel.id);
+    } catch (e) {
+        console.error('[VOICE] Błąd usuwania kanału:', e.message);
+    }
+}
+
+// A temp channel for a full /ekipa squad: same category as the join-to-create
+// channel and the same leave-based cleanup. Nobody is moved in, so if nobody
+// ever joins, the leave cleanup never fires - delete it after a grace period.
+// Returns null when join-to-create is not configured (caller pings only).
+const UNUSED_GRACE_MS = 10 * 60_000;
+async function createTempVoiceChannel(guild, name, ownerId) {
+    const triggerChannelId = getSetting('JOIN_TO_CREATE_CHANNEL_ID');
+    if (!triggerChannelId) return null;
+    const triggerChannel = await guild.channels.fetch(triggerChannelId).catch(() => null);
+    const channel = await guild.channels.create({
+        name: name.slice(0, 90),
+        type: ChannelType.GuildVoice,
+        parent: triggerChannel?.parentId ?? null,
+        permissionOverwrites: [
+            { id: ownerId, allow: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.MoveMembers] },
+        ],
+    });
+    tempChannels.add(channel.id);
+    setTimeout(() => deleteIfEmpty(guild.channels.cache.get(channel.id)), UNUSED_GRACE_MS);
+    return channel;
+}
+
+module.exports = { handleVoiceStateUpdate, createTempVoiceChannel };

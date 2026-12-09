@@ -1,10 +1,9 @@
 "use client";
 
-import { Code, Gamepad2, MessageSquare, Music, Palette } from "lucide-react";
+import { Gamepad2, MessageSquare, Music, Palette } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-translation";
 import { DiscordTools } from "@/components/dev-tools/DiscordTools";
-import { DevTools } from "@/components/dev-tools/DevTab";
 import { GameTools } from "@/components/dev-tools/GameTools";
 import { GraphicsTools } from "@/components/dev-tools/GraphicsTools";
 import { MusicTools } from "@/components/dev-tools/MusicTools";
@@ -21,13 +20,14 @@ export default function DevToolsPage() {
   // Tab (and subcategory) come from the URL hash, e.g. /dev/tools#music/rhythm.
   const { tab, setRoute } = useToolsRoute();
 
-  // One tab per TSS section (Games, Records, Dev) plus graphics and the
-  // Discord community, rather than one per kind of tool.
+  // One tab per craft the community works in (games, music, graphics) plus
+  // the Discord community. Generic developer utilities (JSON, Base64, UUID...)
+  // were dropped on purpose - every browser/OS already has them. Old hashes
+  // such as #dev fall back to the first tab.
   const tabs = [
     { value: "games", label: t.devTools.tabGames, icon: Gamepad2, content: <GameTools /> },
     { value: "music", label: t.devTools.tabMusic, icon: Music, content: <MusicTools /> },
     { value: "graphics", label: t.devTools.tabGraphics, icon: Palette, content: <GraphicsTools /> },
-    { value: "dev", label: t.devTools.tabDev, icon: Code, content: <DevTools /> },
     { value: "discord", label: t.devTools.tabDiscord, icon: MessageSquare, content: <DiscordTools /> },
   ];
 

@@ -38,6 +38,8 @@ const { runPanelCommand } = require('./panelCommands');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
+const { handleEkipa, handleEkipaButton } = require('./ekipa');
+const { handleBugReport, handleBugAutocomplete } = require('./gameReports');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -482,6 +484,33 @@ const commands = [
             .addStringOption(opt => opt.setName('trigger').setDescription('Słowo-klucz do usunięcia').setRequired(true))
         )
         .addSubcommand(sub => sub.setName('list').setDescription('Lista wszystkich tagów')),
+
+    // ── Społeczność ──────────────────────────────────────────────
+    new SlashCommandBuilder()
+        .setName('ekipa')
+        .setDescription('Szukasz ekipy do gry? Dodaj ogłoszenie z zapisami')
+        .addStringOption(opt => opt.setName('gra').setDescription('W co gracie').setRequired(true).setMaxLength(100))
+        .addIntegerOption(opt => opt.setName('miejsca').setDescription('Ile osób w ekipie (razem z Tobą)').setRequired(true).setMinValue(2).setMaxValue(10))
+        .addStringOption(opt => opt.setName('kiedy').setDescription('Np. 20:00 albo "teraz"').setRequired(false).setMaxLength(50))
+        .addStringOption(opt => opt.setName('opis').setDescription('Dodatkowe informacje').setRequired(false).setMaxLength(500)),
+    new SlashCommandBuilder()
+        .setName('bug')
+        .setDescription('Zgłoś błąd albo podziel się opinią o grze TSS')
+        .addStringOption(opt => opt.setName('rodzaj').setDescription('Błąd czy opinia').setRequired(true)
+            .addChoices({ name: 'błąd', value: 'bug' }, { name: 'opinia', value: 'feedback' }))
+        .addStringOption(opt => opt.setName('gra').setDescription('Której gry dotyczy').setRequired(true).setAutocomplete(true).setMaxLength(120))
+        .addStringOption(opt => opt.setName('opis').setDescription('Co się stało / co myślisz').setRequired(true).setMinLength(10).setMaxLength(2000))
+        .addStringOption(opt => opt.setName('wersja').setDescription('Wersja gry').setRequired(false).setMaxLength(50))
+        .addStringOption(opt => opt.setName('platforma').setDescription('Na czym grasz').setRequired(false)
+            .addChoices(
+                { name: 'PC', value: 'pc' },
+                { name: 'Linux', value: 'linux' },
+                { name: 'Mac', value: 'mac' },
+                { name: 'Android', value: 'android' },
+                { name: 'iOS', value: 'ios' },
+                { name: 'Inne', value: 'other' },
+            ))
+        .addAttachmentOption(opt => opt.setName('screen').setDescription('Zrzut ekranu').setRequired(false)),
 ].map(cmd => cmd.toJSON());
 
 const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
@@ -900,11 +929,11 @@ async function safeReply(interaction, options) {
 // would otherwise always hit the single-channel block below).
 const CHANNEL_UNRESTRICTED_COMMANDS = new Set(['kick', 'ban', 'timeout', 'warn', 'warnings', 'reactionrole', 'giveaway', 'ticket_panel', 'lock', 'unlock', 'slowmode', 'serverinfo', 'userinfo']);
 const CHANNEL_UNRESTRICTED_CUSTOM_IDS = new Set(['ticket_open', 'ticket_close']);
-const SELF_REPLY_COMMANDS = new Set(['fish', 'afk', 'event_create', 'event_join']);
+const SELF_REPLY_COMMANDS = new Set(['fish', 'afk', 'event_create', 'event_join', 'ekipa']);
 // Replies only the caller should see: own balance changes/settings, a
 // redeemed code, and admin set-up commands whose answer would leak (a new
 // promo code) or just clutter the channel.
-const PRIVATE_COMMANDS = new Set(['settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel']);
+const PRIVATE_COMMANDS = new Set(['settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel', 'bug']);
 
 client.on('interactionCreate', async interaction => {
     const isChannelUnrestricted =
@@ -952,6 +981,10 @@ client.on('interactionCreate', async interaction => {
             await handleTicketClose(interaction, supabase);
             return;
         }
+        if (interaction.customId.startsWith('ekipa:')) {
+            await handleEkipaButton(interaction).catch(e => console.error('[EKIPA] Button error:', e.message));
+            return;
+        }
     }
 
     // Autocomplete
@@ -963,6 +996,9 @@ client.on('interactionCreate', async interaction => {
                 .slice(0, 25)
                 .map(bg => ({ name: bg, value: bg }));
             return interaction.respond(choices);
+        }
+        if (interaction.commandName === 'bug') {
+            return handleBugAutocomplete(interaction, supabase);
         }
         return;
     }
@@ -1456,6 +1492,14 @@ client.on('interactionCreate', async interaction => {
             else if (sub === 'list') await handleTagList(interaction);
             break;
         }
+
+        case 'ekipa':
+            await handleEkipa(interaction);
+            break;
+
+        case 'bug':
+            await handleBugReport(interaction, supabase);
+            break;
     }
     });
 });

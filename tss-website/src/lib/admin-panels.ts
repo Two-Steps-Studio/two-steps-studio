@@ -3,11 +3,12 @@
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "moderation" | "newsletter";
+  | "inbox" | "moderation" | "newsletter" | "gameReports";
 
 export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string }[] = [
   { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
   { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
+  { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
   { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety." },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
