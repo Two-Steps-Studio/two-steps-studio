@@ -21,6 +21,7 @@ import packageJson from "../../../../package.json";
 type Prefs = {
   animations: boolean;
   seasonal: boolean;
+  snowSettle: boolean;
 };
 
 type CategoryVisibility = {
@@ -51,6 +52,7 @@ export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Prefs>(() => ({
     animations: true,
     seasonal: true,
+    snowSettle: false,
   }));
 
   const [categoryVisibility, setCategoryVisibility] = useState<CategoryVisibility>({
@@ -86,6 +88,7 @@ export default function SettingsPage() {
     const loadLocalStorage = (): Prefs => ({
       animations: localStorage.getItem("ui-animations") !== "off",
       seasonal: localStorage.getItem("ui-seasonal") !== "off",
+      snowSettle: localStorage.getItem("ui-snow-settle") === "on",
     });
 
     // Load category visibility and project limits from API
@@ -159,6 +162,7 @@ export default function SettingsPage() {
       setPrefs(currentPrefs);
       setUiStorage("ui-animations", currentPrefs.animations);
       setUiStorage("ui-seasonal", currentPrefs.seasonal ?? true);
+      setUiStorage("ui-snow-settle", currentPrefs.snowSettle ?? false);
       
       // Load category visibility and project limits
       await loadUserSettings();
@@ -176,6 +180,7 @@ export default function SettingsPage() {
   const UI_STORAGE_KEYS = {
     animations: "ui-animations",
     seasonal: "ui-seasonal",
+    snowSettle: "ui-snow-settle",
   } as const;
 
   const setPref = async (key: keyof Prefs, value: boolean) => {
@@ -374,6 +379,15 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
               <div className="font-medium">{t.settings.seasonal}</div>
               <Switch aria-label={t.settings.seasonal} checked={prefs.seasonal} onCheckedChange={(v) => setPref("seasonal", v)} />
+            </div>
+            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
+              <div className="font-medium">{t.settings.snowSettle}</div>
+              <Switch
+                aria-label={t.settings.snowSettle}
+                checked={prefs.snowSettle}
+                disabled={!prefs.seasonal}
+                onCheckedChange={(v) => setPref("snowSettle", v)}
+              />
             </div>
           </CardContent>
         </Card>

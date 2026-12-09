@@ -22,6 +22,7 @@
     "interface": "Interfejs",
     "animations": "Animacje",
     "seasonal": "Efekty pór roku (śnieg zimą)",
+    "snowSettle": "Śnieg osiada na stronie",
     "usernameTitle": "Nazwa użytkownika",
     "usernamePlaceholder": "Wpisz nazwę użytkownika...",
     "save": "Zapisz",
@@ -108,7 +109,8 @@
     "films": "Films",
     "collaborate": "Współpraca",
     "close": "Zamknij",
-    "skipToContent": "Przejdź do treści"
+    "skipToContent": "Przejdź do treści",
+    "team": "Zespół"
   },
   "sections": {
     "games": {
@@ -2089,5 +2091,49 @@
     "error": "Coś poszło nie tak po naszej stronie. Spróbuj otworzyć link jeszcze raz za chwilę.",
     "home": "Strona główna",
     "journal": "Journal"
+  },
+  "team": {
+    "title": "Zespół",
+    "lead": "Twoje działy i firmy studia: ludzie, spotkania i skróty do Guidona i Discorda. Widzą to tylko członkowie.",
+    "none": "Nie należysz jeszcze do żadnego zespołu. Członków dodaje administrator.",
+    "signIn": "Zaloguj się, żeby zobaczyć swój zespół.",
+    "kinds": {
+      "department": "Działy",
+      "company": "Firmy"
+    },
+    "roles": {
+      "lead": "Prowadzi",
+      "member": "Członek"
+    },
+    "back": "Wszystkie zespoły",
+    "discord": "Kanał na Discordzie",
+    "guidon": "Zadania w Guidonie",
+    "noLinks": "Administrator nie dodał jeszcze linków do Discorda i Guidona.",
+    "people": "Ludzie",
+    "meetings": "Spotkania",
+    "upcoming": "Nadchodzące",
+    "past": "Ostatnie",
+    "noMeetings": "Nic nie jest zaplanowane.",
+    "timeNote": "Godziny w czasie polskim.",
+    "join": "Dołącz na Discordzie",
+    "cancel": "Odwołaj",
+    "cancelFailed": "Nie udało się odwołać spotkania.",
+    "minutes": "{n} min",
+    "form": {
+      "open": "Zaplanuj spotkanie",
+      "title": "Temat",
+      "agenda": "Plan spotkania (opcjonalnie)",
+      "startsAt": "Kiedy",
+      "duration": "Ile trwa",
+      "submit": "Zaplanuj",
+      "close": "Anuluj"
+    },
+    "results": {
+      "saved": "Spotkanie zaplanowane.",
+      "invalid": "Sprawdź temat (min. 3 znaki) i czy termin nie minął.",
+      "signedOut": "Zaloguj się ponownie.",
+      "denied": "Nie należysz do tego zespołu.",
+      "error": "Coś poszło nie tak, spróbuj jeszcze raz."
+    }
   }
 }

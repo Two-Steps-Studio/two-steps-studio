@@ -23,6 +23,7 @@ export const ORDER = [
   "add-cosmetics-ownership.sql",
   "add-admin-tools.sql",
   "add-game-reports.sql",
+  "add-team-hub.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");

@@ -22,6 +22,7 @@
     "interface": "Interface",
     "animations": "Animations",
     "seasonal": "Seasonal effects (snow in winter)",
+    "snowSettle": "Snow settles on the page",
     "usernameTitle": "Username",
     "usernamePlaceholder": "Enter a username...",
     "save": "Save",
@@ -108,7 +109,8 @@
     "films": "Films",
     "collaborate": "Collaborate",
     "close": "Close",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "team": "Team"
   },
   "sections": {
     "games": {
@@ -2089,5 +2091,49 @@
     "error": "Something went wrong on our side. Try the link again in a moment.",
     "home": "Home",
     "journal": "Journal"
+  },
+  "team": {
+    "title": "Team",
+    "lead": "Your studio departments and companies: people, meetings and shortcuts to Guidon and Discord. Only members see this.",
+    "none": "You are not in any team yet. An administrator adds members.",
+    "signIn": "Sign in to see your team.",
+    "kinds": {
+      "department": "Departments",
+      "company": "Companies"
+    },
+    "roles": {
+      "lead": "Lead",
+      "member": "Member"
+    },
+    "back": "All teams",
+    "discord": "Discord channel",
+    "guidon": "Tasks in Guidon",
+    "noLinks": "An administrator has not added the Discord and Guidon links yet.",
+    "people": "People",
+    "meetings": "Meetings",
+    "upcoming": "Upcoming",
+    "past": "Recent",
+    "noMeetings": "Nothing is planned.",
+    "timeNote": "Times in Polish time.",
+    "join": "Join on Discord",
+    "cancel": "Cancel",
+    "cancelFailed": "Could not cancel the meeting.",
+    "minutes": "{n} min",
+    "form": {
+      "open": "Plan a meeting",
+      "title": "Topic",
+      "agenda": "Agenda (optional)",
+      "startsAt": "When",
+      "duration": "Length",
+      "submit": "Plan",
+      "close": "Cancel"
+    },
+    "results": {
+      "saved": "Meeting planned.",
+      "invalid": "Check the topic (at least 3 characters) and that the time has not passed.",
+      "signedOut": "Sign in again.",
+      "denied": "You are not in this team.",
+      "error": "Something went wrong, try again."
+    }
   }
 }
