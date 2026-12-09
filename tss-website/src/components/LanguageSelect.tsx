@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Languages } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -50,7 +50,7 @@ export function LanguageSelect() {
             {t.settings.language}
           </div>
           {availableLanguages.map((locale) => (
-            <motion.button
+            <m.button
               key={locale}
               onClick={() => handleLanguageSelect(locale)}
               whileHover={{ scale: 1.02 }}
@@ -63,7 +63,7 @@ export function LanguageSelect() {
               )}
             >
               {locale.toUpperCase()}
-            </motion.button>
+            </m.button>
           ))}
         </div>
 

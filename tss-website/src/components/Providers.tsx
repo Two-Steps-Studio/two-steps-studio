@@ -2,7 +2,7 @@
 
 import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { Toaster } from "./ui/sonner";
 import { SeasonalEffects } from "./SeasonalEffects";
 import { SidebarProvider } from "@/hooks/use-sidebar";
@@ -45,9 +45,14 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
               {/* framer-motion ignores the CSS reduced-motion rule in
                   globals.css; this makes every motion component follow
                   the OS "reduce motion" setting too. */}
-              <MotionConfig reducedMotion={motionOff ? "always" : "user"}>
-                {children}
-              </MotionConfig>
+              {/* LazyMotion + `m` components ship only the animation
+                  features used here (no layout/drag), about half of
+                  framer-motion; `strict` fails loudly on a stray `motion.`. */}
+              <LazyMotion features={domAnimation} strict>
+                <MotionConfig reducedMotion={motionOff ? "always" : "user"}>
+                  {children}
+                </MotionConfig>
+              </LazyMotion>
               <Toaster />
               <SeasonalEffects motionOff={motionOff} />
             </SidebarProvider>

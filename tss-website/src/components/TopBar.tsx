@@ -5,7 +5,7 @@ import { Moon, Sun, User as UserIcon, Bell, LogIn, Languages, Upload } from "luc
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import Link from "@/components/locale-link";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
 import { useAuth } from "@/hooks/use-auth";
@@ -190,7 +190,7 @@ export function TopBar({ className }: { className?: string }) {
                         </div>
 
                   <Link href="/profile" aria-label={t.nav.profile}>
-                    <motion.div
+                    <m.div
                         whileHover={{ scale: 1.05, borderColor: "var(--color-general)" }}
                         whileTap={{ scale: 0.95 }}
                         className="w-11 h-11 rounded-full border-2 border-[var(--border-color)] overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5 cursor-pointer transition-all relative group"
@@ -205,7 +205,7 @@ export function TopBar({ className }: { className?: string }) {
                         )}
                       </Avatar>
                       <div className="absolute inset-0 bg-[var(--color-general)] opacity-0 group-hover:opacity-10 transition-opacity" />
-                    </motion.div>
+                    </m.div>
                   </Link>
                 </div>
             ) : (
