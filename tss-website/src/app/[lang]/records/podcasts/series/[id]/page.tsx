@@ -5,6 +5,7 @@ import { localeAlternates } from "@/lib/page-metadata";
 import { getPodcastSeries } from "@/lib/projects-data";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { RecordsSection } from "@/components/projects/RecordsSection";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 import { islandOgImage } from "@/components/projects/island-theme";
 import { messages } from "@/locales";
 
@@ -66,7 +67,11 @@ export default async function PodcastSeriesPage({ params }: Props) {
           </>
         }
       />
-      <RecordsSection tracks={[]} podcasts={episodes} lang={lang} podcastsTitle={r.episodes} />
+      {episodes.length > 0 ? (
+        <RecordsSection tracks={[]} podcasts={episodes} lang={lang} podcastsTitle={r.episodes} />
+      ) : (
+        <IslandEmpty island="records" title={t.recordsPodcasts.emptyTitle} />
+      )}
     </div>
   );
 }

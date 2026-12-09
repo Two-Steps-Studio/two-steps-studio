@@ -5,11 +5,13 @@ const ART = "/art/lineart";
 const SPEED = 55; // city units per second
 
 /** A sprite walking a street back and forth (SVG animateMotion, no JS per frame). */
-export function Walker({ look, route, offset, scale, children }: {
+export function Walker({ look, route, offset, scale, ground, children }: {
   look: string;
   route: readonly Point[];
   offset: number;
   scale: number;
+  /** Drawn under the sprite's feet and moving with it. */
+  ground?: ReactNode;
   /** Drawn above the sprite and moving with it, e.g. a name tag. */
   children?: ReactNode;
 }) {
@@ -26,6 +28,7 @@ export function Walker({ look, route, offset, scale, children }: {
         keyTimes="0;0.5;1"
         calcMode="linear"
       />
+      {ground}
       <g className="city-walker">
         <use href={`${ART}/walkers.svg#walker-${look}`} x={-size / 2} y={-0.9 * size} width={size} height={size} />
       </g>
