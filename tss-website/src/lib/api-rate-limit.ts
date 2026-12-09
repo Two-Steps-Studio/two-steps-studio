@@ -87,24 +87,6 @@ export function checkRateLimit(
 }
 
 /**
- * Rate limit middleware for API routes
- * Uses API key ID as the identifier
- */
-export async function rateLimitByApiKey(
-  apiKeyId: number,
-  keyType: 'live' | 'test' = 'live'
-): Promise<NextResponse | null> {
-  const identifier = `api_key:${apiKeyId}`;
-  const result = checkRateLimit(identifier, keyType);
-
-  if (!result.allowed) {
-    return apiRateLimitExceeded(result.retryAfter || 60);
-  }
-
-  return null;
-}
-
-/**
  * Rate limit middleware by IP address
  * Fallback for requests without API keys
  */

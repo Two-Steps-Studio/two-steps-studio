@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
-import { timingSafeEqualString } from "@/lib/api-auth";
+import { timingSafeEqualString } from "@/lib/timing-safe";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 
 export async function GET(req: NextRequest) {
