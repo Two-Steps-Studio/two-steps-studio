@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { pathD, pathLength, type Point } from "./city-layout";
+import { WalkerArt } from "./WalkerArt";
 
-const ART = "/art/lineart";
 const SPEED = 55; // city units per second
 
 /** A sprite walking a street back and forth (SVG animateMotion, no JS per frame). */
@@ -30,7 +30,7 @@ export function Walker({ look, route, offset, scale, ground, children }: {
       />
       {ground}
       <g className="city-walker">
-        <use href={`${ART}/walkers.svg#walker-${look}`} x={-size / 2} y={-0.9 * size} width={size} height={size} />
+        <WalkerArt look={look} x={-size / 2} y={-0.9 * size} size={size} />
       </g>
       {children}
     </g>

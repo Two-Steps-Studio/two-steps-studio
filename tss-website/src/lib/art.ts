@@ -10,3 +10,8 @@ export function artSrc(name: string): string {
   const ext = COLORED[name];
   return ext ? `/art/color/${name}.${ext}` : `/art/lineart/${name}.svg`;
 }
+
+/** Whether a hand-coloured version of a drawing exists. */
+export function hasColor(name: string): boolean {
+  return name in COLORED;
+}
