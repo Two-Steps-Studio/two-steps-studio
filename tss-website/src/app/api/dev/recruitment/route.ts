@@ -117,7 +117,8 @@ export async function POST(request: NextRequest) {
               "Content-Type": "application/json",
               Authorization: `Bot ${discordToken}`,
             },
-            body: JSON.stringify({ embeds: [embed] }),
+            // Visitor text never pings anyone, even if a field is later moved out of the embed.
+            body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
           }
         );
 
