@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, Bell, LogIn, Search } from "lucide-react";
+import { Moon, Sun, Bell, Briefcase, LogIn, Search } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { useSectionTheme } from "@/hooks/use-section-theme";
@@ -10,6 +10,7 @@ import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { useIsTeamMember } from "@/hooks/use-is-team-member";
 import { supabase } from "@/lib/supabase";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -30,6 +31,7 @@ export function MobileHeader() {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
   const unread = useUnreadNotifications(user);
+  const teamMember = useIsTeamMember(user);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
 
@@ -146,6 +148,14 @@ export function MobileHeader() {
                 </m.div>
               </AnimatePresence>
             </Button>
+
+            {teamMember && (
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+                <Link href="/team" aria-label={t.nav.team}>
+                  <Briefcase size={20} className="text-[var(--text)]" />
+                </Link>
+              </Button>
+            )}
 
             {user && (
               <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">

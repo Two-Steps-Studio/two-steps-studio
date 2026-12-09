@@ -244,7 +244,7 @@ export async function proxy(request: NextRequest) {
   // notably /api/*, where each route already calls requireAuth() and would
   // repeat the very same lookup — skip the client entirely and return early.
   const AUTH_AWARE_PREFIXES = [
-    "/profile", "/settings", "/notifications", // protected
+    "/profile", "/settings", "/notifications", "/team", // protected
     "/login", "/registration",                    // redirect-if-signed-in
     "/dev", "/games", "/records",                 // project access + category visibility
   ];
@@ -302,7 +302,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Protected routes
-  const protectedRoutes = ["/profile", "/settings", "/notifications"];
+  const protectedRoutes = ["/profile", "/settings", "/notifications", "/team"];
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route)
   );

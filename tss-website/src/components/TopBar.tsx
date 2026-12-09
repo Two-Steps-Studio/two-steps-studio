@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, User as UserIcon, Bell, LogIn, Languages, Upload } from "lucide-react";
+import { Moon, Sun, User as UserIcon, Bell, Briefcase, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import Link from "@/components/locale-link";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { useIsTeamMember } from "@/hooks/use-is-team-member";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LanguageSelect } from "./LanguageSelect";
@@ -23,6 +24,7 @@ export function TopBar({ className }: { className?: string }) {
   const { t, language, setLanguage } = useLanguage();
   const { user, loading } = useAuth();
   const unread = useUnreadNotifications(user);
+  const teamMember = useIsTeamMember(user);
   const mounted = useMounted();
   const [isScrolled, setIsScrolled] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -148,6 +150,14 @@ export function TopBar({ className }: { className?: string }) {
             <div className="flex items-center gap-1.5">
               {mounted && (
                   <LanguageSelect />
+              )}
+
+              {teamMember && (
+                <Button asChild variant="ghost" size="icon" className="rounded-2xl w-11 h-11 relative bg-[var(--bg)] border border-[var(--border-color)] transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                  <Link href="/team" aria-label={t.nav.team}>
+                    <Briefcase size={20} className="text-[var(--text)]" />
+                  </Link>
+                </Button>
               )}
 
               {user && (
