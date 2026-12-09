@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/page-metadata";
@@ -11,19 +12,26 @@ type Props = { params: Promise<{ lang: string; id: string }> };
 // cache() dedupes this within a single request, so generateMetadata()
 // below and the JSON-LD fetch in the page body share one query instead
 // of two.
-const getPublicTrack = cache(async (trackId: number) => {
+// null = no such row (404); a database error throws.
+const getTrack = cache(async (trackId: number) => {
   const supabase = await createClient();
-  const { data: track } = await supabase
+  const { data: track, error } = await supabase
     .from("music_tracks")
     .select("title, artist, album, genre, description, cover_image_url, duration_seconds, visibility")
     .eq("id", trackId)
-    .single();
+    .maybeSingle();
+  if (error) throw error;
+  return track;
+});
+
+async function getPublicTrack(trackId: number) {
+  const track = await getTrack(trackId);
 
   // Same gate /api/music?id= uses for anonymous access - only a public
   // track gets rich sharing metadata / structured data.
   if (!track || track.visibility !== "public") return null;
   return track;
-});
+}
 
 // Server-side metadata so a link to a specific track (shared on Discord,
 // Twitter, etc.) shows a real title/description/cover image instead of the
@@ -73,24 +81,22 @@ export default async function MusicDetailPage({ params }: Props) {
   // MusicRecording structured data - the root layout only ever emits a
   // site-wide Organization schema, never anything per-page.
   let jsonLd: Record<string, unknown> | null = null;
-  if (!Number.isNaN(trackId)) {
-    try {
-      const track = await getPublicTrack(trackId);
-      if (track) {
-        jsonLd = {
-          "@context": "https://schema.org",
-          "@type": "MusicRecording",
-          name: track.title,
-          byArtist: track.artist ? { "@type": "MusicGroup", name: track.artist } : undefined,
-          inAlbum: track.album ? { "@type": "MusicAlbum", name: track.album } : undefined,
-          genre: track.genre || undefined,
-          duration: track.duration_seconds ? `PT${track.duration_seconds}S` : undefined,
-          image: track.cover_image_url || undefined,
-        };
-      }
-    } catch {
-      jsonLd = null;
-    }
+  if (Number.isNaN(trackId)) notFound();
+  // A missing row is a real 404 (not a 200 "not found" page); on a
+  // database error the client page still gets its own try.
+  const track = await getTrack(trackId).catch(() => undefined);
+  if (track === null) notFound();
+  if (track?.visibility === "public") {
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "MusicRecording",
+      name: track.title,
+      byArtist: track.artist ? { "@type": "MusicGroup", name: track.artist } : undefined,
+      inAlbum: track.album ? { "@type": "MusicAlbum", name: track.album } : undefined,
+      genre: track.genre || undefined,
+      duration: track.duration_seconds ? `PT${track.duration_seconds}S` : undefined,
+      image: track.cover_image_url || undefined,
+    };
   }
 
   return (
