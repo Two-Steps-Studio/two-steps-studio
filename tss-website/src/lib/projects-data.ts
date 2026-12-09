@@ -7,7 +7,7 @@ import {
   type Island,
   type Project,
 } from "@/lib/projects";
-import type { GameWithDetails, MusicTrack, PodcastSeries } from "@/types/games-records";
+import type { GameWithDetails, MusicTrack, Podcast } from "@/types/games-records";
 import { describeDbError } from "@/lib/db-error";
 import { ilikeAny } from "@/lib/search";
 
@@ -227,7 +227,8 @@ export async function getProjectForEdit(
 }
 
 export type ProjectTrack = Pick<MusicTrack, "id" | "title" | "artist" | "duration_seconds" | "cover_image_url" | "spotify_url">;
-export type ProjectPodcast = Pick<PodcastSeries, "id" | "title" | "description" | "cover_image_url">;
+/** An episode: /records/podcasts/<id> is an episode page, not a series page. */
+export type ProjectPodcast = Pick<Podcast, "id" | "title" | "description">;
 
 /** Public tracks whose title, artist or album match, for /search. */
 export async function searchTracks(term: string, limit = 12): Promise<ProjectTrack[]> {
@@ -254,7 +255,7 @@ export async function getProjectRecords(
 ): Promise<{ tracks: ProjectTrack[]; podcasts: ProjectPodcast[] }> {
   const supabase = await createClient();
   try {
-    const [tracks, podcasts] = await Promise.all([
+    const [tracks, series] = await Promise.all([
       supabase
         .from("music_tracks")
         .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
@@ -264,14 +265,27 @@ export async function getProjectRecords(
         .limit(50),
       supabase
         .from("podcast_series")
-        .select("id, title, description, cover_image_url")
+        .select("id")
         .eq("project_id", projectId)
         .eq("visibility", "public")
         .limit(10),
     ]);
+    // Series belong to the project, but only episodes have a page: list the
+    // newest episodes of those series (linking a series id to the episode
+    // route opened an unrelated episode or a 404).
+    const seriesIds = (series.data ?? []).map((s) => s.id);
+    const episodes = seriesIds.length
+      ? await supabase
+          .from("podcasts")
+          .select("id, title, description")
+          .in("series_id", seriesIds)
+          .eq("visibility", "public")
+          .order("published_date", { ascending: false, nullsFirst: false })
+          .limit(20)
+      : { data: [] };
     return {
       tracks: (tracks.data ?? []) as ProjectTrack[],
-      podcasts: (podcasts.data ?? []) as ProjectPodcast[],
+      podcasts: (episodes.data ?? []) as ProjectPodcast[],
     };
   } catch (error) {
     console.error(`[projects] records for ${projectId} failed:`, describeDbError(error));
