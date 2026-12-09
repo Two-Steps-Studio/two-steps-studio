@@ -6,7 +6,7 @@ import { PublicProfileView } from "@/components/profile/PublicProfileView";
 import { getFollowState, getViewerId } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { getNickColor, getProfileByHandle, listAchievements, listProfileProjects } from "@/lib/profiles-data";
-import { SITE_OG_IMAGE } from "@/lib/page-metadata";
+import { islandOgImage } from "@/components/projects/island-theme";
 import { messages } from "@/locales";
 
 type Props = { params: Promise<{ lang: string; handle: string }> };
@@ -28,7 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: withLocale(path, lang),
       languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, "pl") },
     },
-    openGraph: { title: name, description, type: "profile", images: [profile.avatar_url ? { url: profile.avatar_url } : SITE_OG_IMAGE] },
+    // No avatar: the link preview uses the island the person picked for their profile.
+    openGraph: {
+      title: name,
+      description,
+      type: "profile",
+      images: [profile.avatar_url ? { url: profile.avatar_url } : islandOgImage(profile.profile_island ?? "studio")],
+    },
   };
 }
 
