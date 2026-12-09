@@ -164,14 +164,13 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
                 </div>
 
                 <div className="flex gap-2">
-                  <Link href={`/records/music/${track.id}`} className="flex-1">
-                    <Button
-                      variant="outline"
-                      className="w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
-                    >
-                      {t.recordsMusic.details}
-                    </Button>
-                  </Link>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="flex-1 w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
+                  >
+                    <Link href={`/records/music/${track.id}`}>{t.recordsMusic.details}</Link>
+                  </Button>
                   {track.spotify_url && (
                     <Button
                       onClick={() => window.open(track.spotify_url, '_blank')}

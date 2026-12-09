@@ -207,12 +207,12 @@ export function TopBar({ className }: { className?: string }) {
                   </Link>
                 </div>
             ) : (
-                <Link href="/login">
-                  <Button variant="outline" className="rounded-2xl h-11 px-4 border-[var(--border-color)] hover:bg-white/5 font-bold flex items-center gap-2">
+                <Button asChild variant="outline" className="rounded-2xl h-11 px-4 border-[var(--border-color)] hover:bg-white/5 font-bold flex items-center gap-2">
+                  <Link href="/login">
                     <LogIn size={18} />
                     <span className="hidden sm:inline">{t.nav.login}</span>
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
             )}
           </div>
         </div>

@@ -168,8 +168,8 @@ export function MobileHeader() {
           </div>
 
           {!loading && user ? (
-            <Link href="/profile" className="flex p-0">
-              <Button variant="ghost" aria-label={t.nav.profile} className="rounded-xl h-10 pl-2.5 pr-1.5 gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+            <Button asChild variant="ghost" className="rounded-xl h-10 pl-2.5 pr-1.5 gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              <Link href="/profile" aria-label={t.nav.profile}>
                 {displayName && (
                   <span className="text-xs font-bold text-[var(--text)] max-w-[84px] truncate">{displayName}</span>
                 )}
@@ -180,15 +180,15 @@ export function MobileHeader() {
                     <AvatarFallback className="text-xs">{displayName?.[0]?.toUpperCase()}</AvatarFallback>
                   )}
                 </Avatar>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           ) : !loading ? (
-            <Link href="/login" className="flex p-0">
-              <Button variant="ghost" className="rounded-xl h-10 px-3 gap-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+            <Button asChild variant="ghost" className="rounded-xl h-10 px-3 gap-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+              <Link href="/login">
                 <LogIn size={18} className="text-[var(--text)]" />
                 <span className="text-sm font-bold text-[var(--text)]">{t.nav.login}</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           ) : null}
         </div>
       </div>

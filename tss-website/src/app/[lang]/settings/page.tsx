@@ -454,7 +454,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl glass bg-[var(--card-bg)] border-2 border-[var(--color-general)]/30">
+        <Card id="integrations" className="scroll-mt-24 rounded-xl glass bg-[var(--card-bg)] border-2 border-[var(--color-general)]/30">
           <CardHeader>
             <CardTitle className="text-[var(--text)]">{t.settings.integrations}</CardTitle>
           </CardHeader>

@@ -166,14 +166,13 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
                   </div>
                 </div>
 
-                <Link href={`/records/podcasts/${podcast.id}`} className="flex-1">
-                  <Button
-                    variant="outline"
-                    className="w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
-                  >
-                    {t.recordsPodcasts.play}
-                  </Button>
-                </Link>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="flex-1 w-full border-[var(--color-records)]/30 text-[var(--color-records)] hover:bg-[var(--color-records)]/10 rounded-xl"
+                >
+                  <Link href={`/records/podcasts/${podcast.id}`}>{t.recordsPodcasts.play}</Link>
+                </Button>
               </CardContent>
             </Card>
           ))}
