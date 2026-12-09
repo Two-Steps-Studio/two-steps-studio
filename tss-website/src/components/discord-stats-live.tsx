@@ -50,7 +50,7 @@ export function DiscordStatsLive() {
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ delay: i * 0.1 }}
-          className={`relative overflow-hidden rounded-[2.5rem] p-8 flex flex-col items-center md:items-start group border-2 border-[var(--text)] transition-transform hover:-translate-y-1 ${item.tint}`}
+          className={`relative overflow-hidden rounded-2xl p-8 flex flex-col items-center md:items-start group border-2 border-[var(--text)] transition-transform hover:-translate-y-1 ${item.tint}`}
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="p-3 rounded-2xl bg-[var(--card-bg)]">

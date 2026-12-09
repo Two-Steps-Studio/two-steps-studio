@@ -69,7 +69,7 @@ export default function DevGamePage() {
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--color-dev)]"></div>
         </div>
       ) : buildReady ? (
-        <div className="rounded-[2rem] overflow-hidden border border-[var(--border-color)] bg-black" style={{ aspectRatio: "16 / 9" }}>
+        <div className="rounded-2xl overflow-hidden border border-[var(--border-color)] bg-black" style={{ aspectRatio: "16 / 9" }}>
           <iframe
             src="/unity-game/index.html"
             title="Two Steps Studio — build gry"
@@ -78,7 +78,7 @@ export default function DevGamePage() {
           />
         </div>
       ) : (
-        <Card className="bg-[var(--card-bg)] border-[var(--border-color)] rounded-[2rem]">
+        <Card className="bg-[var(--card-bg)] border-[var(--border-color)] rounded-2xl">
           <CardContent className="p-12 text-center">
             <Gamepad2 className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
             <h2 className="text-2xl font-bold mb-2 text-black dark:text-white">Build jeszcze nie wgrany</h2>

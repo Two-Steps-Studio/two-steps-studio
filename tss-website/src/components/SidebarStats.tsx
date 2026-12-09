@@ -32,7 +32,7 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
 
   return (
     <div className="px-4 mb-6">
-      <div className="glass rounded-[2rem] p-5 overflow-hidden relative group border border-[var(--border-color)]">
+      <div className="glass rounded-2xl p-5 overflow-hidden relative group border border-[var(--border-color)]">
         <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--color-general)] opacity-5 blur-2xl group-hover:opacity-10 transition-opacity" />
 
         <div className="flex items-center justify-between mb-4">

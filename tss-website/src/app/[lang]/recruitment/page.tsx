@@ -77,7 +77,7 @@ export default function RekrutacjaPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4 py-12">
-      <Card className="w-full max-w-2xl glass rounded-[2.5rem] shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
+      <Card className="w-full max-w-2xl glass rounded-2xl shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
         <CardHeader className="text-center space-y-4 relative z-10">
           <Users className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
           <CardTitle className="title-pop font-display text-4xl font-normal text-center">{t.rekrutacja.title}</CardTitle>

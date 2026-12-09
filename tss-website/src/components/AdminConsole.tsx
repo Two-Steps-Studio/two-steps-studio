@@ -108,7 +108,7 @@ export default function AdminConsole() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-2xl rounded-[2.5rem] bg-black/40 border border-[var(--border-color)] backdrop-blur-2xl">
+      <DialogContent className="max-w-2xl rounded-2xl bg-black/40 border border-[var(--border-color)] backdrop-blur-2xl">
         {!authed ? (
           <Card className="rounded-2xl bg-[var(--surface)] border border-[var(--border-color)]">
             <CardHeader>

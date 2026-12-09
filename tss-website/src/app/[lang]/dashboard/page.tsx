@@ -175,7 +175,7 @@ export default function DashboardPage() {
 
         <div key={page} className="animate-[fadein_0.6s_ease]">
           {page === 0 && (
-            <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
               <h2 className="text-2xl font-black mb-6 text-white/70">Aktywność (24h)</h2>
               <ResponsiveContainer width="100%" height={420}>
                 <AreaChart data={chartData}>
@@ -241,7 +241,7 @@ function StatTile({
   color: string;
 }) {
   return (
-    <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8 flex flex-col gap-3">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 flex flex-col gap-3">
       <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: `${color}22` }}>
         <Icon size={28} style={{ color }} />
       </div>
@@ -277,7 +277,7 @@ function formatRelativeTime(iso: string): string {
 
 function ActivityFeed({ events, messagesToday }: { events: ActivityEvent[]; messagesToday?: number }) {
   return (
-    <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-black text-white/70">Aktywność na żywo</h2>
         {typeof messagesToday === "number" && (
@@ -342,7 +342,7 @@ function Leaderboard({
   valueSuffix: string;
 }) {
   return (
-    <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
       <div className="flex items-center gap-3 mb-6">
         <Icon size={24} style={{ color }} />
         <h2 className="text-2xl font-black text-white/70">{title}</h2>

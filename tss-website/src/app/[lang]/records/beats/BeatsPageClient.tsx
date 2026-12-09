@@ -204,7 +204,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
           {filteredBeats.map((beat) => (
             <Card
               key={beat.id}
-              className={`group relative overflow-hidden rounded-[2.5rem] bg-[var(--card-bg)] border border-[var(--border-color)] transition-all duration-500 ${
+              className={`group relative overflow-hidden rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)] transition-all duration-500 ${
                 beat.status !== "available" ? "opacity-50 grayscale" : "hover:border-[var(--color-records)]"
               }`}
             >
@@ -326,7 +326,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       )}
 
       {/* Info o tierach */}
-      <div className="mt-12 p-8 rounded-[2rem] bg-[var(--card-bg)] border border-[var(--border-color)]">
+      <div className="mt-12 p-8 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)]">
         <h3 className="text-2xl font-bold text-[var(--text)] mb-6">
           {t.recordsBeats.licenseInfoTitle}
         </h3>

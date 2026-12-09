@@ -84,7 +84,7 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <Card className="glass rounded-[2rem] p-6 border border-[var(--border-color)]">
+          <Card className="glass rounded-2xl p-6 border border-[var(--border-color)]">
             <div className="space-y-4">
               <div className="flex items-start gap-4">
                 <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
@@ -98,7 +98,7 @@ export default function ContactPage() {
             </div>
           </Card>
 
-          <Card className="glass rounded-[2rem] p-6 border border-[var(--color-general)]/20">
+          <Card className="glass rounded-2xl p-6 border border-[var(--color-general)]/20">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[var(--text)]">{t.contact.responseTimeLabel}</span>
@@ -111,7 +111,7 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <Card className="glass rounded-[2rem] p-2 md:p-8 h-fit">
+        <Card className="glass rounded-2xl p-2 md:p-8 h-fit">
           <CardHeader className="pb-4">
             <CardTitle className="text-2xl">{t.contact.formTitle}</CardTitle>
           </CardHeader>

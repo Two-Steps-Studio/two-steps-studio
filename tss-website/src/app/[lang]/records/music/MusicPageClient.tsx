@@ -123,7 +123,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
           {filteredTracks.map((track) => (
             <Card
               key={track.id}
-              className="group relative overflow-hidden rounded-[2rem] bg-[var(--card-bg)] border border-[var(--border-color)] hover:border-[var(--color-records)] transition-all duration-300 hover:-translate-y-1"
+              className="group relative overflow-hidden rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)] hover:border-[var(--color-records)] transition-all duration-300 hover:-translate-y-1"
             >
               {track.cover_image_url && (
                 <div className="h-48 overflow-hidden bg-[var(--surface)]">
