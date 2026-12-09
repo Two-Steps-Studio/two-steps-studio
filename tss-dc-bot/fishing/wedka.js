@@ -5,6 +5,7 @@ const {
     StringSelectMenuBuilder,
     ButtonBuilder,
     ButtonStyle,
+    MessageFlags,
 } = require('discord.js');
 
 const {
@@ -118,7 +119,7 @@ async function handleWedka(interaction, supabase, profile) {
     const gearObj = rowToGearObj(gearRow);
     const money   = profile?.money ?? 0;
 
-    await interaction.reply({
+    await interaction.editReply({
         embeds:     [buildGearEmbed(gearObj, money)],
         components: buildGearComponents(gearObj, money),
     });
@@ -151,11 +152,11 @@ async function handleGearInteraction(interaction, supabase) {
         const next = getNextUpgrade(gearObj, key);
 
         if (!next) {
-            return await interaction.reply({ content: '✅ Ten sprzęt jest już na maksymalnym poziomie!', ephemeral: true });
+            return await interaction.reply({ content: '✅ Ten sprzęt jest już na maksymalnym poziomie!', flags: MessageFlags.Ephemeral });
         }
         if (money < next.price) {
             const brakuje = (next.price - money).toLocaleString('pl-PL');
-            return await interaction.reply({ content: `❌ Brakuje Ci **${brakuje} ${COIN}**!`, ephemeral: true });
+            return await interaction.reply({ content: `❌ Brakuje Ci **${brakuje} ${COIN}**!`, flags: MessageFlags.Ephemeral });
         }
 
         const newLevel  = next.level;
@@ -178,7 +179,7 @@ async function handleGearInteraction(interaction, supabase) {
                 : upgradeError.message?.includes('STALE_GEAR_LEVEL')
                 ? '⚠️ Ten sprzęt już został ulepszony (np. w innym kliknięciu). Odśwież i spróbuj ponownie.'
                 : '❌ Wystąpił błąd podczas ulepszania sprzętu.';
-            return await interaction.reply({ content: msg, ephemeral: true });
+            return await interaction.reply({ content: msg, flags: MessageFlags.Ephemeral });
         }
         const newMoney = upgradeData[0].money;
 

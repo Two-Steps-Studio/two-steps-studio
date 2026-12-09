@@ -6,8 +6,6 @@ const SITE_URL = (process.env.SITE_URL || 'https://twostepsstudio.gg').replace(/
 const CATEGORY_ICON = { graphics: '🎨', coding: '💻', discord: '🚀', music: '🎵' };
 
 async function handleServices(interaction, supabase) {
-    await interaction.deferReply();
-
     const { data: services, error } = await supabase
         .from('studio_services')
         .select('name, description, price, category')

@@ -16,6 +16,20 @@ async function handleReactionRoleAdd(interaction, supabase) {
     const emoji = interaction.options.getString('emoji');
     const role = interaction.options.getRole('rola');
 
+    // Without this, anyone with Manage Roles could bind a role above their
+    // own (even Administrator) to a reaction and hand it to themselves -
+    // Discord only stops that when roles are given by hand.
+    const isOwner = interaction.user.id === interaction.guild.ownerId;
+    if (role.managed || role.id === interaction.guild.id) {
+        return interaction.editReply('❌ Tej roli nie da się nadawać reakcją.');
+    }
+    if (!isOwner && role.position >= interaction.member.roles.highest.position) {
+        return interaction.editReply('❌ Możesz podpiąć tylko rolę niższą od Twojej najwyższej roli.');
+    }
+    if (role.position >= interaction.guild.members.me.roles.highest.position) {
+        return interaction.editReply('❌ Ta rola jest wyżej niż rola bota - bot nie będzie mógł jej nadać.');
+    }
+
     const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
     if (!message) {
         return interaction.editReply('❌ Nie znaleziono wiadomości o tym ID na tym kanale.');

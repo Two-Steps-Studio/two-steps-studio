@@ -369,8 +369,11 @@ async function processShopPurchase(interaction, supabase, userId) {
             // paid (and, for role items, already holding the Discord role)
             // for nothing, with the repurchase guard above then permanently
             // blocking a retry since they already hold the role.
-            await supabase.rpc('increment_profile_money', { p_user_id: profile.id, p_delta: item.price })
-                .catch((e) => console.error('[SHOP] Rollback refund failed:', e));
+            // Supabase query builders have no .catch() - calling it threw a
+            // TypeError before the refund ever ran, so the player paid for
+            // nothing. Check the returned error instead.
+            const { error: refundError } = await supabase.rpc('increment_profile_money', { p_user_id: profile.id, p_delta: item.price });
+            if (refundError) console.error('[SHOP] Rollback refund failed:', refundError.message);
             if (item.type === 'role' && item.roleId) {
                 await member.roles.remove(item.roleId).catch((e) => console.error('[SHOP] Rollback role removal failed:', e));
             }

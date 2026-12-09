@@ -1,4 +1,4 @@
-// events/events.js – obsługa eventów e-sportowych
+// events/events.js – obsługa eventów społeczności
 const { EmbedBuilder } = require('discord.js');
 
 // ── /event_create ─────────────────────────────────────────────
@@ -69,7 +69,6 @@ async function handleEventCreate(interaction, supabase) {
 // ── /event_list ───────────────────────────────────────────────
 
 async function handleEventList(interaction, supabase) {
-    await interaction.deferReply();
 
     const { data: events, error } = await supabase
         .from('e_sport_events')
@@ -103,7 +102,7 @@ async function handleEventList(interaction, supabase) {
 
     const embed = new EmbedBuilder()
         .setColor(0xf1c40f)
-        .setTitle('📅 Nadchodzące eventy e-sportowe')
+        .setTitle('📅 Nadchodzące eventy')
         .setDescription(`Znaleziono **${events.length}** event${events.length === 1 ? '' : 'ów'}:`);
 
     for (const event of events) {
@@ -219,7 +218,6 @@ async function handleEventJoin(interaction, supabase) {
 
 async function handleEventDelete(interaction, supabase) {
     const eventId = interaction.options.getInteger('id');
-    await interaction.deferReply();
 
     const { data: event, error: fetchError } = await supabase
         .from('e_sport_events')
