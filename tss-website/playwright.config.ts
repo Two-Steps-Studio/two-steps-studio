@@ -15,6 +15,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "off",
+    // The site's CSP allows Supabase only on *.supabase.co; the mock runs on
+    // 127.0.0.1, so the browser would refuse to call it.
+    bypassCSP: true,
     // Pre-installed Chromium in cloud sessions; CI installs its own.
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },

@@ -28,6 +28,7 @@ export function LanguageSelect() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label={t.settings.language}
           className={cn(
             "relative rounded-2xl w-11 h-11 bg-[var(--bg)] border border-[var(--border-color)] transition-all cursor-pointer",
           )}

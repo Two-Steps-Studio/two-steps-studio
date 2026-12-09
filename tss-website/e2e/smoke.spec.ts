@@ -60,7 +60,7 @@ for (const [path, heading] of PRIVATE_PAGES) {
     await logIn(page);
     const errors = watchErrors(page);
     await page.goto(path);
-    await expect(page).toHaveURL(new RegExp(path.replace(/\//g, "\\/") + "$"));
+    await expect(page).toHaveURL((url) => url.pathname === path);
     await expect(page.locator("h1").first()).toContainText(heading);
     expect(errors).toEqual([]);
   });

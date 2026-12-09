@@ -192,7 +192,8 @@
       "over_email_send_rate_limit": "We've already sent an email. Wait a moment before asking for another.",
       "weak_password": "That password is too weak. Use a longer one with numbers or symbols.",
       "same_password": "The new password must be different from the current one.",
-      "user_banned": "This account is blocked."
+      "user_banned": "This account is blocked.",
+      "network": "Could not reach the server. Check your connection and try again."
     },
     "emailConfirmedSuccess": "Email confirmed! You can now log in.",
     "loginTitle": "Welcome back",

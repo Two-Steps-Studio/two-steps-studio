@@ -13,4 +13,8 @@ describe("authErrorText", () => {
     expect(authErrorText({ code: "something_new", message: "Something new" }, texts)).toBe("Something new");
     expect(authErrorText({ message: "No code" }, texts)).toBe("No code");
   });
+
+  it("turns a failed request into a connection message, not the browser's raw text", () => {
+    expect(authErrorText({ name: "AuthRetryableFetchError", message: "Failed to fetch" }, texts)).toBe(texts.network);
+  });
 });
