@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon, MonitorSmartphone, Link2, Unlink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { setNotifStorage, setUiStorage } from "@/lib/storage";
+import { setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
@@ -19,10 +19,6 @@ import packageJson from "../../../../package.json";
 type Prefs = {
   animations: boolean;
   seasonal: boolean;
-  sounds: boolean;
-  quality: boolean;
-  notif_news: boolean;
-  notif_dev: boolean;
 };
 
 type CategoryVisibility = {
@@ -49,10 +45,6 @@ export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Prefs>(() => ({
     animations: true,
     seasonal: true,
-    sounds: false,
-    quality: true,
-    notif_news: true,
-    notif_dev: true,
   }));
 
   const [categoryVisibility, setCategoryVisibility] = useState<CategoryVisibility>({
@@ -88,10 +80,6 @@ export default function SettingsPage() {
     const loadLocalStorage = (): Prefs => ({
       animations: localStorage.getItem("ui-animations") !== "off",
       seasonal: localStorage.getItem("ui-seasonal") !== "off",
-      sounds: localStorage.getItem("ui-sounds") === "on",
-      quality: localStorage.getItem("ui-quality") !== "low",
-      notif_news: localStorage.getItem("notif-news") !== "off",
-      notif_dev: localStorage.getItem("notif-dev") !== "off",
     });
 
     // Load category visibility and project limits from API
@@ -165,10 +153,6 @@ export default function SettingsPage() {
       setPrefs(currentPrefs);
       setUiStorage("ui-animations", currentPrefs.animations);
       setUiStorage("ui-seasonal", currentPrefs.seasonal ?? true);
-      setUiStorage("ui-sounds", currentPrefs.sounds);
-      setUiStorage("ui-quality", currentPrefs.quality);
-      setNotifStorage("notif-news", currentPrefs.notif_news);
-      setNotifStorage("notif-dev", currentPrefs.notif_dev);
       
       // Load category visibility and project limits
       await loadUserSettings();
@@ -181,31 +165,16 @@ export default function SettingsPage() {
     })();
   }, []);
 
-  // Prefs' field names (animations, notif_news, ...) aren't the actual
-  // localStorage key names (ui-animations, notif-news, ...) -- this used to
-  // ignore which pref was actually toggled and write the new value into
-  // *all six* storage keys unconditionally, so switching e.g. "Sounds" off
-  // silently also turned off animations, quality, and every notification
-  // type in storage (the UI only looked right because setPrefs above still
-  // updated just the one key in React state).
-  const NOTIF_STORAGE_KEYS = {
-    notif_news: "notif-news",
-    notif_dev: "notif-dev",
-  } as const;
+  // Prefs' field names (animations, seasonal) aren't the localStorage key
+  // names (ui-animations, ui-seasonal); write only the one that changed.
   const UI_STORAGE_KEYS = {
     animations: "ui-animations",
     seasonal: "ui-seasonal",
-    sounds: "ui-sounds",
-    quality: "ui-quality",
   } as const;
 
   const setPref = async (key: keyof Prefs, value: boolean) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
-    if (key in NOTIF_STORAGE_KEYS) {
-      setNotifStorage(NOTIF_STORAGE_KEYS[key as keyof typeof NOTIF_STORAGE_KEYS], value);
-    } else if (key in UI_STORAGE_KEYS) {
-      setUiStorage(UI_STORAGE_KEYS[key as keyof typeof UI_STORAGE_KEYS], value);
-    }
+    setUiStorage(UI_STORAGE_KEYS[key], value);
   };
 
   const setCategoryVisibilityPref = async (category: keyof CategoryVisibility, value: boolean) => {
@@ -399,38 +368,9 @@ export default function SettingsPage() {
               <div className="font-medium">{t.settings.seasonal}</div>
               <Switch aria-label={t.settings.seasonal} checked={prefs.seasonal} onCheckedChange={(v) => setPref("seasonal", v)} />
             </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">{t.settings.uiSounds}</div>
-              <Switch aria-label={t.settings.uiSounds} checked={prefs.sounds} onCheckedChange={(v) => setPref("sounds", v)} />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">{t.settings.highQuality}</div>
-              <Switch aria-label={t.settings.highQuality} checked={prefs.quality} onCheckedChange={(v) => setPref("quality", v)} />
-            </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-          <CardHeader className="flex items-center justify-between">
-            <CardTitle className="text-[var(--text)]">{t.settings.notifications}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div>
-                <div className="font-medium text-[var(--text)]">{t.settings.news}</div>
-                <div className="text-xs opacity-60 text-[var(--text)]">{t.settings.newsDesc}</div>
-              </div>
-              <Switch aria-label={t.settings.news} checked={prefs.notif_news} onCheckedChange={(v) => setPref("notif_news", v)} />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div>
-                <div className="font-medium text-[var(--text)]">{t.settings.dev}</div>
-                <div className="text-xs opacity-60 text-[var(--text)]">{t.settings.devDesc}</div>
-              </div>
-              <Switch aria-label={t.settings.dev} checked={prefs.notif_dev} onCheckedChange={(v) => setPref("notif_dev", v)} />
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">

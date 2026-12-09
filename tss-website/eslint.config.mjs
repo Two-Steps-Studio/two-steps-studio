@@ -1,6 +1,3 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from "eslint-plugin-storybook";
-
 // eslint-config-next 16 ships flat configs. It used to be loaded through
 // @eslint/eslintrc's FlatCompat, which can't read them (config validation
 // crashed on a circular structure), so lint never ran at all.
@@ -42,7 +39,6 @@ const eslintConfig = [
       'react-hooks/purity': 'warn',
     },
   },
-  ...storybook.configs["flat/recommended"],
 ];
 
 export default eslintConfig;

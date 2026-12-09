@@ -15,11 +15,7 @@ const setLocalStorage = (key: string, value: string) => {
   }
 };
 
-/**
- * Notification storage keys
- */
-const NOTIF_KEYS = ['notif-news', 'notif-dev'] as const;
-const UI_KEYS = ['ui-animations', 'ui-sounds', 'ui-quality', 'ui-seasonal'] as const;
+const UI_KEYS = ['ui-animations', 'ui-seasonal'] as const;
 
 // Nowy klucz do filtrowania widoku sidebara (domyślnie true = pokazuj wszystkie kategorie)
 export const setShowAllCategoriesStorage = (value: boolean | undefined) => {
@@ -27,21 +23,10 @@ export const setShowAllCategoriesStorage = (value: boolean | undefined) => {
 };
 
 /**
- * Saves notification preference to localStorage
- */
-export const setNotifStorage = (key: (typeof NOTIF_KEYS)[number], value: boolean) => {
-  setLocalStorage(key, value ? 'on' : 'off');
-};
-
-/**
  * Saves UI preference to localStorage
  */
-export const setUiStorage = (key: (typeof UI_KEYS)[number], value: boolean | 'high' | 'low') => {
-  if (key === 'ui-quality') {
-    setLocalStorage(key, value === true ? 'high' : 'low');
-  } else {
-    setLocalStorage(key, value ? 'on' : 'off');
-  }
+export const setUiStorage = (key: (typeof UI_KEYS)[number], value: boolean) => {
+  setLocalStorage(key, value ? 'on' : 'off');
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(UI_PREFS_EVENT));
 };
 
