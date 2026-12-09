@@ -1,0 +1,62 @@
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/page-metadata";
+import { searchTerm } from "@/lib/search";
+import { searchProjects } from "@/lib/projects-data";
+import { searchJournal } from "@/lib/journal-data";
+import { messages } from "@/locales";
+import { SectionTitle } from "@/components/doodles/SectionTitle";
+import { ProjectCard } from "@/components/projects/ProjectCard";
+import { JournalCard } from "@/components/journal/JournalCard";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
+
+// Results change with every query, so search pages stay out of the index.
+export const generateMetadata = pageMetadata("search", "/search", { robots: { index: false } });
+
+type Props = {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
+};
+
+export default async function SearchPage({ params, searchParams }: Props) {
+  const raw = (await params).lang;
+  const lang: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const t = messages[lang].searchPage;
+  const term = searchTerm((await searchParams).q);
+
+  const [projects, entries] = term ? await Promise.all([searchProjects(term), searchJournal(term)]) : [[], []];
+  const found = projects.length + entries.length > 0;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3 pt-4 md:pt-8">
+        <SectionTitle as="h1" sprite="studio" subtitle={term ? t.resultsFor.replace("{q}", term) : t.prompt}>
+          {t.title}
+        </SectionTitle>
+      </header>
+
+      {term && !found && <IslandEmpty island="studio" title={t.empty.replace("{q}", term)} hint={t.emptyHint} />}
+
+      {projects.length > 0 && (
+        <section aria-labelledby="search-projects" className="flex flex-col gap-4">
+          <h2 id="search-projects" className="text-xl font-semibold">{t.projects}</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <ProjectCard key={p.id} project={p} lang={lang} showIsland />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {entries.length > 0 && (
+        <section aria-labelledby="search-journal" className="flex flex-col gap-4">
+          <h2 id="search-journal" className="text-xl font-semibold">{t.journal}</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {entries.map((e) => (
+              <JournalCard key={e.id} entry={e} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

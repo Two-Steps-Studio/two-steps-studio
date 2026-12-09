@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, User as UserIcon, Menu, Bell, Search, Command, LogIn, Languages, Upload } from "lucide-react";
+import { Moon, Sun, User as UserIcon, Menu, Bell, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import Link from "@/components/locale-link";
@@ -14,6 +14,7 @@ import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LanguageSelect } from "./LanguageSelect";
+import { SearchBox } from "./SearchBox";
 import { supabase } from "@/lib/supabase";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { useMounted } from "@/hooks/use-mounted";
@@ -137,25 +138,7 @@ export function TopBar({ className }: { className?: string }) {
               <Menu size={22} />
             </button>
 
-            <div className="hidden md:flex items-center relative max-w-md w-full group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-ocean-ink " size={18} />
-              <input
-                  maxLength={50}
-                  type="text"
-                  placeholder={t.nav.searchPlaceholder}
-                  aria-label={t.nav.searchPlaceholder}
-                  className="w-full rounded-2xl py-2.5 pl-12 pr-12 text-sm font-medium focus:ring-2 focus:ring-[var(--color-general)]/20 transition-all outline-none bg-[var(--bg)] border border-[var(--border-color)]"
-                  onInput={(e) => {
-                    const valid = /^[^\n\r\t]+$/;
-                    if (!valid.test(e.currentTarget.value)) {
-                      e.currentTarget.value = e.currentTarget.value.replace(/[\n\r\t]/g, '');
-                    }
-                  }}
-              />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 border border-[var(--border-color)] opacity-50 group-focus-within:opacity-100 transition-opacity">
-                <Command size={10} className="font-bold" />
-              </div>
-            </div>
+            <SearchBox />
           </div>
 
           {/* Right Side: Actions */}

@@ -9,6 +9,7 @@ import {
 } from "@/lib/projects";
 import type { GameWithDetails, MusicTrack, PodcastSeries } from "@/types/games-records";
 import { describeDbError } from "@/lib/db-error";
+import { ilikeAny } from "@/lib/search";
 
 // Reads go through the visitor's own session, so RLS decides what they see
 // (public + unlisted for everyone, private for members). Errors are logged
@@ -51,6 +52,26 @@ export async function listRecentProjects(limit = 6): Promise<Project[]> {
     return (data ?? []) as unknown as Project[];
   } catch (error) {
     console.error("[projects] list recent failed:", describeDbError(error));
+    return [];
+  }
+}
+
+/** Search: public projects whose title or summary contains the term (see lib/search). */
+export async function searchProjects(term: string, limit = 12): Promise<Project[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_CARD_COLUMNS)
+      .eq("visibility", "public")
+      .or(ilikeAny(["title_pl", "title_en", "summary_pl", "summary_en"], term))
+      .order("featured", { ascending: false })
+      .order("updated_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as unknown as Project[];
+  } catch (error) {
+    console.error("[projects] search failed:", describeDbError(error));
     return [];
   }
 }

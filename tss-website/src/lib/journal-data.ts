@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase-server";
 import { JOURNAL_COLUMNS, type JournalEntry, type JournalKind } from "@/lib/journal";
 import { describeDbError } from "@/lib/db-error";
+import { ilikeAny } from "@/lib/search";
 
 // Only published entries (published_at set and not in the future), the same
 // gate api/news uses. createClient() stays outside the try: see
@@ -24,6 +25,26 @@ export async function listJournal(opts: { kind?: JournalKind; projectId?: string
     return (data ?? []) as unknown as JournalEntry[];
   } catch (error) {
     console.error("[journal] list failed:", describeDbError(error));
+    return [];
+  }
+}
+
+/** Search: published entries whose title contains the term (see lib/search). */
+export async function searchJournal(term: string, limit = 12): Promise<JournalEntry[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("news")
+      .select(JOURNAL_COLUMNS)
+      .not("published_at", "is", null)
+      .lte("published_at", nowIso())
+      .or(ilikeAny(["title", "title_en"], term))
+      .order("published_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as unknown as JournalEntry[];
+  } catch (error) {
+    console.error("[journal] search failed:", describeDbError(error));
     return [];
   }
 }
