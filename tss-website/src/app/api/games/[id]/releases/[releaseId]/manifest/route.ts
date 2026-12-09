@@ -3,6 +3,7 @@ import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
 import { STORAGE_BUCKETS } from "@/lib/storage-constants";
 import type { GameManifest, GameRelease } from "@/types/game-distribution";
+import { serverError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string; releaseId: string }>;
@@ -39,7 +40,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 
     if (releaseError) {
       console.error("[API] Release manifest GET error:", releaseError);
-      return NextResponse.json({ error: releaseError.message }, { status: 500 });
+      return serverError("[games/[id]/releases/[releaseId]/manifest]", releaseError);
     }
 
     if (!release) {

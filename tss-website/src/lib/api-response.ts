@@ -192,3 +192,13 @@ export function validatePaginationParams(page: number, limit: number): { valid: 
   }
   return { valid: true };
 }
+
+/**
+ * Logs a database/storage error and answers 500 with `{ error: string }`
+ * (the shape the site's own fetch() callers read) without the error's
+ * details: Postgres messages name tables, columns and constraints.
+ */
+export function serverError(scope: string, error: unknown): NextResponse {
+  console.error(scope, error);
+  return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { supabaseAdmin, isSupabaseAdminInitialized } from "@/lib/supabase-admin";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
+import { serverError } from "@/lib/api-response";
 
 // --- SECURITY: Validate file extension and mime type before upload ---
 const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"];
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
       allowedMimeTypes: ALLOWED_MIME_TYPES,
     });
     if (createError) {
-      return NextResponse.json({ error: createError.message }, { status: 500 });
+      return serverError("[avatars/upload]", createError);
     }
   }
 
@@ -97,7 +98,7 @@ export async function POST(req: Request) {
     contentType: file.type,
   });
   if (uploadError) {
-    return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    return serverError("[avatars/upload]", uploadError);
   }
 
   const { data: publicData } = supabaseAdmin.storage.from("avatars").getPublicUrl(path);

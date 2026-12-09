@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { createClient } from "@/lib/supabase-server";
+import { serverError } from "@/lib/api-response";
 
 export async function GET(request: Request) {
   let supabase;
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
 
   if (profileError) {
     console.error("Profile error:", profileError);
-    return NextResponse.json({ error: "Failed to fetch user settings: " + profileError.message }, { status: 500 });
+    return serverError("[user/settings]", profileError);
   }
 
   if (!profile) {
@@ -54,7 +55,7 @@ export async function GET(request: Request) {
       .single();
 
     if (createError || !newProfile) {
-      return NextResponse.json({ error: "Profile not found and failed to create: " + createError?.message }, { status: 500 });
+      return serverError("[user/settings]", createError);
     }
 
     // Use the newly created profile
@@ -123,7 +124,7 @@ export async function PATCH(request: Request) {
       });
 
     if (createError) {
-      return NextResponse.json({ error: "Failed to create profile: " + createError.message }, { status: 500 });
+      return serverError("[user/settings]", createError);
     }
   }
 

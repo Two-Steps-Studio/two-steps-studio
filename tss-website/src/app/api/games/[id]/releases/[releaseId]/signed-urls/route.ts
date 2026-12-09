@@ -4,6 +4,7 @@ import { requireAuth, isAuthError } from "@/lib/auth-helpers";
 import { getReleaseFilePath, createGameFileDownloadUrls } from "@/lib/supabase-storage";
 import { isSafeRelativePath } from "@/lib/game-manifest";
 import type { GameRelease, SignedDownloadEntry } from "@/types/game-distribution";
+import { serverError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string; releaseId: string }>;
@@ -62,7 +63,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     if (releaseError) {
       console.error("[API] Release signed-urls GET error:", releaseError);
-      return NextResponse.json({ error: releaseError.message }, { status: 500 });
+      return serverError("[games/[id]/releases/[releaseId]/signed-urls]", releaseError);
     }
     if (!release) {
       return NextResponse.json({ error: "Wydanie nie zostało znalezione" }, { status: 404 });

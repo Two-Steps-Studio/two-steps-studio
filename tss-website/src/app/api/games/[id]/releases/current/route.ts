@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase-server";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
 import { isValidPlatform } from "@/lib/game-manifest";
 import type { GameRelease } from "@/types/game-distribution";
+import { serverError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -46,7 +47,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 
     if (error) {
       console.error("[API] Game release current GET error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return serverError("[games/[id]/releases/current]", error);
     }
 
     if (!data) {

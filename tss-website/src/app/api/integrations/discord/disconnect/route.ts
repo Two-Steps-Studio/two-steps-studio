@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
+import { serverError } from "@/lib/api-response";
 
 export async function POST(request: Request) {
   let supabase;
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
       .eq("provider", "discord");
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return serverError("[integrations/discord/disconnect]", error);
     }
 
     return NextResponse.json({ success: true });

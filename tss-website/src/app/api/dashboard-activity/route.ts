@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase-server";
+import { serverError } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function GET() {
 
     if (error) {
       console.error("[dashboard-activity] error:", error.message);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return serverError("[dashboard-activity]", error);
     }
 
     return NextResponse.json({ events: data || [] });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase-server";
+import { serverError } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export async function GET() {
     if (byLevel.error || byMoney.error) {
       const error = byLevel.error || byMoney.error;
       console.error("[dashboard-leaderboard] error:", error?.message);
-      return NextResponse.json({ error: error?.message }, { status: 500 });
+      return serverError("[dashboard-leaderboard]", error);
     }
 
     // Per-user "online now" badge, synced by the bot into discord_presence
