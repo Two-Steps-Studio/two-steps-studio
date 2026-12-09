@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logAdminAction, changedFields } from "@/lib/admin-audit";
 import { createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireRole, isAuthError } from "@/lib/auth-helpers";
 
@@ -51,6 +52,10 @@ export async function POST(request: Request) {
   }
 
   const supabase = createServiceClient();
+  const { data: current } = await supabase.from("bot_settings").select("key, value");
+  const before = Object.fromEntries((current || []).map((r) => [r.key, r.value || ""]));
+  const after = Object.fromEntries(updates.map(([key, value]) => [key, String(value ?? "")]));
+
   const { error } = await supabase
     .from("bot_settings")
     .upsert(
@@ -62,5 +67,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  const diff = changedFields(before, after);
+  if (Object.keys(diff).length > 0) {
+    await logAdminAction(supabase, { actorId: auth.profile?.id || auth.user.id, action: "bot.settings", detail: diff });
+  }
   return NextResponse.json({ ok: true });
 }
