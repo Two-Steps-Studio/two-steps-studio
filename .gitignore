@@ -268,3 +268,7 @@ storybook-static
 # Local tool state (per-person, regenerated)
 .claude/settings.local.json
 graphify-out/
+
+# Playwright output (tss-website e2e)
+test-results/
+playwright-report/

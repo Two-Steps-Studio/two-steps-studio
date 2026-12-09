@@ -1,36 +1,34 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
+
+// Smoke tests against a production build (`npm run build` with the mock
+// Supabase URL, see e2e/README.md) and e2e/mock-supabase.mjs. Chromium only:
+// they guard against broken pages, not browser quirks.
+const PORT = 6767;
+const SUPABASE = "http://127.0.0.1:54329";
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: [
-    ['list'],
-    ['html', { outputFolder: 'test-results' }],
-  ],
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
-    baseURL: 'http://localhost:6767',
-    trace: 'on-first-retry',
+    baseURL: `http://127.0.0.1:${PORT}`,
+    trace: "off",
+    // Pre-installed Chromium in cloud sessions; CI installs its own.
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: [
+    { command: "node e2e/mock-supabase.mjs", url: `${SUPABASE}/__e2e/cookie`, reuseExistingServer: !process.env.CI },
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      command: `npx next start -p ${PORT}`,
+      url: `http://127.0.0.1:${PORT}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      env: { NEXT_PUBLIC_SUPABASE_URL: SUPABASE, NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key", SUPABASE_SERVICE_ROLE_KEY: "mock-service" },
     },
   ],
-  webServer: {
-    command: process.env.CI ? 'npm run start' : 'npm run dev',
-    url: 'http://localhost:6767',
-    reuseExistingServer: !process.env.CI,
-  },
 });

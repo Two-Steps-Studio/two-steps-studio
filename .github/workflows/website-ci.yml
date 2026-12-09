@@ -70,6 +70,43 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Smoke tests: every page renders without a JS error, logged in and out,
+  # against a production build and the mock Supabase in tss-website/e2e/.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tss-website
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Baked into the build: the browser talks to the mock, not Supabase.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: mock-anon-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tss-website/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build against the mock
+        run: npm run build
+
+      - name: Smoke tests
+        run: npm run test:e2e
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25

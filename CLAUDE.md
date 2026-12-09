@@ -90,6 +90,9 @@ npm run lint
 
 # Unit tests (Vitest, Node; `*.test.ts` files next to the code they test)
 npm test
+
+# Smoke tests (Playwright, mock Supabase; build against the mock first - e2e/README.md)
+npm run test:e2e
 ```
 
 ### Discord Bot (tss-dc-bot/)
