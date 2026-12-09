@@ -932,6 +932,7 @@
     "paymentCanceled": "Payment was canceled",
     "downloadingFree": "Downloading free beat...",
     "checkoutError": "Failed to create payment session",
+    "soldOut": "This beat has already been sold exclusively.",
     "paymentError": "An error occurred during payment",
     "playingPrefix": "Now playing: ",
     "title": "Records",

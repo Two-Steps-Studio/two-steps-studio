@@ -117,6 +117,43 @@ function generateAccountConfirmationHtml(fullName: string, confirmLink: string):
   `.trim();
 }
 
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * Beat licence confirmation after a paid Stripe checkout. Same plain
+ * transactional layout as the account confirmation mail.
+ */
+export async function sendBeatLicenceEmail(
+  email: string,
+  beatTitle: string,
+  tier: string,
+  orderId: string
+): Promise<{ id: string }> {
+  const licence = tier.toUpperCase();
+  const subject = `Licencja ${licence}: ${beatTitle} - Two Steps Studio`;
+  const text =
+    `Dziękujemy za zakup.\n\nBeat: ${beatTitle}\nLicencja: ${licence}\nNumer zamówienia: ${orderId}\n\n` +
+    `Pliki i licencję prześlemy na ten adres. Pytania? Odpowiedz na tę wiadomość.`;
+  const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="padding:32px 20px;max-width:480px;margin:0 auto;">
+        <p style="font-size:14px;color:#666;margin:0 0 24px;">Two Steps Studio</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Dziękujemy za zakup.</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Beat: <strong>${escapeHtml(beatTitle)}</strong><br>Licencja: <strong>${escapeHtml(licence)}</strong><br>Numer zamówienia: ${escapeHtml(orderId)}</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Pliki i licencję prześlemy na ten adres. Pytania? Odpowiedz na tę wiadomość.</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+  return sendEmail(email, subject, html, text, 'support@twostepsstudio.gg');
+}
+
 /**
  * Send login token email
  */

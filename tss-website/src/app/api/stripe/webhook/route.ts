@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createServiceClient } from "@/lib/supabase-server";
+import { isResendConfigured, sendBeatLicenceEmail } from "@/lib/resend";
 
 // Stripe configuration
 const stripe = process.env.STRIPE_SECRET_KEY
@@ -71,37 +72,51 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        // Insert first, relying on beat_sales.stripe_session_id's UNIQUE
-        // constraint (db/migrations/beat-sales-idempotency.sql) for
-        // idempotency instead of a check-then-write race: a retried/
-        // duplicated webhook for the same session hits a 23505 unique
-        // violation here and is treated as already processed, the same
-        // pattern events.js uses for event_participants.
+        // Only the exclusive licence takes a beat off sale; basic/premium/
+        // unlimited can be sold many times. Runs before the insert below and
+        // is idempotent, so a retry after a failure redoes it safely.
+        if (tier === "exclusive") {
+          const { error: soldError } = await supabase
+            .from("beats")
+            .update({ status: "sold", tier, sold_at: new Date().toISOString() })
+            .eq("id", beatId)
+            .neq("status", "sold");
+          if (soldError) throw soldError;
+        }
+
+        // beat_sales.stripe_session_id is UNIQUE (db/migrations/
+        // beat-sales-idempotency.sql): a retried or duplicated webhook for the
+        // same session hits 23505 and counts as already processed.
         const { error: insertError } = await supabase.from("beat_sales").insert({
           beat_id: beatId,
           stripe_session_id: session.id,
           amount: amount,
           tier: tier,
         });
-
         if (insertError) {
           if (insertError.code === "23505") {
             console.log("[Webhook] Beat sale already recorded for session:", session.id);
-          } else {
-            throw insertError;
+            return NextResponse.json({ received: true });
           }
-        } else {
-          await supabase
-            .from("beats")
-            .update({
-              status: "sold",
-              tier: tier,
-              sold_at: new Date().toISOString(),
-            })
-            .eq("id", beatId);
+          throw insertError;
         }
       } catch (err) {
-        console.error('[Webhook] Supabase error:', err);
+        // 500 makes Stripe retry, instead of a paid order silently missing.
+        console.error("[Webhook] Beat sale error:", err);
+        return NextResponse.json({ error: "Fulfillment failed" }, { status: 500 });
+      }
+
+      // First time this sale is recorded: send the buyer their licence mail.
+      // A failed mail is logged, not retried - the sale itself is saved, and
+      // the buyer's address stays on the Stripe session.
+      const buyerEmail = session.customer_details?.email;
+      if (buyerEmail && isResendConfigured) {
+        try {
+          const { data: beat } = await supabase.from("beats").select("title").eq("id", beatId).maybeSingle();
+          await sendBeatLicenceEmail(buyerEmail, beat?.title ?? beatId, tier, session.id);
+        } catch (err) {
+          console.error("[Webhook] Licence e-mail failed for session:", session.id, err);
+        }
       }
     } else if (serviceId && userId) {
       // Studio Service purchase logic

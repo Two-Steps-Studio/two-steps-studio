@@ -103,8 +103,6 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           beatId: beat.id,
-          beatTitle: beat.title,
-          price: pkg.price,
           tier: pkg.tier,
         }),
       });
@@ -113,6 +111,8 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
 
       if (data.url) {
         window.location.assign(data.url);
+      } else if (data.code === "sold") {
+        toast.error(t.recordsBeats.soldOut);
       } else {
         toast.error(t.recordsBeats.checkoutError);
       }

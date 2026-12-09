@@ -932,6 +932,7 @@
     "paymentCanceled": "Płatność została anulowana",
     "downloadingFree": "Pobieranie darmowego beatu...",
     "checkoutError": "Nie udało się utworzyć sesji płatności",
+    "soldOut": "Ten beat został już sprzedany na wyłączność.",
     "paymentError": "Wystąpił błąd podczas płatności",
     "playingPrefix": "Odtwarzanie: ",
     "title": "Records",
