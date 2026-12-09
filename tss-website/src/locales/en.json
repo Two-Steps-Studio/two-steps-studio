@@ -1967,7 +1967,8 @@
       "moderationRestored": "A moderator restored your post or comment"
     },
     "invitesHint": "Accept the invitation on your profile page.",
-    "signIn": "Sign in to see your notifications."
+    "signIn": "Sign in to see your notifications.",
+    "settingsLink": "Choose what you get notified about"
   },
   "deleteAccount": {
     "title": "Delete account",
