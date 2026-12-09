@@ -1,11 +1,10 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, User as UserIcon, Menu, Bell, LogIn, Languages, Upload } from "lucide-react";
+import { Moon, Sun, User as UserIcon, Bell, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import Link from "@/components/locale-link";
-import { useSidebar } from "@/hooks/use-sidebar";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
@@ -21,7 +20,6 @@ import { useMounted } from "@/hooks/use-mounted";
 
 export function TopBar({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
-  const { toggle } = useSidebar();
   const { t, language, setLanguage } = useLanguage();
   const { user, loading } = useAuth();
   const unread = useUnreadNotifications(user);
@@ -29,7 +27,8 @@ export function TopBar({ className }: { className?: string }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
-  const [plnBalance, setPlnBalance] = useState<string>("0,00");
+  // null = unknown: the balance is hidden rather than showing a made-up 0,00 zł.
+  const [plnBalance, setPlnBalance] = useState<string | null>(null);
 
   // Hydrate plnBalance from localStorage on client only (after mount)
   useEffect(() => {
@@ -89,6 +88,17 @@ export function TopBar({ className }: { className?: string }) {
       const profileData = data || { avatar_url: metaAvatar, username: null };
       if (profileData.avatar_url) setAvatarUrl(profileData.avatar_url);
       setDisplayName((profileData.username as string) || user.user_metadata?.full_name || emailName);
+      // Separate query: if pln_balance is missing on a database, only the
+      // balance stays hidden and the avatar/name query above still works.
+      const { data: money, error: moneyError } = await supabase
+          .from("profiles")
+          .select("pln_balance")
+          .eq("id", discordId)
+          .maybeSingle();
+      if (moneyError || !money) return;
+      const balance = Number(money.pln_balance ?? 0);
+      localStorage.setItem("pln_balance", String(balance));
+      setPlnBalance(balance.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     };
     loadProfile();
   }, [user]);
@@ -128,16 +138,8 @@ export function TopBar({ className }: { className?: string }) {
             "h-full w-full glass rounded-3xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
             isScrolled ? "shadow-2xl shadow-black/10 translate-y-[-4px]" : ""
         )}>
-          {/* Left Side: Mobile Menu & Search */}
+          {/* Left side: search (TopBar only renders from lg up; phones use MobileHeader) */}
           <div className="flex items-center gap-4 flex-1">
-            <button
-                onClick={toggle}
-                aria-label={t.nav.openMenu}
-                className="lg:hidden p-2.5 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-            >
-              <Menu size={22} />
-            </button>
-
             <SearchBox />
           </div>
 
@@ -165,7 +167,7 @@ export function TopBar({ className }: { className?: string }) {
             <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
             
                   {/* Balans PLN - tylko dla zalogowanych, gość nie ma salda */}
-                  {user && (
+                  {user && plnBalance !== null && (
                     <>
                       <div className="hidden md:flex flex-col items-end mr-2">
                         <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
