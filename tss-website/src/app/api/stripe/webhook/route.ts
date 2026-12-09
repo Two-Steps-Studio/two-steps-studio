@@ -87,12 +87,13 @@ export async function POST(req: NextRequest) {
         // beat_sales.stripe_session_id is UNIQUE (db/migrations/
         // beat-sales-idempotency.sql): a retried or duplicated webhook for the
         // same session hits 23505 and counts as already processed.
-        const { error: insertError } = await supabase.from("beat_sales").insert({
-          beat_id: beatId,
-          stripe_session_id: session.id,
-          amount: amount,
-          tier: tier,
-        });
+        const sale = { beat_id: beatId, stripe_session_id: session.id, amount, tier };
+        const buyer_email = session.customer_details?.email ?? null;
+        let { error: insertError } = await supabase.from("beat_sales").insert({ ...sale, buyer_email });
+        // 42703: add-content-columns.sql hasn't run yet - save the sale without it.
+        if (insertError?.code === "42703") {
+          ({ error: insertError } = await supabase.from("beat_sales").insert(sale));
+        }
         if (insertError) {
           if (insertError.code === "23505") {
             console.log("[Webhook] Beat sale already recorded for session:", session.id);
@@ -108,7 +109,8 @@ export async function POST(req: NextRequest) {
 
       // First time this sale is recorded: send the buyer their licence mail.
       // A failed mail is logged, not retried - the sale itself is saved, and
-      // the buyer's address stays on the Stripe session.
+      // the buyer's address is on it (beat_sales.buyer_email) and on the
+      // Stripe session.
       const buyerEmail = session.customer_details?.email;
       if (buyerEmail && isResendConfigured) {
         try {

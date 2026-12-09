@@ -53,7 +53,13 @@
       "nature": "Nature",
       "gold": "Gold",
       "sunset": "Sunset"
-    }
+    },
+    "notifications": "Powiadomienia",
+    "notificationsHint": "Wyłączone rodzaje nie trafią do dzwonka. Powiadomień o moderacji nie da się wyłączyć.",
+    "notifComments": "Komentarze pod moimi postami",
+    "notifReactions": "Reakcje na moje posty",
+    "notifFollows": "Nowi obserwujący",
+    "notifInvites": "Zaproszenia do projektów"
   },
   "bottomNav": {
     "home": "Strona",

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Lock, MessageSquare, Mic, Trophy } from "lucide-react";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ProjectCard } from "@/components/projects/ProjectCard";
-import { RARITY_COLOR, statForRequirement, type Achievement } from "@/lib/achievements";
+import { RARITY_COLOR, achievementText, statForRequirement, type Achievement } from "@/lib/achievements";
 import type { Locale } from "@/lib/i18n";
 import { formatDate } from "@/lib/journal";
 import { levelFromXp } from "@/lib/level";
@@ -79,6 +79,7 @@ export function PublicProfileView({
                 statForRequirement(a.requirement_type, { ...profile, level, total_messages: profile.total_messages ?? 0, total_voice_minutes: profile.total_voice_minutes ?? 0 }) >=
                 (a.requirement_value || 1);
               const color = RARITY_COLOR[a.rarity] || RARITY_COLOR.common;
+              const text = achievementText(a, lang);
               return (
                 <li
                   key={a.id}
@@ -93,10 +94,10 @@ export function PublicProfileView({
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
-                      {a.name}
+                      {text.name}
                       {!unlocked && <Lock size={11} aria-hidden="true" />}
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">{a.description}</span>
+                    <span className="truncate text-xs text-muted-foreground">{text.description}</span>
                   </span>
                 </li>
               );

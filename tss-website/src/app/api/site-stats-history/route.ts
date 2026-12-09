@@ -68,22 +68,13 @@ export async function GET() {
   const bucketMs = 15 * 60 * 1000;
   const start = new Date(now - windowMs).toISOString();
 
-  // Two independent queries - run in parallel instead of one after the
-  // other, since neither depends on the other's result. Both are paged:
+  // Presence counts and Discord history run in parallel. Row reads are paged:
   // PostgREST returns at most max_rows (1000 by default) per request, and
   // discord_online_history alone gets 1440 rows a day (the bot appends one
   // every 60s, see db/discord_online_history_schema.sql), so a single
   // request silently dropped the newest hours of the chart.
-  const [safeData, safeDiscordData] = await Promise.all([
-    fetchAllRows<PresenceRow>((from, to) =>
-      supabase
-        .from("site_presence")
-        .select("session_id,user_id,seen_at")
-        .gte("seen_at", start)
-        .order("seen_at", { ascending: true })
-        .order("session_id", { ascending: true })
-        .range(from, to)
-    ),
+  const [presenceBuckets, safeDiscordData] = await Promise.all([
+    supabase.rpc("site_presence_buckets", { p_start: start, p_bucket_seconds: bucketMs / 1000 }),
     // Merged in below so this chart's numbers agree with the "Online" tile
     // elsewhere on the site, which combines Discord + website sessions.
     fetchAllRows<DiscordOnlineRow>((from, to) =>
@@ -95,11 +86,26 @@ export async function GET() {
         .range(from, to)
     ),
   ]);
+  // Counted in SQL (add-site-presence-buckets.sql); until that function
+  // exists on the database, every row is fetched and counted here instead.
+  const sqlBuckets = presenceBuckets.error
+    ? null
+    : (presenceBuckets.data as { bucket: string; total: number; logged_in: number; anonymous: number }[]);
+  const safeData = sqlBuckets ? [] : await fetchAllRows<PresenceRow>((from, to) =>
+      supabase
+        .from("site_presence")
+        .select("session_id,user_id,seen_at")
+        .gte("seen_at", start)
+        .order("seen_at", { ascending: true })
+        .order("session_id", { ascending: true })
+        .range(from, to)
+  );
 
   const bucketStart = (ts: number) => Math.floor(ts / bucketMs) * bucketMs;
   const endBucket = bucketStart(now);
   const startBucket = endBucket - windowMs;
 
+  const sqlCounts = new Map((sqlBuckets ?? []).map((r) => [new Date(r.bucket).getTime(), r]));
   const totalMap = new Map<number, Set<string>>();
   const loggedMap = new Map<number, Set<string>>();
   const anonMap = new Map<number, Set<string>>();
@@ -140,9 +146,9 @@ export async function GET() {
     if (discordOnlineMap.has(b)) lastKnownDiscordOnline = discordOnlineMap.get(b)!;
     buckets.push({
       t: new Date(b).toISOString(),
-      total: (totalMap.get(b)?.size ?? 0),
-      logged_in: (loggedMap.get(b)?.size ?? 0),
-      anonymous: (anonMap.get(b)?.size ?? 0),
+      total: Number(sqlCounts.get(b)?.total ?? totalMap.get(b)?.size ?? 0),
+      logged_in: Number(sqlCounts.get(b)?.logged_in ?? loggedMap.get(b)?.size ?? 0),
+      anonymous: Number(sqlCounts.get(b)?.anonymous ?? anonMap.get(b)?.size ?? 0),
       // Carries forward the last known reading into buckets with no
       // discord_online_history row (the bot only writes one every 60s,
       // so most 15-min buckets contain several - this only matters for

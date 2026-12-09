@@ -53,7 +53,13 @@
       "nature": "Nature",
       "gold": "Gold",
       "sunset": "Sunset"
-    }
+    },
+    "notifications": "Notifications",
+    "notificationsHint": "Turned-off kinds never reach the bell. Moderation notices can't be turned off.",
+    "notifComments": "Comments on my posts",
+    "notifReactions": "Reactions to my posts",
+    "notifFollows": "New followers",
+    "notifInvites": "Project invites"
   },
   "bottomNav": {
     "home": "Home",
