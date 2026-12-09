@@ -18,8 +18,24 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 const MAX_REQUESTS = 600;
 const WINDOW_MS = 60000; // 1 minute
 
+// Expired windows are dropped once a minute, so long uptime (or someone
+// rotating IPv6 addresses) can't grow the map without bound. Past the cap
+// even live windows go: forgetting counts is cheaper than running out of memory.
+const MAX_TRACKED_IPS = 100_000;
+let lastSweep = 0;
+
+function sweepRateLimits(now: number) {
+  if (now - lastSweep < WINDOW_MS) return;
+  lastSweep = now;
+  for (const [ip, record] of rateLimitStore) {
+    if (now >= record.resetTime) rateLimitStore.delete(ip);
+  }
+  if (rateLimitStore.size > MAX_TRACKED_IPS) rateLimitStore.clear();
+}
+
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
+  sweepRateLimits(now);
   const record = rateLimitStore.get(ip);
 
   // No record yet, or the previous window expired: start a fresh window.
