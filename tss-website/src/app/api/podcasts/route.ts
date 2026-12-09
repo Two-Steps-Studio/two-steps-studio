@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import type { Podcast, PodcastWithSeries } from "@/types/games-records";
@@ -49,11 +50,8 @@ export async function GET(request: Request) {
             { status: 404 }
           );
         }
-        console.error("[API] Podcasts GET error:", error);
-        return NextResponse.json(
-          { error: error.message },
-          { status: 500 }
-        );
+        // Public GET: the database message stays in the log, not the response.
+        return serverError("[API] Podcasts GET error:", error);
       }
 
       // Podcasts default to visibility: 'private' on insert and had no
@@ -119,11 +117,8 @@ export async function GET(request: Request) {
     const { data, error } = await query;
 
     if (error) {
-      console.error("[API] Podcasts GET error:", error);
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
+      // Public GET: the database message stays in the log, not the response.
+      return serverError("[API] Podcasts GET error:", error);
     }
 
     return NextResponse.json({
