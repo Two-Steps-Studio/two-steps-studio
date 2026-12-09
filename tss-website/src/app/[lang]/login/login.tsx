@@ -105,7 +105,7 @@ export default function LoginPage() {
         // completely silent: no toast, no log, the button just re-enabled.
         if (error) {
           console.error("Google login error:", error);
-          toast.error(t.loginExtra.googleErrorTitle, { description: error.message });
+          toast.error(t.loginExtra.googleErrorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
         }
       }
     } catch (err) {
@@ -231,7 +231,7 @@ export default function LoginPage() {
                   // happening at all when the button was clicked.
                   if (error) {
                     console.error("Discord login error:", error);
-                    toast.error(t.loginExtra.discordErrorTitle, { description: error.message });
+                    toast.error(t.loginExtra.discordErrorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
                   }
                   setLoading(false);
                 }
