@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-translation";
-import { TextTool, TimeZoneTool } from "./CommunityTools";
+import { TimeZoneTool } from "./CommunityTools";
 import { DiscordEmbedTool } from "./DiscordEmbedTool";
 import { DiscordPermissionsTool } from "./DiscordPermissionsTool";
 import { ToolGroups } from "./ToolGroups";
@@ -166,8 +166,7 @@ export function DiscordTools() {
     <ToolGroups
       tab="discord"
       groups={[
-        { id: "messages", title: t.devTools.catDiscordMessages, content: <><DiscordEmbedTool /><TextTool /></> },
-        { id: "events", title: t.devTools.catDiscordEvents, content: <><TimestampTool /><TimeZoneTool /></> },
+        { id: "messages", title: t.devTools.catDiscordMessages, content: <><DiscordEmbedTool /><TimestampTool /><TimeZoneTool /></> },
         { id: "bots", title: t.devTools.catDiscordBots, content: <><DiscordPermissionsTool /><SnowflakeTool /></> },
       ]}
     />
