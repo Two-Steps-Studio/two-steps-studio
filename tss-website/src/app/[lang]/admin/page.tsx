@@ -2,15 +2,29 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail } from "lucide-react";
+import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail, Library, Music, Mic } from "lucide-react";
 import Link from "@/components/locale-link";
 
 // Used to be a full user-management panel (project_limit/subscription_plan
 // editing) for a "dev projects" feature that turned out to have no
 // surviving UI anywhere else in the site (no page ever linked to
 // /dev/projects) and has since been removed entirely. What's left of this
-// page is just what it always also was: the only entry point to the two
-// still-real admin panels below, since neither has any other nav path.
+// page is the entry point to the admin panels below, none of which has
+// any other nav path.
+// The catalog editors still live under /dev (their own admin check); this
+// page is their only way in.
+const PANELS = [
+  { href: "/admin/bot", icon: Bot, title: "Sterowanie botem", description: "Ustawienia, userzy, logi, giveaway i tickety Discord bota." },
+  { href: "/admin/games", icon: Gamepad2, title: "Wydania gier", description: "Zarządzanie wydaniami gier." },
+  { href: "/dev/games", icon: Library, title: "Katalog gier", description: "Dodawanie i edycja gier, opisów, zrzutów i wymagań." },
+  { href: "/dev/music", icon: Music, title: "Muzyka", description: "Utwory: dodawanie, pliki audio, okładki, albumy." },
+  { href: "/dev/podcasts", icon: Mic, title: "Podcasty", description: "Serie i odcinki podcastów." },
+  { href: "/admin/recruitment", icon: UserPlus, title: "Rekrutacja", description: "Przegląd i statusy zgłoszeń rekrutacyjnych." },
+  { href: "/admin/submissions", icon: Inbox, title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
+  { href: "/admin/moderation", icon: Flag, title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
+  { href: "/admin/newsletter", icon: Mail, title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
+];
+
 export default function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -55,66 +69,18 @@ export default function AdminPage() {
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
-          <Link href="/admin/bot">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <Bot className="w-5 h-5" /> Sterowanie botem
-                </CardTitle>
-                <CardDescription>Ustawienia, userzy, logi, giveaway i tickety Discord bota.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-          <Link href="/admin/games">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <Gamepad2 className="w-5 h-5" /> Gry
-                </CardTitle>
-                <CardDescription>Zarządzanie wydaniami gier.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-          <Link href="/admin/recruitment">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <UserPlus className="w-5 h-5" /> Rekrutacja
-                </CardTitle>
-                <CardDescription>Przegląd i statusy zgłoszeń rekrutacyjnych.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-          <Link href="/admin/submissions">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <Inbox className="w-5 h-5" /> Zgłoszenia
-                </CardTitle>
-                <CardDescription>Współpraca i rekrutacja w jednej kolejce.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-          <Link href="/admin/moderation">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <Flag className="w-5 h-5" /> Moderacja
-                </CardTitle>
-                <CardDescription>Zgłoszenia wpisów i komentarzy ze Społeczności.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-          <Link href="/admin/newsletter">
-            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
-                  <Mail className="w-5 h-5" /> Newsletter
-                </CardTitle>
-                <CardDescription>Wysyłka wpisu z Journala do zapisanych.</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+          {PANELS.map(({ href, icon: Icon, title, description }) => (
+            <Link key={href} href={href}>
+              <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-[var(--text)]">
+                    <Icon className="w-5 h-5" /> {title}
+                  </CardTitle>
+                  <CardDescription>{description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
         </div>
       </div>
     </div>
