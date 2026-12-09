@@ -22,6 +22,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   recruitment: { requests: 5, windowMs: 600000 }, // same reasoning as contact - each one is a DB insert + Discord post
   submissions: { requests: 5, windowMs: 600000 }, // Współpraca form; the database also limits per e-mail address
   promo: { requests: 10, windowMs: 600000 }, // promo code guesses per account
+  checkout: { requests: 10, windowMs: 600000 }, // Stripe Checkout sessions per IP: each one is a Stripe API call, open to guests
 };
 
 // ============================================
