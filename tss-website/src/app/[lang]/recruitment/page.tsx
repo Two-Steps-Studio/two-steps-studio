@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, Users, Send } from "lucide-react";
 
@@ -80,7 +80,7 @@ export default function RekrutacjaPage() {
       <Card className="w-full max-w-2xl glass rounded-2xl shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
         <CardHeader className="text-center space-y-4 relative z-10">
           <Users className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
-          <CardTitle className="title-pop font-display text-4xl font-normal text-center">{t.rekrutacja.title}</CardTitle>
+          <h1 data-slot="card-title" className="title-pop font-display text-4xl leading-none text-center">{t.rekrutacja.title}</h1>
           <CardDescription className="text-center relative z-10 transition-colors">
             {t.rekrutacja.subtitle}
           </CardDescription>
@@ -96,7 +96,7 @@ export default function RekrutacjaPage() {
                     type="button"
                     aria-pressed={formData.type === type}
                     onClick={() => setFormData((prev) => ({ ...prev, type }))}
-                    className={`h-11 rounded-xl text-sm font-bold border transition-colors ${
+                    className={`min-h-11 rounded-xl px-2 py-2 text-sm font-bold leading-tight border transition-colors ${
                       formData.type === type
                         ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
                         : `border-[var(--border-color)] text-[var(--text)] ${!darkMode ? "hover:bg-neutral-100" : "hover:bg-white/5"}`

@@ -71,7 +71,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
       {entries.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((e) => (
-            <JournalCard key={e.id} entry={e} lang={lang} />
+            <JournalCard key={e.id} entry={e} lang={lang} headingAs="h2" />
           ))}
         </div>
       ) : (

@@ -19,7 +19,17 @@ export function KindTag({ kind, lang }: { kind: JournalEntry["kind"]; lang: Loca
   );
 }
 
-export function JournalCard({ entry, lang }: { entry: JournalEntry; lang: Locale }) {
+// headingAs: h2 when the cards sit directly under the page h1 (the Journal
+// list), h3 inside a titled section (default).
+export function JournalCard({
+  entry,
+  lang,
+  headingAs: Heading = "h3",
+}: {
+  entry: JournalEntry;
+  lang: Locale;
+  headingAs?: "h2" | "h3";
+}) {
   const text = localizeEntry(entry, lang);
   return (
     <Link
@@ -35,7 +45,7 @@ export function JournalCard({ entry, lang }: { entry: JournalEntry; lang: Locale
           <KindTag kind={entry.kind} lang={lang} />
           <time dateTime={entry.published_at}>{formatDate(entry.published_at, lang)}</time>
         </div>
-        <h3 className="text-xl leading-tight group-hover:text-ocean-ink">{text.title}</h3>
+        <Heading className="text-xl leading-tight group-hover:text-ocean-ink">{text.title}</Heading>
         {text.content && <p className="line-clamp-3 text-sm text-muted-foreground">{excerpt(text.content)}</p>}
       </div>
     </Link>
