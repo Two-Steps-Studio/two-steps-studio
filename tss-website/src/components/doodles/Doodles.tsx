@@ -1,5 +1,6 @@
 import { useId, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
+import { WalkerArt } from "@/components/world/WalkerArt";
 
 // Small hand-drawn ornaments in the same ink line style as the island art.
 // They take the text colour (currentColor), so an island's ink class tints
@@ -100,7 +101,7 @@ export function MiniSprite({
   return (
     <svg viewBox="-50 -90 100 100" aria-hidden="true" className={base(className)}>
       <g className={walk ? "city-walker" : undefined}>
-        <use href={`/art/lineart/walkers.svg#walker-${look}`} x={-50} y={-90} width={100} height={100} />
+        <WalkerArt look={look} x={-50} y={-90} size={100} />
       </g>
     </svg>
   );
