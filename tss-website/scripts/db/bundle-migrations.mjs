@@ -17,6 +17,9 @@ export const ORDER = [
   "add-films-island.sql",
   "add-submissions.sql",
   "add-notifications.sql",
+  "add-notification-mutes.sql",
+  "add-site-presence-buckets.sql",
+  "add-content-columns.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
