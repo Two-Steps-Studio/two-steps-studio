@@ -22,6 +22,7 @@ import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";
+import { intlLocale } from "@/lib/i18n";
 
 const GENRE_LABELS: Record<Exclude<MusicGenre, "other">, string> = {
   pop: 'Pop',
@@ -166,7 +167,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                     {track.release_date && (
                       <div className="flex items-center gap-2">
                         <Calendar size={16} />
-                        <span>{new Date(track.release_date).toLocaleDateString(language)}</span>
+                        <span>{new Date(track.release_date).toLocaleDateString(intlLocale(language))}</span>
                       </div>
                     )}
                   </div>
@@ -343,7 +344,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
               {track.release_date && (
                 <div className="flex justify-between items-center">
                   <span className="text-[var(--text-muted)]">{tm.releaseDateLabel}</span>
-                  <span className="text-[var(--text)]">{new Date(track.release_date).toLocaleDateString(language)}</span>
+                  <span className="text-[var(--text)]">{new Date(track.release_date).toLocaleDateString(intlLocale(language))}</span>
                 </div>
               )}
               <div className="flex justify-between items-center">

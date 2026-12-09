@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import type { Author, Post } from "@/lib/community";
-import { withLocale, type Locale } from "@/lib/i18n";
+import { withLocale, type Locale, intlLocale } from "@/lib/i18n";
 import { pickText } from "@/lib/localized-text";
 import { projectPath } from "@/lib/projects";
 import { messages } from "@/locales";
@@ -10,7 +10,7 @@ import { ReactionBar } from "./ReactionBar";
 import { ReportButton } from "./ReportButton";
 
 export function formatPostTime(iso: string, lang: Locale): string {
-  return new Date(iso).toLocaleString(lang === "pl" ? "pl-PL" : "en-GB", {
+  return new Date(iso).toLocaleString(intlLocale(lang), {
     day: "numeric",
     month: "short",
     hour: "2-digit",

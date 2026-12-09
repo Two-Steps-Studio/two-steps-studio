@@ -21,6 +21,7 @@ import Link from "@/components/locale-link";
 import type { PodcastWithSeries } from "@/types/games-records";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";
+import { intlLocale } from "@/lib/i18n";
 
 export default function PodcastDetailClient({ params }: { params: Promise<{ id: string }> }) {
   const { t, language } = useLanguage();
@@ -163,7 +164,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
                     {podcast.published_date && (
                       <div className="flex items-center gap-2">
                         <Calendar size={16} />
-                        <span>{new Date(podcast.published_date).toLocaleDateString(language)}</span>
+                        <span>{new Date(podcast.published_date).toLocaleDateString(intlLocale(language))}</span>
                       </div>
                     )}
                   </div>
@@ -296,7 +297,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
               {podcast.published_date && (
                 <div className="flex justify-between items-center">
                   <span className="text-[var(--text-muted)]">{t.recordsPodcasts.publishDateLabel}</span>
-                  <span className="text-[var(--text)]">{new Date(podcast.published_date).toLocaleDateString(language)}</span>
+                  <span className="text-[var(--text)]">{new Date(podcast.published_date).toLocaleDateString(intlLocale(language))}</span>
                 </div>
               )}
               <div className="flex justify-between items-center">
