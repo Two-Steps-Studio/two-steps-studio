@@ -6,6 +6,8 @@ import {
   ALLOWED_AUDIO_TYPES,
   ALLOWED_VIDEO_TYPES,
   FILE_SIZE_LIMITS,
+  extensionForMime,
+  storagePathSegment,
 } from "./storage-constants";
 
 // Re-export for convenience
@@ -115,8 +117,8 @@ export async function uploadGameImage(
   }
 
   const timestamp = Date.now();
-  const extension = file.name.split('.').pop();
-  const filePath = `games/${gameId}/${type}-${timestamp}.${extension}`;
+  const extension = extensionForMime(file.type);
+  const filePath = `games/${storagePathSegment(gameId)}/${type}-${timestamp}.${extension}`;
 
   return uploadFile(STORAGE_BUCKETS.GAMES_IMAGES, filePath, file);
 }
@@ -140,8 +142,8 @@ export async function uploadMusicFile(
     }
 
     const timestamp = Date.now();
-    const extension = file.name.split('.').pop();
-    const filePath = `music/${musicId}/audio-${timestamp}.${extension}`;
+    const extension = extensionForMime(file.type);
+    const filePath = `music/${storagePathSegment(musicId)}/audio-${timestamp}.${extension}`;
 
     return uploadFile(STORAGE_BUCKETS.MUSIC_FILES, filePath, file);
   } else {
@@ -155,8 +157,8 @@ export async function uploadMusicFile(
     }
 
     const timestamp = Date.now();
-    const extension = file.name.split('.').pop();
-    const filePath = `music/${musicId}/cover-${timestamp}.${extension}`;
+    const extension = extensionForMime(file.type);
+    const filePath = `music/${storagePathSegment(musicId)}/cover-${timestamp}.${extension}`;
 
     return uploadFile(STORAGE_BUCKETS.MUSIC_FILES, filePath, file);
   }
@@ -181,8 +183,8 @@ export async function uploadPodcastFile(
     }
 
     const timestamp = Date.now();
-    const extension = file.name.split('.').pop();
-    const filePath = `podcasts/${podcastId}/audio-${timestamp}.${extension}`;
+    const extension = extensionForMime(file.type);
+    const filePath = `podcasts/${storagePathSegment(podcastId)}/audio-${timestamp}.${extension}`;
 
     return uploadFile(STORAGE_BUCKETS.PODCAST_FILES, filePath, file);
   } else {
@@ -196,8 +198,8 @@ export async function uploadPodcastFile(
     }
 
     const timestamp = Date.now();
-    const extension = file.name.split('.').pop();
-    const filePath = `podcasts/${podcastId}/thumbnail-${timestamp}.${extension}`;
+    const extension = extensionForMime(file.type);
+    const filePath = `podcasts/${storagePathSegment(podcastId)}/thumbnail-${timestamp}.${extension}`;
 
     return uploadFile(STORAGE_BUCKETS.PODCAST_FILES, filePath, file);
   }
