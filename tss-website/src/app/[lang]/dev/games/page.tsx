@@ -176,6 +176,7 @@ export default function GamesAdminPage() {
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
+                aria-label={t.devGamesAdmin.searchPlaceholder}
                 placeholder={t.devGamesAdmin.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -677,15 +678,16 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div className="space-y-4">
-              <label htmlFor="f-changelog" className="text-sm font-medium">{t.devGamesAdmin.imagesLabel}</label>
+              <p className="text-sm font-medium">{t.devGamesAdmin.imagesLabel}</p>
 
               {/* Thumbnail Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">
+                <label htmlFor="f-file-1" className="text-xs text-muted-foreground">
                   {t.devGamesAdmin.thumbnailHint}
                 </label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-1"
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
@@ -724,9 +726,10 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
               {/* Banner Upload */}
               <div className="space-y-2">
-                <label className="text-xs text-muted-foreground">{t.devGamesAdmin.fields.banner}</label>
+                <label htmlFor="f-file-2" className="text-xs text-muted-foreground">{t.devGamesAdmin.fields.banner}</label>
                 <div className="flex gap-2">
                   <Input
+                    id="f-file-2"
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
@@ -765,7 +768,7 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.changelog}</label>
+              <label htmlFor="f-changelog" className="text-sm font-medium">{t.devGamesAdmin.fields.changelog}</label>
               <textarea
                 id="f-changelog"
                 className="w-full min-h-[100px] px-3 py-2 rounded-lg border border-input bg-background"
