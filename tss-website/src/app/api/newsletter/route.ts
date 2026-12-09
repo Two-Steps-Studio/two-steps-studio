@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { checkRateLimit, getSanitizedClientIp } from '@/lib/api-rate-limit';
 import { z } from 'zod';
+import { serverError } from "@/lib/api-response";
 
 const requestSchema = z.object({
   email: z.string().email('Podaj poprawny adres email'),
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
       if (error.code === '23505') {
         return NextResponse.json({ message: 'Already subscribed' }, { status: 200 });
       }
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return serverError("[newsletter]", error);
     }
 
     return NextResponse.json({ message: 'Subscribed successfully' }, { status: 201 });

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { checkRateLimit } from "@/lib/api-rate-limit";
+import { serverError } from "@/lib/api-response";
 
 export async function POST(request: Request) {
   let supabase;
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     if (error.code === "PGRST202" || error.code === "PGRST205") {
       return NextResponse.json({ error: "Kody promocyjne nie są jeszcze skonfigurowane." }, { status: 503 });
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverError("[promo/redeem]", error);
   }
 
   const result = data?.[0];

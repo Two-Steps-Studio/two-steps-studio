@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { getDiscordUser, getDiscordAvatarUrl } from "@/lib/discord-oauth";
+import { serverError } from "@/lib/api-response";
 
 export async function POST(request: Request) {
   let supabase;
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
               .single();
 
             if (updateError) {
-              return NextResponse.json({ error: updateError.message }, { status: 500 });
+              return serverError("[integrations/discord/sync]", updateError);
             }
 
             // Use the new access token to fetch user data
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
               .single();
 
             if (finalUpdateError) {
-              return NextResponse.json({ error: finalUpdateError.message }, { status: 500 });
+              return serverError("[integrations/discord/sync]", finalUpdateError);
             }
 
             return NextResponse.json({
@@ -131,7 +132,7 @@ export async function POST(request: Request) {
       .single();
 
     if (updateError) {
-      return NextResponse.json({ error: updateError.message }, { status: 500 });
+      return serverError("[integrations/discord/sync]", updateError);
     }
 
     return NextResponse.json({

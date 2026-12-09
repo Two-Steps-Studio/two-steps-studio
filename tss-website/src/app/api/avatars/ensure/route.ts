@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin, isSupabaseAdminInitialized } from "@/lib/supabase-admin";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
+import { serverError } from "@/lib/api-response";
 
 export async function POST() {
   // Uses the service-role admin client for a privileged storage operation -
@@ -17,7 +18,7 @@ export async function POST() {
 
   const { data: buckets, error: listError } = await supabaseAdmin.storage.listBuckets();
   if (listError) {
-    return NextResponse.json({ error: listError.message }, { status: 500 });
+    return serverError("[avatars/ensure]", listError);
   }
   const exists = (buckets || []).some((b: any) => b.name === "avatars");
   if (!exists) {
@@ -27,7 +28,7 @@ export async function POST() {
       allowedMimeTypes: ["image/png", "image/jpeg", "image/webp"],
     });
     if (createError) {
-      return NextResponse.json({ error: createError.message }, { status: 500 });
+      return serverError("[avatars/ensure]", createError);
     }
     return NextResponse.json({ ok: true, created: true });
   }
