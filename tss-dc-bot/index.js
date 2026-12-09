@@ -1567,9 +1567,22 @@ client.on('voiceStateUpdate', (oldState, newState) => handleVoiceStateUpdate(old
 // elapsed time instead of dropping it. Best-effort: a failed write here
 // only risks the same pre-existing "lost on restart" behavior, not a
 // new failure mode.
+// Voice time only counts outside the server's AFK channel and while the
+// member can hear (not self- or server-deafened) - kenic 2026-12-09. Sitting
+// alone on a channel still counts. Switching channels or (un)deafening
+// starts/ends a session the same way joining/leaving does.
+function earnsVoiceXp(state) {
+    return Boolean(state?.channelId)
+        && state.channelId !== state.guild.afkChannelId
+        && !state.deaf;
+}
+
 client.on('voiceStateUpdate', (oldState, newState) => {
     const userId = newState.id;
-    if (!oldState.channelId && newState.channelId && !newState.member.user.bot) {
+    if (newState.member?.user.bot) return;
+    const wasEarning = earnsVoiceXp(oldState);
+    const isEarning  = earnsVoiceXp(newState);
+    if (!wasEarning && isEarning) {
         voiceSessions.set(userId, Date.now());
         supabase.from('voice_sessions').upsert({
             user_id: userId,
@@ -1579,7 +1592,7 @@ client.on('voiceStateUpdate', (oldState, newState) => {
             if (error) console.error('[VOICE] session persist error:', error.message);
         }).catch(e => console.error('[VOICE] session persist error:', e.message));
     }
-    if (oldState.channelId && !newState.channelId) {
+    if (wasEarning && !isEarning) {
         const startTime = voiceSessions.get(userId);
         if (startTime) {
             const minutes = Math.floor((Date.now() - startTime) / 60000);
@@ -1660,7 +1673,7 @@ async function reconcileVoiceSessions() {
                 await syncVoiceRewards(session.user_id, minutes, member, member?.user.username || 'Unknown');
             }
 
-            if (member?.voice.channelId) {
+            if (member && earnsVoiceXp(member.voice)) {
                 voiceSessions.set(session.user_id, Date.now());
                 await supabase.from('voice_sessions').update({ joined_at: new Date().toISOString() }).eq('user_id', session.user_id);
             } else {
