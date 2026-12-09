@@ -21,6 +21,7 @@ export const ORDER = [
   "add-site-presence-buckets.sql",
   "add-content-columns.sql",
   "add-cosmetics-ownership.sql",
+  "add-game-reports.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -47,7 +48,7 @@ export function bundle() {
     "NOTIFY pgrst, 'reload schema';",
     "",
     "SELECT t AS \"table\", to_regclass('public.' || t) IS NOT NULL AS \"exists\"",
-    "FROM unnest(ARRAY['projects', 'project_members', 'posts', 'post_comments', 'submissions', 'notifications']) AS t",
+    "FROM unnest(ARRAY['projects', 'project_members', 'posts', 'post_comments', 'submissions', 'notifications', 'game_reports']) AS t",
     "UNION ALL",
     "SELECT 'news.slug', EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'news' AND column_name = 'slug')",
     "UNION ALL",

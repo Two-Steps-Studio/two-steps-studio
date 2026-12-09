@@ -1657,6 +1657,52 @@
     "githubRelease": "Wydanie",
     "githubCommit": "Zmiana"
   },
+  "gameReports": {
+    "heading": "Zgłoś błąd / opinię",
+    "lead": "Coś nie działa albo masz pomysł? Napisz, przeczytamy każde zgłoszenie.",
+    "open": "Zgłoś błąd / opinię",
+    "kind": "Rodzaj",
+    "kinds": {
+      "bug": "Błąd",
+      "feedback": "Opinia"
+    },
+    "body": "Opis",
+    "bodyPlaceholder": "Co się stało? Jak to powtórzyć?",
+    "bodyHint": "Od {min} do {max} znaków.",
+    "version": "Wersja gry (opcjonalnie)",
+    "versionPlaceholder": "np. 1.2.0",
+    "platform": "Platforma (opcjonalnie)",
+    "platformNone": "Nie podano",
+    "platforms": {
+      "pc": "Windows",
+      "linux": "Linux",
+      "mac": "macOS",
+      "android": "Android",
+      "ios": "iOS",
+      "other": "Inna"
+    },
+    "send": "Wyślij",
+    "sending": "Wysyłanie...",
+    "cancel": "Anuluj",
+    "login": "Zaloguj się, żeby zgłosić błąd lub opinię.",
+    "loginCta": "Zaloguj się",
+    "results": {
+      "sent": "Dzięki! Zgłoszenie dotarło do twórców.",
+      "invalid": "Sprawdź formularz: opis musi mieć od 10 do 2000 znaków.",
+      "signedOut": "Zaloguj się ponownie i spróbuj jeszcze raz.",
+      "rateLimited": "Za dużo zgłoszeń w krótkim czasie. Spróbuj za godzinę.",
+      "needDiscord": "Zgłoszenia wymagają konta połączonego z Discordem.",
+      "unavailable": "Zgłoszenia jeszcze nie działają.",
+      "error": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie."
+    },
+    "mine": "Twoje zgłoszenia",
+    "statuses": {
+      "new": "Nowe",
+      "confirmed": "Potwierdzone",
+      "fixed": "Naprawione",
+      "closed": "Zamknięte"
+    }
+  },
   "journal": {
     "title": "Journal",
     "lead": "Co słychać w studiu: aktualności, devlogi z projektów i ogłoszenia.",
