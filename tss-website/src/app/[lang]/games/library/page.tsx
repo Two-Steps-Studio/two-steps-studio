@@ -131,15 +131,14 @@ export default function GameLibraryPage() {
                   <p className="text-[var(--text-muted)] text-xs truncate">{entry.installDir}</p>
 
                   <div className="flex gap-2">
-                    <Link href={`/games/${gameId}`} className="flex-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full border-[var(--color-games)]/30 text-[var(--color-games)] hover:bg-[var(--color-games)]/10 rounded-xl"
-                      >
-                        {t.gamesCatalog.details}
-                      </Button>
-                    </Link>
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 w-full border-[var(--color-games)]/30 text-[var(--color-games)] hover:bg-[var(--color-games)]/10 rounded-xl"
+                    >
+                      <Link href={`/games/${gameId}`}>{t.gamesCatalog.details}</Link>
+                    </Button>
                     {game && <GameInstallControls gameId={game.id!} title={game.title} compact />}
                   </div>
                 </CardContent>

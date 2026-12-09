@@ -450,8 +450,11 @@ export default function ProfilePage() {
                                                 <CheckCircle2 size={12} /> {t.profile.discordVerified}
                                             </Badge>
                                         ) : (
-                                            <Button variant="outline" size="sm" className="h-7 bg-indigo-500/20 backdrop-blur-sm border-indigo-400/40 text-indigo-300 text-xs rounded-full gap-2">
-                                                <LinkIcon size={12} /> {t.profile.connectDiscord}
+                                            <Button asChild variant="outline" size="sm" className="h-7 bg-indigo-500/20 backdrop-blur-sm border-indigo-400/40 text-indigo-300 text-xs rounded-full gap-2">
+                                                {/* Linking happens in Settings > Integrations (Discord OAuth). */}
+                                                <Link href="/settings#integrations">
+                                                    <LinkIcon size={12} /> {t.profile.connectDiscord}
+                                                </Link>
                                             </Button>
                                         )}
                                         {vipTier && (

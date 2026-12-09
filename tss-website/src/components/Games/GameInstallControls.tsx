@@ -37,14 +37,14 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
 
   if (!hasGames) {
     return (
-      <Link href="/download" className={compact ? "flex-1" : undefined}>
-        <Button className={compact
-          ? "w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
-          : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"}>
+      <Button asChild className={compact
+        ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
+        : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"}>
+        <Link href="/download">
           <Download size={compact ? 16 : 18} className="mr-2" />
           {compact ? t.compGameInstall.download : t.compGameInstall.downloadDesktopApp}
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     );
   }
 
