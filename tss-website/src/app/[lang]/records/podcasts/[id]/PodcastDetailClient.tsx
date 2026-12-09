@@ -64,7 +64,9 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
         setPodcast(data.data);
       } catch (err) {
         console.error("[PODCAST DETAIL] Error:", err);
-        setError(err instanceof Error ? err.message : t.recordsPodcasts.unknownError);
+        // Only our own messages; a network/parse error's text is technical English.
+        const ours = [t.recordsPodcasts.fetchError, t.recordsPodcasts.notFound];
+        setError(err instanceof Error && ours.includes(err.message) ? err.message : t.recordsPodcasts.unknownError);
       } finally {
         setLoading(false);
       }
