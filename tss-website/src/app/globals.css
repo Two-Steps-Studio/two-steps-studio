@@ -369,8 +369,8 @@ picture:has(img[src$=".avif"]) {
   animation: footer-stroll 38s linear infinite;
 }
 
-/* Discover city (components/world): walkers bob a little as they walk, and
-   an island lifts slightly under the pointer. */
+/* Discover map (components/world): walkers bob a little as they walk.
+   Islands never move - bridges and walkers are drawn at fixed points of them. */
 @keyframes city-step {
   from { transform: translateY(0); }
   to { transform: translateY(-6px); }
@@ -378,10 +378,7 @@ picture:has(img[src$=".avif"]) {
 .city-walker {
   animation: city-step 0.32s ease-in-out infinite alternate;
 }
-.city-island > image {
-  transition: transform 0.25s ease;
-}
-.city-island:hover > image,
-.city-island:focus-visible > image {
-  transform: translateY(-12px);
+.city-island:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
 }

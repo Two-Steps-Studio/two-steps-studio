@@ -5,8 +5,8 @@ import { RopeBridge } from "./RopeBridge";
 import { Walker } from "./Walker";
 import { MyWalker } from "./MyWalker";
 
-// The Discover city: the island line art laid out by layoutCity(), rope
-// bridges between neighbours and sprites walking the streets (SVG
+// The Discover map: the island line art laid out top to bottom by
+// layoutCity(), rope bridges between neighbours and sprites walking the streets (SVG
 // animateMotion, so no JS runs per frame). Island art comes from artSrc(),
 // so kenic's painted islands replace the line art by file name.
 
@@ -39,23 +39,29 @@ export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]
     <CityViewport label={label}>
       <svg
         viewBox={`-40 ${top} ${city.width + 80} ${city.height - top}`}
-        className="block h-[52vh] max-h-[860px] min-h-[340px] md:h-[64vh] w-auto max-w-none select-none"
+        className="block h-auto w-full select-none"
       >
+        {/* Each bridge right after the island it leaves from, so the next
+            island, nearer the viewer, overlaps its lower end. */}
         {city.islands.map((s, i) => {
           const art = <image href={artSrc(`island-${s.kind}`)} x={s.x} y={s.y} width={s.width} height={s.height} />;
           const href = islands[i].href;
+          const bridge = city.bridges[i] && <RopeBridge {...city.bridges[i]} />;
           return href ? (
-            <a key={s.kind} href={href} aria-label={islands[i].label} className="city-island">
-              <title>{islands[i].label}</title>
-              {art}
-            </a>
+            <g key={s.kind}>
+              <a href={href} aria-label={islands[i].label} className="city-island">
+                <title>{islands[i].label}</title>
+                {art}
+              </a>
+              {bridge}
+            </g>
           ) : (
-            <g key={s.kind}>{art}</g>
+            <g key={s.kind}>
+              {art}
+              {bridge}
+            </g>
           );
         })}
-        {city.bridges.map((b, i) => (
-          <RopeBridge key={i} {...b} />
-        ))}
         <g aria-hidden="true">
           {walkers.map((w, i) => {
             const route = w.island === undefined ? city.route : city.islands[w.island]?.street;
