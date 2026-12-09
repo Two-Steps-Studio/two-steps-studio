@@ -30,7 +30,7 @@ export default async function CollaboratePage({ params }: Props) {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-3 pt-4 md:pt-8">
-        <h1 className="text-5xl tracking-tight md:text-7xl">{t.title}</h1>
+        <h1 className="break-words text-4xl sm:text-5xl tracking-tight md:text-7xl">{t.title}</h1>
         <p className="max-w-2xl text-base text-muted-foreground md:text-lg">{t.lead}</p>
       </header>
 

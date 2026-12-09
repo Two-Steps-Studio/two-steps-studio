@@ -323,11 +323,11 @@ export default function SettingsPage() {
 
 
   return (
-    <div className="container mx-auto max-w-7xl p-6 md:mt-6 transition-colors">
-      <div className="relative overflow-hidden rounded-xl glass p-8 border-2 border-[var(--color-general)]/30">
+    <div className="container mx-auto max-w-7xl md:mt-6 md:p-6 transition-colors">
+      <div className="relative overflow-hidden rounded-xl glass p-6 md:p-8 border-2 border-[var(--color-general)]/30">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="title-pop font-display text-4xl font-normal md:text-6xl">{t.settings.title}</h1>
+            <h1 className="title-pop font-display break-words text-3xl font-normal sm:text-4xl md:text-6xl">{t.settings.title}</h1>
             <p className="mt-2 text-[var(--text-muted)]">{t.settings.subtitle}</p>
           </div>
         </div>
@@ -338,7 +338,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="text-[var(--text)]">{t.settings.appearance}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3">
+          <CardContent className="grid grid-cols-3 gap-2 sm:gap-3">
             {renderAppearanceOption("light", Sun, t.settings.light)}
             {renderAppearanceOption("dark", Moon, t.settings.dark)}
             {renderAppearanceOption("system", MonitorSmartphone, t.settings.system)}
@@ -442,7 +442,7 @@ export default function SettingsPage() {
               </div>
             ) : (
               <div className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg)]/50">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center">
                       <span className="text-[var(--text)] font-bold text-xl">D</span>

@@ -32,8 +32,8 @@ export function SectionTitle({
   return (
     <div className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", center && "items-center text-center md:flex-col md:items-center", className)}>
       <div className={cn("flex flex-col gap-2", center && "items-center")}>
-        <div className={cn("relative inline-block self-start pr-10", center && "self-center", accent)}>
-          <Tag id={id} className={cn("title-pop", Tag === "h1" ? "text-5xl md:text-7xl" : "text-4xl md:text-6xl")}>
+        <div className={cn("relative inline-block max-w-full self-start pr-10", center && "self-center", accent)}>
+          <Tag id={id} className={cn("title-pop break-words", Tag === "h1" ? "text-4xl sm:text-5xl md:text-7xl" : "text-3xl sm:text-4xl md:text-6xl")}>
             {children}
           </Tag>
           <Swash className={cn("absolute -bottom-3 left-0 h-4 w-full", tone)} />

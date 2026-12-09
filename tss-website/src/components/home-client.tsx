@@ -47,7 +47,7 @@ export function HomeClient() {
           <Cloud className="absolute left-8 top-10 hidden h-12 w-24 text-ocean-art md:block" />
           <Cloud className="absolute right-12 top-24 hidden h-9 w-20 text-records-art md:block" />
           <Envelope className="mx-auto mb-6 h-24 w-36 text-ocean-ink" />
-          <h2 className="title-pop mb-5 text-5xl md:text-7xl">{translations.home.newsletterTitle}</h2>
+          <h2 className="title-pop mb-5 break-words text-4xl sm:text-5xl md:text-7xl">{translations.home.newsletterTitle}</h2>
           <p className="mx-auto mb-10 max-w-2xl text-lg text-[var(--text-muted)] md:text-xl">{translations.home.newsletterSubtitle}</p>
           <div className="relative z-10 mx-auto max-w-xl">
             <NewsletterForm />

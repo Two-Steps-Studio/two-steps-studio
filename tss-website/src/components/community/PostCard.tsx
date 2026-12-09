@@ -52,7 +52,7 @@ export function PostCard({ post, lang, viewerId, linkToPost = true, showProject 
   const own = viewerId === post.author_id;
   const projectTitle = post.project ? pickText(post.project.title_pl, post.project.title_en, lang).value : null;
   return (
-    <article className="glass flex flex-col gap-3 rounded-[var(--radius-card)] p-4 md:p-5">
+    <article className="glass flex min-w-0 flex-col gap-3 rounded-[var(--radius-card)] p-4 md:p-5">
       <header className="flex items-start justify-between gap-3">
         <AuthorLine author={post.author} lang={lang} time={post.created_at} />
         {showProject && post.project && (

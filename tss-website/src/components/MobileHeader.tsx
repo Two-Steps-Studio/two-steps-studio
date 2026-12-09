@@ -96,7 +96,7 @@ export function MobileHeader() {
 
   return (
     <header className="lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">
-      <div className="h-16 flex items-center justify-between px-4">
+      <div className="h-16 flex items-center justify-between gap-2 px-3 min-[360px]:px-4">
         {/* Lewa strona: Logo */}
         <div className="flex items-center gap-3">
           <Link
@@ -118,7 +118,7 @@ export function MobileHeader() {
               width={64}
               height={64}
               priority
-              className="w-16 h-16 shrink-0 object-contain transition-opacity duration-300"
+              className="w-12 h-12 min-[360px]:w-16 min-[360px]:h-16 shrink-0 object-contain transition-opacity duration-300"
             />
           </Link>
         </div>
@@ -171,7 +171,8 @@ export function MobileHeader() {
             <Button asChild variant="ghost" className="rounded-xl h-10 pl-2.5 pr-1.5 gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
               <Link href="/profile" aria-label={t.nav.profile}>
                 {displayName && (
-                  <span className="text-xs font-bold text-[var(--text)] max-w-[84px] truncate">{displayName}</span>
+                  // Too wide for 320 px phones next to the three icon buttons.
+                  <span className="hidden min-[360px]:inline text-xs font-bold text-[var(--text)] max-w-[84px] truncate">{displayName}</span>
                 )}
                 <Avatar className="w-8 h-8 border border-[var(--border-color)]">
                   {avatarUrl ? (
