@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isIP } from "node:net";
-import { apiRateLimitExceeded } from "@/lib/api-response";
+import { apiRateLimitExceeded } from "./api-response";
 
 // ============================================
 // RATE LIMITING CONFIGURATION
