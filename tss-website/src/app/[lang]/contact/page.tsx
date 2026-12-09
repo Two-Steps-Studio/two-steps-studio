@@ -132,7 +132,7 @@ export default function ContactPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="twoj@email.com"
+                  placeholder={t.auth.emailPlaceholder}
                   className="bg-[var(--surface)] border-[var(--border-color)]"
                   required
                 />

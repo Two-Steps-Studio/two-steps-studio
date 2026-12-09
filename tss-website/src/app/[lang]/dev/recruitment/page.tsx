@@ -112,7 +112,7 @@ export default function RecruitmentPage() {
                   onChange={handleChange}
                   required
                   maxLength={200}
-                  placeholder="john@example.com"
+                  placeholder={t.auth.emailPlaceholder}
                 />
               </div>
 
