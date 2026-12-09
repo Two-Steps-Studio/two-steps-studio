@@ -1,7 +1,6 @@
 import { withLocale, type Locale } from "./i18n";
 import { excerpt, localizeEntry, type JournalEntry } from "./journal";
-
-export const SITE_ORIGIN = "https://twostepsstudio.gg";
+import { SITE_ORIGIN } from "./site-url";
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");

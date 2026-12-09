@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
-import { localizeProject, projectPath, type Island } from "@/lib/projects";
+import { localizeProject, projectJsonLd, projectPath, type Island } from "@/lib/projects";
 import {
   getProjectAuthors,
   getProjectBySlug,
@@ -96,39 +96,44 @@ export function projectRoute(island: Island) {
       getViewerId(),
     ]);
     const isMember = !!viewerId && authors.some((a) => a.id === viewerId);
+    const jsonLd = JSON.stringify(projectJsonLd(project, lang)).replace(/</g, "\\u003c");
     return (
-      <ProjectPage
-        project={project}
-        authors={authors}
-        game={game}
-        records={records}
-        devlog={devlog}
-        lang={lang}
-        actions={
-          <div className="flex flex-wrap items-center gap-3">
-            <FollowButton
-              target={{ projectId: project.id }}
-              initialFollowing={follow.following}
-              initialCount={follow.count}
-              signedIn={!!viewerId}
-            />
-            {isMember && (
-              <Link
-                href={withLocale(`/projects/${project.id}/edit`, lang)}
-                className="rounded-md border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--surface-hover)]"
-              >
-                {messages[lang].projectForm.edit}
-              </Link>
-            )}
-          </div>
-        }
-      >
-        <PostsSection
-          filter={{ kind: "project", projectId: project.id }}
+      <>
+        {/* "<" escaped, so project text can never close the script tag. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <ProjectPage
+          project={project}
+          authors={authors}
+          game={game}
+          records={records}
+          devlog={devlog}
           lang={lang}
-          composerProject={isMember ? { id: project.id, title: project.title_pl } : null}
-        />
-      </ProjectPage>
+          actions={
+            <div className="flex flex-wrap items-center gap-3">
+              <FollowButton
+                target={{ projectId: project.id }}
+                initialFollowing={follow.following}
+                initialCount={follow.count}
+                signedIn={!!viewerId}
+              />
+              {isMember && (
+                <Link
+                  href={withLocale(`/projects/${project.id}/edit`, lang)}
+                  className="rounded-md border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--surface-hover)]"
+                >
+                  {messages[lang].projectForm.edit}
+                </Link>
+              )}
+            </div>
+          }
+        >
+          <PostsSection
+            filter={{ kind: "project", projectId: project.id }}
+            lang={lang}
+            composerProject={isMember ? { id: project.id, title: project.title_pl } : null}
+          />
+        </ProjectPage>
+      </>
     );
   }
 

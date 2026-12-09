@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { RESERVED_SLUGS, isProjectSlug, localizeProject, projectPath, slugify } from "./projects";
+import { RESERVED_SLUGS, isProjectSlug, localizeProject, projectJsonLd, projectPath, slugify } from "./projects";
 
 const base = { title_pl: "Gra", title_en: null, summary_pl: "Opis", summary_en: null, body_pl: "Treść", body_en: null };
 
@@ -54,5 +54,21 @@ describe("slugify", () => {
   it("never suggests a reserved name", () => {
     expect(slugify("Shop")).toBe("shop-project");
     expect(isProjectSlug(slugify("New"))).toBe(true);
+  });
+});
+
+describe("projectJsonLd", () => {
+  const p = { ...base, island: "games" as const, slug: "gra", cover_url: null, updated_at: "2026-12-01T00:00:00Z" };
+
+  it("marks a Games project as a VideoGame with an absolute, localized url", () => {
+    const ld = projectJsonLd(p, "en");
+    expect(ld["@type"]).toBe("VideoGame");
+    expect(ld.url).toBe("https://twostepsstudio.gg/en/games/gra");
+    expect(ld.name).toBe("Gra");
+    expect(ld.image).toBeUndefined();
+  });
+
+  it("uses CreativeWork on the other islands", () => {
+    expect(projectJsonLd({ ...p, island: "records" }, "pl")["@type"]).toBe("CreativeWork");
   });
 });

@@ -6,3 +6,6 @@ export function getSiteUrl(req: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL;
   return (configured || new URL(req.url).origin).replace(/\/$/, "");
 }
+
+/** The production origin, for absolute links in feeds and structured data. */
+export const SITE_ORIGIN = "https://twostepsstudio.gg";

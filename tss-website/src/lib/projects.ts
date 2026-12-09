@@ -2,6 +2,7 @@
 // Pure: no Supabase here, so tests and client code can import it.
 import type { Locale } from "@/lib/i18n";
 import { pickText } from "./localized-text";
+import { SITE_ORIGIN } from "./site-url";
 import type { ProjectStatus } from "@/components/ui/status-badge";
 
 export type { ProjectStatus };
@@ -82,6 +83,29 @@ export function localizeProject(
 /** Public path of a project, without the language prefix. */
 export function projectPath(p: Pick<Project, "island" | "slug">): string {
   return `/${p.island}/${p.slug}`;
+}
+
+/**
+ * schema.org data for a project page: a VideoGame on the Games island, a
+ * plain CreativeWork elsewhere (a Records or Films project can be an album,
+ * a series or one piece, so a narrower type would often be wrong).
+ */
+export function projectJsonLd(
+  p: Pick<Project, "island" | "slug" | "title_pl" | "title_en" | "summary_pl" | "summary_en" | "cover_url" | "updated_at">,
+  lang: Locale
+) {
+  const text = localizeProject(p, lang);
+  return {
+    "@context": "https://schema.org",
+    "@type": p.island === "games" ? "VideoGame" : "CreativeWork",
+    name: text.title,
+    description: text.summary ?? undefined,
+    url: `${SITE_ORIGIN}/${lang}${projectPath(p)}`,
+    image: p.cover_url ?? undefined,
+    inLanguage: lang,
+    dateModified: p.updated_at,
+    creator: { "@type": "Organization", name: "Two Steps Studio", url: SITE_ORIGIN },
+  };
 }
 
 /** A slug suggestion from a title: "Zażółć Gęślą Jaźń!" -> "zazolc-gesla-jazn". */
