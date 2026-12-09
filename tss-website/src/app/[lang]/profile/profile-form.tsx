@@ -290,6 +290,7 @@ export default function ProfileForm({
                 <button
                   key={bg}
                   type="button"
+                  aria-pressed={background === bg}
                   onClick={() => setBackground(bg)}
                   title={bg}
                   className={`relative w-24 aspect-[2/1] rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
@@ -327,6 +328,7 @@ export default function ProfileForm({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  aria-pressed={equippedFrame === null}
                   onClick={() => setEquippedFrame(null)}
                   className={`h-12 w-12 rounded-full border-2 flex items-center justify-center text-[0.625rem] font-bold shrink-0 cursor-pointer ${
                     equippedFrame === null
@@ -341,6 +343,7 @@ export default function ProfileForm({
                   <button
                     key={f.id}
                     type="button"
+                    aria-pressed={equippedFrame === f.id}
                     onClick={() => setEquippedFrame(f.id)}
                     title={f.name}
                     className={`relative h-12 w-12 rounded-full shrink-0 cursor-pointer flex items-center justify-center transition-all ${
@@ -368,6 +371,7 @@ export default function ProfileForm({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  aria-pressed={equippedNickColor === null}
                   onClick={() => setEquippedNickColor(null)}
                   className={`h-9 w-9 rounded-full border-2 bg-white flex items-center justify-center shrink-0 cursor-pointer ${
                     equippedNickColor === null
@@ -380,6 +384,7 @@ export default function ProfileForm({
                   <button
                     key={c.id}
                     type="button"
+                    aria-pressed={equippedNickColor === c.id}
                     onClick={() => setEquippedNickColor(c.id)}
                     title={c.name}
                     className={`relative h-9 w-9 rounded-full border-2 shrink-0 cursor-pointer flex items-center justify-center ${
