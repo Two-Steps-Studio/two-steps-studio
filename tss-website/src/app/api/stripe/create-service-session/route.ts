@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { getSiteUrl } from "@/lib/site-url";
+import { checkRateLimit } from "@/lib/api-rate-limit";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -30,6 +31,15 @@ export async function POST(req: Request) {
 
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Each call is a Stripe session plus a pending service_orders row.
+    const rateLimit = checkRateLimit(`checkout:${user.id}`, "checkout");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Zbyt wiele prób. Spróbuj ponownie za kilka minut." },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter || 60) } }
+      );
     }
 
     const supabase = createServiceClient();
