@@ -9,7 +9,8 @@ import type { GameWithDetails } from "@/types/games-records";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { JournalCard } from "@/components/journal/JournalCard";
-import type { JournalEntry } from "@/lib/journal";
+import { formatDate, type JournalEntry } from "@/lib/journal";
+import type { GithubUpdate } from "@/lib/github-devlog";
 import { GameSection } from "./GameSection";
 import { RecordsSection } from "./RecordsSection";
 import { ISLAND_THEME, islandArt } from "./island-theme";
@@ -20,6 +21,7 @@ export function ProjectPage({
   game,
   records,
   devlog,
+  githubUpdates = [],
   lang,
   actions,
   children,
@@ -29,6 +31,8 @@ export function ProjectPage({
   game: GameWithDetails | null;
   records?: { tracks: ProjectTrack[]; podcasts: ProjectPodcast[] };
   devlog: JournalEntry[];
+  /** Releases or commits from the project's GitHub repository. */
+  githubUpdates?: GithubUpdate[];
   lang: Locale;
   /** Header buttons for the visitor (follow, edit). */
   actions?: ReactNode;
@@ -93,6 +97,31 @@ export function ProjectPage({
                   <JournalCard key={e.id} entry={e} lang={lang} />
                 ))}
               </div>
+            </section>
+          )}
+          {githubUpdates.length > 0 && (
+            <section aria-labelledby="project-github" className="flex flex-col gap-4">
+              <h2 id="project-github" className="text-2xl">{t.github}</h2>
+              <ul className="glass flex flex-col divide-y divide-[var(--border-color)] rounded-[var(--radius-card)]">
+                {githubUpdates.map((u) => (
+                  <li key={u.url}>
+                    <a
+                      href={u.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-baseline gap-3 px-5 py-3 hover:bg-[var(--surface-hover)]"
+                    >
+                      <span className={cn("shrink-0 text-xs font-semibold", theme.ink)}>
+                        {u.kind === "release" ? t.githubRelease : t.githubCommit}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{u.title}</span>
+                      <time dateTime={u.date} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {formatDate(u.date, lang)}
+                      </time>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
           {children}

@@ -96,6 +96,18 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | nu
   }
 });
 
+/**
+ * The project's GitHub repository ("owner/name"), read on its own so project
+ * pages keep working before add-content-columns.sql runs: undefined then
+ * (the column is missing), null when the project has none.
+ */
+export const getProjectGithubRepo = cache(async (id: string): Promise<string | null | undefined> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("projects").select("github_repo").eq("id", id).maybeSingle();
+  if (error) return undefined;
+  return (data?.github_repo as string | null | undefined) ?? null;
+});
+
 export interface ProjectAuthor {
   id: string;
   handle: string | null;

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { ProjectForm, formValuesOf } from "@/components/projects/ProjectForm";
+import { ProjectForm } from "@/components/projects/ProjectForm";
+import { formValuesOf } from "@/components/projects/project-form-values";
 import { DeleteProject, ProjectMembers } from "@/components/projects/ProjectMembers";
 import { getViewerId } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { projectPath } from "@/lib/projects";
-import { getProjectForEdit } from "@/lib/projects-data";
+import { getProjectForEdit, getProjectGithubRepo } from "@/lib/projects-data";
 import { messages } from "@/locales";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
@@ -23,7 +24,11 @@ export default async function EditProjectPage({ params }: Props) {
   const { lang: raw, id } = await params;
   const lang = langOf(raw);
   const t = messages[lang].projectForm;
-  const [data, viewerId] = await Promise.all([getProjectForEdit(id), getViewerId()]);
+  const [data, viewerId, githubRepo] = await Promise.all([
+    getProjectForEdit(id),
+    getViewerId(),
+    getProjectGithubRepo(id),
+  ]);
   const me = data?.members.find((m) => m.profile_id === viewerId && m.status === "active");
   // Only active members edit; RLS refuses everyone else anyway.
   if (!data || !viewerId || !me) notFound();
@@ -39,7 +44,7 @@ export default async function EditProjectPage({ params }: Props) {
         {project.title_pl}
       </Link>
       <h1 className="text-4xl tracking-tight md:text-6xl">{t.editTitle}</h1>
-      <ProjectForm projectId={project.id} initial={formValuesOf(project)} />
+      <ProjectForm projectId={project.id} initial={formValuesOf(project, githubRepo)} />
       <ProjectMembers projectId={project.id} members={members} viewerId={viewerId} viewerRole={me.role} />
       {me.role === "owner" && <DeleteProject projectId={project.id} />}
     </div>
