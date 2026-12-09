@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 // Small hand-drawn ornaments in the same ink line style as the island art.
@@ -53,11 +53,13 @@ export function Cloud({ className, ...p }: P) {
 
 /** Ground line with grass tufts and the odd flower; tiles horizontally. */
 export function GrassLine({ className, ...p }: P) {
+  // Two grass lines on one page (home + footer) must not share a pattern id.
+  const id = `doodle-grass-${useId()}`;
   return (
     // No viewBox: the pattern tiles in real pixels at any width.
     <svg height="28" aria-hidden="true" className={base(className)} {...p}>
       <defs>
-        <pattern id="doodle-grass" width="200" height="28" patternUnits="userSpaceOnUse">
+        <pattern id={id} width="200" height="28" patternUnits="userSpaceOnUse">
           <path d="M0 24 H200" {...line} strokeWidth={2.2} />
           <path d="M14 24 l3 -9 l3 9 l3 -7 M60 24 l2 -6 l2 6 M96 24 l3 -10 l3 10 l3 -6 M150 24 l2 -7 l2 7 M182 24 l3 -8 l3 8" {...line} strokeWidth={1.6} />
           <path d="M124 24 v-12" {...line} strokeWidth={1.6} />
@@ -65,7 +67,7 @@ export function GrassLine({ className, ...p }: P) {
           <path d="M40 24 q4 -6 9 0" {...line} strokeWidth={1.4} />
         </pattern>
       </defs>
-      <rect width="100%" height="28" fill="url(#doodle-grass)" />
+      <rect width="100%" height="28" fill={`url(#${id})`} />
     </svg>
   );
 }
