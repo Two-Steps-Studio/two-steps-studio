@@ -1088,7 +1088,8 @@
     "cropTitle": "Adjust your photo",
     "cropHint": "Drag to reposition, use the slider to zoom",
     "cropCancel": "Cancel",
-    "cropConfirm": "Save & upload"
+    "cropConfirm": "Save & upload",
+    "invalidFile": "That file won't work. Allowed: PNG, JPG, GIF, WEBP, up to 10 MB."
   },
   "loginExtra": {
     "connectionErrorTitle": "Server connection error",
