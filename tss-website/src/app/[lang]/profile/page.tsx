@@ -478,12 +478,16 @@ export default function ProfilePage() {
                             </div>
                             <div className="flex gap-2 w-full">
                                 <button
+                                    type="button"
+                                    aria-pressed={topTab === "level"}
                                     onClick={() => setTopTab("level")}
                                     className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "level" ? "bg-[var(--color-general)] text-on-accent" : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100 "}`}
                                 >
                                     <Trophy size={14} className="inline mr-1.5 -mt-0.5" /> {t.profile.levels}
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={topTab === "money"}
                                     onClick={() => setTopTab("money")}
                                     className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "money" ? "bg-[var(--color-general)] text-on-accent " : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100"}`}
                                 >

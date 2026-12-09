@@ -307,6 +307,7 @@ export default function SettingsPage() {
       <button
         key={value}
         type="button"
+        aria-pressed={isSelected}
         onClick={() => setTheme(value)}
         className={`${isSelected ? getThemeSelectedClass() : getThemeUnselectedClass(darkMode)} rounded-xl border`}
       >

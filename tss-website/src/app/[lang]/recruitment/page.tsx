@@ -94,6 +94,7 @@ export default function RekrutacjaPage() {
                   <button
                     key={type}
                     type="button"
+                    aria-pressed={formData.type === type}
                     onClick={() => setFormData((prev) => ({ ...prev, type }))}
                     className={`h-11 rounded-xl text-sm font-bold border transition-colors ${
                       formData.type === type
