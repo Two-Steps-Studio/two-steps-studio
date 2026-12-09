@@ -154,6 +154,8 @@
     "ourApp": "OUR APP",
     "connectionError": "Connection error",
     "somethingWrong": "Something went wrong",
+    "newsletterInvalidEmail": "Enter a valid email address.",
+    "newsletterTooMany": "Too many attempts. Try again in a moment.",
     "totalMembers": "Members",
     "voiceTime": "Voice channel time"
   },

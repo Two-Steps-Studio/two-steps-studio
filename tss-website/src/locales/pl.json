@@ -154,6 +154,8 @@
     "ourApp": "NASZA APLIKACJA",
     "connectionError": "Błąd połączenia",
     "somethingWrong": "Coś poszło nie tak",
+    "newsletterInvalidEmail": "Podaj poprawny adres email.",
+    "newsletterTooMany": "Zbyt wiele prób. Spróbuj ponownie za chwilę.",
     "totalMembers": "Członkowie",
     "voiceTime": "Czas na głosowym"
   },

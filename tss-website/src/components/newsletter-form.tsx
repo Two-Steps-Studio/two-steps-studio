@@ -24,14 +24,17 @@ export function NewsletterForm() {
         body: JSON.stringify({ email }),
       });
 
-      const data = await res.json();
-
       if (res.ok) {
         setStatus("success");
         setEmail("");
       } else {
         setStatus("error");
-        setMessage(data.error || t.home.somethingWrong);
+        // The API answers in Polish; show the visitor's language instead.
+        setMessage(
+          res.status === 400 ? t.home.newsletterInvalidEmail
+          : res.status === 429 ? t.home.newsletterTooMany
+          : t.home.somethingWrong
+        );
       }
     } catch (err) {
       setStatus("error");
