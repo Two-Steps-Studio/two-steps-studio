@@ -22,6 +22,7 @@ import { FollowButton } from "@/components/community/FollowButton";
 import { PostsSection } from "@/components/community/PostsSection";
 import { getFollowState, getViewerId } from "@/lib/community-data";
 import { ProjectPage } from "./ProjectPage";
+import { GameReportsSection } from "./GameReportsSection";
 
 // The four island pages and their project pages are the same thing with a
 // different island, so each route file is two lines:
@@ -131,6 +132,9 @@ export function projectRoute(island: Island) {
             </div>
           }
         >
+          {project.island === "games" && (
+            <GameReportsSection projectId={project.id} path={projectPath(project)} lang={lang} />
+          )}
           <PostsSection
             filter={{ kind: "project", projectId: project.id }}
             lang={lang}

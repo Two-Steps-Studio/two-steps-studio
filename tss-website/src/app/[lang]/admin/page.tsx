@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail, Library, Music, Mic } from "lucide-react";
+import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail, Library, Music, Mic, Bug } from "lucide-react";
 import Link from "@/components/locale-link";
 
 // Used to be a full user-management panel (project_limit/subscription_plan
@@ -21,6 +21,7 @@ const PANELS = [
   { href: "/dev/podcasts", icon: Mic, title: "Podcasty", description: "Serie i odcinki podcastów." },
   { href: "/admin/recruitment", icon: UserPlus, title: "Rekrutacja", description: "Przegląd i statusy zgłoszeń rekrutacyjnych." },
   { href: "/admin/submissions", icon: Inbox, title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
+  { href: "/admin/reports", icon: Bug, title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
   { href: "/admin/moderation", icon: Flag, title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
   { href: "/admin/newsletter", icon: Mail, title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
 ];
