@@ -13,7 +13,7 @@ import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { supabase } from "@/lib/supabase";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useMounted } from "@/hooks/use-mounted";
 
 export function MobileHeader() {
@@ -135,7 +135,7 @@ export function MobileHeader() {
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={mounted ? resolvedTheme : "placeholder"}
                   initial={{ opacity: 0, rotate: -90 }}
                   animate={{ opacity: 1, rotate: 0 }}
@@ -143,7 +143,7 @@ export function MobileHeader() {
                   transition={{ duration: 0.2 }}
                 >
                   {mounted ? (resolvedTheme === "dark" ? <Sun size={20} /> : <Moon size={20} />) : <Moon size={20} className="opacity-0" />}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </Button>
 

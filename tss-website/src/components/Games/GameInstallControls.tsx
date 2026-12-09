@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/locale-link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2 } from "lucide-react";
@@ -95,7 +95,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           teleporting state change. */}
       <AnimatePresence>
         {error && status === "error" && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
@@ -104,7 +104,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           >
             <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
