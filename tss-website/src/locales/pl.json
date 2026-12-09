@@ -1088,7 +1088,8 @@
     "cropTitle": "Dopasuj zdjęcie",
     "cropHint": "Przeciągnij, aby przesunąć, suwakiem przybliż",
     "cropCancel": "Anuluj",
-    "cropConfirm": "Zapisz i wgraj"
+    "cropConfirm": "Zapisz i wgraj",
+    "invalidFile": "Ten plik nie pasuje. Dozwolone: PNG, JPG, GIF, WEBP, do 10 MB."
   },
   "loginExtra": {
     "connectionErrorTitle": "Błąd połączenia z serwerem",

@@ -125,7 +125,8 @@ export default function ProfileForm({
         details: (error as any)?.details,
         hint: (error as any)?.hint,
       });
-      setSaveErrorMsg(error.message || t.profileForm.genericSaveError);
+      // The details are in the log above; a database message is not for visitors.
+      setSaveErrorMsg(t.profileForm.genericSaveError);
     }
   };
 
@@ -162,7 +163,10 @@ export default function ProfileForm({
       const res = await fetch("/api/avatars/upload", { method: "POST", body: fd });
       const json = await res.json();
 
-      if (!res.ok) {
+      if (res.status === 400 && json.code === "invalid_file") {
+        // Wrong file type: retrying it through the direct upload makes no sense.
+        setErrorMsg(t.profileForm.invalidFile);
+      } else if (!res.ok) {
         // Fallback to direct upload (bucket is now private)
         // Never use the original filename as (part of) the storage key:
         // Supabase Storage rejects characters like `~` and `[`/`]`, which
@@ -176,7 +180,9 @@ export default function ProfileForm({
           .upload(filePath, file, { upsert: true });
 
         if (uploadError) {
-          setErrorMsg(json.error || uploadError.message || t.profileForm.genericUploadError);
+          // Raw API/storage messages are Polish-only or technical: log them, show ours.
+          console.error("[avatar upload]", json.error, uploadError);
+          setErrorMsg(t.profileForm.genericUploadError);
         } else {
           // The "avatars" bucket is public (see api/avatars/ensure/route.ts,
           // always called right before this upload) - a signed URL here

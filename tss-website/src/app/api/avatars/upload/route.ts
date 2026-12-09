@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   const validation = await validateFile(file);
   if (!validation.valid) {
     return NextResponse.json(
-      { error: "Nieprawidłowy typ pliku. Dozwolone: PNG, JPG, GIF, WEBP (max 10MB)" },
+      { code: "invalid_file", error: "Nieprawidłowy typ pliku. Dozwolone: PNG, JPG, GIF, WEBP (max 10MB)" },
       { status: 400 }
     );
   }
