@@ -2,7 +2,7 @@
 
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "@/hooks/use-translation";
@@ -62,12 +62,12 @@ export function NewsletterForm() {
             className="h-full w-full md:w-auto px-8 rounded-2xl bg-ocean-ink text-[var(--bg)] hover:bg-[var(--text)] hover:text-[var(--bg)] font-black transition-all disabled:opacity-50 cursor-pointer"
           >
             {status === "loading" ? (
-              <motion.div
+              <m.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
               >
                 <Send size={20} />
-              </motion.div>
+              </m.div>
             ) : status === "success" ? (
               <CheckCircle2 size={20} />
             ) : (
@@ -80,7 +80,7 @@ export function NewsletterForm() {
 
       <AnimatePresence>
         {status === "success" && (
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -88,10 +88,10 @@ export function NewsletterForm() {
           >
             <CheckCircle2 size={16} />
             {t.home.subscribeSuccess}
-          </motion.p>
+          </m.p>
         )}
         {status === "error" && (
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -99,7 +99,7 @@ export function NewsletterForm() {
           >
             <AlertCircle size={16} />
             {message}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
     </div>

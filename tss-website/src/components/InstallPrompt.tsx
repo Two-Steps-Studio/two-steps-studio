@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download as DownloadIcon } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
 
@@ -38,7 +38,7 @@ export default function InstallPrompt() {
   return (
       <AnimatePresence>
         {isVisible && (
-            <motion.div
+            <m.div
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 50 }}
@@ -51,7 +51,7 @@ export default function InstallPrompt() {
                 <DownloadIcon size={18} />
                 <span className="text-sm font-medium">{t.home.installApp}</span>
               </Link>
-            </motion.div>
+            </m.div>
         )}
       </AnimatePresence>
   );

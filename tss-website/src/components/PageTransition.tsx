@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { usePathname } from "@/lib/locale-navigation";
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
@@ -16,7 +16,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     // first page's full exit animation before the second page could even
     // begin appearing. Default ("sync") lets them overlap instead.
     <AnimatePresence initial={false}>
-      <motion.div
+      <m.div
         key={pathname}
         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -32,7 +32,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
         className="w-full origin-top"
       >
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
