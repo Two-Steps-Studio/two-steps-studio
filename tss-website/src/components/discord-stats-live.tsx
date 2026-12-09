@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Users, Clock, IdCard } from "lucide-react";
 import { useLanguage } from "@/hooks/use-translation";
 
@@ -45,7 +45,7 @@ export function DiscordStatsLive() {
     return (
       <div className={`grid grid-cols-1 gap-8 w-full ${items.length === 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : ""}`}>
         {items.map((item, i) => (
-        <motion.div
+        <m.div
           key={i}
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -62,7 +62,7 @@ export function DiscordStatsLive() {
           <div className="absolute -bottom-2 -right-2 opacity-[0.06] group-hover:opacity-[0.1] transition-opacity">
             <item.icon size={120} />
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );
