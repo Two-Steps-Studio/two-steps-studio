@@ -3,6 +3,8 @@ import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { getViewerId } from "@/lib/community-data";
+import { hasGithubRepoColumn } from "@/lib/projects-data";
+import { EMPTY_PROJECT_FORM } from "@/components/projects/project-form-values";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
 
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewProjectPage({ params }: Props) {
   const lang = langOf((await params).lang);
   const t = messages[lang].projectForm;
-  const viewerId = await getViewerId();
+  const [viewerId, githubField] = await Promise.all([getViewerId(), hasGithubRepoColumn()]);
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pt-4 md:pt-8">
       <header className="flex flex-col gap-3">
@@ -26,7 +28,7 @@ export default async function NewProjectPage({ params }: Props) {
         <p className="text-muted-foreground">{t.newLead}</p>
       </header>
       {viewerId ? (
-        <ProjectForm />
+        <ProjectForm initial={githubField ? { ...EMPTY_PROJECT_FORM, github_repo: "" } : undefined} />
       ) : (
         <Link href={withLocale(loginHref(withLocale("/projects/new", lang)), lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
           {t.signIn}

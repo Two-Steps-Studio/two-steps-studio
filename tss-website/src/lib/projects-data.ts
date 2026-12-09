@@ -108,6 +108,13 @@ export const getProjectGithubRepo = cache(async (id: string): Promise<string | n
   return (data?.github_repo as string | null | undefined) ?? null;
 });
 
+/** Whether projects.github_repo exists yet, for the new-project form. */
+export async function hasGithubRepoColumn(): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("projects").select("github_repo").limit(0);
+  return !error;
+}
+
 export interface ProjectAuthor {
   id: string;
   handle: string | null;
