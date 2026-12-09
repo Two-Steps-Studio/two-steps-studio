@@ -144,9 +144,9 @@ export default function DownloadPageClient({
                   <HardDrive className="h-4 w-4" />
                   {t.download.systemReqTitle}
                 </h2>
-                <ul className="space-y-1 text-sm text-[var(--text)]/75">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--text)]/75">
                   {SYSTEM_REQUIREMENTS.map((requirement) => (
-                    <li key={requirement}>• {requirement}</li>
+                    <li key={requirement}>{requirement}</li>
                   ))}
                 </ul>
               </div>
@@ -201,7 +201,7 @@ export default function DownloadPageClient({
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <h3 className="font-semibold text-[var(--text)]">{t.download.installerTitle}</h3>
-                <ol className="list-inside list-decimal space-y-1 text-sm text-[var(--text)]/75">
+                <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--text)]/75">
                   <li>{t.download.installStep1}</li>
                   <li>{t.download.installStep2}</li>
                   <li>
@@ -213,7 +213,7 @@ export default function DownloadPageClient({
               </div>
               <div className="space-y-2">
                 <h3 className="font-semibold text-[var(--text)]">{t.download.linuxTitle}</h3>
-                <ul className="list-inside list-disc space-y-1 text-sm text-[var(--text)]/75">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--text)]/75">
                   <li>{t.download.linuxStep1}</li>
                   <li>{t.download.linuxStep2}</li>
                 </ul>
