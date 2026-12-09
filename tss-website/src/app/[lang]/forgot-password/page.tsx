@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { authErrorText } from "@/lib/auth-error";
 import { Loader2, MailCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
       // returns success either way) - keep that property here too, so this
       // form can't be used to enumerate registered emails.
       if (error) {
-        toast.error(t.forgotPassword.errorTitle, { description: error.message });
+        toast.error(t.forgotPassword.errorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
       } else {
         setSent(true);
       }

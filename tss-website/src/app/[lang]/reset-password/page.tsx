@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { authErrorText } from "@/lib/auth-error";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
@@ -78,7 +79,7 @@ export default function ResetPasswordPage() {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) {
-        toast.error(t.resetPassword.errorTitle, { description: error.message });
+        toast.error(t.resetPassword.errorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
       } else {
         setDone(true);
         toast.success(t.resetPassword.successTitle);

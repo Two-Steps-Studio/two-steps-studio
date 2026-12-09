@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { authErrorText } from "@/lib/auth-error";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
 
         if (error) {
           toast.error(t.auth.loginError, {
-            description: error.message,
+            description: authErrorText(error, t.auth.supabaseErrors),
           });
         } else {
           toast.success(t.auth.loginSuccess);
