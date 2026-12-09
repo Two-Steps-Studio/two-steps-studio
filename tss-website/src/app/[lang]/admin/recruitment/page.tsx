@@ -126,7 +126,7 @@ export default function AdminRecruitmentPage() {
             <UserPlus className="w-8 h-8" />
             Rekrutacja
           </h1>
-          <p className="text-[var(--text-muted)]">Zgłoszenia z /recruitment i /dev/recruitment.</p>
+          <p className="text-[var(--text-muted)]">Zgłoszenia z /recruitment.</p>
         </div>
 
         <div className="flex gap-2 mb-6">

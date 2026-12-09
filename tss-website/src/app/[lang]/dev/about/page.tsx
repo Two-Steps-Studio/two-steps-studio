@@ -12,7 +12,7 @@ export default function AboutPage() {
             <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devAbout.title} className="mb-10" />
 
             <IslandSubnav island="dev" label={t.islandPage.sections} items={[
-              { name: t.devAbout.navRecruitment, href: "/dev/recruitment" },
+              { name: t.devAbout.navRecruitment, href: "/recruitment" },
             ]} />
 
             {/* Main Content */}

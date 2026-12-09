@@ -127,14 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
-    {
-      // Canonical services page - /services redirects here (see
-      // next.config.ts).
-      url: `${baseUrl}/dev/services`,
-      lastModified: today,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
+    // /dev/services is hidden for now (kenic, 2026-12-09) - not listed.
     {
       url: `${baseUrl}/dev/tools`,
       lastModified: today,
@@ -143,12 +136,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/dev/about`,
-      lastModified: today,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dev/recruitment`,
       lastModified: today,
       changeFrequency: 'monthly' as const,
       priority: 0.6,

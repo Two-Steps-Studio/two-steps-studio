@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Languages, Upload, FileJson } from "lucide-react";
+import { Languages } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Popover,
@@ -13,38 +13,13 @@ import { useLanguage } from "@/hooks/use-translation";
 import type { Locale } from "@/locales";
 import { cn } from "@/lib/utils";
 
-interface LanguageSelectProps {
-  showImport?: boolean;
-  customUploadUrl?: string;
-}
-
-export function LanguageSelect({
-  showImport = false,
-  customUploadUrl,
-}: LanguageSelectProps) {
+export function LanguageSelect() {
   const { t, availableLanguages, language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
 
   const handleLanguageSelect = (lang: string) => {
     setLanguage(lang as Locale);
     setIsOpen(false);
-  };
-
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    try {
-      const text = await file.text();
-      // Translation import logic can be added here
-      console.log("Importing translations from:", file.name);
-    } catch (error) {
-      console.error("Error importing translations:", error);
-    } finally {
-      setUploading(false);
-    }
   };
 
   return (
@@ -92,59 +67,6 @@ export function LanguageSelect({
           ))}
         </div>
 
-        {/* Import translations */}
-        {showImport && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-3 pt-2 border-t border-[var(--border-color)]"
-          >
-            <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
-              Import your own translations
-            </div>
-            <div className="space-y-2 px-1">
-              <label
-                htmlFor="translation-upload"
-                className={cn(
-                  "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all",
-                  "bg-[var(--surface)] hover:bg-white/10 border border-[var(--border-color)] hover:border-white/20",
-                  "text-white/80 hover:text-white",
-                )}
-              >
-                <Upload size={14} />
-                <span>Choose a .json file</span>
-                <input
-                  id="translation-upload"
-                  type="file"
-                  accept=".json"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
-
-              <div className="text-[0.625rem] text-muted-foreground px-2">
-                <p className="mb-1">JSON format:</p>
-                <pre className={cn(
-                  "text-[0.625rem] p-2 rounded bg-black/30 overflow-auto max-h-[80px]",
-                  "font-mono text-white/70",
-                )}>
-{`{
-  "settings": {
-    "title": "My title",
-    "subtitle": "My subtitle",
-    ...
-  },
-  "nav": {
-    "home": "My home",
-    ...
-  },
-  ...
-}`}
-                </pre>
-              </div>
-            </div>
-          </motion.div>
-        )}
       </PopoverContent>
     </Popover>
   );

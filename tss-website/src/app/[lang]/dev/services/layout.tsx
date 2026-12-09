@@ -1,10 +1,11 @@
 import { pageMetadata } from "@/lib/page-metadata";
 
-// Kept as the canonical services page (the near-identical /services route
-// now redirects here, see next.config.ts) rather than the other way
-// around - a deliberate choice, not the "duplicate, noindex it" state
-// this file used to be in.
-export const generateMetadata = pageMetadata("services", "/dev/services");
+// Studio services are hidden for now (kenic, 2026-12-09): out of the menu
+// and the sitemap, and not indexed. The page and its code stay for later;
+// /services still redirects here (next.config.ts).
+export const generateMetadata = pageMetadata("services", "/dev/services", {
+  robots: { index: false, follow: false },
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

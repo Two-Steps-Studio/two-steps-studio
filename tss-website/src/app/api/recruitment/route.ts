@@ -15,9 +15,6 @@ interface RecruitmentFormData {
 }
 
 const TYPE_META: Record<RecruitmentFormData["type"], { title: string; color: number; channelEnvVars: string[] }> = {
-  // Routed to the same channel /api/dev/recruitment already uses, so dev
-  // applications land in one place regardless of which form they came
-  // through.
   dev: { title: "📋 Nowe zgłoszenie rekrutacyjne (Dev)", color: 1815228, channelEnvVars: ["DISCORD_RECRUITMENT_CHANNEL_ID"] },
   discord_admin: {
     title: "🛡️ Nowe zgłoszenie rekrutacyjne (Administracja Discordowa)",
@@ -42,11 +39,9 @@ const clip = (s: string) => escapeMd(s).substring(0, 1024);
 // browser's <input maxLength>.
 const clipStored = (s: string, max: number) => s.trim().substring(0, max);
 
-// Recruitment with a type selector (Dev / Discord Administration, more may
-// be added later) - separate from /api/dev/recruitment, which is the
-// dev-only form this one's "Dev" option is meant to feed into the same
-// channel as. Same delivery mechanism (posts via the bot's own token, not
-// an incoming webhook) so it needs no new Discord-side setup beyond an
+// The one recruitment form (Dev / Discord Administration, more may be added
+// later; /dev/recruitment redirects here). Posts via the bot's own token,
+// not an incoming webhook, so it needs no Discord-side setup beyond an
 // optional channel id per type.
 export async function POST(request: NextRequest) {
   const ip = getSanitizedClientIp(request);
