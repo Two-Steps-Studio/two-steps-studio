@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-// Winter snow over the whole page: flakes fall on a canvas, settle on the
-// top edges of headings, buttons, cards and the menu (not images: the box
-// of a transparent picture floats above the art), spills off full edges, pile up at the
-// bottom of the window, and the mouse sweeps them aside (fine pointers only).
+// Winter snow over the whole page: snowflakes fall on a canvas and the mouse
+// pushes them aside (fine pointers only). Only with the "Śnieg osiada na
+// stronie" switch (off by default, kenic 2026-12-09) do they also settle on
+// the top edges of headings, buttons, cards and the menu (not images: the
+// box of a transparent picture floats above the art), spill off full edges
+// and pile up at the bottom of the window, where the mouse sweeps them.
 // One canvas, one requestAnimationFrame loop, no DOM writes per frame; it
 // pauses in background tabs. Mounted only in winter and only when the
 // "Animacje" / "Efekty pór roku" switches and the OS reduce-motion allow it
@@ -17,12 +19,58 @@ const COL = 3; // px per column of settled snow
 const SWEEP_RADIUS = 48;
 
 // z is depth (0.3 far .. 1 near): far flakes are smaller, slower, fainter.
-// A few "near" flakes pass right in front of the viewer: big, soft, faint
-// and fast, and they never land.
-type Flake = { x: number; y: number; z: number; r: number; vy: number; phase: number; vx: number; near: boolean };
+// A few "near" flakes pass right in front of the viewer: big, faint and
+// fast, and they never land. r is the drawn radius; spin is how fast the
+// flake turns.
+type Flake = { x: number; y: number; z: number; r: number; vy: number; phase: number; vx: number; spin: number; near: boolean };
 type Surface = { el: Element; left: number; top: number; width: number; cap: number; radius: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+const SPRITE = 64; // px of the pre-drawn snowflake
+
+// A six-armed snowflake with two pairs of side twigs per arm, drawn once
+// and stamped for every flake. On the light theme it is a blue-grey line
+// with a white middle, like the site's line art, so it shows on cream,
+// white and coloured cards; on the dark theme it is plain white.
+function paintFlake(sprite: HTMLCanvasElement, dark: boolean) {
+  const sc = sprite.getContext("2d");
+  if (!sc) return;
+  const c = SPRITE / 2;
+  const arm = c * 0.82;
+  const path = new Path2D();
+  for (let a = 0; a < 6; a++) {
+    const ang = (a * Math.PI) / 3;
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang);
+    path.moveTo(c, c);
+    path.lineTo(c + ux * arm, c + uy * arm);
+    for (const [at, len] of [[0.4, 0.3], [0.68, 0.22]] as const) {
+      const bx = c + ux * arm * at;
+      const by = c + uy * arm * at;
+      for (const side of [-1, 1]) {
+        const t = ang + side * 0.85;
+        path.moveTo(bx, by);
+        path.lineTo(bx + Math.cos(t) * arm * len, by + Math.sin(t) * arm * len);
+      }
+    }
+  }
+  sc.clearRect(0, 0, SPRITE, SPRITE);
+  sc.lineCap = "round";
+  sc.lineJoin = "round";
+  if (dark) {
+    sc.strokeStyle = "#f2f6fc";
+    sc.lineWidth = SPRITE * 0.085;
+    sc.stroke(path);
+    return;
+  }
+  sc.strokeStyle = "#7f97b8";
+  sc.lineWidth = SPRITE * 0.13;
+  sc.stroke(path);
+  sc.strokeStyle = "#ffffff";
+  sc.lineWidth = SPRITE * 0.05;
+  sc.stroke(path);
+}
 
 type Letter = { dx: number; dy: number; width: number; cap: number };
 const letterCache = new WeakMap<Element, { key: string; letters: Letter[] }>();
@@ -85,7 +133,7 @@ function lineKey(el: Element, i: number): Element {
   return (keys[i] ??= document.createElement("i"));
 }
 
-export default function SeasonalSnow() {
+export default function SeasonalSnow({ settle }: { settle: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -106,36 +154,25 @@ export default function SeasonalSnow() {
     // A gust now and then: wind swells for a few seconds, then dies down.
     let gust = { at: performance.now() + rand(8000, 20000), dir: 1 };
 
-    const fall = (f: Flake) => (f.near ? 85 : 14 + f.z * 50);
+    // How much snow a flake adds when it lands (not its drawn size).
+    const mass = (f: Flake) => 0.9 + f.z * 2.4;
+    const fall = (f: Flake) => (f.near ? 85 : 14 + f.z * 46);
     const spawn = (f: Partial<Flake> = {}): Flake => {
       const near = Math.random() < 0.02;
       const z = near ? 1 : 0.15 + Math.pow(Math.random(), 1.6) * 0.85;
-      const r = near ? rand(4, 6.5) : (coarse ? 0.8 : 0.9) + z * 2.4;
-      const flake = { x: rand(0, w), y: rand(-h, 0), z, r, vy: 0, phase: rand(0, 6.28), vx: 0, near, ...f };
+      // Below ~3 px radius the arms blur into a dot.
+      const r = near ? rand(10, 15) : (coarse ? 3 : 3.2) + z * 4.5;
+      const flake = { x: rand(0, w), y: rand(-h, 0), z, r, vy: 0, phase: rand(0, 6.28), vx: 0, spin: rand(-0.6, 0.6), near, ...f };
       flake.vy = fall(flake);
       return flake;
     };
 
-    // Flakes are a soft round sprite (bright core, edge fading out) drawn
-    // scaled, which is far cheaper than a gradient per flake. Blue-grey on
-    // the light theme so it shows on cream, near-white on the dark one.
-    const SPRITE = 32;
     const sprite = document.createElement("canvas");
     sprite.width = sprite.height = SPRITE;
     let spriteDark: boolean | null = null;
-    const paintSprite = (dark: boolean) => {
-      if (spriteDark === dark) return;
-      spriteDark = dark;
-      const sc = sprite.getContext("2d");
-      if (!sc) return;
-      const c = dark ? "242, 246, 252" : "128, 152, 186";
-      const g = sc.createRadialGradient(SPRITE / 2, SPRITE / 2, 0, SPRITE / 2, SPRITE / 2, SPRITE / 2);
-      g.addColorStop(0, `rgba(${c}, 1)`);
-      g.addColorStop(0.45, `rgba(${c}, 0.9)`);
-      g.addColorStop(1, `rgba(${c}, 0)`);
-      sc.clearRect(0, 0, SPRITE, SPRITE);
-      sc.fillStyle = g;
-      sc.fillRect(0, 0, SPRITE, SPRITE);
+    const syncTheme = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      if (dark !== spriteDark) paintFlake(sprite, (spriteDark = dark));
     };
 
     const resize = () => {
@@ -144,7 +181,7 @@ export default function SeasonalSnow() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(coarse ? 120 : 320, (w * h) / 4200));
+      const count = Math.round(Math.min(coarse ? 90 : 220, (w * h) / 6000));
       flakes = Array.from({ length: count }, () => spawn());
       ground = new Float32Array(Math.ceil(w / COL));
       surfacesAt = 0;
@@ -156,7 +193,8 @@ export default function SeasonalSnow() {
       if (now - surfacesAt < 120) return;
       surfacesAt = now;
       const next: Surface[] = [];
-      paintSprite(document.documentElement.classList.contains("dark"));
+      syncTheme();
+      if (!settle) return; // surfaces stay empty
       const add = (key: Element, r: { left: number; right: number; width: number }, top: number, cap: number, radius = 0) => {
         if (r.width < 6 || top < 4 || top > h || r.right < 0 || r.left > w) return;
         next.push({ el: key, left: r.left, top, width: r.width, cap, radius });
@@ -224,7 +262,7 @@ export default function SeasonalSnow() {
       return p;
     };
 
-    const settle = (p: Float32Array, i: number, amount: number, cap: number) => {
+    const deposit = (p: Float32Array, i: number, amount: number, cap: number) => {
       // Spread to neighbours so piles look soft, not like bar charts.
       for (const [d, k] of [[0, 0.5], [-1, 0.25], [1, 0.25]] as const) {
         const j = i + d;
@@ -325,6 +363,10 @@ export default function SeasonalSnow() {
           if (f.y > h + 20) Object.assign(f, spawn({ y: rand(-40, -10) }));
           continue;
         }
+        if (!settle) {
+          if (f.y > h + f.r) Object.assign(f, spawn({ y: rand(-40, -f.r) }));
+          continue;
+        }
         if (f.vy <= 0) continue;
 
         let landed = false;
@@ -337,7 +379,7 @@ export default function SeasonalSnow() {
           const top = s.top + bed[i] - p[i];
           if (prevY <= top && f.y >= top) {
             if (p[i] < caps[i]) {
-              settle(p, i, f.r * 2.2, caps[i]);
+              deposit(p, i, mass(f) * 2.2, caps[i]);
               landed = true;
             } else {
               // Full: the snow rolls off the nearer edge and keeps falling.
@@ -350,7 +392,7 @@ export default function SeasonalSnow() {
         }
         if (!landed && f.y >= h - ground[Math.floor(f.x / COL)] ) {
           const i = Math.floor(f.x / COL);
-          if (i >= 0 && i < ground.length) settle(ground, i, f.r * 1.5, coarse ? 12 : 22);
+          if (i >= 0 && i < ground.length) deposit(ground, i, mass(f) * 1.5, coarse ? 12 : 22);
           landed = true;
         }
         if (landed) Object.assign(f, spawn({ y: rand(-40, -4) }));
@@ -375,20 +417,25 @@ export default function SeasonalSnow() {
         ctx.fillStyle = shade(s.top - s.cap, s.top + Math.min(s.radius, s.cap));
         ctx.fill(path);
       }
-      sweep(ground, 0, h);
-      const drift = new Path2D();
-      drawPile(drift, ground, 0, h + 1);
-      ctx.fillStyle = shade(h - (coarse ? 12 : 22), h);
-      ctx.fill(drift);
-
-      // Falling flakes: soft sprites; far ones small and faint, near ones
-      // bigger and brighter, the rare passing flake big and blurry.
-      for (const f of flakes) {
-        if (f.y < -10) continue;
-        const d = f.r * (f.near ? 3 : 2.6);
-        ctx.globalAlpha = f.near ? 0.3 : 0.35 + f.z * 0.6;
-        ctx.drawImage(sprite, f.x - d / 2, f.y - d / 2, d, d);
+      if (settle) {
+        sweep(ground, 0, h);
+        const drift = new Path2D();
+        drawPile(drift, ground, 0, h + 1);
+        ctx.fillStyle = shade(h - (coarse ? 12 : 22), h);
+        ctx.fill(drift);
       }
+
+      // Snowflakes turn slowly as they fall; far ones are fainter.
+      for (const f of flakes) {
+        if (f.y < -20) continue;
+        const a = f.phase * f.spin;
+        const cos = Math.cos(a) * dpr;
+        const sin = Math.sin(a) * dpr;
+        ctx.setTransform(cos, sin, -sin, cos, f.x * dpr, f.y * dpr);
+        ctx.globalAlpha = f.near ? 0.35 : 0.45 + f.z * 0.55;
+        ctx.drawImage(sprite, -f.r, -f.r, f.r * 2, f.r * 2);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
 
       raf = requestAnimationFrame(frame);
@@ -417,7 +464,7 @@ export default function SeasonalSnow() {
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [settle]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[60] h-full w-full" />;
 }

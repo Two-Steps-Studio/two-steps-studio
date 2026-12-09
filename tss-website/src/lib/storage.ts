@@ -15,7 +15,7 @@ const setLocalStorage = (key: string, value: string) => {
   }
 };
 
-const UI_KEYS = ['ui-animations', 'ui-seasonal'] as const;
+const UI_KEYS = ['ui-animations', 'ui-seasonal', 'ui-snow-settle'] as const;
 
 // Nowy klucz do filtrowania widoku sidebara (domyślnie true = pokazuj wszystkie kategorie)
 export const setShowAllCategoriesStorage = (value: boolean | undefined) => {
@@ -37,6 +37,15 @@ export const UI_PREFS_EVENT = 'tss:ui-prefs';
 export const animationsOff = () => {
   try {
     return typeof window !== 'undefined' && localStorage.getItem('ui-animations') === 'off';
+  } catch {
+    return false;
+  }
+};
+
+/** The "Śnieg osiada na stronie" switch in Settings. Off unless turned on. */
+export const snowSettleOn = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('ui-snow-settle') === 'on';
   } catch {
     return false;
   }

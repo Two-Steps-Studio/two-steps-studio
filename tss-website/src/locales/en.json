@@ -22,6 +22,7 @@
     "interface": "Interface",
     "animations": "Animations",
     "seasonal": "Seasonal effects (snow in winter)",
+    "snowSettle": "Snow settles on the page",
     "usernameTitle": "Username",
     "usernamePlaceholder": "Enter a username...",
     "save": "Save",
