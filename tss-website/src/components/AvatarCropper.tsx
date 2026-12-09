@@ -165,7 +165,7 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
           <Button type="button" variant="outline" onClick={onCancel} className="rounded-2xl">
             {t.profileForm.cropCancel}
           </Button>
-          <Button type="button" onClick={handleConfirm} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white">
+          <Button type="button" onClick={handleConfirm} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent">
             {t.profileForm.cropConfirm}
           </Button>
         </DialogFooter>

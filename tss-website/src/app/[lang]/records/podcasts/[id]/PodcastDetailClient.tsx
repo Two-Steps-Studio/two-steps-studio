@@ -98,7 +98,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
         <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
           <strong>{t.recordsPodcasts.errorLabel}</strong> {error || t.recordsPodcasts.notFound}
         </div>
-        <Link href="/records/podcasts" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-white rounded-full font-medium transition-colors shadow-lg">
+        <Link href="/records/podcasts" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent rounded-full font-medium transition-colors shadow-lg">
           <ArrowLeft size={18} />
           {t.recordsPodcasts.backToPodcasts}
         </Link>
@@ -111,7 +111,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
       <div className="mb-8">
         <Link
           href="/records/podcasts"
-          className="inline-flex items-center gap-2 text-[var(--color-records)] hover:text-[var(--color-records)]/80 transition-colors"
+          className="inline-flex items-center gap-2 text-records-ink hover:text-records-ink/80 transition-colors"
         >
           <ArrowLeft size={18} />
           <span>{t.recordsPodcasts.backToPodcasts}</span>
@@ -136,7 +136,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 flex-wrap">
                     {podcast.episode_number && (
-                      <Badge className="bg-[var(--color-records)]/20 text-[var(--color-records)] border-[var(--color-records)]/30">
+                      <Badge className="bg-[var(--color-records)]/20 text-records-ink border-[var(--color-records)]/30">
                         {t.recordsPodcasts.episodePrefix}{podcast.episode_number}
                       </Badge>
                     )}
@@ -216,7 +216,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
                     size="icon"
                     onClick={handlePlayPause}
                     disabled={!podcast.audio_file_url}
-                    className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-white"
+                    className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent"
                   >
                     {isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
                   </Button>
@@ -307,7 +307,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
               <div className="flex justify-between items-center">
                 <span className="text-[var(--text-muted)]">{t.recordsPodcasts.playsLabel}</span>
                 <div className="flex items-center gap-1">
-                  <Mic2 size={14} className="text-[var(--color-records)]" />
+                  <Mic2 size={14} className="text-records-ink" />
                   <span className="text-[var(--text)]">{podcast.plays || 0}</span>
                 </div>
               </div>

@@ -30,7 +30,7 @@ export default function ServiceSuccessPage() {
           {t.servicesPage.successTitle}
         </h1>
         <p className="text-lg text-[var(--text-muted)] mb-8">{t.servicesPage.successMessage}</p>
-        <Button asChild className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold px-6">
+        <Button asChild className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold px-6">
           <Link href="/dev/services">{t.servicesPage.backToServices}</Link>
         </Button>
       </motion.div>

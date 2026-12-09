@@ -109,7 +109,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
         <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
           <strong>{tm.errorLabel}</strong> {tm[error ?? "notFound"]}
         </div>
-        <Link href="/records/music" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-white rounded-full font-medium transition-colors shadow-lg">
+        <Link href="/records/music" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent rounded-full font-medium transition-colors shadow-lg">
           <ArrowLeft size={18} />
           {tm.backToMusic}
         </Link>
@@ -122,7 +122,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
       <div className="mb-8">
         <Link
           href="/records/music"
-          className="inline-flex items-center gap-2 text-[var(--color-records)] hover:text-[var(--color-records)]/80 transition-colors"
+          className="inline-flex items-center gap-2 text-records-ink hover:text-records-ink/80 transition-colors"
         >
           <ArrowLeft size={18} />
           <span>{tm.backToMusic}</span>
@@ -146,7 +146,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
               <div className="p-8 flex flex-col justify-center">
                 <div className="space-y-4">
                   {track.genre && (
-                    <Badge className="bg-[var(--color-records)]/20 text-[var(--color-records)] border-[var(--color-records)]/30 w-fit">
+                    <Badge className="bg-[var(--color-records)]/20 text-records-ink border-[var(--color-records)]/30 w-fit">
                       {track.genre === "other" ? tm.genreOther : GENRE_LABELS[track.genre]}
                     </Badge>
                   )}
@@ -217,7 +217,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                     <Button
                       size="icon"
                       onClick={handlePlayPause}
-                      className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-white"
+                      className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent"
                     >
                       {isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
                     </Button>
@@ -352,7 +352,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
               <div className="flex justify-between items-center">
                 <span className="text-[var(--text-muted)]">{tm.playsLabel}</span>
                 <div className="flex items-center gap-1">
-                  <Music size={14} className="text-[var(--color-records)]" />
+                  <Music size={14} className="text-records-ink" />
                   <span className="text-[var(--text)]">{track.plays || 0}</span>
                 </div>
               </div>

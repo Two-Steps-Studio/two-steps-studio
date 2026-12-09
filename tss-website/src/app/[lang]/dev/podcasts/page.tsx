@@ -140,7 +140,7 @@ export default function PodcastsAdminPage() {
         </div>
         <Button
           onClick={() => setShowCreateModal(true)}
-          className="bg-[var(--color-records)] text-white hover:bg-[var(--color-records)]/80"
+          className="bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80"
         >
           <Plus size={16} className="mr-2" />
           {t.devPodcastsAdmin.addPodcast}
@@ -597,7 +597,7 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
                 </div>
                 {formData.audio_file_url && (
                   <div className="flex items-center gap-2 p-2 bg-[var(--surface)] rounded-lg">
-                    <Mic2 size={16} className="text-[var(--color-records)]" />
+                    <Mic2 size={16} className="text-records-ink" />
                     <span className="text-sm text-[var(--text-muted)] truncate flex-1">{t.devCrudCommon.audioFileLoaded}</span>
                     <Button
                       type="button"
@@ -651,7 +651,7 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
               <Button type="button" variant="outline" onClick={onClose}>
                 {t.devCrudCommon.cancel}
               </Button>
-              <Button type="submit" className="bg-[var(--color-records)] text-white hover:bg-[var(--color-records)]/80">
+              <Button type="submit" className="bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80">
                 {podcast ? t.devCrudCommon.saveChanges : t.devPodcastsAdmin.createPodcast}
               </Button>
             </div>

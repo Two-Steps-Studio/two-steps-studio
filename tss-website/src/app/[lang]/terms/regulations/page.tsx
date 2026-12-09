@@ -149,7 +149,7 @@ export default function RegulaminPage() {
           <div className={`flex flex-col sm:flex-row gap-4 justify-center pt-4 border-t ${!darkMode ? 'border-neutral-200' : 'border-white/10'}`}>
             <Button
               onClick={handleAccept}
-              className="gap-2 bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-white font-bold h-12 rounded-2xl"
+              className="gap-2 bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 rounded-2xl"
             >
               <CheckCircle2 className="h-4 w-4" />
               {t.regulaminBody.acceptButton}

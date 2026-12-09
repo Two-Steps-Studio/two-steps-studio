@@ -197,7 +197,7 @@ export default function CosmeticsPage() {
                             className={`rounded-2xl font-bold transition-all ${
                               isOwned
                                 ? "bg-emerald-500/20 text-emerald-400"
-                                : "bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-[var(--text)] "
+                                : "bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent "
                             }`}
                           >
                             {isOwned ? (

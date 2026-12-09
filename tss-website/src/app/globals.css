@@ -19,7 +19,10 @@
 @theme {
   --color-general: var(--color-general-current, #1bbdbd);
   --color-primary: var(--color-general);
-  --color-primary-foreground: var(--text);
+  /* Text on the turquoise/violet accents: white on them is below 3:1, and
+     --text turns light in dark mode while the accents stay the same. */
+  --color-on-accent: #1a1a1a;
+  --color-primary-foreground: var(--color-on-accent);
   --color-games: #dc3545;
   --color-records: #ad83f8;
   --color-dev: #ffcb2f;

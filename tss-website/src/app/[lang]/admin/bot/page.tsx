@@ -180,7 +180,7 @@ export default function AdminBotPage() {
               onClick={() => setTab(t.id)}
               className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                 active
-                  ? "bg-[var(--color-general)] text-white"
+                  ? "bg-[var(--color-general)] text-on-accent"
                   : "bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -400,7 +400,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
             onClick={() => setVip((v) => ({ ...v, [key]: !v[key] }))}
             className={`px-2 py-1 rounded-md text-[0.625rem] font-bold border transition-colors ${
               vip[key]
-                ? "bg-[var(--color-general)] text-[var(--text)] border-[var(--color-general)]"
+                ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
                 : "bg-transparent text-[var(--text-muted)] border-[var(--border-color)]"
             }`}
           >

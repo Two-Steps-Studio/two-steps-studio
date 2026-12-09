@@ -155,7 +155,7 @@ export function TopBar({ className }: { className?: string }) {
                   <Link href="/notifications" aria-label={t.nav.notifications}>
                     <Bell size={20} />
                     {unread > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-general)] text-white text-[0.625rem] font-black flex items-center justify-center border-2 border-[var(--bg)]">
+                      <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-general)] text-on-accent text-[0.625rem] font-black flex items-center justify-center border-2 border-[var(--bg)]">
                         {unread}
                       </span>
                     )}

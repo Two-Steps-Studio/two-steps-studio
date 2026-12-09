@@ -59,7 +59,7 @@ export function NewsletterForm() {
           <Button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="h-full w-full md:w-auto px-8 rounded-2xl bg-ocean-ink text-white hover:bg-[var(--text)] hover:text-white font-black transition-all disabled:opacity-50 cursor-pointer"
+            className="h-full w-full md:w-auto px-8 rounded-2xl bg-ocean-ink text-[var(--bg)] hover:bg-[var(--text)] hover:text-[var(--bg)] font-black transition-all disabled:opacity-50 cursor-pointer"
           >
             {status === "loading" ? (
               <motion.div
