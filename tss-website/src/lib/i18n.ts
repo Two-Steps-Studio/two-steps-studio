@@ -46,3 +46,8 @@ export function preferredLocale(cookie: string | undefined, acceptLanguage: stri
   }
   return DEFAULT_LOCALE;
 }
+
+/** Locale for Intl dates/numbers: British English on /en (day before month, as in the EU). */
+export function intlLocale(lang: Locale): "pl-PL" | "en-GB" {
+  return lang === "pl" ? "pl-PL" : "en-GB";
+}

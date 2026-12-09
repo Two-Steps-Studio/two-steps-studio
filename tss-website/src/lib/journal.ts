@@ -1,6 +1,6 @@
 // Journal entries: rows of `news` (migration add-journal.sql). Pure, so
 // tests and components can import it.
-import type { Locale } from "@/lib/i18n";
+import { type Locale, intlLocale } from "./i18n";
 import { pickText } from "./localized-text";
 
 export const JOURNAL_KINDS = ["news", "devlog", "announcement"] as const;
@@ -46,7 +46,7 @@ export function excerpt(text: string | null, max = 160): string {
 }
 
 export function formatDate(iso: string, lang: Locale): string {
-  return new Date(iso).toLocaleDateString(lang === "pl" ? "pl-PL" : "en-GB", {
+  return new Date(iso).toLocaleDateString(intlLocale(lang), {
     day: "numeric",
     month: "long",
     year: "numeric",

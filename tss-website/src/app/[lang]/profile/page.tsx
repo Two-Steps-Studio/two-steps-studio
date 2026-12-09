@@ -25,6 +25,7 @@ import { BACKGROUND_OPTIONS } from "@/lib/profile-backgrounds";
 import AvatarFrame from "@/components/AvatarFrame";
 import { Achievement, RARITY_COLOR, statForRequirement } from "@/lib/achievements";
 import { DiscordRolesPanel, findRole } from "@/components/DiscordRolesPanel";
+import { intlLocale } from "@/lib/i18n";
 
 interface RankedUser {
     id: string;
@@ -62,7 +63,7 @@ const fetchRankingData = async () => {
 
 export default function ProfilePage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
@@ -464,7 +465,7 @@ export default function ProfilePage() {
                                         )}
                                         {multiplierActive && (
                                             <Badge variant="outline" className="border-[var(--color-general)]/40 bg-[var(--color-general)]/20 backdrop-blur-sm text-ocean-ink gap-1.5">
-                                                <Zap size={12} /> x{profile.multiplier} {t.profile.multiplierUntil} {new Date(profile.multiplier_expires_at).toLocaleDateString("pl-PL")}
+                                                <Zap size={12} /> x{profile.multiplier} {t.profile.multiplierUntil} {new Date(profile.multiplier_expires_at).toLocaleDateString(intlLocale(language))}
                                             </Badge>
                                         )}
                                     </div>

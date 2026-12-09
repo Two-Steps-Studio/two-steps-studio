@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { GameInstallControls } from "@/components/Games/GameInstallControls";
-import type { Locale } from "@/lib/i18n";
+import { type Locale, intlLocale } from "@/lib/i18n";
 import type { GameRequirement, GameWithDetails } from "@/types/games-records";
 import { messages } from "@/locales";
 
@@ -21,7 +21,7 @@ export function GameSection({ game, lang }: { game: GameWithDetails; lang: Local
     { label: t.publisher, value: game.publisher },
     {
       label: t.releaseDate,
-      value: game.release_date ? new Date(game.release_date).toLocaleDateString(lang === "pl" ? "pl-PL" : "en-GB") : null,
+      value: game.release_date ? new Date(game.release_date).toLocaleDateString(intlLocale(lang)) : null,
     },
   ].filter((row) => row.value);
 
