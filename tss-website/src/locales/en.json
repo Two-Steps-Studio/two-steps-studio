@@ -60,7 +60,9 @@
     "notifComments": "Comments on my posts",
     "notifReactions": "Reactions to my posts",
     "notifFollows": "New followers",
-    "notifInvites": "Project invites"
+    "notifInvites": "Project invites",
+    "discordAvatarSync": "Sync avatar from Discord",
+    "discordAvatarSyncHint": "When on, the bot replaces your avatar with your Discord one (within a minute of a change). Turn it off to keep your own avatar."
   },
   "bottomNav": {
     "home": "Home",

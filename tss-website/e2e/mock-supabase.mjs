@@ -29,7 +29,7 @@ const games = [{ id: 7, project_id: "p2", visibility: "public", status: "publish
 const members = [{ project_id: "00000000-0000-4000-8000-000000000001", profile_id: "111", role: "owner", status: "active" }, { project_id: "00000000-0000-4000-8000-000000000001", profile_id: "222", role: "editor", status: "active" }, { project_id: "p3", profile_id: "222", role: "owner", status: "active" }];
 projects[1].github_repo = "Two-Steps-Studio/two-steps-studio";
 const profiles = [
-  { id: "111", handle: "kenic", username: "kenic", avatar_url: null, xp: 5200, equipped_frame: "frame-gold", equipped_nick_color: null, background: null, discord_roles: [], total_messages: 12840, total_voice_minutes: 3410, joined_at: "2024-03-02T10:00:00Z", profile_island: "games", show_projects: true, show_achievements: true, show_stats: true, notifications_muted: ["follow"] },
+  { id: "111", handle: "kenic", username: "kenic", avatar_url: null, xp: 5200, equipped_frame: "frame-gold", equipped_nick_color: null, background: null, discord_roles: [], total_messages: 12840, total_voice_minutes: 3410, joined_at: "2024-03-02T10:00:00Z", profile_island: "games", show_projects: true, show_achievements: true, show_stats: true, notifications_muted: ["follow"], discord_avatar_sync: false },
   { id: "222", handle: "mira", username: "mira", avatar_url: null, xp: 300, equipped_frame: null, equipped_nick_color: null, background: null, discord_roles: [], total_messages: 120, total_voice_minutes: 40, joined_at: "2025-06-01T10:00:00Z", profile_island: "records", show_projects: true, show_achievements: false, show_stats: true },
 ];
 const teams = [

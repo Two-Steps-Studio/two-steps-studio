@@ -547,6 +547,14 @@ async function registerCommands() {
 }
 
 // ── Pobieranie/Tworzenie Profilu ─────────────────────────────
+// The bot never overwrites an avatar the user set on the site unless they
+// asked for it (profiles.discord_avatar_sync, add-discord-avatar-sync.sql).
+// Without that column (migration not run yet) it only fills empty ones.
+function shouldSyncAvatar(profile, discordAvatarUrl) {
+    if (!discordAvatarUrl || profile.avatar_url === discordAvatarUrl) return false;
+    return !profile.avatar_url || profile.discord_avatar_sync === true;
+}
+
 async function getProfile(userId, username, roles = [], avatarUrl = null) {
     try {
         let { data: profile } = await supabase
@@ -583,16 +591,12 @@ async function getProfile(userId, username, roles = [], avatarUrl = null) {
         // time even when nothing changed - doubling DB writes on the bot's
         // busiest paths for no reason. Only write when something did.
         //
-        // avatar_url used to only ever be written by the website (on manual
-        // upload, or backfilled from a Discord OAuth session) - anyone who
-        // only ever interacted through the bot, never the site, had it
-        // permanently null. That's most of a Discord-only community, which
-        // is why leaderboards/dashboards reading this column showed blank
-        // avatars for nearly everyone. Keep it synced from the live Discord
-        // avatar here too, same as username/roles.
+        // avatar_url: fill it when empty (Discord-only members would stay
+        // blank otherwise), but replace an existing one only when the user
+        // turned on discord_avatar_sync in Settings - see shouldSyncAvatar.
         const rolesChanged    = JSON.stringify(profile.discord_roles || []) !== JSON.stringify(roles);
         const usernameChanged = profile.username !== username;
-        const avatarChanged   = avatarUrl && profile.avatar_url !== avatarUrl;
+        const avatarChanged   = shouldSyncAvatar(profile, avatarUrl);
         if (!rolesChanged && !usernameChanged && !avatarChanged) {
             return profile;
         }
@@ -852,26 +856,23 @@ async function updateDiscordStats() {
 
         // Bulk-backfill avatar_url for every existing profile, not just
         // whoever happens to send a message/run a command after a restart
-        // (getProfile() only syncs the one user it's called for) - without
-        // this, only whoever's currently active shows a real avatar
-        // anywhere on the website while everyone else stays blank
-        // indefinitely.
+        // (getProfile() only syncs the one user it's called for). Same rule
+        // as getProfile: fill empty ones, replace only with
+        // discord_avatar_sync on.
         const memberIds = members.filter(m => !m.user.bot).map(m => m.id);
         if (memberIds.length > 0) {
             const { data: existingProfiles, error: fetchError } = await supabase
                 .from('profiles')
-                .select('id, avatar_url')
+                .select('id, avatar_url, discord_avatar_sync')
                 .in('id', memberIds);
             if (fetchError) {
                 console.error('[STATS] Avatar backfill fetch error:', fetchError.message);
             } else {
-                const currentAvatars = new Map((existingProfiles || []).map(p => [p.id, p.avatar_url]));
+                const profilesById = new Map((existingProfiles || []).map(p => [p.id, p]));
                 const avatarRows = members
-                    .filter(m => !m.user.bot && currentAvatars.has(m.id))
+                    .filter(m => !m.user.bot && profilesById.has(m.id))
                     .map(m => ({ id: m.id, avatar_url: m.user.displayAvatarURL({ extension: 'png', size: 256 }) }))
-                    // Only include rows that actually changed - avoids a
-                    // pointless full-roster write every 60s once synced.
-                    .filter(row => currentAvatars.get(row.id) !== row.avatar_url);
+                    .filter(row => shouldSyncAvatar(profilesById.get(row.id), row.avatar_url));
                 if (avatarRows.length > 0) {
                     const { error: avatarError } = await supabase.from('profiles').upsert(avatarRows, { onConflict: 'id' });
                     if (avatarError) console.error('[STATS] Avatar backfill upsert error:', avatarError.message);
