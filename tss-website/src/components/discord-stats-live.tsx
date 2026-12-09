@@ -56,7 +56,7 @@ export function DiscordStatsLive() {
             <div className="p-3 rounded-2xl bg-[var(--card-bg)]">
               <item.icon size={24} style={{ color: item.color }} />
             </div>
-            <span className="text-[0.625rem] font-black uppercase tracking-[0.2em] opacity-70">{item.label}</span>
+            <span className="text-[0.625rem] font-black tracking-[0.2em] opacity-70">{item.label}</span>
           </div>
           <span className="text-5xl font-black tracking-tighter">{item.value}</span>
           <div className="absolute -bottom-2 -right-2 opacity-[0.06] group-hover:opacity-[0.1] transition-opacity">

@@ -49,19 +49,19 @@ export default function Page() {
                         {t.gamesAbout.importantTitle}
                     </h2>
                     <div className="space-y-6">
-                        <div className="rounded-3xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
+                        <div className="rounded-2xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
                             <h3 className="text-xl font-bold text-[var(--text)] mb-3">{t.gamesAbout.gameplayFirstTitle}</h3>
                             <p className="text-[var(--text-muted)] leading-relaxed">
                                 {t.gamesAbout.gameplayFirstDesc}
                             </p>
                         </div>
-                        <div className="rounded-3xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
+                        <div className="rounded-2xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
                             <h3 className="text-xl font-bold text-[var(--text)] mb-3">{t.gamesAbout.experimentingTitle}</h3>
                             <p className="text-[var(--text-muted)] leading-relaxed">
                                 {t.gamesAbout.experimentingDesc}
                             </p>
                         </div>
-                        <div className="rounded-3xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
+                        <div className="rounded-2xl border border-[var(--color-games)]/20 bg-[var(--color-games)]/5 p-6">
                             <h3 className="text-xl font-bold text-[var(--text)] mb-3">{t.gamesAbout.growthTitle}</h3>
                             <p className="text-[var(--text-muted)] leading-relaxed">
                                 {t.gamesAbout.growthDesc}

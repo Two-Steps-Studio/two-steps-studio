@@ -343,9 +343,9 @@ export default function SettingsPage() {
         <Icon className="text-ocean-ink shrink-0 size-8" />
         <div className="text-center mt-1">
           <div className="text-sm font-black">{label}</div>
-          {value === "light" && <div className="text-[0.625rem] opacity-60 uppercase tracking-widest mt-1">{t.settings.lightDesc}</div>}
-          {value === "dark" && <div className="text-[0.625rem] opacity-60 uppercase tracking-widest mt-1">{t.settings.darkDesc}</div>}
-          {value === "system" && <div className="text-[0.625rem] opacity-60 uppercase tracking-widest mt-1">{t.settings.systemDesc}</div>}
+          {value === "light" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.lightDesc}</div>}
+          {value === "dark" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.darkDesc}</div>}
+          {value === "system" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.systemDesc}</div>}
         </div>
       </button>
     );
@@ -574,7 +574,7 @@ export default function SettingsPage() {
           <CardContent className="flex items-center justify-between px-8 py-6">
             <div className="flex items-center gap-4">
               <div className="flex flex-col">
-                <span className="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)]">{t.settings.appVersion}</span>
+                <span className="text-xs font-mono text-[var(--text-muted)]">{t.settings.appVersion}</span>
                 <span className="text-2xl font-black font-mono text-[var(--text)]">
                     <span className="text-ocean-ink">v{packageJson.version}</span>
           </span>

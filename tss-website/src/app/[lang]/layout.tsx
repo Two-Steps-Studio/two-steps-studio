@@ -29,23 +29,16 @@ import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 const metropolis = localFont({
   src: [
     { path: "../../fonts/metropolis/Metropolis-400.woff2", weight: "400", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-400-Italic.woff2", weight: "400", style: "italic" },
     { path: "../../fonts/metropolis/Metropolis-500.woff2", weight: "500", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-500-Italic.woff2", weight: "500", style: "italic" },
     { path: "../../fonts/metropolis/Metropolis-600.woff2", weight: "600", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-600-Italic.woff2", weight: "600", style: "italic" },
     { path: "../../fonts/metropolis/Metropolis-700.woff2", weight: "700", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-700-Italic.woff2", weight: "700", style: "italic" },
     { path: "../../fonts/metropolis/Metropolis-800.woff2", weight: "800", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-800-Italic.woff2", weight: "800", style: "italic" },
     { path: "../../fonts/metropolis/Metropolis-900.woff2", weight: "900", style: "normal" },
-    { path: "../../fonts/metropolis/Metropolis-900-Italic.woff2", weight: "900", style: "italic" },
   ],
   variable: "--font-metropolis",
   display: "swap",
-  // 12 files (6 weights x italic): preloading them made every page fetch
-  // ~650 KB of fonts, most never used. Unpreloaded, the browser downloads
-  // only the weights a page actually renders.
+  // 6 weights, no italic (kenic, 2026-12-09: no italics on the site).
+  // Not preloaded: the browser downloads only the weights a page renders.
   preload: false,
 });
 

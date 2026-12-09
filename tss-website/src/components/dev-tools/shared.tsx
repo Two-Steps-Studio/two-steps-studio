@@ -30,7 +30,7 @@ export function ToolCard({
   className?: string;
 }) {
   return (
-    <Card className={cn("min-w-0 gap-0 py-0 rounded-3xl border border-[var(--border-color)] bg-[var(--card-bg)]", className)}>
+    <Card className={cn("min-w-0 gap-0 py-0 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)]", className)}>
       <CardContent className="space-y-4 p-6">
         <div>
           <h3 className="text-xl font-bold text-[var(--text)] font-[family-name:var(--font-space)]">{title}</h3>

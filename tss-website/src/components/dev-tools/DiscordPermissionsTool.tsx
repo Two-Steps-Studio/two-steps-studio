@@ -75,7 +75,7 @@ export function DiscordPermissionsTool() {
       <div className="grid gap-6 md:grid-cols-3">
         {GROUPS.map((group) => (
           <fieldset key={group} className="min-w-0 space-y-2">
-            <legend className="mb-2 text-xs font-bold tracking-widest text-[var(--text-muted)] uppercase">{groupLabel[group]}</legend>
+            <legend className="mb-2 text-xs font-bold text-[var(--text-muted)]">{groupLabel[group]}</legend>
             {PERMISSIONS.filter((p) => p.group === group).map((p) => (
               <div key={p.name} className="flex items-center gap-2">
                 <Checkbox id={`dt-perm-${p.name}`} checked={selected.has(p.name)} onCheckedChange={(v) => toggle(p.name, v === true)} />

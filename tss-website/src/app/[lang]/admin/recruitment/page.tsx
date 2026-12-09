@@ -183,11 +183,11 @@ export default function AdminRecruitmentPage() {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Doświadczenie</p>
+                    <p className="text-xs font-bold text-[var(--text-muted)] mb-1">Doświadczenie</p>
                     <p className="text-sm text-[var(--text)] whitespace-pre-line">{app.experience}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Motywacja</p>
+                    <p className="text-xs font-bold text-[var(--text-muted)] mb-1">Motywacja</p>
                     <p className="text-sm text-[var(--text)] whitespace-pre-line">{app.motivation}</p>
                   </div>
                   {app.status === "pending" && (

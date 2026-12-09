@@ -164,7 +164,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
       <nav className="flex-1 px-3 overflow-y-auto no-scrollbar pb-6" aria-label={t.nav.mainMenu}>
         <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
 
-        <h2 className="mt-6 mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <h2 className="mt-6 mb-2 px-3 text-xs font-semibold text-[var(--text-muted)]">
           {t.nav.islands}
         </h2>
         <ul className="space-y-1">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
