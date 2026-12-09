@@ -1,7 +1,9 @@
 import { artSrc } from "@/lib/art";
-import { layoutCity, pathD, pathLength, type IslandKind, type Point } from "./city-layout";
+import { layoutCity, type IslandKind } from "./city-layout";
 import { CityViewport } from "./CityViewport";
 import { RopeBridge } from "./RopeBridge";
+import { Walker } from "./Walker";
+import { MyWalker } from "./MyWalker";
 
 // The Discover city: the island line art laid out by layoutCity(), rope
 // bridges between neighbours and sprites walking the streets (SVG
@@ -14,8 +16,6 @@ export interface CityIsland {
   href?: string;
 }
 
-const ART = "/art/lineart";
-const SPEED = 55; // city units per second
 const SKY = 150; // empty room above the tallest prop in each island file
 
 const walkers: { look: string; island?: number; offset: number }[] = [
@@ -29,27 +29,6 @@ const walkers: { look: string; island?: number; offset: number }[] = [
   { look: "dev", island: 4, offset: 0.55 },
   { look: "films", offset: 0.65 },
 ];
-
-function Walker({ look, route, offset, scale }: { look: string; route: readonly Point[]; offset: number; scale: number }) {
-  const dur = (2 * pathLength(route)) / SPEED;
-  const size = 100 * scale;
-  return (
-    <g>
-      <animateMotion
-        dur={`${dur.toFixed(1)}s`}
-        begin={`${(-offset * dur).toFixed(1)}s`}
-        repeatCount="indefinite"
-        path={pathD(route)}
-        keyPoints="0;1;0"
-        keyTimes="0;0.5;1"
-        calcMode="linear"
-      />
-      <g className="city-walker">
-        <use href={`${ART}/walkers.svg#walker-${look}`} x={-size / 2} y={-0.9 * size} width={size} height={size} />
-      </g>
-    </g>
-  );
-}
 
 export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]; label: string; seed?: number }) {
   const city = layoutCity(islands.map((s) => s.kind), seed);
@@ -82,6 +61,8 @@ export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]
             const route = w.island === undefined ? city.route : city.islands[w.island]?.street;
             return route ? <Walker key={i} look={w.look} route={route} offset={w.offset} scale={city.spriteScale} /> : null;
           })}
+          {/* The signed-in visitor's own sprite, loaded in the browser so the page stays static. */}
+          <MyWalker route={city.route} scale={city.spriteScale} />
         </g>
       </svg>
     </CityViewport>
