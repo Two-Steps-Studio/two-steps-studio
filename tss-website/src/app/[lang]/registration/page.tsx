@@ -48,8 +48,10 @@ export default function RegisterPage() {
       const result = await registerUser({ ...formData, language, ref });
 
       if (result.error) {
+        const errors = t.auth.registerErrors;
         toast.error(t.auth.registerError, {
-          description: result.error,
+          // Supabase Auth's own messages (e.g. a weak password) come without a code.
+          description: "code" in result && result.code ? errors[result.code] : result.error,
         });
         setLoading(false);
         return;

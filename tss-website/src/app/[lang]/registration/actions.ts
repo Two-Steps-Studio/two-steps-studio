@@ -15,6 +15,11 @@ const registerSchema = z.object({
   ref: z.string().optional(),
 });
 
+// `error` is a fallback text; `code` lets the page show the message in the
+// visitor's language (auth.registerErrors in the locales).
+type RegisterError = "rate_limited" | "invalid_email" | "short_password" | "name_required" | "unavailable" | "failed" | "email_failed";
+const FIELD_ERRORS: Record<string, RegisterError> = { email: "invalid_email", password: "short_password", fullName: "name_required" };
+
 export default async function registerUser(formData: { email: string; password: string; fullName: string; language?: string; ref?: string }) {
   // Each successful signup sends a real email via Resend - without a limit
   // here, the only thing standing between a script and either a Resend
@@ -23,13 +28,14 @@ export default async function registerUser(formData: { email: string; password: 
   const ip = getSanitizedClientIp({ headers: await headers() });
   const rateLimit = checkRateLimit(`register:${ip}`, "register");
   if (!rateLimit.allowed) {
-    return { error: "Zbyt wiele prób rejestracji. Spróbuj ponownie za chwilę." };
+    return { error: "Zbyt wiele prób rejestracji. Spróbuj ponownie za chwilę.", code: "rate_limited" as RegisterError };
   }
 
   const validated = registerSchema.safeParse(formData);
 
   if (!validated.success) {
-    return { error: validated.error.issues[0].message };
+    const issue = validated.error.issues[0];
+    return { error: issue.message, code: FIELD_ERRORS[String(issue.path[0])] ?? ("failed" as RegisterError) };
   }
 
   const { email, password, fullName, language, ref } = validated.data;
@@ -38,7 +44,7 @@ export default async function registerUser(formData: { email: string; password: 
   // would throw on null and surface as an unhandled server-action error.
   if (!supabaseAdmin) {
     console.error("[registration] Supabase admin client not configured");
-    return { error: "Rejestracja jest chwilowo niedostępna. Spróbuj ponownie później." };
+    return { error: "Rejestracja jest chwilowo niedostępna. Spróbuj ponownie później.", code: "unavailable" as RegisterError };
   }
 
   // Referral link is `?ref=<referrer's profiles.id>` - validate it points at
@@ -102,7 +108,8 @@ export default async function registerUser(formData: { email: string; password: 
       // block the same email from ever completing registration again.
       const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(authUser.id);
       if (deleteError) console.error('Error rolling back orphaned auth user:', deleteError);
-      return { error: 'Rejestracja nie powiodła się: ' + profileError.message };
+      // The database's own message stays in the log, not in front of the visitor.
+      return { error: 'Rejestracja nie powiodła się.', code: "failed" as RegisterError };
     }
   }
 
@@ -110,11 +117,11 @@ export default async function registerUser(formData: { email: string; password: 
     try {
       await sendAccountConfirmationEmail(email, fullName, confirmLink);
     } catch (emailError) {
-      console.error('Error sending confirmation email:', emailError);
+      // Server setup (a missing RESEND_API_KEY) goes to the log, not to the visitor.
+      console.error('Error sending confirmation email:', isResendConfigured ? emailError : 'RESEND_API_KEY is not set');
       return {
-        error: isResendConfigured
-          ? 'Konto utworzone, ale nie udało się wysłać maila potwierdzającego. Skontaktuj się z administracją.'
-          : 'Konto utworzone, ale wysyłka maili nie jest jeszcze skonfigurowana na serwerze (brak RESEND_API_KEY). Skontaktuj się z administracją, żeby potwierdzić konto ręcznie.',
+        error: 'Konto utworzone, ale nie udało się wysłać maila potwierdzającego. Skontaktuj się z administracją.',
+        code: "email_failed" as RegisterError,
       };
     }
   }
