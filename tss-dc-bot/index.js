@@ -34,6 +34,7 @@ const { handleVoiceStateUpdate } = require('./voiceChannels');
 const { logActivity } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
+const { runPanelCommand } = require('./panelCommands');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
@@ -675,7 +676,7 @@ async function processBotCommands() {
                     await createGiveawayFromQueue(client, supabase, cmd.payload);
                 } else if (cmd.type === 'ticket_panel') {
                     await createTicketPanelFromQueue(client, cmd.payload);
-                } else {
+                } else if (!(await runPanelCommand(client, supabase, cmd))) {
                     throw new Error(`Nieznany typ polecenia: ${cmd.type}`);
                 }
                 await supabase.from('bot_commands').update({ status: 'done', processed_at: new Date().toISOString() }).eq('id', cmd.id);

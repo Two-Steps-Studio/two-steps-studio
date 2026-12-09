@@ -238,4 +238,4 @@ async function handleWarnings(interaction, supabase) {
     await interaction.editReply({ embeds: [embed] });
 }
 
-module.exports = { sendModLog, handleKick, handleBan, handleTimeout, handleWarn, handleWarnings };
+module.exports = { sendModLog, logModAction, handleKick, handleBan, handleTimeout, handleWarn, handleWarnings };

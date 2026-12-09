@@ -1,0 +1,39 @@
+// The admin panels, in one list shared by the /admin home and the side menu
+// every admin page carries. The catalog editors live under /dev (their own
+// admin check); the menu is their way in from the panel.
+export type AdminPanelIcon =
+  | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
+  | "inbox" | "moderation" | "newsletter";
+
+export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string }[] = [
+  { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
+  { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
+  { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
+  { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety." },
+  { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
+  { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania." },
+  { href: "/dev/games", icon: "games", title: "Katalog gier", description: "Gry, opisy, zrzuty i wymagania." },
+  { href: "/dev/music", icon: "music", title: "Muzyka", description: "Utwory, pliki audio, okładki, albumy." },
+  { href: "/dev/podcasts", icon: "podcasts", title: "Podcasty", description: "Serie i odcinki podcastów." },
+];
+
+// The bot upserts discord_stats every 60s, so that row's recorded_at is its
+// heartbeat. Three missed ticks means it is down (or lost the database).
+export const BOT_STALE_MS = 3 * 60_000;
+
+export type BotHealth = "online" | "stale" | "unknown";
+
+export function botHealth(recordedAt: string | null | undefined, now = Date.now()): BotHealth {
+  const at = recordedAt ? Date.parse(recordedAt) : NaN;
+  if (Number.isNaN(at)) return "unknown";
+  return now - at <= BOT_STALE_MS ? "online" : "stale";
+}
+
+export type AdminOverview = {
+  submissionsNew: number;
+  recruitmentPending: number;
+  reportsOpen: number;
+  ticketsOpen: number;
+  botCommandsFailed: number;
+  bot: { health: BotHealth; recordedAt: string | null; members: number; online: number };
+};
