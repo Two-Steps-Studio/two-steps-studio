@@ -430,7 +430,7 @@ export default function ProfilePage() {
                                 <AvatarFrame frameId={profile?.equipped_frame} />
                                 <Avatar className="relative h-36 w-36 md:h-44 md:w-44 ring-4 ring-[var(--color-general)]/30 border-2 border-white/30">
                                     <AvatarImage src={toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture)} />
-                                    <AvatarFallback className="text-4xl bg-[var(--bg)] text-ocean-ink font-bold uppercase">{discordName?.[0]}</AvatarFallback>
+                                    <AvatarFallback className="text-4xl bg-[var(--bg)] text-ocean-ink font-bold">{discordName?.[0]}</AvatarFallback>
                                 </Avatar>
                                 <Badge className="absolute -bottom-2 -right-2 px-3 py-1 text-[var(--text)] font-bold rounded-full shadow-lg" style={{ backgroundColor: roleInfo.color }}>
                                     {roleInfo.label}
@@ -490,7 +490,7 @@ export default function ProfilePage() {
                                     <span className="font-black text-[var(--accent-color)] text-base">{Math.round(progress)}%</span>
                                 </div>
                                 <Progress value={progress} className="h-4 rounded-full bg-[var(--surface-hover)] border-[var(--border-color)]" indicatorClassName="bg-[var(--accent-color)]" />
-                                <div className="flex justify-between text-xs uppercase font-black opacity-75">
+                                <div className="flex justify-between text-xs font-black opacity-75">
                                     <span>{xp} XP</span><span>{nextLevelXp} XP</span>
                                 </div>
                             </div>
@@ -534,7 +534,7 @@ export default function ProfilePage() {
                 {/* Statystyki */}
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)]  font-bold italic flex items-center">
+                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)]  font-bold flex items-center">
                             <Star size={18} className="mr-2 text-ocean-ink" /> {t.profile.statistics}
                         </CardHeader>
                         <CardContent className="p-6 space-y-4">
@@ -592,7 +592,7 @@ export default function ProfilePage() {
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl flex flex-col h-[520px] overflow-hidden">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem] flex-1 flex flex-col min-h-0">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 flex flex-col gap-3 pb-4 flex-shrink-0">
-                            <div className="flex items-center text-[var(--text)] font-bold italic">
+                            <div className="flex items-center text-[var(--text)] font-bold">
                                 <Trophy size={18} className="mr-2 text-ocean-ink" /> {t.profile.leaderboard}
                             </div>
                             <div className="flex gap-2 w-full">
@@ -630,7 +630,7 @@ export default function ProfilePage() {
                                         <span className="font-black w-6 text-center">{u.rank}</span>
                                         <Avatar className="h-9 w-9 shrink-0">
                                             <AvatarImage src={toProxiedAvatarUrl(u.avatar_url)} />
-                                            <AvatarFallback className="text-xs bg-[var(--bg)] text-ocean-ink font-bold uppercase">
+                                            <AvatarFallback className="text-xs bg-[var(--bg)] text-ocean-ink font-bold">
                                                 {(u.username || u.discord_name || "?")[0]}
                                             </AvatarFallback>
                                         </Avatar>
@@ -652,7 +652,7 @@ export default function ProfilePage() {
             {achievements.length > 0 && (
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
+                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                             <Award size={18} className="mr-2 text-ocean-ink" /> {t.profile.achievements}
                         </CardHeader>
                         <CardContent className="p-6">
@@ -715,7 +715,7 @@ export default function ProfilePage() {
             {/* ── USTAWIENIA ── */}
             <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
                 <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
-                    <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
+                    <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                         <Bell size={18} className="mr-2 text-ocean-ink" /> {t.settings.title}
                     </CardHeader>
                     <CardContent className="p-8">
@@ -735,7 +735,7 @@ export default function ProfilePage() {
             {discordId && (
                 <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
                     <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold italic flex items-center">
+                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                             <Globe size={18} className="mr-2 text-ocean-ink" /> {t.publicProfile.settingsTitle}
                         </CardHeader>
                         <CardContent className="p-8">

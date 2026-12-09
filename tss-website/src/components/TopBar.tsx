@@ -135,7 +135,7 @@ export function TopBar({ className }: { className?: string }) {
           className
       )}>
         <div className={cn(
-            "h-full w-full glass rounded-3xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
+            "h-full w-full glass rounded-2xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
             isScrolled ? "shadow-2xl shadow-black/10 translate-y-[-4px]" : ""
         )}>
           {/* Left side: search (TopBar only renders from lg up; phones use MobileHeader) */}
@@ -199,7 +199,7 @@ export function TopBar({ className }: { className?: string }) {
                         {avatarUrl ? (
                             <AvatarImage src={toProxiedAvatarUrl(avatarUrl)} alt="Avatar" onError={() => setAvatarUrl(null)} />
                         ) : (
-                            <AvatarFallback className="uppercase font-bold">
+                            <AvatarFallback className=" font-bold">
                               {(displayName?.[0] || "U").toUpperCase()}
                             </AvatarFallback>
                         )}

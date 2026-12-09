@@ -132,12 +132,12 @@ export default function DashboardPage() {
               className="h-16 w-16 object-contain"
             />
             <div>
-              <h1 className="text-4xl font-black tracking-tight italic">TWO STEPS STUDIO</h1>
+              <h1 className="text-4xl font-black tracking-tight">TWO STEPS STUDIO</h1>
               <div className="flex items-center gap-3">
-                <p className="text-white/40 text-lg font-medium uppercase tracking-[0.3em]">Live Dashboard</p>
+                <p className="text-white/40 text-lg font-medium tracking-[0.3em]">Live Dashboard</p>
                 {stats && (
                   <span
-                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border"
+                    className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border"
                     style={
                       stats.bot_online
                         ? { color: "#06e402", borderColor: "#06e40244", background: "#06e40211" }
@@ -176,7 +176,7 @@ export default function DashboardPage() {
         <div key={page} className="animate-[fadein_0.6s_ease]">
           {page === 0 && (
             <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
-              <h2 className="text-2xl font-black uppercase tracking-wide mb-6 text-white/70">Aktywność (24h)</h2>
+              <h2 className="text-2xl font-black mb-6 text-white/70">Aktywność (24h)</h2>
               <ResponsiveContainer width="100%" height={420}>
                 <AreaChart data={chartData}>
                   <defs>
@@ -246,7 +246,7 @@ function StatTile({
         <Icon size={28} style={{ color }} />
       </div>
       <div className="text-6xl font-black tabular-nums">{value}</div>
-      <div className="text-white/40 text-lg uppercase tracking-widest font-bold">{label}</div>
+      <div className="text-white/40 text-lg font-bold">{label}</div>
     </div>
   );
 }
@@ -279,12 +279,12 @@ function ActivityFeed({ events, messagesToday }: { events: ActivityEvent[]; mess
   return (
     <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-black uppercase tracking-wide text-white/70">Aktywność na żywo</h2>
+        <h2 className="text-2xl font-black text-white/70">Aktywność na żywo</h2>
         {typeof messagesToday === "number" && (
           <span className="flex items-center gap-2 text-lg font-black tabular-nums text-white/50">
             <MessageSquare size={18} className="text-[#ffcb2f]" />
             {messagesToday}
-            <span className="text-sm font-bold uppercase tracking-widest text-white/30">dzisiaj</span>
+            <span className="text-sm font-bold text-white/30">dzisiaj</span>
           </span>
         )}
       </div>
@@ -311,7 +311,7 @@ function ActivityFeed({ events, messagesToday }: { events: ActivityEvent[]; mess
                       <Paperclip size={14} /> wysłał(a) załącznik
                     </span>
                   ) : (
-                    <p className="mt-1 text-white/40 text-lg italic leading-snug line-clamp-2 break-words">
+                    <p className="mt-1 text-white/40 text-lg leading-snug line-clamp-2 break-words">
                       „{e.detail}”
                     </p>
                   )
@@ -345,7 +345,7 @@ function Leaderboard({
     <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.03] p-8">
       <div className="flex items-center gap-3 mb-6">
         <Icon size={24} style={{ color }} />
-        <h2 className="text-2xl font-black uppercase tracking-wide text-white/70">{title}</h2>
+        <h2 className="text-2xl font-black text-white/70">{title}</h2>
       </div>
       <div className="space-y-3">
         {users.length === 0 && <p className="text-white/30 text-lg">Brak danych</p>}

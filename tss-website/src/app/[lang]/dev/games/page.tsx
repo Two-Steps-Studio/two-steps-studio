@@ -170,7 +170,7 @@ export default function GamesAdminPage() {
       </div>
 
       {/* Filters */}
-      <Card className="rounded-3xl border-[var(--border-color)]">
+      <Card className="rounded-2xl border-[var(--border-color)]">
         <CardContent className="p-6">
           <div className="space-y-4">
             <div className="relative">
@@ -242,7 +242,7 @@ export default function GamesAdminPage() {
           ))}
         </div>
       ) : filteredGames.length === 0 ? (
-        <Card className="rounded-3xl">
+        <Card className="rounded-2xl">
           <CardContent className="p-12 text-center">
             <Gamepad2 className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-lg font-semibold mb-2">{t.devGamesAdmin.noGames}</h3>
@@ -523,7 +523,7 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl">
+      <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
         <CardHeader>
           <CardTitle>{game ? t.devGamesAdmin.editGame : t.devGamesAdmin.addNewGame}</CardTitle>
         </CardHeader>
