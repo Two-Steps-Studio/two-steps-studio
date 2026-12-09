@@ -19,7 +19,7 @@ const setLocalStorage = (key: string, value: string) => {
  * Notification storage keys
  */
 const NOTIF_KEYS = ['notif-news', 'notif-dev'] as const;
-const UI_KEYS = ['ui-animations', 'ui-sounds', 'ui-quality'] as const;
+const UI_KEYS = ['ui-animations', 'ui-sounds', 'ui-quality', 'ui-seasonal'] as const;
 
 // Nowy klucz do filtrowania widoku sidebara (domyślnie true = pokazuj wszystkie kategorie)
 export const setShowAllCategoriesStorage = (value: boolean | undefined) => {
@@ -52,6 +52,15 @@ export const UI_PREFS_EVENT = 'tss:ui-prefs';
 export const animationsOff = () => {
   try {
     return typeof window !== 'undefined' && localStorage.getItem('ui-animations') === 'off';
+  } catch {
+    return false;
+  }
+};
+
+/** The "Efekty pór roku" switch in Settings (snow in winter). On by default. */
+export const seasonalOff = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('ui-seasonal') === 'off';
   } catch {
     return false;
   }
