@@ -4,30 +4,43 @@ import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { checkRateLimit } from "@/lib/api-rate-limit";
 import { serverError } from "@/lib/api-response";
 
+// `error` stays the Polish text (the bot shows the same messages); `code`
+// lets the page show it in the visitor's language.
+type PromoError = "invalid" | "expired" | "used_up" | "already_used" | "sign_in" | "rate_limited" | "empty" | "unavailable";
+const fail = (code: PromoError, error: string, status: number) => NextResponse.json({ error, code }, { status });
+
+// Messages of redeem_promo_code() in tss-dc-bot/db/promo_codes_schema.sql.
+const SQL_MESSAGE_CODES: Record<string, PromoError> = {
+  "Nieprawidłowy kod.": "invalid",
+  "Ten kod już wygasł.": "expired",
+  "Ten kod został już w pełni wykorzystany.": "used_up",
+  "Już wykorzystałeś ten kod.": "already_used",
+};
+
 export async function POST(request: Request) {
   let supabase;
   try {
     supabase = await createClient();
   } catch {
-    return NextResponse.json({ error: "Usługa niedostępna" }, { status: 503 });
+    return fail("unavailable", "Usługa niedostępna", 503);
   }
 
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
-    return NextResponse.json({ error: "Zaloguj się, żeby odebrać kod." }, { status: 401 });
+    return fail("sign_in", "Zaloguj się, żeby odebrać kod.", 401);
   }
 
   // Codes are short and guessable - without a limit a script could try
   // the whole space from one account.
   const rateLimit = checkRateLimit(`promo:${user.id}`, "promo");
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Za dużo prób. Spróbuj za kilka minut." }, { status: 429 });
+    return fail("rate_limited", "Za dużo prób. Spróbuj za kilka minut.", 429);
   }
 
   const body = await request.json().catch(() => null);
   const code = body?.code;
   if (!code || typeof code !== "string") {
-    return NextResponse.json({ error: "Podaj kod." }, { status: 400 });
+    return fail("empty", "Podaj kod.", 400);
   }
 
   // profiles.id is the Discord snowflake (see getProfileId) or,
@@ -43,14 +56,15 @@ export async function POST(request: Request) {
 
   if (error) {
     if (error.code === "PGRST202" || error.code === "PGRST205") {
-      return NextResponse.json({ error: "Kody promocyjne nie są jeszcze skonfigurowane." }, { status: 503 });
+      return fail("unavailable", "Kody promocyjne nie są jeszcze skonfigurowane.", 503);
     }
     return serverError("[promo/redeem]", error);
   }
 
   const result = data?.[0];
   if (!result?.success) {
-    return NextResponse.json({ error: result?.message || "Nieprawidłowy kod." }, { status: 400 });
+    const message = result?.message || "Nieprawidłowy kod.";
+    return fail(SQL_MESSAGE_CODES[message] ?? "invalid", message, 400);
   }
 
   return NextResponse.json({

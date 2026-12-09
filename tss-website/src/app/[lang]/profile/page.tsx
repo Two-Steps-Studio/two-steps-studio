@@ -378,17 +378,18 @@ export default function ProfilePage() {
             });
             const data = await res.json();
             if (!res.ok) {
-                toast.error(data.error || "Nieprawidłowy kod.");
+                const errors = t.profile.promoErrors;
+                toast.error(errors[data.code as keyof typeof errors] ?? errors.invalid);
                 return;
             }
             const parts = [];
-            if (data.rewardMoney > 0) parts.push(`${data.rewardMoney} coinów`);
+            if (data.rewardMoney > 0) parts.push(`${data.rewardMoney} ${t.profile.promoCoins}`);
             if (data.rewardXp > 0) parts.push(`${data.rewardXp} XP`);
-            toast.success(`Kod odebrany! Otrzymujesz: ${parts.join(" + ")}`);
+            toast.success(t.profile.promoRedeemed.replace("{rewards}", parts.join(" + ")));
             setPromoCode("");
             setProfile((p: any) => (p ? { ...p, money: data.newMoney } : p));
         } catch {
-            toast.error("Wystąpił błąd. Spróbuj ponownie.");
+            toast.error(t.profile.promoFailed);
         } finally {
             setRedeemingPromo(false);
         }
