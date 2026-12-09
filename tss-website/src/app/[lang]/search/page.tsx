@@ -2,7 +2,7 @@ import Form from "next/form";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SEARCH_MAX_LENGTH, searchTerm } from "@/lib/search";
-import { searchProjects, searchTracks } from "@/lib/projects-data";
+import { searchPodcasts, searchProjects, searchTracks } from "@/lib/projects-data";
 import { searchJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
@@ -26,10 +26,10 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const t = messages[lang].searchPage;
   const term = searchTerm((await searchParams).q);
 
-  const [projects, tracks, entries] = term
-    ? await Promise.all([searchProjects(term), searchTracks(term), searchJournal(term)])
-    : [[], [], []];
-  const found = projects.length + tracks.length + entries.length > 0;
+  const [projects, tracks, podcasts, entries] = term
+    ? await Promise.all([searchProjects(term), searchTracks(term), searchPodcasts(term), searchJournal(term)])
+    : [[], [], [], []];
+  const found = projects.length + tracks.length + podcasts.length + entries.length > 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -67,8 +67,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      {/* The prompt promises tracks too; same list as on a Records project. */}
-      <RecordsSection tracks={tracks} podcasts={[]} lang={lang} />
+      {/* Tracks and podcast episodes: the same lists as on a Records project. */}
+      <RecordsSection tracks={tracks} podcasts={podcasts} lang={lang} />
 
       {entries.length > 0 && (
         <section aria-labelledby="search-journal" className="flex flex-col gap-4">
