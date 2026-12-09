@@ -222,6 +222,16 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Same for the "Animacje" switch in Settings (see Providers.tsx). */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Surfaces are flat paper cards now (no blur, mesh or noise): the
    illustrations carry the visual character. `.glass` stays as the class
    name ~20 existing pages use, restyled to the new card. */

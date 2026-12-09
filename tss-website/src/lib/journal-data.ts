@@ -43,7 +43,9 @@ export const getJournalEntry = cache(async (slug: string): Promise<JournalEntry 
     return (data as unknown as JournalEntry) ?? null;
   } catch (error) {
     console.error(`[journal] get ${slug} failed:`, describeDbError(error));
-    return null;
+    // A failed query is not "no such page": a 404 here during a database
+    // outage tells search engines the page is gone. The error page answers 500.
+    throw error;
   }
 });
 

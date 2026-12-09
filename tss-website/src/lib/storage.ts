@@ -42,4 +42,17 @@ export const setUiStorage = (key: (typeof UI_KEYS)[number], value: boolean | 'hi
   } else {
     setLocalStorage(key, value ? 'on' : 'off');
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(UI_PREFS_EVENT));
+};
+
+/** Fired after a UI preference changes, so open pages can follow it. */
+export const UI_PREFS_EVENT = 'tss:ui-prefs';
+
+/** The "Animacje" switch in Settings. Off only when explicitly turned off. */
+export const animationsOff = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('ui-animations') === 'off';
+  } catch {
+    return false;
+  }
 };

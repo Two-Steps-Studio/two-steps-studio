@@ -44,7 +44,9 @@ export const getProfileByHandle = cache(async (handle: string): Promise<PublicPr
     return (data as unknown as PublicProfile) ?? null;
   } catch (error) {
     console.error(`[profiles] get ${handle} failed:`, error);
-    return null;
+    // A failed query is not "no such page": a 404 here during a database
+    // outage tells search engines the page is gone. The error page answers 500.
+    throw error;
   }
 });
 

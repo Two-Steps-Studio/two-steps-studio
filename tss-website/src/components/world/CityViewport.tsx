@@ -1,21 +1,27 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { UI_PREFS_EVENT, animationsOff } from "@/lib/storage";
 
 // Scroll box around the city. The city is wider than the screen so the
 // islands can be big: it scrolls sideways (touch, trackpad, scrollbar) and
 // a mouse can drag it. Also pauses the SVG's walkers under reduced motion,
-// which SMIL animations don't respect on their own.
+// which SMIL animations don't respect on their own, and when the
+// "Animacje" switch in Settings is off.
 export function CityViewport({ label, children }: { label: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const svg = box.current?.querySelector("svg");
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => (query.matches ? svg?.pauseAnimations() : svg?.unpauseAnimations());
+    const apply = () => (query.matches || animationsOff() ? svg?.pauseAnimations() : svg?.unpauseAnimations());
     apply();
     query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
+    window.addEventListener(UI_PREFS_EVENT, apply);
+    return () => {
+      query.removeEventListener("change", apply);
+      window.removeEventListener(UI_PREFS_EVENT, apply);
+    };
   }, []);
 
   useEffect(() => {
