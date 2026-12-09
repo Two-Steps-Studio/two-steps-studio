@@ -2115,6 +2115,10 @@
     "projects": "Projects",
     "journal": "Journal",
     "empty": "We found nothing for “{q}”.",
-    "emptyHint": "Try another word or have a look around the islands."
+    "emptyHint": "Try another word or have a look around the islands.",
+    "tracks": "Tracks",
+    "podcasts": "Podcasts",
+    "seeAll": "All results for “{q}”",
+    "liveEmpty": "No quick results - press Enter to search everything."
   }
 }

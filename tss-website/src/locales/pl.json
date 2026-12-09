@@ -2115,6 +2115,10 @@
     "projects": "Projekty",
     "journal": "Journal",
     "empty": "Nic nie znaleźliśmy dla „{q}”.",
-    "emptyHint": "Spróbuj innego słowa albo zajrzyj na wyspy."
+    "emptyHint": "Spróbuj innego słowa albo zajrzyj na wyspy.",
+    "tracks": "Utwory",
+    "podcasts": "Podcasty",
+    "seeAll": "Wszystkie wyniki dla „{q}”",
+    "liveEmpty": "Brak szybkich wyników - Enter szuka wszędzie."
   }
 }
