@@ -2111,7 +2111,7 @@
   },
   "searchPage": {
     "title": "Search",
-    "prompt": "Type what you're looking for in the search box: a game, a track or a project.",
+    "prompt": "Type what you're looking for in the search box: a game, a project, a track or a podcast episode.",
     "resultsFor": "Results for “{q}”",
     "projects": "Projects",
     "journal": "Journal",

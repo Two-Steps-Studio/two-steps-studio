@@ -249,6 +249,25 @@ export async function searchTracks(term: string, limit = 12): Promise<ProjectTra
   }
 }
 
+/** Public podcast episodes whose title or description match, for /search. */
+export async function searchPodcasts(term: string, limit = 8): Promise<ProjectPodcast[]> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("podcasts")
+      .select("id, title, description")
+      .eq("visibility", "public")
+      .or(ilikeAny(["title", "description"], term))
+      .order("published_date", { ascending: false, nullsFirst: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as ProjectPodcast[];
+  } catch (error) {
+    console.error("[records] podcast search failed:", describeDbError(error));
+    return [];
+  }
+}
+
 /** Music and podcasts that belong to a Records project (project_id from add-projects.sql). */
 export async function getProjectRecords(
   projectId: string
