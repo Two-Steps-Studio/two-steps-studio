@@ -103,7 +103,8 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
     };
 
     fetchStats(); // Immediate fetch
-    const interval = setInterval(fetchStats, 60000); // Then polling every 60s
+    // Then every 60s, skipped in background tabs where nobody sees the numbers.
+    const interval = setInterval(() => { if (!document.hidden) fetchStats(); }, 60000);
 
     return () => clearInterval(interval);
   }, []);
