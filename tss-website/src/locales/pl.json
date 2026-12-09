@@ -1755,7 +1755,10 @@
       "album": "Album",
       "series": "Seria podcastu",
       "hostedBy": "Prowadzi: {host}"
-    }
+    },
+    "github": "Z GitHuba",
+    "githubRelease": "Wydanie",
+    "githubCommit": "Zmiana"
   },
   "journal": {
     "title": "Journal",
@@ -1904,7 +1907,10 @@
     "invitations": "Zaproszenia do projektów",
     "accept": "Dołącz",
     "decline": "Odrzuć",
-    "signIn": "Zaloguj się, żeby tworzyć projekty."
+    "signIn": "Zaloguj się, żeby tworzyć projekty.",
+    "githubRepo": "Repozytorium na GitHubie",
+    "githubRepoHint": "Właściciel i nazwa, np. Two-Steps-Studio/moja-gra. Wydania (albo ostatnie zmiany) pokażą się na stronie projektu.",
+    "githubRepoInvalid": "Repozytorium wpisz jako właściciel/nazwa, bez https://github.com/."
   },
   "collaborate": {
     "title": "Współpraca",

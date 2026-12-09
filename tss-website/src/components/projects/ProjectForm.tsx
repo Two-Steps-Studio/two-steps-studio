@@ -14,43 +14,16 @@ import {
   projectPath,
   slugify,
   type Island,
-  type Project,
   type ProjectStatus,
   type ProjectVisibility,
 } from "@/lib/projects";
+import { EMPTY_PROJECT_FORM, type ProjectFormValues } from "./project-form-values";
 import { supabase } from "@/lib/supabase";
+import { isGithubRepo } from "@/lib/github-devlog";
 
 // Community projects only offer the three themed islands; Studio is the
 // studio's own island (its projects are added by the team).
 const FORM_ISLANDS: Island[] = ["games", "records", "films", "dev"];
-
-export type ProjectFormValues = {
-  title_pl: string;
-  title_en: string;
-  slug: string;
-  island: Island;
-  status: ProjectStatus;
-  visibility: ProjectVisibility;
-  summary_pl: string;
-  summary_en: string;
-  body_pl: string;
-  body_en: string;
-  cover_url: string;
-};
-
-const EMPTY: ProjectFormValues = {
-  title_pl: "", title_en: "", slug: "", island: "games", status: "concept", visibility: "public",
-  summary_pl: "", summary_en: "", body_pl: "", body_en: "", cover_url: "",
-};
-
-/** Values for editing an existing project. */
-export function formValuesOf(p: Project & { visibility: ProjectVisibility }): ProjectFormValues {
-  return {
-    title_pl: p.title_pl, title_en: p.title_en ?? "", slug: p.slug, island: p.island, status: p.status,
-    visibility: p.visibility, summary_pl: p.summary_pl ?? "", summary_en: p.summary_en ?? "",
-    body_pl: p.body_pl ?? "", body_en: p.body_en ?? "", cover_url: p.cover_url ?? "",
-  };
-}
 
 const selectClass =
   "h-9 w-full rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2 text-sm";
@@ -60,7 +33,7 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
   const { t } = useTranslation();
   const tf = t.projectForm;
   const router = useRouter();
-  const [v, setV] = useState<ProjectFormValues>(initial ?? EMPTY);
+  const [v, setV] = useState<ProjectFormValues>(initial ?? EMPTY_PROJECT_FORM);
   // A new project follows its title until the address is edited by hand.
   const [slugTouched, setSlugTouched] = useState(!!projectId);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -81,6 +54,8 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
     if (!supabase) return;
     if (!isProjectSlug(v.slug)) return setStatus({ ok: false, text: tf.slugInvalid });
     if (v.cover_url && !v.cover_url.startsWith("https://")) return setStatus({ ok: false, text: tf.coverInvalid });
+    const githubRepo = v.github_repo?.trim();
+    if (githubRepo && !isGithubRepo(githubRepo)) return setStatus({ ok: false, text: tf.githubRepoInvalid });
     const row = {
       ...v,
       title_pl: v.title_pl.trim(),
@@ -90,6 +65,7 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
           v[k].trim() || null,
         ])
       ),
+      ...(v.github_repo !== undefined ? { github_repo: githubRepo || null } : {}),
     };
     setBusy(true);
     const { data, error } = projectId
@@ -172,6 +148,12 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
         {field("body_en", tf.bodyEn, { max: 20000, area: true })}
       </div>
       {field("cover_url", tf.cover, { max: 500 })}
+      {v.github_repo !== undefined && (
+        <div className="flex flex-col gap-1.5">
+          {field("github_repo", tf.githubRepo, { max: 141 })}
+          <p className="text-xs text-muted-foreground">{tf.githubRepoHint}</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy || !v.title_pl.trim()}>
           {busy ? tf.saving : projectId ? tf.save : tf.create}

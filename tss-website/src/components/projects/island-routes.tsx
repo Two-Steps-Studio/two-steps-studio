@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { localizeProject, projectJsonLd, projectPath, type Island } from "@/lib/projects";
 import {
   getProjectAuthors,
+  getProjectGithubRepo,
   getProjectBySlug,
   getProjectGame,
   getProjectRecords,
@@ -12,6 +13,7 @@ import {
   listIslandProjects,
 } from "@/lib/projects-data";
 import { listJournal } from "@/lib/journal-data";
+import { getGithubUpdates } from "@/lib/github-devlog-server";
 import { messages } from "@/locales";
 import { localeAlternates } from "@/lib/page-metadata";
 import { IslandPage } from "./IslandPage";
@@ -87,13 +89,14 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game, records, devlog, follow, viewerId] = await Promise.all([
+    const [authors, game, records, devlog, follow, viewerId, githubUpdates] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
       project.island === "records" ? getProjectRecords(project.id) : Promise.resolve(undefined),
       listJournal({ projectId: project.id, limit: 6 }),
       getFollowState({ projectId: project.id }),
       getViewerId(),
+      getProjectGithubRepo(project.id).then((repo) => getGithubUpdates(repo ?? null)),
     ]);
     const isMember = !!viewerId && authors.some((a) => a.id === viewerId);
     const jsonLd = JSON.stringify(projectJsonLd(project, lang)).replace(/</g, "\\u003c");
@@ -107,6 +110,7 @@ export function projectRoute(island: Island) {
           game={game}
           records={records}
           devlog={devlog}
+          githubUpdates={githubUpdates}
           lang={lang}
           actions={
             <div className="flex flex-wrap items-center gap-3">
