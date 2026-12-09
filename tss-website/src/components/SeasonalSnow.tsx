@@ -15,7 +15,8 @@ const SURFACES =
 const COL = 3; // px per column of settled snow
 const SWEEP_RADIUS = 48;
 
-type Flake = { x: number; y: number; r: number; vy: number; phase: number; vx: number };
+// z is depth (0.3 far .. 1 near): far flakes are smaller, slower, fainter.
+type Flake = { x: number; y: number; z: number; r: number; vy: number; phase: number; vx: number };
 type Surface = { el: Element; left: number; top: number; width: number; cap: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -90,9 +91,11 @@ export default function SeasonalSnow() {
     let surfacesAt = 0;
     let mouse: { x: number; y: number } | null = null;
 
+    const fall = (z: number) => 10 + z * 42;
     const spawn = (f: Partial<Flake> = {}): Flake => {
-      const r = rand(1.2, coarse ? 2.6 : 3.2);
-      return { x: rand(0, w), y: rand(-h, 0), r, vy: 18 + r * 14, phase: rand(0, 6.28), vx: 0, ...f };
+      const z = rand(0.3, 1);
+      const r = 0.7 + z * (coarse ? 1.9 : 2.5);
+      return { x: rand(0, w), y: rand(-h, 0), z, r, vy: fall(z), phase: rand(0, 6.28), vx: 0, ...f };
     };
 
     const resize = () => {
@@ -192,29 +195,33 @@ export default function SeasonalSnow() {
       }
     };
 
+    // Smooth contour through the column tops (quadratic curves through the
+    // midpoints), so piles read as soft snow, not a jagged line.
     const drawPile = (fill: Path2D, edge: Path2D, p: Float32Array, left: number, base: number) => {
-      let open = false;
-      for (let i = 0; i < p.length; i++) {
-        const x = left + i * COL + COL / 2;
+      let i = 0;
+      while (i < p.length) {
         if (p[i] < 0.4) {
-          if (open) {
-            fill.lineTo(x, base);
-            fill.closePath();
-            open = false;
-          }
+          i++;
           continue;
         }
-        if (!open) {
-          fill.moveTo(x - COL / 2, base);
-          edge.moveTo(x - COL / 2, base);
-          open = true;
+        let j = i;
+        while (j < p.length && p[j] >= 0.4) j++;
+        const x0 = left + i * COL;
+        fill.moveTo(x0, base);
+        fill.lineTo(x0, base - p[i] * 0.5);
+        edge.moveTo(x0, base - p[i] * 0.5);
+        for (let k = i; k < j; k++) {
+          const cx = left + k * COL + COL / 2;
+          const nx = k + 1 < j ? left + (k + 1) * COL + COL / 2 : left + j * COL;
+          const ny = k + 1 < j ? base - p[k + 1] : base - p[k] * 0.5;
+          const mx = (cx + nx) / 2;
+          const my = (base - p[k] + ny) / 2;
+          fill.quadraticCurveTo(cx, base - p[k], mx, my);
+          edge.quadraticCurveTo(cx, base - p[k], mx, my);
         }
-        fill.lineTo(x, base - p[i]);
-        edge.lineTo(x, base - p[i]);
-      }
-      if (open) {
-        fill.lineTo(left + p.length * COL, base);
+        fill.lineTo(left + j * COL, base);
         fill.closePath();
+        i = j;
       }
     };
 
@@ -224,14 +231,17 @@ export default function SeasonalSnow() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       readSurfaces(now);
+      // Slow wind that turns now and then; near flakes feel it more.
+      const t = now / 1000;
+      const wind = Math.sin(t * 0.09) * 16 + Math.sin(t * 0.31 + 1.7) * 7;
       ctx.clearRect(0, 0, w, h);
 
       for (const f of flakes) {
         const prevY = f.y;
         f.phase += dt;
         f.vx *= 0.96;
-        f.vy += (18 + f.r * 14 - f.vy) * dt * 2; // back to terminal speed
-        f.x += (Math.sin(f.phase) * 12 + f.vx) * dt;
+        f.vy += (fall(f.z) - f.vy) * dt * 2; // back to terminal speed
+        f.x += (Math.sin(f.phase) * 10 * f.z + wind * f.z + f.vx) * dt;
         f.y += f.vy * dt;
         if (mouse) {
           const dx = f.x - mouse.x;
@@ -244,7 +254,8 @@ export default function SeasonalSnow() {
         if (f.vy <= 0) continue;
 
         let landed = false;
-        for (const s of surfaces) {
+        // Far flakes fall behind the page and only reach the ground.
+        for (const s of f.z < 0.5 ? [] : surfaces) {
           if (f.x < s.left || f.x >= s.left + s.width) continue;
           const p = pileOf(s);
           const i = Math.floor((f.x - s.left) / COL);
@@ -266,7 +277,7 @@ export default function SeasonalSnow() {
       // Settled snow: white with a faint blue top edge so it reads on the
       // cream background. Only the top contour is stroked, never the base.
       ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "rgba(100, 130, 165, 0.55)";
+      ctx.strokeStyle = "rgba(100, 130, 165, 0.4)";
       ctx.lineWidth = 1;
       const fill = new Path2D();
       const edge = new Path2D();
@@ -280,15 +291,25 @@ export default function SeasonalSnow() {
       ctx.fill(fill);
       ctx.stroke(edge);
 
-      ctx.strokeStyle = "rgba(100, 130, 165, 0.3)";
-      ctx.beginPath();
-      for (const f of flakes) {
-        if (f.y < -4) continue;
-        ctx.moveTo(f.x + f.r, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      // Falling flakes: pale blue-grey dots with a white core, in three depth
+      // layers. Pure white vanished on the cream and white backgrounds.
+      for (const [lo, hi, alpha] of [[0, 0.55, 0.5], [0.55, 0.8, 0.8], [0.8, 1.01, 1]] as const) {
+        const outer = new Path2D();
+        const core = new Path2D();
+        for (const f of flakes) {
+          if (f.z < lo || f.z >= hi || f.y < -4) continue;
+          outer.moveTo(f.x + f.r, f.y);
+          outer.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          core.moveTo(f.x + f.r * 0.55, f.y);
+          core.arc(f.x, f.y, f.r * 0.55, 0, Math.PI * 2);
+        }
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#c9d7e6";
+        ctx.fill(outer);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill(core);
       }
-      ctx.fill();
-      ctx.stroke();
+      ctx.globalAlpha = 1;
 
       raf = requestAnimationFrame(frame);
     };
