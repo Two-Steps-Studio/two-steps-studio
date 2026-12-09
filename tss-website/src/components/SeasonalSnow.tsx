@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 
 // Winter snow over the whole page: flakes fall on a canvas, settle on the
-// top edges of headings, buttons, cards, images and the menu, pile up at the
+// top edges of headings, buttons, cards and the menu (not images: the box
+// of a transparent picture floats above the art), spills off full edges, pile up at the
 // bottom of the window, and the mouse sweeps them aside (fine pointers only).
 // One canvas, one requestAnimationFrame loop, no DOM writes per frame; it
 // pauses in background tabs. Mounted only in winter and only when the
@@ -11,12 +12,12 @@ import { useEffect, useRef } from "react";
 // (see SeasonalEffects in Providers).
 
 const SURFACES =
-  'h1, h2, h3, button, [data-slot="button"], img, input, textarea, select, header, nav a, [data-slot="card"], .glass';
+  'h1, h2, h3, button, [data-slot="button"], input, textarea, select, header, nav a, [data-slot="card"], .glass';
 const COL = 3; // px per column of settled snow
 const SWEEP_RADIUS = 48;
 
 // z is depth (0.3 far .. 1 near): far flakes are smaller, slower, fainter.
-type Flake = { x: number; y: number; z: number; r: number; vy: number; phase: number; vx: number };
+type Flake = { x: number; y: number; z: number; r: number; vy: number; phase: number; vx: number; crystal: boolean };
 type Surface = { el: Element; left: number; top: number; width: number; cap: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -63,6 +64,15 @@ function lettersOf(el: Element, box: DOMRect): Letter[] {
   return letters;
 }
 
+// Rounded corners have no top edge to hold snow, so piles start where the
+// corner ends. Read once per element (getComputedStyle is not free).
+const radiusCache = new WeakMap<Element, number>();
+function radiusOf(el: Element, height: number): number {
+  let r = radiusCache.get(el);
+  if (r === undefined) radiusCache.set(el, (r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0));
+  return Math.min(r, height / 2);
+}
+
 // Snow piles are kept per element; a heading's letters need their own keys
 // that live as long as the heading does.
 const lineKeys = new WeakMap<Element, Element[]>();
@@ -90,12 +100,15 @@ export default function SeasonalSnow() {
     let surfaces: Surface[] = [];
     let surfacesAt = 0;
     let mouse: { x: number; y: number } | null = null;
+    // A gust now and then: wind swells for a few seconds, then dies down.
+    let gust = { at: performance.now() + rand(8000, 20000), dir: 1 };
 
     const fall = (z: number) => 10 + z * 42;
     const spawn = (f: Partial<Flake> = {}): Flake => {
       const z = rand(0.3, 1);
-      const r = 0.7 + z * (coarse ? 1.9 : 2.5);
-      return { x: rand(0, w), y: rand(-h, 0), z, r, vy: fall(z), phase: rand(0, 6.28), vx: 0, ...f };
+      const crystal = z > 0.85 && Math.random() < 0.3;
+      const r = crystal ? rand(3.5, coarse ? 5 : 6.5) : 0.8 + z * (coarse ? 2.1 : 2.8);
+      return { x: rand(0, w), y: rand(-h, 0), z, r, vy: fall(z), phase: rand(0, 6.28), vx: 0, crystal, ...f };
     };
 
     const resize = () => {
@@ -135,7 +148,8 @@ export default function SeasonalSnow() {
         const r = el.getBoundingClientRect();
         if (r.height < 8) continue;
         const small = /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
-        add(el, r, r.top, small ? 5 : 10);
+        const inset = radiusOf(el, r.height) * 0.7;
+        add(el, { left: r.left + inset, right: r.right - inset, width: r.width - inset * 2 }, r.top, small ? 6 : 11);
       }
       surfaces = next;
     };
@@ -147,10 +161,11 @@ export default function SeasonalSnow() {
         // Start with a soft layer, as if it had been snowing for a while,
         // so a page opened for ten seconds already looks wintry.
         p = new Float32Array(cols);
-        let v = s.cap * 0.45;
+        let v = 0;
         for (let i = 0; i < cols; i++) {
-          v = Math.min(s.cap * 0.7, Math.max(s.cap * 0.2, v + rand(-0.6, 0.6)));
-          p[i] = i < 2 || i > cols - 3 ? v * 0.4 : v;
+          v += (rand(-1, 1) - v) * 0.3; // slow lumps
+          const ends = Math.min(1, Math.min(i, cols - 1 - i) / 4);
+          p[i] = s.cap * Math.max(0.3, 0.7 + v * 0.2) * Math.sqrt(ends);
         }
         piles.set(s.el, p);
       }
@@ -233,7 +248,9 @@ export default function SeasonalSnow() {
       readSurfaces(now);
       // Slow wind that turns now and then; near flakes feel it more.
       const t = now / 1000;
-      const wind = Math.sin(t * 0.09) * 16 + Math.sin(t * 0.31 + 1.7) * 7;
+      if (now > gust.at + 4000) gust = { at: now + rand(15000, 35000), dir: Math.random() < 0.5 ? -1 : 1 };
+      const g = now > gust.at ? Math.sin(((now - gust.at) / 4000) * Math.PI) : 0;
+      const wind = Math.sin(t * 0.09) * 16 + Math.sin(t * 0.31 + 1.7) * 7 + g * g * 70 * gust.dir;
       ctx.clearRect(0, 0, w, h);
 
       for (const f of flakes) {
@@ -261,14 +278,21 @@ export default function SeasonalSnow() {
           const i = Math.floor((f.x - s.left) / COL);
           const top = s.top - p[i];
           if (prevY <= top && f.y >= top) {
-            if (p[i] < s.cap) settle(p, i, f.r * 2.2, s.cap);
-            landed = true;
+            if (p[i] < s.cap) {
+              settle(p, i, Math.min(f.r, 3) * 2.2, s.cap);
+              landed = true;
+            } else {
+              // Full: the snow rolls off the nearer edge and keeps falling.
+              const right = f.x - s.left > s.width / 2;
+              const end = right ? p.length - 1 : 0;
+              Object.assign(f, { x: s.left + (right ? s.width + 1 : -1), y: s.top - p[end] * 0.5, vy: 5, vx: (right ? 1 : -1) * rand(8, 20) });
+            }
             break;
           }
         }
         if (!landed && f.y >= h - ground[Math.floor(f.x / COL)] ) {
           const i = Math.floor(f.x / COL);
-          if (i >= 0 && i < ground.length) settle(ground, i, f.r * 1.5, coarse ? 12 : 22);
+          if (i >= 0 && i < ground.length) settle(ground, i, Math.min(f.r, 3) * 1.5, coarse ? 12 : 22);
           landed = true;
         }
         if (landed) Object.assign(f, spawn({ y: rand(-40, -4) }));
@@ -291,25 +315,49 @@ export default function SeasonalSnow() {
       ctx.fill(fill);
       ctx.stroke(edge);
 
-      // Falling flakes: pale blue-grey dots with a white core, in three depth
-      // layers. Pure white vanished on the cream and white backgrounds.
-      for (const [lo, hi, alpha] of [[0, 0.55, 0.5], [0.55, 0.8, 0.8], [0.8, 1.01, 1]] as const) {
-        const outer = new Path2D();
-        const core = new Path2D();
+      // Falling flakes: solid pale blue-grey dots in three depth layers, far
+      // ones fainter. Pure white vanished on the cream and white backgrounds,
+      // and a white core made them read as rings.
+      for (const [lo, hi, alpha] of [[0, 0.55, 0.45], [0.55, 0.8, 0.75], [0.8, 1.01, 1]] as const) {
+        const dots = new Path2D();
         for (const f of flakes) {
-          if (f.z < lo || f.z >= hi || f.y < -4) continue;
-          outer.moveTo(f.x + f.r, f.y);
-          outer.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          core.moveTo(f.x + f.r * 0.55, f.y);
-          core.arc(f.x, f.y, f.r * 0.55, 0, Math.PI * 2);
+          if (f.crystal || f.z < lo || f.z >= hi || f.y < -4) continue;
+          dots.moveTo(f.x + f.r, f.y);
+          dots.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         }
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = "#c9d7e6";
-        ctx.fill(outer);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill(core);
+        ctx.fillStyle = "#c3d2e2";
+        ctx.fill(dots);
       }
       ctx.globalAlpha = 1;
+
+      // A few near flakes are crystals: six arms with side twigs, turning
+      // slowly as they fall.
+      const crystals = new Path2D();
+      for (const f of flakes) {
+        if (!f.crystal || f.y < -8) continue;
+        for (let a = 0; a < 6; a++) {
+          const ang = f.phase * 0.4 + (a * Math.PI) / 3;
+          const cx = Math.cos(ang);
+          const sy = Math.sin(ang);
+          crystals.moveTo(f.x, f.y);
+          crystals.lineTo(f.x + cx * f.r, f.y + sy * f.r);
+          const bx = f.x + cx * f.r * 0.55;
+          const by = f.y + sy * f.r * 0.55;
+          for (const side of [-1, 1]) {
+            const t2 = ang + side * 0.8;
+            crystals.moveTo(bx, by);
+            crystals.lineTo(bx + Math.cos(t2) * f.r * 0.35, by + Math.sin(t2) * f.r * 0.35);
+          }
+        }
+      }
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#a9bdd2";
+      ctx.lineWidth = 2.2;
+      ctx.stroke(crystals);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.1;
+      ctx.stroke(crystals);
 
       raf = requestAnimationFrame(frame);
     };
