@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-translation";
 import { cn } from "@/lib/utils";
@@ -142,81 +141,6 @@ export function TimeZoneTool() {
           </div>
         </>
       )}
-    </ToolCard>
-  );
-}
-
-/* ------------------------------------- Text ------------------------------------- */
-
-const DISCORD_LIMIT = 2000;
-// Built at runtime: \p{…} needs the `u` flag, which TS rejects as a regex
-// literal under the ES2017 target even though every supported browser has it.
-const WORD = new RegExp("[\\p{L}\\p{N}]+", "gu");
-
-export function TextTool() {
-  const { t, locale } = useLanguage();
-  const [text, setText] = useState("");
-
-  const words = text.match(WORD) ?? [];
-  const stats = [
-    { label: t.devTools.textChars, value: text.length },
-    { label: t.devTools.textNoSpaces, value: text.replace(/\s/g, "").length },
-    { label: t.devTools.textWords, value: words.length },
-    { label: t.devTools.textLines, value: text ? text.split("\n").length : 0 },
-    { label: t.devTools.textReading, value: `${Math.max(words.length ? 1 : 0, Math.round(words.length / 200))} min` },
-    // ~130 wpm: typical podcast / voice-over pace, slower than silent reading.
-    { label: t.devTools.textSpeaking, value: `${Math.max(words.length ? 1 : 0, Math.round(words.length / 130))} min` },
-  ];
-
-  const lower = (s: string) => s.toLocaleLowerCase(locale);
-  const upper = (s: string) => s.toLocaleUpperCase(locale);
-  const cap = (w: string) => upper(w.charAt(0)) + lower(w.slice(1));
-  const transforms: { label: string; fn: (s: string) => string }[] = [
-    { label: "UPPER", fn: upper },
-    { label: "lower", fn: lower },
-    { label: "Title Case", fn: (s) => s.replace(/\S+/g, cap) },
-    { label: "Sentence case", fn: (s) => lower(s).replace(/(^\s*|[.!?]\s+)(\S)/g, (_, pre, ch) => pre + upper(ch)) },
-    { label: "camelCase", fn: (s) => (s.match(WORD) ?? []).map((w, i) => (i ? cap(w) : lower(w))).join("") },
-    { label: "snake_case", fn: (s) => (s.match(WORD) ?? []).map(lower).join("_") },
-    { label: "kebab-case", fn: (s) => (s.match(WORD) ?? []).map(lower).join("-") },
-    { label: t.devTools.textTrim, fn: (s) => s.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim() },
-  ];
-
-  const over = text.length > DISCORD_LIMIT;
-
-  return (
-    <ToolCard title={t.devTools.textTitle} description={t.devTools.textDesc}>
-      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} aria-label={t.devTools.input} placeholder={t.devTools.textPlaceholder} />
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl bg-[var(--surface)] px-3 py-2">
-            <dt className="text-xs text-[var(--text-muted)]">{s.label}</dt>
-            <dd className="font-mono text-lg font-bold tabular-nums text-[var(--text)]">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="space-y-1">
-        <div className="flex justify-between text-xs">
-          <span className="text-[var(--text-muted)]">{t.devTools.textDiscordLimit}</span>
-          <span className={cn("font-mono tabular-nums", over ? "font-bold text-red-600 dark:text-red-400" : "text-[var(--text-muted)]")}>
-            {text.length}/{DISCORD_LIMIT}
-          </span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface)]">
-          <div
-            className={cn("h-full rounded-full transition-[width] duration-200", over ? "bg-red-500" : "bg-[var(--color-dev)]")}
-            style={{ width: `${Math.min(100, (text.length / DISCORD_LIMIT) * 100)}%` }}
-          />
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {transforms.map((tr) => (
-          <Button key={tr.label} type="button" variant="outline" size="sm" className={actionButton} onClick={() => setText(tr.fn(text))} disabled={!text}>
-            {tr.label}
-          </Button>
-        ))}
-        <CopyButton value={text} className="ml-auto" />
-      </div>
     </ToolCard>
   );
 }

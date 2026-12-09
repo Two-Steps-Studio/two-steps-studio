@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { contrastRatio, hslToRgb, luminance, mix, parseColor, rgbToHsl, toHex, type RGB } from "./color";
 import { AspectRatioTool, ColorTool } from "./DesignTools";
 import { ImageTool } from "./ImageTool";
-import { QrTool } from "./QrTool";
 import { FaviconTool, ImagePaletteTool } from "./ImageExtrasTools";
 import { ToolGroups } from "./ToolGroups";
 import { CopyButton, Segmented, ToolCard, monoField } from "./shared";
@@ -198,7 +197,7 @@ export function GraphicsTools() {
       tab="graphics"
       groups={[
         { id: "color", title: t.devTools.catGraphicsColor, content: <><ColorTool /><PaletteTool /><ContrastTool /><ImagePaletteTool /></> },
-        { id: "image", title: t.devTools.catGraphicsImage, content: <><ImageTool /><AspectRatioTool /><FaviconTool /><QrTool /></> },
+        { id: "image", title: t.devTools.catGraphicsImage, content: <><ImageTool /><AspectRatioTool /><FaviconTool /></> },
       ]}
     />
   );

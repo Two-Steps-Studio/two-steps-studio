@@ -1,22 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Dices, Flag, Pause, Play, RotateCcw, Trophy, Users } from "lucide-react";
-import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { Dices, Trophy, Users } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useLanguage } from "@/hooks/use-translation";
 import { cn } from "@/lib/utils";
-import { createAudioContext, playTone } from "./audio";
 import { EasingTool } from "./EasingTool";
 import { DropChanceTool } from "./GameDesignTools";
 import { ToolGroups } from "./ToolGroups";
 import { EsportTools } from "./EsportTools";
 import { randomInt, shuffle } from "./random";
-import { CopyButton, Segmented, ToolCard, monoField } from "./shared";
+import { CopyButton, Segmented, ToolCard } from "./shared";
 
 const actionButton = "rounded-xl border-[var(--border-color)]";
 const resultBox = "rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] p-4";
@@ -162,163 +159,13 @@ function PickerTool() {
   );
 }
 
-/* ------------------------------------ Timer ------------------------------------- */
-
-function formatDuration(ms: number) {
-  const total = Math.max(0, ms);
-  const h = Math.floor(total / 3600000);
-  const m = Math.floor((total % 3600000) / 60000);
-  const s = Math.floor((total % 60000) / 1000);
-  const cs = Math.floor((total % 1000) / 10);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${h ? `${h}:` : ""}${pad(m)}:${pad(s)}.${pad(cs)}`;
-}
-
-function beep() {
-  try {
-    const ctx = createAudioContext();
-    [0, 0.25, 0.5].forEach((at) => playTone(ctx, 880, ctx.currentTime + at, 0.2, 0.15));
-    setTimeout(() => ctx.close(), 1000);
-  } catch {
-    // No audio (autoplay policy, no device) - the toast still shows.
-  }
-}
-
-type TimerMode = "stopwatch" | "countdown";
-
-function TimerTool() {
-  const { t } = useLanguage();
-  const [mode, setMode] = useState<TimerMode>("stopwatch");
-  const [minutes, setMinutes] = useState("5");
-  const [seconds, setSeconds] = useState("0");
-  const [running, setRunning] = useState(false);
-  // Elapsed time is derived from timestamps rather than counted per tick, so
-  // a throttled background tab still shows the right time when you return.
-  const [accumulated, setAccumulated] = useState(0);
-  const [startedAt, setStartedAt] = useState(0);
-  const [now, setNow] = useState(0);
-  const [laps, setLaps] = useState<number[]>([]);
-  const firedRef = useRef(false);
-
-  const duration = (Number(minutes) || 0) * 60000 + (Number(seconds) || 0) * 1000;
-  const elapsed = accumulated + (running ? now - startedAt : 0);
-  const shown = mode === "countdown" ? duration - elapsed : elapsed;
-
-  useEffect(() => {
-    if (!running) return;
-    let frame = 0;
-    const tick = () => {
-      const current = Date.now();
-      setNow(current);
-      if (mode === "countdown" && accumulated + current - startedAt >= duration && !firedRef.current) {
-        firedRef.current = true;
-        setRunning(false);
-        setAccumulated(duration);
-        beep();
-        toast.success(t.devTools.timerDone);
-        return;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, mode, accumulated, startedAt, duration, t]);
-
-  const start = () => {
-    const current = Date.now();
-    firedRef.current = false;
-    setStartedAt(current);
-    setNow(current);
-    setRunning(true);
-  };
-  const pause = () => {
-    setAccumulated(elapsed);
-    setRunning(false);
-  };
-  const reset = () => {
-    setRunning(false);
-    setAccumulated(0);
-    setLaps([]);
-  };
-  const switchMode = (m: TimerMode) => {
-    reset();
-    setMode(m);
-  };
-
-  const finished = mode === "countdown" && !running && accumulated >= duration && duration > 0;
-
-  return (
-    <ToolCard title={t.devTools.timerTitle} description={t.devTools.timerDesc}>
-      <Segmented
-        options={[
-          { value: "stopwatch", label: t.devTools.timerStopwatch },
-          { value: "countdown", label: t.devTools.timerCountdown },
-        ]}
-        value={mode}
-        onChange={switchMode}
-        label={t.devTools.timerTitle}
-      />
-      {mode === "countdown" && (
-        <div className="grid grid-cols-2 gap-3">
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="dt-timer-min">{t.devTools.timerMinutes}</Label>
-            <Input id="dt-timer-min" type="number" min={0} value={minutes} onChange={(e) => setMinutes(e.target.value)} disabled={running || accumulated > 0} className={monoField} />
-          </div>
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor="dt-timer-sec">{t.devTools.timerSeconds}</Label>
-            <Input id="dt-timer-sec" type="number" min={0} max={59} value={seconds} onChange={(e) => setSeconds(e.target.value)} disabled={running || accumulated > 0} className={monoField} />
-          </div>
-        </div>
-      )}
-      <p
-        role="timer"
-        className={cn(
-          "text-center font-mono text-5xl font-bold tabular-nums text-[var(--text)] sm:text-6xl",
-          finished && "text-red-600 dark:text-red-400"
-        )}
-      >
-        {formatDuration(shown)}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        {running ? (
-          <Button type="button" variant="outline" className={actionButton} onClick={pause}>
-            <Pause /> {t.devTools.timerPause}
-          </Button>
-        ) : (
-          <Button type="button" variant="outline" className={actionButton} onClick={start} disabled={finished || (mode === "countdown" && duration <= 0)}>
-            <Play /> {accumulated > 0 ? t.devTools.timerResume : t.devTools.timerStart}
-          </Button>
-        )}
-        {mode === "stopwatch" && (
-          <Button type="button" variant="outline" className={actionButton} onClick={() => setLaps([elapsed, ...laps])} disabled={!running}>
-            <Flag /> {t.devTools.timerLap}
-          </Button>
-        )}
-        <Button type="button" variant="outline" className={actionButton} onClick={reset} disabled={!running && accumulated === 0}>
-          <RotateCcw /> {t.devTools.timerReset}
-        </Button>
-      </div>
-      {laps.length > 0 && (
-        <ol className="max-h-40 divide-y divide-[var(--border-color)] overflow-y-auto rounded-2xl border border-[var(--border-color)]">
-          {laps.map((lap, i) => (
-            <li key={laps.length - i} className="flex justify-between px-4 py-2 text-sm">
-              <span className="text-[var(--text-muted)]">#{laps.length - i}</span>
-              <span className="font-mono tabular-nums text-[var(--text)]">{formatDuration(lap)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </ToolCard>
-  );
-}
-
 export function GameTools() {
   const { t } = useLanguage();
   return (
     <ToolGroups
       tab="games"
       groups={[
-        { id: "party", title: t.devTools.catGamesParty, content: <><DiceTool /><PickerTool /><TimerTool /></> },
+        { id: "party", title: t.devTools.catGamesParty, content: <><DiceTool /><PickerTool /></> },
         { id: "esport", title: t.devTools.catGamesEsport, content: <EsportTools /> },
         { id: "gamedev", title: t.devTools.catGamesDesign, content: <><DropChanceTool /><EasingTool /></> },
       ]}
