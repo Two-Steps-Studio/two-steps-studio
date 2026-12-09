@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useTheme } from "next-themes";
@@ -217,11 +218,11 @@ export default function SettingsPage() {
       } else {
         const errorData = await response.json();
         console.error("Failed to update category visibility:", errorData);
-        alert(`${t.settings.errorPrefix}${errorData.error || t.settings.updateSettingsError}`);
+        toast.error(t.settings.updateSettingsError);
       }
     } catch (error) {
       console.error("Failed to update category visibility:", error);
-      alert(t.settings.connectionError);
+      toast.error(t.settings.connectionError);
     } finally {
       setLoadingSettings(false);
     }
@@ -236,15 +237,15 @@ export default function SettingsPage() {
         body: JSON.stringify({ username }),
       });
       if (response.ok) {
-        alert(t.settings.usernameUpdated);
+        toast.success(t.settings.usernameUpdated);
       } else {
         const errorData = await response.json();
         console.error("Failed to update username:", errorData);
-        alert(`${t.settings.errorPrefix}${errorData.error || t.settings.updateUsernameError}`);
+        toast.error(t.settings.updateUsernameError);
       }
     } catch (error) {
       console.error("Failed to update username:", error);
-      alert(t.settings.connectionError);
+      toast.error(t.settings.connectionError);
     } finally {
       setLoadingUsername(false);
     }
@@ -262,12 +263,11 @@ export default function SettingsPage() {
         // Redirect to Discord OAuth
         window.location.href = data.authUrl;
       } else {
-        const errorData = await response.json();
-        alert(`${t.settings.errorPrefix}${errorData.error || t.settings.startConnectError}`);
+        toast.error(t.settings.startConnectError);
       }
     } catch (error) {
       console.error("Failed to connect Discord:", error);
-      alert(t.settings.connectionError);
+      toast.error(t.settings.connectionError);
     } finally {
       setLoadingIntegrations(false);
     }
@@ -285,14 +285,13 @@ export default function SettingsPage() {
       });
       if (response.ok) {
         setIntegrations((prev) => prev.filter((i) => i.provider !== "discord"));
-        alert(t.settings.discordDisconnected);
+        toast.success(t.settings.discordDisconnected);
       } else {
-        const errorData = await response.json();
-        alert(`${t.settings.errorPrefix}${errorData.error || t.settings.disconnectDiscordError}`);
+        toast.error(t.settings.disconnectDiscordError);
       }
     } catch (error) {
       console.error("Failed to disconnect Discord:", error);
-      alert(t.settings.connectionError);
+      toast.error(t.settings.connectionError);
     } finally {
       setLoadingIntegrations(false);
     }
@@ -308,14 +307,13 @@ export default function SettingsPage() {
         const data = await response.json();
         // Refresh integrations
         await loadIntegrations();
-        alert(t.settings.discordSynced);
+        toast.success(t.settings.discordSynced);
       } else {
-        const errorData = await response.json();
-        alert(`${t.settings.errorPrefix}${errorData.error || t.settings.syncError}`);
+        toast.error(t.settings.syncError);
       }
     } catch (error) {
       console.error("Failed to sync Discord:", error);
-      alert(t.settings.connectionError);
+      toast.error(t.settings.connectionError);
     } finally {
       setLoadingIntegrations(false);
     }
