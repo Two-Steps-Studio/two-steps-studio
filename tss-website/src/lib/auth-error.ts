@@ -12,11 +12,16 @@ const KNOWN_CODES = [
 ] as const;
 
 export type AuthErrorCode = (typeof KNOWN_CODES)[number];
+type AuthErrorTexts = Record<AuthErrorCode | "network", string>;
 
 const isKnown = (code: string | undefined): code is AuthErrorCode =>
   (KNOWN_CODES as readonly string[]).includes(code ?? "");
 
 /** The visitor-facing text for a Supabase Auth error. */
-export function authErrorText(error: { code?: string; message: string }, texts: Record<AuthErrorCode, string>): string {
-  return isKnown(error.code) ? texts[error.code] : error.message;
+export function authErrorText(error: { code?: string; message: string; name?: string }, texts: AuthErrorTexts): string {
+  if (isKnown(error.code)) return texts[error.code];
+  // supabase-js reports a failed request (offline, blocked, server down) as
+  // AuthRetryableFetchError with the browser's raw "Failed to fetch".
+  if (error.name === "AuthRetryableFetchError") return texts.network;
+  return error.message;
 }

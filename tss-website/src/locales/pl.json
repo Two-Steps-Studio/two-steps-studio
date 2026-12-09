@@ -192,7 +192,8 @@
       "over_email_send_rate_limit": "Wysłaliśmy już maila. Odczekaj chwilę, zanim poprosisz o kolejny.",
       "weak_password": "Hasło jest za słabe. Użyj dłuższego, z cyframi lub znakami.",
       "same_password": "Nowe hasło musi być inne niż obecne.",
-      "user_banned": "To konto jest zablokowane."
+      "user_banned": "To konto jest zablokowane.",
+      "network": "Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj ponownie."
     },
     "emailConfirmedSuccess": "Email potwierdzony! Możesz się teraz zalogować.",
     "loginTitle": "Witaj ponownie",
