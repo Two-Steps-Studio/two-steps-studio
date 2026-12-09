@@ -12,7 +12,7 @@ export async function GET() {
     sessionId = crypto.randomUUID();
   }
 
-  // presence-ping.tsx calls this every 30s from every page - it's the only
+  // presence-ping.tsx calls this every 60s from every page - it's the only
   // write path for "online now" stats. This used to be a no-op ("Don't use
   // Supabase in API routes"), so online-user counts on the homepage/sidebar
   // never reflected real traffic despite the ping firing the whole time.
@@ -22,8 +22,11 @@ export async function GET() {
   // anonymous visitors regardless of RLS on these tables.
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const userId = user?.id ?? null;
+    // getClaims() verifies the JWT locally when the project uses asymmetric
+    // signing keys (and falls back to getUser() otherwise), so a signed-in
+    // tab's ping no longer costs a Supabase Auth round trip every minute.
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = claims?.claims?.sub ?? null;
 
     const service = createServiceClient();
     const now = new Date().toISOString();
