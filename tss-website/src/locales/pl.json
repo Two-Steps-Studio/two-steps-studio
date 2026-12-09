@@ -174,6 +174,15 @@
     "loginLink": "Zaloguj się",
     "registerSuccess": "Rejestracja pomyślna! Sprawdź email, aby potwierdzić konto.",
     "registerError": "Błąd rejestracji",
+    "registerErrors": {
+      "rate_limited": "Zbyt wiele prób rejestracji. Spróbuj ponownie za chwilę.",
+      "invalid_email": "Niepoprawny format adresu e-mail.",
+      "short_password": "Hasło musi mieć co najmniej 8 znaków.",
+      "name_required": "Podaj nazwę (co najmniej 2 znaki).",
+      "unavailable": "Rejestracja jest chwilowo niedostępna. Spróbuj ponownie później.",
+      "failed": "Rejestracja nie powiodła się. Spróbuj ponownie.",
+      "email_failed": "Konto utworzone, ale nie udało się wysłać maila potwierdzającego. Napisz do nas, a potwierdzimy je ręcznie."
+    },
     "emailConfirmedSuccess": "Email potwierdzony! Możesz się teraz zalogować.",
     "loginTitle": "Witaj ponownie",
     "loginSubtitle": "Zaloguj się do swojego profilu, kosmetyków i społeczności.",
