@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase-server";
 import { getSiteUrl } from "@/lib/site-url";
+import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 
 // Stripe requires a configured instance
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -21,6 +22,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "Płatności Stripe nie są skonfigurowane" },
       { status: 503 }
+    );
+  }
+
+  // Open to guests, and each call creates a real Stripe session.
+  const rateLimit = checkRateLimit(`checkout:${getSanitizedClientIp(req)}`, "checkout");
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Zbyt wiele prób. Spróbuj ponownie za kilka minut." },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter || 60) } }
     );
   }
 
