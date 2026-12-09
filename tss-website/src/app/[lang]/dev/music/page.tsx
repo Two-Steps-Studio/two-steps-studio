@@ -482,16 +482,18 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.title} *</label>
+                <label htmlFor="f-title" className="text-sm font-medium">{t.devMusicAdmin.fields.title} *</label>
                 <Input
+                  id="f-title"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   required
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.artist} *</label>
+                <label htmlFor="f-artist" className="text-sm font-medium">{t.devMusicAdmin.fields.artist} *</label>
                 <Input
+                  id="f-artist"
                   value={formData.artist}
                   onChange={(e) => setFormData({ ...formData, artist: e.target.value })}
                   required
@@ -501,15 +503,17 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.album}</label>
+                <label htmlFor="f-album" className="text-sm font-medium">{t.devMusicAdmin.fields.album}</label>
                 <Input
+                  id="f-album"
                   value={formData.album}
                   onChange={(e) => setFormData({ ...formData, album: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.genre}</label>
+                <label htmlFor="f-genre" className="text-sm font-medium">{t.devMusicAdmin.fields.genre}</label>
                 <select
+                  id="f-genre"
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                   value={formData.genre}
                   onChange={(e) => setFormData({ ...formData, genre: e.target.value as MusicGenre })}
@@ -525,16 +529,18 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.releaseDate}</label>
+                <label htmlFor="f-release_date" className="text-sm font-medium">{t.devMusicAdmin.fields.releaseDate}</label>
                 <Input
+                  id="f-release_date"
                   type="date"
                   value={formData.release_date}
                   onChange={(e) => setFormData({ ...formData, release_date: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.durationSeconds}</label>
+                <label htmlFor="f-duration_seconds" className="text-sm font-medium">{t.devMusicAdmin.fields.durationSeconds}</label>
                 <Input
+                  id="f-duration_seconds"
                   type="number"
                   value={formData.duration_seconds}
                   onChange={(e) => setFormData({ ...formData, duration_seconds: e.target.value })}
@@ -543,7 +549,7 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div className="space-y-4">
-              <label className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
+              <label htmlFor="f-description" className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
 
               {/* Cover Image Upload */}
               <div className="space-y-2">
@@ -631,6 +637,7 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             <div>
               <label className="text-sm font-medium">{t.devCrudCommon.description}</label>
               <textarea
+                id="f-description"
                 className="w-full min-h-[80px] px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -638,8 +645,9 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devMusicAdmin.fields.lyrics}</label>
+              <label htmlFor="f-lyrics" className="text-sm font-medium">{t.devMusicAdmin.fields.lyrics}</label>
               <textarea
+                id="f-lyrics"
                 className="w-full min-h-[120px] px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.lyrics}
                 onChange={(e) => setFormData({ ...formData, lyrics: e.target.value })}
@@ -647,8 +655,9 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">{t.devCrudCommon.externalLinks}</label>
+              <label htmlFor="f-spotify_url" className="text-sm font-medium">{t.devCrudCommon.externalLinks}</label>
               <Input
+                id="f-spotify_url"
                 placeholder="Spotify URL"
                 value={formData.spotify_url}
                 onChange={(e) => setFormData({ ...formData, spotify_url: e.target.value })}
@@ -666,8 +675,9 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
+              <label htmlFor="f-tags" className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
               <Input
+                id="f-tags"
                 placeholder={t.devMusicAdmin.tagsPlaceholder}
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
@@ -676,8 +686,9 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
+                <label htmlFor="f-visibility" className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
                 <select
+                  id="f-visibility"
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                   value={formData.visibility}
                   onChange={(e) => setFormData({ ...formData, visibility: e.target.value as any })}

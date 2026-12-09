@@ -446,8 +446,9 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.title} *</label>
+              <label htmlFor="f-title" className="text-sm font-medium">{t.devGamesAdmin.fields.title} *</label>
               <Input
+                id="f-title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 required
@@ -455,8 +456,9 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.description}</label>
+              <label htmlFor="f-description" className="text-sm font-medium">{t.devCrudCommon.description}</label>
               <textarea
+                id="f-description"
                 className="w-full min-h-[80px] px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -465,24 +467,27 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devPodcastsAdmin.episodeNumberLabel}</label>
+                <label htmlFor="f-episode_number" className="text-sm font-medium">{t.devPodcastsAdmin.episodeNumberLabel}</label>
                 <Input
+                  id="f-episode_number"
                   type="number"
                   value={formData.episode_number}
                   onChange={(e) => setFormData({ ...formData, episode_number: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devPodcastsAdmin.seasonFieldLabel}</label>
+                <label htmlFor="f-season" className="text-sm font-medium">{t.devPodcastsAdmin.seasonFieldLabel}</label>
                 <Input
+                  id="f-season"
                   type="number"
                   value={formData.season}
                   onChange={(e) => setFormData({ ...formData, season: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devPodcastsAdmin.seriesIdLabel}</label>
+                <label htmlFor="f-series_id" className="text-sm font-medium">{t.devPodcastsAdmin.seriesIdLabel}</label>
                 <Input
+                  id="f-series_id"
                   type="number"
                   value={formData.series_id}
                   onChange={(e) => setFormData({ ...formData, series_id: e.target.value })}
@@ -491,16 +496,18 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devPodcastsAdmin.hostFieldLabel}</label>
+              <label htmlFor="f-host" className="text-sm font-medium">{t.devPodcastsAdmin.hostFieldLabel}</label>
               <Input
+                id="f-host"
                 value={formData.host}
                 onChange={(e) => setFormData({ ...formData, host: e.target.value })}
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devPodcastsAdmin.guestsLabel}</label>
+              <label htmlFor="f-guests" className="text-sm font-medium">{t.devPodcastsAdmin.guestsLabel}</label>
               <Input
+                id="f-guests"
                 placeholder={t.devPodcastsAdmin.guestsPlaceholder}
                 value={formData.guests}
                 onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
@@ -509,16 +516,18 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devPodcastsAdmin.publishDateLabel}</label>
+                <label htmlFor="f-published_date" className="text-sm font-medium">{t.devPodcastsAdmin.publishDateLabel}</label>
                 <Input
+                  id="f-published_date"
                   type="date"
                   value={formData.published_date}
                   onChange={(e) => setFormData({ ...formData, published_date: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devMusicAdmin.fields.durationSeconds}</label>
+                <label htmlFor="f-duration_seconds" className="text-sm font-medium">{t.devMusicAdmin.fields.durationSeconds}</label>
                 <Input
+                  id="f-duration_seconds"
                   type="number"
                   value={formData.duration_seconds}
                   onChange={(e) => setFormData({ ...formData, duration_seconds: e.target.value })}
@@ -527,7 +536,7 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             </div>
 
             <div className="space-y-4">
-              <label className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
+              <label htmlFor="f-tags" className="text-sm font-medium">{t.devCrudCommon.filesLabel}</label>
 
               {/* Thumbnail Upload */}
               <div className="space-y-2">
@@ -615,6 +624,7 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
             <div>
               <label className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
               <Input
+                id="f-tags"
                 placeholder={t.devPodcastsAdmin.tagsPlaceholder}
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
@@ -623,8 +633,9 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
+                <label htmlFor="f-visibility" className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
                 <select
+                  id="f-visibility"
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                   value={formData.visibility}
                   onChange={(e) => setFormData({ ...formData, visibility: e.target.value as any })}

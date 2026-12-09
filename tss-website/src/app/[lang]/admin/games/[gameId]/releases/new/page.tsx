@@ -162,13 +162,14 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
             ) : (
               <>
                 <div className="space-y-2">
-                  <label className="text-[var(--text-muted)] text-sm">Wersja</label>
-                  <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="1.0.0" disabled={busy} />
+                  <label htmlFor="f-version" className="text-[var(--text-muted)] text-sm">Wersja</label>
+                  <Input id="f-version" value={version} onChange={(e) => setVersion(e.target.value)} placeholder="1.0.0" disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[var(--text-muted)] text-sm">Platforma</label>
+                  <label htmlFor="f-platform" className="text-[var(--text-muted)] text-sm">Platforma</label>
                   <select
+                    id="f-platform"
                     value={platform}
                     onChange={(e) => setPlatform(e.target.value)}
                     disabled={busy}
@@ -179,13 +180,13 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[var(--text-muted)] text-sm">Ścieżka pliku wykonywalnego (względna, np. bin/Game.exe)</label>
-                  <Input value={executablePath} onChange={(e) => setExecutablePath(e.target.value)} placeholder="Game.exe" disabled={busy} />
+                  <label htmlFor="f-executablePath" className="text-[var(--text-muted)] text-sm">Ścieżka pliku wykonywalnego (względna, np. bin/Game.exe)</label>
+                  <Input id="f-executablePath" value={executablePath} onChange={(e) => setExecutablePath(e.target.value)} placeholder="Game.exe" disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[var(--text-muted)] text-sm">Notatki wydania</label>
-                  <Textarea value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} disabled={busy} />
+                  <label htmlFor="f-releaseNotes" className="text-[var(--text-muted)] text-sm">Notatki wydania</label>
+                  <Textarea id="f-releaseNotes" value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} disabled={busy} />
                 </div>
 
                 <div className="space-y-2">
