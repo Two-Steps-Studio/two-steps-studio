@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin, isSupabaseAdminInitialized } from "@/lib/supabase-admin";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
-import { timingSafeEqualString } from "@/lib/api-auth";
+import { timingSafeEqualString } from "@/lib/timing-safe";
 
 const adminSecurityLog = (action: string, ip: string, endpoint: string) => {
   const timestamp = new Date().toISOString();

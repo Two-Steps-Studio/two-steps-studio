@@ -176,15 +176,6 @@ export async function proxy(request: NextRequest) {
   // next.config.ts's, not the stricter one this dead code implied. Removed
   // rather than left as a misleading no-op.
 
-  // The External API (/api/v1/*) exists specifically for non-browser
-  // clients authenticated by an API key, not a session - but BOT_PATTERNS
-  // matches on User-Agent substrings like "curl", "python", "node.js",
-  // exactly what real API clients send. Bot detection here was blocking
-  // every legitimate integration with a 403 before its request ever reached
-  // authenticateApiKey() (verified live). The Authorization/X-API-Key check
-  // in the route itself is the real gate for this namespace.
-  const isExternalApiRoute = request.nextUrl.pathname.startsWith("/api/v1/");
-
   // Stripe's webhook delivery sends "Accept: */*" with a non-browser
   // User-Agent, which the "suspicious-accept" heuristic below treats as a
   // bot (403) - so no payment ever got marked paid. The route verifies the
@@ -200,7 +191,7 @@ export async function proxy(request: NextRequest) {
   const isFeed = /^\/(pl|en)\/journal\/feed\.xml$/.test(request.nextUrl.pathname);
 
   // Detect bots before rate limiting
-  if (!isExternalApiRoute && !isStripeWebhook && !isHealthCheck && !isFeed) {
+  if (!isStripeWebhook && !isHealthCheck && !isFeed) {
     const botDetection = await detectBot(request);
     const isAllowedBot = ALLOWED_BOTS.test(request.headers.get("user-agent") || "");
     if (botDetection.isBot && !isAllowedBot) {
