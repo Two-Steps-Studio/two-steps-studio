@@ -22,3 +22,34 @@ export const FILE_SIZE_LIMITS = {
   DEV_PROJECT: 500 * 1024 * 1024, // 500MB per project
   GAME_BUILD_FILE: 10 * 1024 * 1024 * 1024, // 10GB per individual build file
 } as const;
+
+// File extension for an upload, taken from its (already allow-listed) MIME
+// type rather than from the name the browser sent, so "cover.html" sent as
+// image/png is still stored as .png.
+const EXTENSION_BY_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'audio/ogg': 'ogg',
+  'audio/flac': 'flac',
+  'audio/m4a': 'm4a',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+};
+
+export function extensionForMime(mime: string): string {
+  const ext = EXTENSION_BY_MIME[mime];
+  if (!ext) throw new Error('Nieobsługiwany typ pliku');
+  return ext;
+}
+
+// One storage path segment from a client-sent id (game/music/podcast id or
+// "temp"): letters, digits, - and _ only, so "1/../other" can't step into
+// another folder of the bucket.
+export function storagePathSegment(id: string): string {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error('Nieprawidłowe ID');
+  return id;
+}
