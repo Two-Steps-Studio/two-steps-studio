@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
 import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
@@ -68,7 +69,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
         <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] p-4">
           <p className="text-sm">{t.signInToPost}</p>
           <Link
-            href={withLocale("/login", lang)}
+            href={withLocale(loginHref(withLocale("/community", lang)), lang)}
             className="rounded-md bg-[var(--text)] px-4 py-2 text-sm font-semibold text-[var(--bg)]"
           >
             {t.signIn}

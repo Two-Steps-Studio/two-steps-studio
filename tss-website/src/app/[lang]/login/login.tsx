@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNextPath } from "@/lib/safe-next";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
@@ -19,6 +20,8 @@ export default function LoginPage() {
   const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Back to the page that sent the visitor here (Follow, a protected page...).
+  const next = safeNextPath(searchParams.get("next"));
   const isDesktopApp = useIsDesktopApp();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -62,7 +65,7 @@ export default function LoginPage() {
         } else {
           toast.success(t.auth.loginSuccess);
           // Force hard refresh to ensure session is fully loaded
-          window.location.href = "/profile";
+          window.location.href = next;
         }
       }
     } catch (err: any) {
@@ -93,8 +96,8 @@ export default function LoginPage() {
             // app. The app then opens /auth/callback with the code in its
             // own window, where the sign-in started.
             redirectTo: isDesktopApp
-              ? "tss://auth/callback?next=/profile"
-              : `${window.location.origin}/auth/callback?next=/profile`,
+              ? `tss://auth/callback?next=${encodeURIComponent(next)}`
+              : `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
           },
         });
         // signInWithOAuth returns {data, error} and doesn't throw - a
@@ -219,8 +222,8 @@ export default function LoginPage() {
                     provider: "discord",
                     options: {
                       redirectTo: isDesktopApp
-                        ? "tss://auth/callback?next=/profile"
-                        : `${window.location.origin}/auth/callback?next=/profile`,
+                        ? `tss://auth/callback?next=${encodeURIComponent(next)}`
+                        : `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
                     },
                   });
                   // This didn't even read the returned error before - a

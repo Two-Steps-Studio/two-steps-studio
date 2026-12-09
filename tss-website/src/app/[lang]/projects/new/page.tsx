@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { getViewerId } from "@/lib/community-data";
@@ -27,7 +28,7 @@ export default async function NewProjectPage({ params }: Props) {
       {viewerId ? (
         <ProjectForm />
       ) : (
-        <Link href={withLocale("/login", lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
+        <Link href={withLocale(loginHref(withLocale("/projects/new", lang)), lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
           {t.signIn}
         </Link>
       )}
