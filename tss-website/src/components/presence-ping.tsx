@@ -4,8 +4,6 @@ import { useEffect } from "react";
 
 export function PresencePing() {
   useEffect(() => {
-    let mounted = true;
-
     const ping = async () => {
       try {
         await fetch("/api/ping", { method: "GET", credentials: "include" });
@@ -19,13 +17,12 @@ export function PresencePing() {
     // each time - the single biggest driver of sustained query/write volume
     // sitewide. get_unified_stats() only needs 5-minute granularity for its
     // online-count threshold, so halving this loses no real accuracy.
+    // Background tabs skip it: "online now" means someone looking at the
+    // site, and the 5-minute window still counts them once they come back.
     ping();
-    const interval = setInterval(ping, 60_000);
+    const interval = setInterval(() => { if (!document.hidden) ping(); }, 60_000);
 
-    return () => {
-      mounted = false;
-      clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, []);
 
   return null;
