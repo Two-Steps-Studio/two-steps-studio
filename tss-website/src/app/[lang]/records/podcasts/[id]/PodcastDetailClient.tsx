@@ -121,7 +121,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Header with Thumbnail */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem] overflow-hidden">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2">
               {podcast.thumbnail_url && (
                 <div className="aspect-square md:aspect-auto md:h-full">
@@ -176,7 +176,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
           </Card>
 
           {/* Audio Player */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
             <CardContent className="p-6">
               {podcast.audio_file_url && (
                 <audio
@@ -240,7 +240,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
           {/* Description */}
           {podcast.description && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.descriptionLabel}</CardTitle>
               </CardHeader>
@@ -254,7 +254,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
           {/* Guests */}
           {podcast.guests && podcast.guests.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.guestsLabel}</CardTitle>
               </CardHeader>
@@ -273,7 +273,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
         <div className="space-y-8">
           {/* Info */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
             <CardHeader>
               <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.infoLabel}</CardTitle>
             </CardHeader>
@@ -314,7 +314,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
           {/* Tags */}
           {podcast.tags && podcast.tags.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-xl font-bold text-[var(--text)]">{t.recordsPodcasts.tagsLabel}</CardTitle>
               </CardHeader>

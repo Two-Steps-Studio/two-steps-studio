@@ -133,7 +133,7 @@ export function OnlineChart() {
   }, [data]);
 
   if (loading || !data) {
-    return <div className="h-60 rounded-[2.5rem] bg-[var(--surface)] animate-pulse" />;
+    return <div className="h-60 rounded-2xl bg-[var(--surface)] animate-pulse" />;
   }
 
   // No history yet: show nothing rather than an empty box (same rule as
@@ -143,7 +143,7 @@ export function OnlineChart() {
   const gridColor = "rgba(255,255,255,0.06)"; // Używa globalnego CSS dla trybu jasnego
 
   return (
-    <div className="overflow-hidden rounded-[2.5rem] border border-[var(--border-color)] bg-[var(--card-bg)] p-4">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4">
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[260px]">
         <rect x={0} y={0} width={width} height={height} fill="transparent" />
         {Array.from({ length: 5 }).map((_, i) => {

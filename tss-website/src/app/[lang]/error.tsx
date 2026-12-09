@@ -10,7 +10,7 @@ import { useLanguage } from "@/hooks/use-translation";
 export default function PageError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const { t } = useLanguage();
   return (
-    <section className="relative mx-auto my-10 max-w-3xl overflow-hidden rounded-[2.5rem] border-2 border-[var(--text)] bg-games-bg px-6 pb-24 pt-14 text-center md:pt-20">
+    <section className="relative mx-auto my-10 max-w-3xl overflow-hidden rounded-2xl border-2 border-[var(--text)] bg-games-bg px-6 pb-24 pt-14 text-center md:pt-20">
       <Cloud className="absolute left-8 top-8 hidden h-10 w-20 text-games-art md:block" />
       <h1 className="title-pop mb-4 text-4xl md:text-5xl">{t.pageError.title}</h1>
       <p className="mx-auto mb-8 max-w-xl text-lg text-[var(--text-muted)]">{t.pageError.lead}</p>

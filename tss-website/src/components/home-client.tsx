@@ -12,12 +12,12 @@ import { Cloud, Envelope, GrassLine, MiniSprite, Tape } from "./doodles/Doodles"
 
 const OnlineChart = dynamic(() => import("./online-chart").then(mod => mod.OnlineChart), {
   ssr: false,
-  loading: () => <div className="h-60 rounded-[2.5rem] bg-white/5 animate-pulse" />
+  loading: () => <div className="h-60 rounded-2xl bg-white/5 animate-pulse" />
 });
 
 const DiscordStatsLive = dynamic(() => import("./discord-stats-live").then(mod => mod.DiscordStatsLive), {
   ssr: false,
-  loading: () => <div className="h-40 rounded-[2.5rem] bg-white/5 animate-pulse" />
+  loading: () => <div className="h-40 rounded-2xl bg-white/5 animate-pulse" />
 });
 
 const NewsletterForm = dynamic(() => import("./newsletter-form").then(mod => mod.NewsletterForm), {
@@ -42,7 +42,7 @@ export function HomeClient() {
 
       {/* Newsletter: a letter on paper, with the city's ground under it */}
       <section>
-        <div className="relative overflow-hidden rounded-[2.5rem] border-2 border-[var(--text)] bg-[var(--card-bg)] px-6 pb-20 pt-14 text-center md:px-24 md:pt-20">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-[var(--text)] bg-[var(--card-bg)] px-6 pb-20 pt-14 text-center md:px-24 md:pt-20">
           <Tape className="absolute -top-1 left-1/2 h-7 w-28 -translate-x-1/2 rotate-2 text-games-art" />
           <Cloud className="absolute left-8 top-10 hidden h-12 w-24 text-ocean-art md:block" />
           <Cloud className="absolute right-12 top-24 hidden h-9 w-20 text-records-art md:block" />

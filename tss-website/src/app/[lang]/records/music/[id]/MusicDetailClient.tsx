@@ -132,7 +132,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Header with Cover */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem] overflow-hidden">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2">
               {track.cover_image_url && (
                 <div className="aspect-square md:aspect-auto md:h-full">
@@ -177,7 +177,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           </Card>
 
           {/* Audio Player */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
             <CardContent className="p-6">
               {track.audio_file_url && (
                 <audio
@@ -256,7 +256,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
           {/* Description */}
           {track.description && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.descriptionLabel}</CardTitle>
               </CardHeader>
@@ -270,7 +270,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
           {/* Lyrics */}
           {track.lyrics && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.lyricsLabel}</CardTitle>
               </CardHeader>
@@ -286,7 +286,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
         <div className="space-y-8">
           {/* External Links */}
           {(track.spotify_url || track.youtube_url || track.soundcloud_url) && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.externalLinksLabel}</CardTitle>
               </CardHeader>
@@ -326,7 +326,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           )}
 
           {/* Info */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
             <CardHeader>
               <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.infoLabel}</CardTitle>
             </CardHeader>
@@ -359,7 +359,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
           {/* Tags */}
           {track.tags && track.tags.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
+            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-xl font-bold text-[var(--text)]">{tm.tagsLabel}</CardTitle>
               </CardHeader>

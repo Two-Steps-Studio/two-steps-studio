@@ -10,7 +10,7 @@ import { useLanguage } from "@/hooks/use-translation";
 export default function NotFound() {
   const { t } = useLanguage();
   return (
-    <section className="relative mx-auto my-10 max-w-3xl overflow-hidden rounded-[2.5rem] border-2 border-[var(--text)] bg-ocean-bg px-6 pb-24 pt-14 text-center md:pt-20">
+    <section className="relative mx-auto my-10 max-w-3xl overflow-hidden rounded-2xl border-2 border-[var(--text)] bg-ocean-bg px-6 pb-24 pt-14 text-center md:pt-20">
       {/* Metadata exports don't reach a not-found boundary; React hoists this into <head>. */}
       <title>{`${t.notFound.title} - Two Steps Studio`}</title>
       <Cloud className="absolute left-8 top-8 h-10 w-20 text-ocean-art" />

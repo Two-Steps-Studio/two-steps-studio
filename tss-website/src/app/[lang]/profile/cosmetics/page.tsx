@@ -147,7 +147,7 @@ export default function CosmeticsPage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
-            <Card key={i} className="rounded-[2.5rem] glass animate-pulse bg-[var(--surface)] border-[var(--border-color)] h-40" />
+            <Card key={i} className="rounded-2xl glass animate-pulse bg-[var(--surface)] border-[var(--border-color)] h-40" />
           ))}
         </div>
       ) : products.length === 0 ? (
@@ -175,7 +175,7 @@ export default function CosmeticsPage() {
                   return (
                     <Card
                       key={product.id}
-                      className="glass rounded-[2rem] shadow-2xl overflow-hidden relative transition-all duration-300 hover:shadow-[var(--color-general)]/10 hover:border-[var(--color-general)]/20"
+                      className="glass rounded-2xl shadow-2xl overflow-hidden relative transition-all duration-300 hover:shadow-[var(--color-general)]/10 hover:border-[var(--color-general)]/20"
                     >
                       <CardHeader className="p-6 pb-4 relative z-10 flex-row items-center gap-4">
                         {renderPreview(product)}

@@ -275,17 +275,17 @@ export default function ProfilePage() {
     if (!authChecked || (loading && !user)) {
         return (
             <div className="container mx-auto p-6 md:mt-6 max-w-6xl space-y-8">
-                <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden rounded-[2.5rem] border-2 border-[var(--border-color)]">
+                <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden rounded-2xl border-2 border-[var(--border-color)]">
                     <Skeleton className="h-full w-full" />
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] p-6 space-y-4">
+                    <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] p-6 space-y-4">
                         <Skeleton className="h-6 w-1/3" />
                         <Skeleton className="h-12 w-full rounded-2xl" />
                         <Skeleton className="h-12 w-full rounded-2xl" />
                         <Skeleton className="h-12 w-full rounded-2xl" />
                     </div>
-                    <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] p-6 space-y-4">
+                    <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] p-6 space-y-4">
                         <Skeleton className="h-6 w-1/3" />
                         {[...Array(5)].map((_, i) => (
                             <Skeleton key={i} className="h-16 w-full rounded-xl" />
@@ -409,7 +409,7 @@ export default function ProfilePage() {
                 avatar/name/level content needs more room than a squat 2:1 box would
                 give it at narrow widths; from md: up there's enough space at 2:1 to
                 hold the row layout, so the strict ratio kicks in there. */}
-            <Card className="relative overflow-hidden rounded-[2.5rem] border-2 border-[var(--border-color)] shadow-2xl py-0 gap-0">
+            <Card className="relative overflow-hidden rounded-2xl border-2 border-[var(--border-color)] shadow-2xl py-0 gap-0">
                 <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden bg-[var(--bg)]">
                     <Image
                         src={`/assets/discord/backgrounds/${encodeURIComponent(profileBackground)}.png`}
@@ -500,8 +500,8 @@ export default function ProfilePage() {
             </Card>
 
             {/* ── PROGRAM POLECEŃ ── */}
-            <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+            <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
+                <Card className="bg-transparent border-0 shadow-none rounded-2xl">
                     <CardContent className="p-6 flex flex-col md:flex-row items-center gap-4">
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                             <div className="h-11 w-11 rounded-full bg-[var(--color-general)]/15 flex items-center justify-center shrink-0">
@@ -532,8 +532,8 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
                 {/* Statystyki */}
-                <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
+                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)]  font-bold flex items-center">
                             <Star size={18} className="mr-2 text-ocean-ink" /> {t.profile.statistics}
                         </CardHeader>
@@ -589,8 +589,8 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Topka */}
-                <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl flex flex-col h-[520px] overflow-hidden">
-                    <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem] flex-1 flex flex-col min-h-0">
+                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl flex flex-col h-[520px] overflow-hidden">
+                    <Card className="bg-transparent border-0 shadow-none rounded-2xl flex-1 flex flex-col min-h-0">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 flex flex-col gap-3 pb-4 flex-shrink-0">
                             <div className="flex items-center text-[var(--text)] font-bold">
                                 <Trophy size={18} className="mr-2 text-ocean-ink" /> {t.profile.leaderboard}
@@ -650,8 +650,8 @@ export default function ProfilePage() {
 
             {/* ── OSIĄGNIĘCIA ── */}
             {achievements.length > 0 && (
-                <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
+                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                             <Award size={18} className="mr-2 text-ocean-ink" /> {t.profile.achievements}
                         </CardHeader>
@@ -713,8 +713,8 @@ export default function ProfilePage() {
             )}
 
             {/* ── USTAWIENIA ── */}
-            <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
-                <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+            <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
+                <Card className="bg-transparent border-0 shadow-none rounded-2xl">
                     <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                         <Bell size={18} className="mr-2 text-ocean-ink" /> {t.settings.title}
                     </CardHeader>
@@ -733,8 +733,8 @@ export default function ProfilePage() {
 
             {/* ── PROFIL PUBLICZNY (/u/<handle>) ── */}
             {discordId && (
-                <div className="rounded-[2.5rem] border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-[2.5rem]">
+                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
+                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
                         <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
                             <Globe size={18} className="mr-2 text-ocean-ink" /> {t.publicProfile.settingsTitle}
                         </CardHeader>

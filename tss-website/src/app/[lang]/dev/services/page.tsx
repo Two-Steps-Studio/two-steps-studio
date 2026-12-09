@@ -101,7 +101,7 @@ export default function DevServicesPage() {
         {services.map((service) => (
           <Card
             key={service.id}
-            className="glass rounded-[2rem] border border-[var(--border-color)] shadow-xl transition-all duration-300 hover:border-[var(--color-dev)]/50 hover:shadow-[var(--color-dev)]/10 group"
+            className="glass rounded-2xl border border-[var(--border-color)] shadow-xl transition-all duration-300 hover:border-[var(--color-dev)]/50 hover:shadow-[var(--color-dev)]/10 group"
           >
             <CardHeader className="p-6 pb-4">
               <div className="flex items-center justify-between mb-2">

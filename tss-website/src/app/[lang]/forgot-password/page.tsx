@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden relative">
+      <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden relative">
         <CardHeader className="space-y-1 relative z-10 text-center">
           <h1 className="title-pop font-display text-4xl font-normal leading-none">
             {t.forgotPassword.title}
