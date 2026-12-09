@@ -49,6 +49,8 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
           <Input
+            type="search"
+            aria-label={t.recordsPodcasts.searchPlaceholder}
             placeholder={t.recordsPodcasts.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

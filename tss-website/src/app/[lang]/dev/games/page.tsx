@@ -530,8 +530,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.title} *</label>
+              <label htmlFor="f-title" className="text-sm font-medium">{t.devGamesAdmin.fields.title} *</label>
               <Input
+                id="f-title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 required
@@ -539,16 +540,18 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.shortDescription}</label>
+              <label htmlFor="f-short_description" className="text-sm font-medium">{t.devGamesAdmin.fields.shortDescription}</label>
               <Input
+                id="f-short_description"
                 value={formData.short_description}
                 onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.fullDescription}</label>
+              <label htmlFor="f-full_description" className="text-sm font-medium">{t.devGamesAdmin.fields.fullDescription}</label>
               <textarea
+                id="f-full_description"
                 className="w-full min-h-[100px] px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.full_description}
                 onChange={(e) => setFormData({ ...formData, full_description: e.target.value })}
@@ -557,15 +560,17 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.version}</label>
+                <label htmlFor="f-version" className="text-sm font-medium">{t.devGamesAdmin.fields.version}</label>
                 <Input
+                  id="f-version"
                   value={formData.version}
                   onChange={(e) => setFormData({ ...formData, version: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.releaseDate}</label>
+                <label htmlFor="f-release_date" className="text-sm font-medium">{t.devGamesAdmin.fields.releaseDate}</label>
                 <Input
+                  id="f-release_date"
                   type="date"
                   value={formData.release_date}
                   onChange={(e) => setFormData({ ...formData, release_date: e.target.value })}
@@ -575,15 +580,17 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.developer}</label>
+                <label htmlFor="f-developer" className="text-sm font-medium">{t.devGamesAdmin.fields.developer}</label>
                 <Input
+                  id="f-developer"
                   value={formData.developer}
                   onChange={(e) => setFormData({ ...formData, developer: e.target.value })}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.publisher}</label>
+                <label htmlFor="f-publisher" className="text-sm font-medium">{t.devGamesAdmin.fields.publisher}</label>
                 <Input
+                  id="f-publisher"
                   value={formData.publisher}
                   onChange={(e) => setFormData({ ...formData, publisher: e.target.value })}
                 />
@@ -591,8 +598,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.category}</label>
+              <label htmlFor="f-category" className="text-sm font-medium">{t.devGamesAdmin.fields.category}</label>
               <select
+                id="f-category"
                 className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value as GameCategory })}
@@ -606,8 +614,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.genresCommaSeparated}</label>
+              <label htmlFor="f-genres" className="text-sm font-medium">{t.devCrudCommon.genresCommaSeparated}</label>
               <Input
+                id="f-genres"
                 placeholder={t.devGamesAdmin.genresPlaceholder}
                 value={formData.genres}
                 onChange={(e) => setFormData({ ...formData, genres: e.target.value })}
@@ -615,8 +624,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
+              <label htmlFor="f-tags" className="text-sm font-medium">{t.devCrudCommon.tagsCommaSeparated}</label>
               <Input
+                id="f-tags"
                 placeholder={t.devGamesAdmin.tagsPlaceholder}
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
@@ -624,8 +634,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div>
-              <label className="text-sm font-medium">{t.devGamesAdmin.fields.downloadLink}</label>
+              <label htmlFor="f-download_url" className="text-sm font-medium">{t.devGamesAdmin.fields.downloadLink}</label>
               <Input
+                id="f-download_url"
                 type="url"
                 value={formData.download_url}
                 onChange={(e) => setFormData({ ...formData, download_url: e.target.value })}
@@ -634,8 +645,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.steamLink}</label>
+                <label htmlFor="f-steam_url" className="text-sm font-medium">{t.devGamesAdmin.fields.steamLink}</label>
                 <Input
+                  id="f-steam_url"
                   type="url"
                   placeholder="https://store.steampowered.com/app/..."
                   value={formData.steam_url}
@@ -643,8 +655,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.itchLink}</label>
+                <label htmlFor="f-itch_url" className="text-sm font-medium">{t.devGamesAdmin.fields.itchLink}</label>
                 <Input
+                  id="f-itch_url"
                   type="url"
                   placeholder="https://....itch.io/..."
                   value={formData.itch_url}
@@ -652,8 +665,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devGamesAdmin.fields.epicLink}</label>
+                <label htmlFor="f-epic_url" className="text-sm font-medium">{t.devGamesAdmin.fields.epicLink}</label>
                 <Input
+                  id="f-epic_url"
                   type="url"
                   placeholder="https://store.epicgames.com/..."
                   value={formData.epic_url}
@@ -663,7 +677,7 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             </div>
 
             <div className="space-y-4">
-              <label className="text-sm font-medium">{t.devGamesAdmin.imagesLabel}</label>
+              <label htmlFor="f-changelog" className="text-sm font-medium">{t.devGamesAdmin.imagesLabel}</label>
 
               {/* Thumbnail Upload */}
               <div className="space-y-2">
@@ -753,6 +767,7 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
             <div>
               <label className="text-sm font-medium">{t.devGamesAdmin.fields.changelog}</label>
               <textarea
+                id="f-changelog"
                 className="w-full min-h-[100px] px-3 py-2 rounded-lg border border-input bg-background"
                 value={formData.changelog}
                 onChange={(e) => setFormData({ ...formData, changelog: e.target.value })}
@@ -761,8 +776,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium">{t.devCrudCommon.status}</label>
+                <label htmlFor="f-status" className="text-sm font-medium">{t.devCrudCommon.status}</label>
                 <select
+                  id="f-status"
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as GameStatus })}
@@ -775,8 +791,9 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
+                <label htmlFor="f-visibility" className="text-sm font-medium">{t.devCrudCommon.visibility}</label>
                 <select
+                  id="f-visibility"
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background"
                   value={formData.visibility}
                   onChange={(e) => setFormData({ ...formData, visibility: e.target.value as any })}

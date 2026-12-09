@@ -71,6 +71,8 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
           <Input
+            type="search"
+            aria-label={t.recordsMusic.searchPlaceholder}
             placeholder={t.recordsMusic.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
