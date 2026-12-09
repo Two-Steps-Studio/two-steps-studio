@@ -71,6 +71,24 @@ export async function sendEmail(
   }
 }
 
+export type BatchMail = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
+
+/** Up to 100 mails in one Resend call (its batch limit); throws like sendEmail. */
+export async function sendEmailBatch(mails: BatchMail[]): Promise<number> {
+  if (!isResendConfigured) {
+    throw new Error('Resend is not configured. Set RESEND_API_KEY in .env');
+  }
+  if (mails.length === 0) return 0;
+  if (mails.length > 100) throw new Error('Resend batch takes at most 100 mails');
+  const { data, error } = await getResendClient().batch.send(
+    mails.map((m) => ({ from: `Two Steps Studio <${FROM_EMAIL}>`, ...m }))
+  );
+  if (error || !data) {
+    throw new Error(`Resend: ${error?.name ?? 'unknown_error'} - ${error?.message ?? 'no data returned'}`);
+  }
+  return mails.length;
+}
+
 /**
  * Send account-creation confirmation email
  */
@@ -117,7 +135,7 @@ function generateAccountConfirmationHtml(fullName: string, confirmLink: string):
   `.trim();
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**

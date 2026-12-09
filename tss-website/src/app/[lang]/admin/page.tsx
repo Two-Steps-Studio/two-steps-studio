@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox } from "lucide-react";
+import { Shield, Bot, Gamepad2, UserPlus, Flag, Inbox, Mail } from "lucide-react";
 import Link from "@/components/locale-link";
 
 // Used to be a full user-management panel (project_limit/subscription_plan
@@ -102,6 +102,16 @@ export default function AdminPage() {
                   <Flag className="w-5 h-5" /> Moderacja
                 </CardTitle>
                 <CardDescription>Zgłoszenia wpisów i komentarzy ze Społeczności.</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link href="/admin/newsletter">
+            <Card className="bg-[var(--card-bg)] border-[var(--border-color)] hover:bg-[var(--bg)] transition-colors cursor-pointer h-full">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[var(--text)]">
+                  <Mail className="w-5 h-5" /> Newsletter
+                </CardTitle>
+                <CardDescription>Wysyłka wpisu z Journala do zapisanych.</CardDescription>
               </CardHeader>
             </Card>
           </Link>
