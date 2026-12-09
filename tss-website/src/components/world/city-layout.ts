@@ -1,10 +1,13 @@
 import meta from "./island-meta.json";
 
-// Lays the island art out as one city: islands in a row at seeded heights,
-// a rope bridge generated between each pair of neighbours, and one walkable
-// route (street -> bridge -> street ...) for the sprites. Pure and seeded, so
-// the server and the browser draw the same city. Island geometry comes from
-// scripts/art/islands_v2.py (island-meta.json) - regenerate both together.
+// Lays the island art out as one map, top to bottom: islands zigzag between
+// two overlapping columns, each one a step lower than the last, and a rope
+// bridge runs from an island's inner rim down to the next one's. The sprites'
+// route walks each street out and back to the rim its next bridge leaves
+// from. Islands never move, so the bridges and walkers stay where the art is.
+// Pure and seeded, so the server and the browser draw the same map. Island
+// geometry comes from scripts/art/islands_v2.py (island-meta.json) -
+// regenerate both together.
 
 export type IslandKind = keyof typeof meta;
 export type Point = readonly [number, number];
@@ -15,12 +18,12 @@ export interface PlacedIsland {
   y: number;
   width: number;
   height: number;
-  /** Street centre line in city coordinates, left to right. */
+  /** Street centre line in map coordinates, left to right. */
   street: Point[];
 }
 
 export interface Bridge {
-  /** Walkable deck, from the left island's street end to the right one's. */
+  /** Walkable deck, from one island's inner street end down to the next one's. */
   deck: Point[];
   /** Hand rope, hanging between the two posts. */
   rope: Point[];
@@ -31,14 +34,14 @@ export interface City {
   height: number;
   islands: PlacedIsland[];
   bridges: Bridge[];
-  /** Whole walk across the city, first island's street to the last one's. */
+  /** Whole walk down the map, first island's street to the last one's. */
   route: Point[];
   /** Walker size the art was drawn for. */
   spriteScale: number;
 }
 
-const GAP = [280, 360] as const;
-const LIFT = 70;
+const SHIFT = 760; // right column's offset; the columns overlap by ~420 units
+const STEP = [560, 620] as const; // vertical drop from one island to the next
 const POST = 70;
 
 function random(seed: number) {
@@ -65,48 +68,42 @@ function sag(a: Point, b: Point, depth: number, steps = 24): Point[] {
 export function layoutCity(kinds: readonly IslandKind[], seed = 7): City {
   const rand = random(seed);
   const islands: PlacedIsland[] = [];
-  const bridges: Bridge[] = [];
-  let right: Point | null = null;
-
+  let y = 0;
   kinds.forEach((kind, i) => {
     const m = meta[kind];
-    const gap = GAP[0] + (GAP[1] - GAP[0]) * rand();
-    const x = right ? right[0] + gap - m.anchors.left[0] : 0;
-    const y = (i % 2 ? 1 : -1) * LIFT * (0.45 + 0.55 * rand());
-    const street = m.street.map(([sx, sy]) => [x + sx, y + sy] as const);
-    if (right) {
-      const to = street[0];
-      const depth = 0.08 * Math.hypot(to[0] - right[0], to[1] - right[1]) + 12;
-      bridges.push({
-        deck: sag(right, to, depth),
-        rope: sag([right[0], right[1] - POST], [to[0], to[1] - POST], depth * 0.8),
-      });
-    }
-    islands.push({ kind, x, y, width: m.width, height: m.height, street });
-    right = street[street.length - 1];
+    if (i) y += STEP[0] + (STEP[1] - STEP[0]) * rand();
+    const x = (i % 2) * SHIFT;
+    islands.push({ kind, x, y, width: m.width, height: m.height, street: m.street.map(([sx, sy]) => [x + sx, y + sy] as const) });
   });
 
-  // Shift so the city starts at y = 0.
-  const top = Math.min(...islands.map((s) => s.y));
-  const shift = (p: Point): Point => [p[0], p[1] - top];
-  for (const s of islands) {
-    s.y -= top;
-    s.street = s.street.map(shift);
-  }
-  for (const b of bridges) {
-    b.deck = b.deck.map(shift);
-    b.rope = b.rope.map(shift);
-  }
+  // Left-column islands send their bridge from the right rim, right-column
+  // ones from the left rim, so every bridge stays in the gap between columns.
+  const inner = (s: PlacedIsland, i: number): Point[] => (i % 2 ? s.street : [...s.street].reverse());
+  const bridges: Bridge[] = islands.slice(1).map((next, i) => {
+    const from = inner(islands[i], i)[0];
+    const to = inner(next, i + 1)[0];
+    const depth = 0.04 * Math.hypot(to[0] - from[0], to[1] - from[1]) + 12;
+    return {
+      deck: sag(from, to, depth),
+      rope: sag([from[0], from[1] - POST], [to[0], to[1] - POST], depth * 0.8),
+    };
+  });
 
+  // The first street is walked towards its bridge; every later one from the
+  // rim its bridge lands on to the far end and, unless it is the last, back.
   const route: Point[] = [];
   islands.forEach((s, i) => {
-    route.push(...s.street);
+    const out = inner(s, i);
+    if (i === 0) route.push(...[...out].reverse());
+    else {
+      route.push(...out);
+      if (bridges[i]) route.push(...[...out].reverse().slice(1));
+    }
     if (bridges[i]) route.push(...bridges[i].deck.slice(1, -1));
   });
 
-  const last = islands[islands.length - 1];
   return {
-    width: last ? last.x + last.width : 0,
+    width: Math.max(0, ...islands.map((s) => s.x + s.width)),
     height: Math.max(0, ...islands.map((s) => s.y + s.height)),
     islands,
     bridges,

@@ -1,7 +1,8 @@
 import { pathD, type Point } from "./city-layout";
 
 // A rope bridge in the same 3/4 view as the islands: a plank deck with
-// depth (back edge above, front edge below the walking line), a hand rope
+// depth (its back and front edges either side of the walking line, across
+// the bridge's direction, so a steep bridge down the map is as wide), a hand rope
 // on each side hung from posts standing on the two rims, and vertical
 // ropes tying the hand ropes to the deck. Drawn back to front.
 
@@ -10,7 +11,7 @@ const HALF = 22; // half the deck's depth on screen
 const LIP = 7; // plank thickness seen from the front
 const ROPE = { stroke: INK, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-const shift = (pts: readonly Point[], dy: number) => pts.map(([x, y]) => [x, y + dy] as const);
+const shift = (pts: readonly Point[], dx: number, dy: number) => pts.map(([x, y]) => [x + dx, y + dy] as const);
 const f = (n: number) => n.toFixed(1);
 
 function Post({ x, y, height, front }: { x: number; y: number; height: number; front: boolean }) {
@@ -28,17 +29,23 @@ function Post({ x, y, height, front }: { x: number; y: number; height: number; f
 }
 
 export function RopeBridge({ deck, rope }: { deck: Point[]; rope: Point[] }) {
-  const back = shift(deck, -HALF);
-  const front = shift(deck, HALF);
-  const backRope = shift(rope, -HALF);
-  const frontRope = shift(rope, HALF);
   const last = deck.length - 1;
+  // Unit normal of the bridge pointing away from the viewer (up the screen).
+  const [dx, dy] = [deck[last][0] - deck[0][0], deck[last][1] - deck[0][1]];
+  const len = Math.hypot(dx, dy) || 1;
+  const sign = dx < 0 ? -1 : 1;
+  const [nx, ny] = [(sign * dy) / len, (-sign * dx) / len];
+  const [ax, ay] = [(4 * dx) / len, (4 * dy) / len]; // posts sit 4 units in from the rim
+  const back = shift(deck, nx * HALF, ny * HALF);
+  const front = shift(deck, -nx * HALF, -ny * HALF);
+  const backRope = shift(rope, nx * HALF, ny * HALF);
+  const frontRope = shift(rope, -nx * HALF, -ny * HALF);
   const height = deck[0][1] - rope[0][1];
 
   // Deck: one band (top surface plus the plank ends seen from the front),
   // with thin seams between planks so it reads as boards, not a fence.
   const top = `${pathD(back)} ${pathD([...front].reverse()).replace("M", "L")} Z`;
-  const edge = `${pathD(front)} ${pathD(shift([...front].reverse(), LIP)).replace("M", "L")} Z`;
+  const edge = `${pathD(front)} ${pathD(shift([...front].reverse(), 0, LIP)).replace("M", "L")} Z`;
   const seams = [];
   for (let i = 1; i < last; i++) {
     const wobble = ((i * 37) % 5) - 2; // hand-laid boards
@@ -48,7 +55,7 @@ export function RopeBridge({ deck, rope }: { deck: Point[]; rope: Point[] }) {
       <path key={i} d={`M${f(bx + wobble * 0.6)} ${f(by)} L${f(fx - wobble * 0.6)} ${f(fy)} v${LIP}`} {...ROPE} strokeWidth={1.1} />,
     );
     if (i % 4 === 2) {
-      seams.push(<path key={`g${i}`} d={`M${f(bx + 3)} ${f(by + HALF * 0.7)} l${f((back[i + 1][0] - bx) * 0.55)} 1`} {...ROPE} strokeWidth={0.8} />);
+      seams.push(<path key={`g${i}`} d={`M${f(bx + 3)} ${f(by + HALF * 0.7)} l${f((back[i + 1][0] - bx) * 0.55)} ${f((back[i + 1][1] - by) * 0.55)}`} {...ROPE} strokeWidth={0.8} />);
     }
   }
   const planks = (
@@ -67,8 +74,8 @@ export function RopeBridge({ deck, rope }: { deck: Point[]; rope: Point[] }) {
   return (
     <g>
       {/* back side: posts, hand rope, hangers */}
-      <Post x={back[0][0] + 4} y={back[0][1]} height={height + 6} front={false} />
-      <Post x={back[last][0] - 4} y={back[last][1]} height={height + 6} front={false} />
+      <Post x={back[0][0] + ax} y={back[0][1] + ay} height={height + 6} front={false} />
+      <Post x={back[last][0] - ax} y={back[last][1] - ay} height={height + 6} front={false} />
       {hangers(backRope, back)}
       <path d={pathD(backRope)} {...ROPE} strokeWidth={2.4} />
       {/* deck: two side ropes under the planks, then the planks */}
@@ -76,8 +83,8 @@ export function RopeBridge({ deck, rope }: { deck: Point[]; rope: Point[] }) {
       {/* front side */}
       {hangers(frontRope, front)}
       <path d={pathD(frontRope)} {...ROPE} strokeWidth={2.6} />
-      <Post x={front[0][0] + 4} y={front[0][1] + 6} height={height + 12} front />
-      <Post x={front[last][0] - 4} y={front[last][1] + 6} height={height + 12} front />
+      <Post x={front[0][0] + ax} y={front[0][1] + ay + 6} height={height + 12} front />
+      <Post x={front[last][0] - ax} y={front[last][1] - ay + 6} height={height + 12} front />
     </g>
   );
 }
