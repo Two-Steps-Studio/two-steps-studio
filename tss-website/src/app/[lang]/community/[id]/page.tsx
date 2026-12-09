@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
 import { excerpt } from "@/lib/journal";
 import { islandOgImage } from "@/components/projects/island-theme";
+import { SITE_ORIGIN } from "@/lib/site-url";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -46,9 +47,48 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   const t = messages[lang].community;
   const [comments, viewerId] = await Promise.all([listComments(post.id), getViewerId()]);
+  const visibleComments = comments.filter((c) => !c.hidden_at);
+
+  // schema.org for forum threads, so search engines read the post, its
+  // author and its replies. Hidden posts get none (they are noindex anyway).
+  const person = (a: (typeof post)["author"]) => ({
+    "@type": "Person",
+    name: a?.username || a?.handle || "TSS",
+    url: a?.handle ? `${SITE_ORIGIN}/${lang}/u/${a.handle}` : undefined,
+  });
+  const jsonLd = post.hidden_at
+    ? null
+    : {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        url: `${SITE_ORIGIN}/${lang}/community/${post.id}`,
+        text: post.body,
+        image: post.image_url ?? undefined,
+        datePublished: post.created_at,
+        dateModified: post.edited_at ?? undefined,
+        author: person(post.author),
+        interactionStatistic: {
+          "@type": "InteractionCounter",
+          interactionType: "https://schema.org/CommentAction",
+          userInteractionCount: visibleComments.length,
+        },
+        comment: visibleComments.map((c) => ({
+          "@type": "Comment",
+          text: c.body,
+          datePublished: c.created_at,
+          author: person(c.author),
+        })),
+      };
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pt-4 md:pt-8">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // "<" escaped, so text from the post can never close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       <Link
         href={withLocale("/community", lang)}
         className="flex items-center gap-2 self-start text-sm text-muted-foreground hover:underline"
@@ -61,7 +101,7 @@ export default async function PostPage({ params }: Props) {
 
       <section aria-labelledby="comments" className="flex flex-col gap-4">
         <h2 id="comments" className="text-2xl">
-          {t.commentCount.replace("{count}", String(comments.filter((c) => !c.hidden_at).length))}
+          {t.commentCount.replace("{count}", String(visibleComments.length))}
         </h2>
         {viewerId && !post.hidden_at && <CommentForm postId={post.id} />}
         {comments.length === 0 ? (
