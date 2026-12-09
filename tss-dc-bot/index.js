@@ -15,6 +15,7 @@ const {
     PermissionFlagsBits,
     Partials,
     ChannelType,
+    MessageFlags,
 } = require('discord.js');
 const { createClient } = require('@supabase/supabase-js');
 const { createProfileCard, createWelcomeCard, availableBackgrounds, refreshBackgrounds } = require('./profileGenerator');
@@ -248,7 +249,7 @@ const commands = [
     // ── Eventy ───────────────────────────────────────────────
     new SlashCommandBuilder()
         .setName('event_create')
-        .setDescription('Utwórz nowy event e-sportowy')
+        .setDescription('Utwórz nowy event')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addStringOption(opt =>
             opt.setName('nazwa')
@@ -291,7 +292,7 @@ const commands = [
         .setDescription('Cennik usług Two Steps Studio (grafika, kod, boty Discord)'),
     new SlashCommandBuilder()
         .setName('event_list')
-        .setDescription('Lista nadchodzących eventów e-sportowych'),
+        .setDescription('Lista nadchodzących eventów'),
     new SlashCommandBuilder()
         .setName('event_join')
         .setDescription('Sprawdź szczegóły eventu i dołącz')
@@ -366,7 +367,7 @@ const commands = [
         .setDescription('Daj ostrzeżenie użytkownikowi')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
         .addUserOption(opt => opt.setName('uzytkownik').setDescription('Kogo ostrzec').setRequired(true))
-        .addStringOption(opt => opt.setName('powod').setDescription('Powód ostrzeżenia').setRequired(true)),
+        .addStringOption(opt => opt.setName('powod').setDescription('Powód ostrzeżenia').setRequired(true).setMaxLength(300)),
     new SlashCommandBuilder()
         .setName('warnings')
         .setDescription('Pokaż historię ostrzeżeń użytkownika')
@@ -400,7 +401,7 @@ const commands = [
         .addSubcommand(sub => sub
             .setName('start')
             .setDescription('Rozpocznij rozdanie')
-            .addStringOption(opt => opt.setName('nagroda').setDescription('Co rozdajesz').setRequired(true))
+            .addStringOption(opt => opt.setName('nagroda').setDescription('Co rozdajesz').setRequired(true).setMaxLength(200))
             .addIntegerOption(opt => opt.setName('minuty').setDescription('Czas trwania w minutach').setRequired(true).setMinValue(1))
             .addIntegerOption(opt => opt.setName('zwyciezcy').setDescription('Liczba zwycięzców (domyślnie 1)').setRequired(false).setMinValue(1).setMaxValue(20))
         )
@@ -472,7 +473,7 @@ const commands = [
             .setName('add')
             .setDescription('Dodaj tag')
             .addStringOption(opt => opt.setName('trigger').setDescription('Słowo-klucz (dokładne dopasowanie)').setRequired(true))
-            .addStringOption(opt => opt.setName('odpowiedz').setDescription('Co ma odpowiedzieć bot').setRequired(true))
+            .addStringOption(opt => opt.setName('odpowiedz').setDescription('Co ma odpowiedzieć bot').setRequired(true).setMaxLength(2000))
         )
         .addSubcommand(sub => sub
             .setName('remove')
@@ -898,6 +899,11 @@ async function safeReply(interaction, options) {
 // would otherwise always hit the single-channel block below).
 const CHANNEL_UNRESTRICTED_COMMANDS = new Set(['kick', 'ban', 'timeout', 'warn', 'warnings', 'reactionrole', 'giveaway', 'ticket_panel', 'lock', 'unlock', 'slowmode', 'serverinfo', 'userinfo']);
 const CHANNEL_UNRESTRICTED_CUSTOM_IDS = new Set(['ticket_open', 'ticket_close']);
+const SELF_REPLY_COMMANDS = new Set(['fish', 'afk', 'event_create', 'event_join']);
+// Replies only the caller should see: own balance changes/settings, a
+// redeemed code, and admin set-up commands whose answer would leak (a new
+// promo code) or just clutter the channel.
+const PRIVATE_COMMANDS = new Set(['settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel']);
 
 client.on('interactionCreate', async interaction => {
     const isChannelUnrestricted =
@@ -918,6 +924,17 @@ client.on('interactionCreate', async interaction => {
 
     // Przyciski i select menu
     if (interaction.isButton() || interaction.isStringSelectMenu()) {
+        // /shop and /gear panels are personal (they show the owner's money
+        // and gear) - a click from anyone else used to repaint the owner's
+        // panel with the clicker's data.
+        const isPersonalPanel = interaction.customId.startsWith('shop_') || interaction.customId.startsWith('gear_');
+        const panelOwnerId = interaction.message?.interactionMetadata?.user?.id;
+        if (isPersonalPanel && panelOwnerId && panelOwnerId !== interaction.user.id) {
+            return interaction.reply({
+                content: '❌ To panel innej osoby. Otwórz swój przez `/shop` albo `/gear`.',
+                flags: MessageFlags.Ephemeral,
+            });
+        }
         if (interaction.customId.startsWith('shop_page_') || interaction.customId.startsWith('shop_buy_')) {
             await handleShopInteraction(interaction, supabase);
             return;
@@ -952,11 +969,13 @@ client.on('interactionCreate', async interaction => {
     if (!interaction.isChatInputCommand()) return;
 
     // ── NATYCHMIASTOWY DEFER ─────────────────────────────────
-    // Komendy które NIE potrzebują defer (odpowiadają natychmiastowo prostym tekstem)
-    const NO_DEFER_COMMANDS = [];
-
-    if (!NO_DEFER_COMMANDS.includes(interaction.commandName)) {
-        await interaction.deferReply();
+    // SELF_REPLY_COMMANDS answer on their own (a private cooldown/validation
+    // reply first, then their own deferReply) - deferring them here too made
+    // their reply()/deferReply() throw "already replied", so they always
+    // ended in the generic error message. Everything else is deferred here,
+    // privately for PRIVATE_COMMANDS.
+    if (!SELF_REPLY_COMMANDS.has(interaction.commandName)) {
+        await interaction.deferReply(PRIVATE_COMMANDS.has(interaction.commandName) ? { flags: MessageFlags.Ephemeral } : {});
     }
 
     const roles   = interaction.member?.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name) || [];
@@ -978,7 +997,6 @@ client.on('interactionCreate', async interaction => {
                 if (!member) {
                     return interaction.editReply({
                         content: `❌ Nie udało się pobrać informacji o użytkowniku: ${targetUser.username}`,
-                        ephemeral: true,
                     });
                 }
                 targetRoles = member.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name) || [];
@@ -988,7 +1006,6 @@ client.on('interactionCreate', async interaction => {
             if (!targetProfile) {
                 return interaction.editReply({
                     content: `❌ Nie znaleziono profilu dla: ${targetUser.username}`,
-                    ephemeral: true,
                 });
             }
 
@@ -1027,14 +1044,12 @@ client.on('interactionCreate', async interaction => {
                 // Jeśli nie podano żadnych ustawień, pokaż obecne
                 return await interaction.editReply({
                     content: `📋 Twoje ustawienia:\n• Tło profilu: \`${profile.background || 'default'}\`\n\nUżyj \`/settings tlo:bg_nazwa\` aby zmienić tło.`,
-                    ephemeral: true
                 });
             }
 
             if (!availableBackgrounds.includes(backgroundName)) {
                 return await interaction.editReply({
                     content: `❌ Tło "${backgroundName}" nie istnieje. Dostępne tła: \`${availableBackgrounds.join(', ')}\``,
-                    ephemeral: true
                 });
             }
 
@@ -1047,13 +1062,11 @@ client.on('interactionCreate', async interaction => {
 
                 await interaction.editReply({
                     content: `✅ Ustawiono tło profilu na: **${backgroundName}**`,
-                    ephemeral: true
                 });
             } catch (err) {
                 console.error('[BACKGROUND] Błąd zapisu:', err.message);
                 await interaction.editReply({
                     content: '❌ Wystąpił błąd podczas ustawiania tła.',
-                    ephemeral: true
                 });
             }
             break;
@@ -1076,9 +1089,6 @@ client.on('interactionCreate', async interaction => {
                 .setTitle('🖼️ Dostępne tła')
                 .setDescription(`Możesz zmienić tło komendą \`/settings tlo:<nazwa>\`\n\n${rows.join('\n')}`)
                 .setColor('#22FF00')
-                .addFields(
-                    { name: '📌 Instrukcja', value: 'Aby dodać nowe tło:\n1. Skopiuj plik do folderu `C:\\tss\\tss-dc-bot\\assets\\discord\\backgrounds`\n2. Zaczekaj 30 sekund lub użyj komendy `/backgrounds` ponownie' }
-                )
                 .setFooter({ text: `Dostępnych tła: ${backgrounds.length}` });
 
             await interaction.editReply({ embeds: [embed] });
@@ -1104,10 +1114,10 @@ client.on('interactionCreate', async interaction => {
             const amount = amountInput === 0 ? currentMoney : amountInput;
 
             if (amount <= 0 || currentMoney <= 0) {
-                return await interaction.editReply({ content: '❌ Nie masz monet do wpłaty.', ephemeral: true });
+                return await interaction.editReply({ content: '❌ Nie masz monet do wpłaty.' });
             }
             if (currentMoney < amount) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.` });
             }
 
             const { data: depositData, error: depositError } = await supabase.rpc('deposit_to_bank', {
@@ -1115,13 +1125,12 @@ client.on('interactionCreate', async interaction => {
                 p_amount: amount,
             });
             if (depositError || !depositData?.length) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.` });
             }
             const { money: newMoney, bank: newBank } = depositData[0];
 
             await interaction.editReply({
                 content: `✅ Wpłaciłeś **${amount}** ${COIN} do banku!\n💵 Portfel: **${newMoney}** ${COIN}\n🏦 Bank: **${newBank}** ${COIN}`,
-                ephemeral: true
             });
             break;
         }
@@ -1132,10 +1141,10 @@ client.on('interactionCreate', async interaction => {
             const amount = amountInput === 0 ? currentBank : amountInput;
 
             if (amount <= 0 || currentBank <= 0) {
-                return await interaction.editReply({ content: '❌ Nie masz monet w banku do wypłaty.', ephemeral: true });
+                return await interaction.editReply({ content: '❌ Nie masz monet w banku do wypłaty.' });
             }
             if (currentBank < amount) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.` });
             }
 
             const { data: withdrawData, error: withdrawError } = await supabase.rpc('withdraw_from_bank', {
@@ -1143,13 +1152,12 @@ client.on('interactionCreate', async interaction => {
                 p_amount: amount,
             });
             if (withdrawError || !withdrawData?.length) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.` });
             }
             const { money: newMoney, bank: newBank } = withdrawData[0];
 
             await interaction.editReply({
                 content: `✅ Wypłaciłeś **${amount}** ${COIN} z banku!\n💵 Portfel: **${newMoney}** ${COIN}\n🏦 Bank: **${newBank}** ${COIN}`,
-                ephemeral: true
             });
             break;
         }
@@ -1159,28 +1167,27 @@ client.on('interactionCreate', async interaction => {
             const amount = interaction.options.getInteger('ilosc');
 
             if (targetUser.id === interaction.user.id) {
-                return await interaction.editReply({ content: '❌ Nie możesz przelać monet samemu sobie.', ephemeral: true });
+                return await interaction.editReply({ content: '❌ Nie możesz przelać monet samemu sobie.' });
             }
 
             const currentMoney = profile.money ?? 0;
             if (amount <= 0 || currentMoney < amount) {
                 return await interaction.editReply({
                     content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${amount}** ${COIN}, a masz **${currentMoney}** ${COIN}.`,
-                    ephemeral: true
                 });
             }
 
             // Pobierz profil odbiorcy
             const targetMember = await interaction.guild?.members.fetch(targetUser.id).catch(() => null);
             if (!targetMember) {
-                return await interaction.editReply({ content: `❌ Nie znaleziono użytkownika: ${targetUser.username}`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Nie znaleziono użytkownika: ${targetUser.username}` });
             }
 
             const targetRoles = targetMember.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name) || [];
             const targetProfile = await getProfile(targetUser.id, targetUser.username, targetRoles, targetUser.displayAvatarURL({ extension: 'png', size: 256 }));
 
             if (!targetProfile) {
-                return await interaction.editReply({ content: `❌ Nie znaleziono profilu dla: ${targetUser.username}`, ephemeral: true });
+                return await interaction.editReply({ content: `❌ Nie znaleziono profilu dla: ${targetUser.username}` });
             }
 
             // Wykonaj przelew
@@ -1193,11 +1200,10 @@ client.on('interactionCreate', async interaction => {
                 if (payError.message?.includes('INSUFFICIENT_FUNDS')) {
                     return await interaction.editReply({
                         content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${amount}** ${COIN}, a masz **${currentMoney}** ${COIN}.`,
-                        ephemeral: true
                     });
                 }
                 if (payError.message?.includes('RECIPIENT_NOT_FOUND')) {
-                    return await interaction.editReply({ content: `❌ Nie znaleziono profilu dla: ${targetUser.username}`, ephemeral: true });
+                    return await interaction.editReply({ content: `❌ Nie znaleziono profilu dla: ${targetUser.username}` });
                 }
                 throw payError;
             }
@@ -1602,12 +1608,16 @@ async function syncVoiceRewards(userId, minutes, member, username) {
         const currentLevel = profile.level ?? 0;
         const newLevel     = getLevelFromXP((profile.xp || 0) + xpDelta);
 
-        await supabase.rpc('apply_xp_money_reward', {
+        const { error: rewardError } = await supabase.rpc('apply_xp_money_reward', {
             p_user_id: profile.id,
             p_xp_delta: xpDelta,
             p_money_delta: moneyDelta,
             p_new_level: newLevel,
         });
+        if (rewardError) {
+            console.error('[VC] Reward error:', rewardError.message);
+            return;
+        }
 
         // Per-user voice-minutes counter for the "voice_minutes" achievement
         // tier - same non-fatal pattern as the message counter above.

@@ -84,7 +84,8 @@ function checkTag(message) {
     const content = message.content.trim().toLowerCase();
     const response = cache.get(content);
     if (!response) return false;
-    message.reply(response).catch(() => {});
+    // Tag text is admin-written, but it should never ping @everyone/roles.
+    message.reply({ content: response, allowedMentions: { parse: [] } }).catch(() => {});
     return true;
 }
 

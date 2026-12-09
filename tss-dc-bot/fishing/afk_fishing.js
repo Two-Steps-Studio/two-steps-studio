@@ -125,21 +125,29 @@ async function afkCatch(userId, supabase, gearStats) {
     const newLevel = getLevelFromXP((profile.xp || 0) + xpGain);
     const netGain  = value - baitCost;
 
-    await supabase.rpc('apply_xp_money_reward', {
+    const { error: rewardError } = await supabase.rpc('apply_xp_money_reward', {
         p_user_id: userId,
         p_xp_delta: xpGain,
         p_money_delta: netGain,
         p_new_level: newLevel,
     });
+    if (rewardError) {
+        console.error('[AFK] reward error:', rewardError.message);
+        return; // nothing was paid or charged - don't count this catch
+    }
 
     if (!isTrash) {
-        await supabase.from('fishing_catches').insert({
+        // No .catch() here: Supabase builders don't have one, and calling it
+        // threw after the reward above was already paid - the catch never
+        // reached fishing_catches or the session summary.
+        const { error: catchError } = await supabase.from('fishing_catches').insert({
             user_id:   userId,
             fish_name: fish.name,
             rarity:    fish.rarity,
             weight,
             value,
-        }).catch(() => {});
+        });
+        if (catchError) console.error('[AFK] catch log error:', catchError.message);
     }
 
     // Zapisz do historii sesji

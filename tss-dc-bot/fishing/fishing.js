@@ -145,24 +145,27 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
         const newLevel = getLevelFromXP((profile.xp || 0) + xpGain);
 
         // 7. Zapisz do DB
-        const { data: fishRewardData } = await supabase.rpc('apply_xp_money_reward', {
+        const { data: fishRewardData, error: rewardError } = await supabase.rpc('apply_xp_money_reward', {
             p_user_id: profile.id,
             p_xp_delta: xpGain,
             p_money_delta: value - BAIT_COST,
             p_new_level: newLevel,
         });
+        if (rewardError) {
+            console.error('[FISHING] reward error:', rewardError.message);
+            return interaction.editReply({ content: '❌ Nie udało się zapisać połowu. Spróbuj ponownie.' });
+        }
         const newMoney = fishRewardData?.[0]?.money ?? Math.max(0, (profile.money || 0) - BAIT_COST + value);
 
         if (!isTrash) {
-            try {
-                await supabase.from('fishing_catches').insert({
-                    user_id:   userId,
-                    fish_name: fish.name,
-                    rarity:    fish.rarity,
-                    weight,
-                    value,
-                });
-            } catch (_) {}
+            const { error: catchError } = await supabase.from('fishing_catches').insert({
+                user_id:   userId,
+                fish_name: fish.name,
+                rarity:    fish.rarity,
+                weight,
+                value,
+            });
+            if (catchError) console.error('[FISHING] catch log error:', catchError.message);
         }
 
         // 8. Embed z wynikiem
@@ -224,10 +227,7 @@ async function handleFishInventory(interaction, supabase, COIN = '<:CoinTSS:1548
         .limit(10);
 
     if (!catches || catches.length === 0) {
-        return interaction.reply({
-            content: '🎣 Nie masz jeszcze żadnych ryb! Użyj `/fish` żeby zacząć.',
-            flags: 1 << 6,
-        });
+        return interaction.editReply('🎣 Nie masz jeszcze żadnych ryb! Użyj `/fish` żeby zacząć.');
     }
 
     const list = catches.map(c => {
@@ -254,7 +254,7 @@ async function handleFishInventory(interaction, supabase, COIN = '<:CoinTSS:1548
             { name: '🏆 Rekord',            value: biggest ? `${biggest.fish_name} (${biggest.weight}kg)` : '—',  inline: true },
         );
 
-    return interaction.reply({ embeds: [embed] });
+    return interaction.editReply({ embeds: [embed] });
 }
 
 // ── /top_fish ────────────────────────────────────────────────
@@ -269,7 +269,7 @@ async function handleFishTop(interaction, supabase, COIN = '<:CoinTSS:1548220404
     if (error) console.error('[FISHING] top_fish rpc error:', error.message);
 
     if (!rows || rows.length === 0) {
-        return interaction.reply({ content: 'Brak danych.', flags: 1 << 6 });
+        return interaction.editReply('Brak danych.');
     }
 
     const list = rows
@@ -281,7 +281,7 @@ async function handleFishTop(interaction, supabase, COIN = '<:CoinTSS:1548220404
         .setTitle('🏆 Top Wędkarze')
         .setDescription(list);
 
-    return interaction.reply({ embeds: [embed] });
+    return interaction.editReply({ embeds: [embed] });
 }
 
 module.exports = { handleFishing, handleFishInventory, handleFishTop };

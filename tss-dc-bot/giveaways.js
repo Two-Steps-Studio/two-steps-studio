@@ -2,7 +2,7 @@
 // interval (not setTimeout) so a bot restart doesn't lose track of an
 // in-progress giveaway - same lesson as the AFK fishing session limitation
 // flagged earlier this session, applied here from the start.
-const { EmbedBuilder } = require('discord.js');
+const { EmbedBuilder, MessageFlags } = require('discord.js');
 
 const GIVEAWAY_EMOJI = '🎉';
 
@@ -45,7 +45,7 @@ async function handleGiveawayStart(interaction, supabase) {
         // The message/reaction are already live at this point - not worth
         // deleting over a logging-table failure, but flag it so it doesn't
         // silently never get picked up by the scheduler below.
-        await interaction.followUp({ content: '⚠️ Rozdanie wystartowało, ale nie udało się go zapisać do bazy - nie zakończy się automatycznie.', ephemeral: true }).catch(() => {});
+        await interaction.followUp({ content: '⚠️ Rozdanie wystartowało, ale nie udało się go zapisać do bazy - nie zakończy się automatycznie.', flags: MessageFlags.Ephemeral }).catch(() => {});
     }
 }
 
@@ -115,6 +115,34 @@ async function handleGiveawayEnd(interaction, supabase, client) {
 // pass the read and both post a winner announcement. Claiming atomically
 // here means only the caller whose UPDATE actually matched a still-false
 // row proceeds; the loser returns immediately having posted nothing.
+// reaction.users.fetch() returns at most 100 users, so a bigger giveaway
+// only ever drew from the first 100 entrants. Page through all of them.
+async function fetchAllReactors(reaction) {
+    const all = [];
+    let after;
+    try {
+        for (;;) {
+            const page = await reaction.users.fetch({ limit: 100, after });
+            all.push(...page.values());
+            if (page.size < 100) break;
+            after = page.lastKey();
+        }
+    } catch (e) {
+        console.error('[GIVEAWAY] Fetch entrants error:', e.message);
+    }
+    return all;
+}
+
+// Fisher-Yates - sort(() => Math.random() - 0.5) is not a fair shuffle.
+function shuffle(items) {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
 async function endGiveaway(giveaway, client, supabase) {
     const { data: claimed, error: claimError } = await supabase
         .from('giveaways')
@@ -138,12 +166,8 @@ async function endGiveaway(giveaway, client, supabase) {
 
         if (channel && message) {
             const reaction = message.reactions.cache.get(GIVEAWAY_EMOJI);
-            const users = reaction ? await reaction.users.fetch().catch(() => new Map()) : new Map();
-            const entrants = [...users.values()].filter(u => !u.bot);
-
-            const winners = entrants.length > 0
-                ? entrants.sort(() => Math.random() - 0.5).slice(0, giveaway.winner_count)
-                : [];
+            const entrants = reaction ? (await fetchAllReactors(reaction)).filter(u => !u.bot) : [];
+            const winners = shuffle(entrants).slice(0, giveaway.winner_count);
 
             const resultText = winners.length > 0
                 ? `🎉 Gratulacje ${winners.map(w => `<@${w.id}>`).join(', ')}! Wygrywacie **${giveaway.prize}**!`
