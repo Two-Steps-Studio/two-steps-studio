@@ -875,7 +875,9 @@
     "albumLabel": "Album:",
     "releaseDateLabel": "Release date:",
     "playsLabel": "Plays:",
-    "tagsLabel": "Tags"
+    "tagsLabel": "Tags",
+    "noAudio": "No audio file",
+    "noAudioDesc": "This track doesn't have audio to play yet."
   },
   "recordsPodcasts": {
     "loadError": "Failed to load podcasts",

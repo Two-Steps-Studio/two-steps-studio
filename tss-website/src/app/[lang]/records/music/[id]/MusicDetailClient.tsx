@@ -21,8 +21,9 @@ import {
 import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { useLanguage } from "@/hooks/use-translation";
 
-const GENRE_LABELS: Record<MusicGenre, string> = {
+const GENRE_LABELS: Record<Exclude<MusicGenre, "other">, string> = {
   pop: 'Pop',
   rock: 'Rock',
   hip_hop: 'Hip-Hop',
@@ -34,13 +35,14 @@ const GENRE_LABELS: Record<MusicGenre, string> = {
   reggae: 'Reggae',
   metal: 'Metal',
   indie: 'Indie',
-  other: 'Inne',
 };
 
 export default function MusicDetailClient({ params }: { params: Promise<{ id: string }> }) {
   const [track, setTrack] = useState<MusicTrack | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { t, language } = useLanguage();
+  const tm = t.recordsMusic;
+  const [error, setError] = useState<"fetchError" | "notFound" | "unknownError" | null>(null);
 
   const {
     audioRef,
@@ -63,18 +65,18 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
       try {
         const res = await fetch(`/api/music?id=${unwrappedParams.id}`);
         if (!res.ok) {
-          throw new Error("Błąd pobierania danych utworu");
+          throw new Error("fetchError");
         }
         const data = await res.json();
 
         if (!data.success || !data.data) {
-          throw new Error("Utwór nie został znaleziony");
+          throw new Error("notFound");
         }
 
         setTrack(data.data);
       } catch (err) {
         console.error("[MUSIC DETAIL] Error:", err);
-        setError(err instanceof Error ? err.message : "Nieznany błąd");
+        setError(err instanceof Error && (err.message === "fetchError" || err.message === "notFound") ? err.message : "unknownError");
       } finally {
         setLoading(false);
       }
@@ -104,11 +106,11 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
     return (
       <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
         <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
-          <strong>Błąd:</strong> {error || "Utwór nie został znaleziony"}
+          <strong>{tm.errorLabel}</strong> {tm[error ?? "notFound"]}
         </div>
         <Link href="/records/music" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-white rounded-full font-medium transition-colors shadow-lg">
           <ArrowLeft size={18} />
-          Wróć do muzyki
+          {tm.backToMusic}
         </Link>
       </div>
     );
@@ -122,7 +124,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           className="inline-flex items-center gap-2 text-[var(--color-records)] hover:text-[var(--color-records)]/80 transition-colors"
         >
           <ArrowLeft size={18} />
-          <span>Wróć do muzyki</span>
+          <span>{tm.backToMusic}</span>
         </Link>
       </div>
 
@@ -144,7 +146,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                 <div className="space-y-4">
                   {track.genre && (
                     <Badge className="bg-[var(--color-records)]/20 text-[var(--color-records)] border-[var(--color-records)]/30 w-fit">
-                      {GENRE_LABELS[track.genre]}
+                      {track.genre === "other" ? tm.genreOther : GENRE_LABELS[track.genre]}
                     </Badge>
                   )}
                   <h1 className="text-3xl md:text-4xl font-bold text-[var(--text)] font-[family-name:var(--font-space)]">
@@ -164,7 +166,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                     {track.release_date && (
                       <div className="flex items-center gap-2">
                         <Calendar size={16} />
-                        <span>{new Date(track.release_date).toLocaleDateString('pl-PL')}</span>
+                        <span>{new Date(track.release_date).toLocaleDateString(language)}</span>
                       </div>
                     )}
                   </div>
@@ -244,8 +246,8 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                   <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--surface)]">
                     <VolumeX size={26} className="text-[var(--text-muted)]" />
                   </div>
-                  <p className="text-sm font-semibold text-[var(--text-muted)]">Brak pliku audio</p>
-                  <p className="text-xs text-[var(--text-muted)]">Ten utwór nie ma jeszcze dodanego audio do odsłuchu.</p>
+                  <p className="text-sm font-semibold text-[var(--text-muted)]">{tm.noAudio}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{tm.noAudioDesc}</p>
                 </div>
               )}
             </CardContent>
@@ -255,7 +257,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           {track.description && (
             <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">Opis</CardTitle>
+                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.descriptionLabel}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
@@ -269,7 +271,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           {track.lyrics && (
             <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">Tekst utworu</CardTitle>
+                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.lyricsLabel}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-[var(--text-muted)] leading-relaxed whitespace-pre-line font-mono text-sm">
@@ -285,7 +287,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           {(track.spotify_url || track.youtube_url || track.soundcloud_url) && (
             <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">Linki zewnętrzne</CardTitle>
+                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.externalLinksLabel}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {track.spotify_url && (
@@ -325,27 +327,27 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           {/* Info */}
           <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
             <CardHeader>
-              <CardTitle className="text-2xl font-bold text-[var(--text)]">Informacje</CardTitle>
+              <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.infoLabel}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-[var(--text-muted)]">Wykonawca:</span>
+                <span className="text-[var(--text-muted)]">{tm.artistLabel}</span>
                 <span className="text-[var(--text)]">{track.artist}</span>
               </div>
               {track.album && (
                 <div className="flex justify-between items-center">
-                  <span className="text-[var(--text-muted)]">Album:</span>
+                  <span className="text-[var(--text-muted)]">{tm.albumLabel}</span>
                   <span className="text-[var(--text)]">{track.album}</span>
                 </div>
               )}
               {track.release_date && (
                 <div className="flex justify-between items-center">
-                  <span className="text-[var(--text-muted)]">Data wydania:</span>
-                  <span className="text-[var(--text)]">{new Date(track.release_date).toLocaleDateString('pl-PL')}</span>
+                  <span className="text-[var(--text-muted)]">{tm.releaseDateLabel}</span>
+                  <span className="text-[var(--text)]">{new Date(track.release_date).toLocaleDateString(language)}</span>
                 </div>
               )}
               <div className="flex justify-between items-center">
-                <span className="text-[var(--text-muted)]">Odtworzenia:</span>
+                <span className="text-[var(--text-muted)]">{tm.playsLabel}</span>
                 <div className="flex items-center gap-1">
                   <Music size={14} className="text-[var(--color-records)]" />
                   <span className="text-[var(--text)]">{track.plays || 0}</span>
@@ -358,7 +360,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           {track.tags && track.tags.length > 0 && (
             <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-[2.5rem]">
               <CardHeader>
-                <CardTitle className="text-xl font-bold text-[var(--text)]">Tagi</CardTitle>
+                <CardTitle className="text-xl font-bold text-[var(--text)]">{tm.tagsLabel}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
