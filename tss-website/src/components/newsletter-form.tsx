@@ -8,7 +8,7 @@ import { Button } from "./ui/button";
 import { useLanguage } from "@/hooks/use-translation";
 
 export function NewsletterForm() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -21,7 +21,7 @@ export function NewsletterForm() {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, lang: language }),
       });
 
       if (res.ok) {

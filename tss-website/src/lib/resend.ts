@@ -154,6 +154,62 @@ export async function sendBeatLicenceEmail(
   return sendEmail(email, subject, html, text, 'support@twostepsstudio.gg');
 }
 
+const NEWSLETTER_MAIL = {
+  pl: {
+    confirmSubject: 'Potwierdź zapis do newslettera - Two Steps Studio',
+    confirmBody: 'Ktoś (mamy nadzieję, że Ty) zapisał ten adres do newslettera Two Steps Studio. Potwierdź zapis:',
+    confirmLink: 'Potwierdzam zapis',
+    confirmIgnore: 'Jeśli to nie Ty, zignoruj tę wiadomość - bez potwierdzenia nic nie wyślemy. Link działa 48 godzin.',
+    unsubSubject: 'Wypisanie z newslettera - Two Steps Studio',
+    unsubBody: 'Ktoś poprosił o wypisanie tego adresu z newslettera Two Steps Studio. Żeby się wypisać, kliknij:',
+    unsubLink: 'Wypisz mnie',
+    unsubIgnore: 'Jeśli to nie Ty, zignoruj tę wiadomość.',
+  },
+  en: {
+    confirmSubject: 'Confirm your newsletter subscription - Two Steps Studio',
+    confirmBody: 'Someone (hopefully you) signed this address up for the Two Steps Studio newsletter. Confirm it:',
+    confirmLink: 'Yes, subscribe me',
+    confirmIgnore: "If it wasn't you, ignore this mail - nothing is sent without confirmation. The link works for 48 hours.",
+    unsubSubject: 'Leaving the newsletter - Two Steps Studio',
+    unsubBody: 'Someone asked to remove this address from the Two Steps Studio newsletter. To leave, click:',
+    unsubLink: 'Unsubscribe me',
+    unsubIgnore: "If it wasn't you, ignore this mail.",
+  },
+} as const;
+
+function linkMailHtml(title: string, body: string, href: string, label: string, footer: string): string {
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="padding:32px 20px;max-width:480px;margin:0 auto;">
+        <p style="font-size:14px;color:#666;margin:0 0 24px;">Two Steps Studio</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">${escapeHtml(body)}</p>
+        <p style="margin:0 0 16px;"><a href="${escapeHtml(href)}" style="color:#1bbdbd;">${escapeHtml(label)}</a></p>
+        <p style="font-size:13px;color:#888;line-height:1.6;margin:24px 0 0;">${escapeHtml(footer)}</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+/** Double opt-in: the subscription starts only after this link is opened. */
+export async function sendNewsletterConfirmEmail(email: string, confirmUrl: string, lang: 'pl' | 'en'): Promise<{ id: string }> {
+  const m = NEWSLETTER_MAIL[lang];
+  const html = linkMailHtml(m.confirmSubject, m.confirmBody, confirmUrl, m.confirmLink, m.confirmIgnore);
+  return sendEmail(email, m.confirmSubject, html, `${m.confirmBody}\n${confirmUrl}\n\n${m.confirmIgnore}`);
+}
+
+/** Unsubscribing also goes through the inbox, so nobody can remove someone else. */
+export async function sendNewsletterUnsubscribeEmail(email: string, unsubscribeUrl: string, lang: 'pl' | 'en'): Promise<{ id: string }> {
+  const m = NEWSLETTER_MAIL[lang];
+  const html = linkMailHtml(m.unsubSubject, m.unsubBody, unsubscribeUrl, m.unsubLink, m.unsubIgnore);
+  return sendEmail(email, m.unsubSubject, html, `${m.unsubBody}\n${unsubscribeUrl}\n\n${m.unsubIgnore}`);
+}
+
 /**
  * Send login token email
  */

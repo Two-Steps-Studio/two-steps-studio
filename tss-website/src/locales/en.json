@@ -137,7 +137,7 @@
     "newsletterSubtitle": "Subscribe to our newsletter for launch updates and studio news.",
     "emailPlaceholder": "Your email address...",
     "subscribe": "Subscribe",
-    "subscribeSuccess": "Thank you! You have been subscribed.",
+    "subscribeSuccess": "Check your inbox and confirm with the link in the mail.",
     "messagesToday": "Messages today",
     "onlineNow": "Online now",
     "installApp": "Download App",
@@ -2094,6 +2094,10 @@
     "search": {
       "title": "Search",
       "description": "Search Two Steps Studio projects and Journal entries."
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "description": "Two Steps Studio newsletter: subscribe, confirm and unsubscribe."
     }
   },
   "pageError": {
@@ -2120,5 +2124,13 @@
     "podcasts": "Podcasts",
     "seeAll": "All results for “{q}”",
     "liveEmpty": "No quick results - press Enter to search everything."
+  },
+  "newsletterPage": {
+    "confirmed": "Subscription confirmed. Thanks - the first newsletter comes with the next Journal entry.",
+    "unsubscribed": "You're unsubscribed. No more newsletters from us.",
+    "invalid": "This link is invalid or has expired. Sign up again on the home page.",
+    "error": "Something went wrong on our side. Try the link again in a moment.",
+    "home": "Home",
+    "journal": "Journal"
   }
 }
