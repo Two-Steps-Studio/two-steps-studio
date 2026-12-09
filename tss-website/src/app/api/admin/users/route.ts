@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
+import { logAdminAction, changedFields } from "@/lib/admin-audit";
 
 export async function GET(request: Request) {
   const auth = await requireAuth();
@@ -77,7 +78,7 @@ export async function PATCH(request: Request) {
   }
 
   const body = await request.json();
-  const { userId, money, bank, level, vip_status, svip_status, mvip_status } = body;
+  const { userId, money, bank, level, xp, vip_status, svip_status, mvip_status } = body;
 
   if (!userId) {
     return NextResponse.json({ error: "userId is required" }, { status: 400 });
@@ -102,6 +103,10 @@ export async function PATCH(request: Request) {
     if (!isNonNegativeInt(level) || level < 1 || level > 100) return NextResponse.json({ error: "level must be an integer from 1 to 100" }, { status: 400 });
     updateData.level = level;
   }
+  if (xp !== undefined) {
+    if (!isNonNegativeInt(xp) || xp > 100_000_000) return NextResponse.json({ error: "xp must be an integer from 0 to 100000000" }, { status: 400 });
+    updateData.xp = xp;
+  }
   if (vip_status !== undefined) {
     if (typeof vip_status !== "boolean") return NextResponse.json({ error: "vip_status must be a boolean" }, { status: 400 });
     updateData.vip_status = vip_status;
@@ -115,6 +120,17 @@ export async function PATCH(request: Request) {
     updateData.mvip_status = mvip_status;
   }
 
+  if (Object.keys(updateData).length === 0) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+  }
+
+  // The values before the change, for the audit log.
+  const { data: before } = await serviceClient
+    .from("profiles")
+    .select(Object.keys(updateData).join(", "))
+    .eq("id", userId)
+    .maybeSingle();
+
   const { data, error } = await serviceClient
     .from("profiles")
     .update(updateData)
@@ -126,5 +142,11 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  await logAdminAction(serviceClient, {
+    actorId: auth.profile?.id || auth.user.id,
+    action: "user.update",
+    target: userId,
+    detail: changedFields((before ?? {}) as Record<string, unknown>, updateData),
+  });
   return NextResponse.json(data);
 }

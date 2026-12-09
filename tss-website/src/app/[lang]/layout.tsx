@@ -8,7 +8,6 @@ import localFont from "next/font/local";
 import { Titan_One } from "next/font/google";
 import "../globals.css";
 import { Providers } from "@/components/Providers";
-import AdminConsole from "@/components/AdminConsole";
 import { TopBar } from "@/components/TopBar";
 import { MobileHeader } from "@/components/MobileHeader";
 import { BottomNavigation } from "@/components/BottomNavigation";
@@ -175,7 +174,6 @@ export default async function RootLayout({
             <Footer />
           </div>
           <BottomNavigation />
-          <AdminConsole />
           <InstallPrompt />
         </Providers>
         <ServiceWorkerRegister />

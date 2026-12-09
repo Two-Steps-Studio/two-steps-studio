@@ -21,6 +21,7 @@ export const ORDER = [
   "add-site-presence-buckets.sql",
   "add-content-columns.sql",
   "add-cosmetics-ownership.sql",
+  "add-admin-tools.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
