@@ -10,6 +10,7 @@ import { getJournalEntry } from "@/lib/journal-data";
 import { getProjectById } from "@/lib/projects-data";
 import { messages } from "@/locales";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
+import { SITE_ORIGIN } from "@/lib/site-url";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -54,10 +55,13 @@ export default async function JournalEntryPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": entry.kind === "news" ? "NewsArticle" : "BlogPosting",
     headline: text.title,
+    url: `${SITE_ORIGIN}/${lang}/journal/${entry.slug}`,
+    mainEntityOfPage: `${SITE_ORIGIN}/${lang}/journal/${entry.slug}`,
+    inLanguage: lang,
     datePublished: entry.published_at,
     image: entry.image_url ?? undefined,
     author: entry.author ? { "@type": "Person", name: entry.author } : { "@type": "Organization", name: "Two Steps Studio" },
-    publisher: { "@type": "Organization", name: "Two Steps Studio" },
+    publisher: { "@type": "Organization", name: "Two Steps Studio", url: SITE_ORIGIN, logo: `${SITE_ORIGIN}/icon-512.png` },
   };
 
   return (
