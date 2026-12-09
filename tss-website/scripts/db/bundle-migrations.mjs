@@ -20,6 +20,7 @@ export const ORDER = [
   "add-notification-mutes.sql",
   "add-site-presence-buckets.sql",
   "add-content-columns.sql",
+  "add-cosmetics-ownership.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
