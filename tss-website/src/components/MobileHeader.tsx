@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, Bell, LogIn } from "lucide-react";
+import { Moon, Sun, Bell, LogIn, Search } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { useSectionTheme } from "@/hooks/use-section-theme";
@@ -127,6 +127,12 @@ export function MobileHeader() {
         <div className="flex items-center gap-2">
           {/* Tryb + powiadomienia trzymane razem, ciaśniej niż reszta */}
           <div className="flex items-center gap-0.5">
+            {/* The top bar's search box is desktop-only; on a phone the search page has its own field. */}
+            <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5">
+              <Link href="/search" aria-label={t.nav.searchPlaceholder}>
+                <Search size={20} />
+              </Link>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
