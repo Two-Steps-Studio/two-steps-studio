@@ -9,6 +9,7 @@ import { ReportButton } from "@/components/community/ReportButton";
 import { getPost, getViewerId, listComments } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
+import { excerpt } from "@/lib/journal";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {};
   const name = post.author?.username || post.author?.handle || "TSS";
   return {
-    title: `${name}: ${post.body.slice(0, 60)} - Two Steps Studio`,
-    description: post.body.slice(0, 160),
+    // Cut on a word with an ellipsis, not mid-word with a stray space.
+    title: `${name}: ${excerpt(post.body, 60)} - Two Steps Studio`,
+    description: excerpt(post.body),
     // Hidden posts must never be indexed; the rest are fine to index.
     robots: post.hidden_at ? { index: false } : undefined,
     alternates: { canonical: withLocale(`/community/${post.id}`, lang) },
