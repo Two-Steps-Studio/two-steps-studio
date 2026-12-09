@@ -43,4 +43,16 @@ describe("sendEmail", () => {
     const { sendAccountConfirmationEmail } = await loadModule();
     await expect(sendAccountConfirmationEmail("a@b.pl", "Ala", "https://example.com/confirm")).rejects.toThrow("rate_limit_exceeded");
   });
+
+  it("sends the beat licence mail with the title escaped and a support reply-to", async () => {
+    send.mockResolvedValue({ data: { id: "msg_2" }, error: null });
+    const { sendBeatLicenceEmail } = await loadModule();
+    await sendBeatLicenceEmail("a@b.pl", "<b>Night</b> & Day", "exclusive", "cs_1");
+    const msg = send.mock.calls[0][0];
+    expect(msg.to).toBe("a@b.pl");
+    expect(msg.subject).toContain("Licencja EXCLUSIVE");
+    expect(msg.html).toContain("&lt;b&gt;Night&lt;/b&gt; &amp; Day");
+    expect(msg.html).not.toContain("<b>Night");
+    expect(msg.replyTo).toBe("support@twostepsstudio.gg");
+  });
 });

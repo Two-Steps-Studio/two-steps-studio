@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createClient } from "@/lib/supabase-server";
+import { createServiceClient } from "@/lib/supabase-server";
 import { getSiteUrl } from "@/lib/site-url";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 
@@ -35,31 +35,40 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { beatId, beatTitle, tier } = await req.json();
+    const { beatId, tier } = await req.json();
 
-    if (!beatId || !beatTitle || !tier) {
+    if (typeof beatId !== "string" || typeof tier !== "string" || !beatId || !tier) {
       return NextResponse.json(
         { error: "Brak wymaganych danych" },
         { status: 400 }
       );
     }
 
-    // SECURITY: Never trust a client-supplied price. Look up the
-    // authoritative price server-side; beats with no real beat_packages row
-    // (sample/demo/legacy-records beats) have nothing real to sell and are
-    // rejected rather than trusting whatever the client claims their price is.
-    const supabase = await createClient();
+    // SECURITY: never trust the client's price or title. Both come from the
+    // database; beats with no real beat_packages row (sample/demo/legacy
+    // records beats) have nothing real to sell and are rejected. Service
+    // client because beats has no anon-read policy (same as getBeats), and
+    // this is a read of one public catalog row.
+    const supabase = createServiceClient();
     const { data: pkg, error: pkgError } = await supabase
       .from("beat_packages")
-      .select("price")
+      .select("price, beat:beats(title, status)")
       .eq("beat_id", beatId)
       .eq("tier", tier)
       .single();
 
-    if (pkgError || !pkg) {
+    const beat = (pkg?.beat ?? null) as { title: string; status: string } | null;
+    if (pkgError || !pkg || !beat) {
       return NextResponse.json(
         { error: "Nieprawidłowy beat lub licencja" },
         { status: 400 }
+      );
+    }
+    // Someone already bought the exclusive licence: no further sales.
+    if (beat.status === "sold") {
+      return NextResponse.json(
+        { error: "Ten beat został już sprzedany na wyłączność", code: "sold" },
+        { status: 409 }
       );
     }
 
@@ -73,7 +82,7 @@ export async function POST(req: NextRequest) {
           price_data: {
             currency: "pln",
             product_data: {
-              name: `Beat: ${beatTitle}`,
+              name: `Beat: ${beat.title}`,
               description: `Licencja ${tier.toUpperCase()}`,
               metadata: {
                 beat_id: beatId,
