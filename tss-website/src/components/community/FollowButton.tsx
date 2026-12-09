@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { loginHref } from "@/lib/safe-next";
 import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/use-translation";
@@ -18,6 +20,7 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
   const tc = t.community;
   const [following, setFollowing] = useState(initialFollowing);
   const [count, setCount] = useState(initialCount);
+  const pathname = usePathname();
   const [busy, setBusy] = useState(false);
   const row = "profileId" in target ? { profile_id: target.profileId } : { project_id: target.projectId };
 
@@ -42,7 +45,7 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
         </Button>
       ) : (
         <Button asChild variant="default">
-          <Link href="/login">{tc.follow}</Link>
+          <Link href={loginHref(pathname)}>{tc.follow}</Link>
         </Button>
       )}
       {count > 0 && <span className="text-sm text-muted-foreground">{tc.followers.replace("{count}", String(count))}</span>}

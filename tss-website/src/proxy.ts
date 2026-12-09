@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
+import { loginHref } from "@/lib/safe-next";
 import { createServerClient } from "@supabase/ssr";
 import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
@@ -370,7 +371,8 @@ export async function proxy(request: NextRequest) {
 
   if (isProtectedRoute && !user) {
     securityLog(request.url, "UNAUTHORIZED_ACCESS", undefined, ip, `Attempted access to: ${pathname}`);
-    return NextResponse.redirect(new URL(localized("/login"), request.url));
+    // ?next= brings them back here after signing in.
+    return NextResponse.redirect(new URL(localized(loginHref(request.nextUrl.pathname + request.nextUrl.search)), request.url));
   }
 
   if (isAuthRoute && user) {

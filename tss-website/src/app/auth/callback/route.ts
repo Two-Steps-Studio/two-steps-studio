@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase-server";
 
 // OAuth logins (Discord/Google) used to redirect straight to a protected
@@ -17,10 +18,8 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   // SECURITY: `next` is concatenated onto the origin, so "@evil.com" or
-  // ".evil.com" turned this into an open redirect off-site. Only a plain
-  // same-site path is allowed ("/x", never "//x" or "/\x").
-  const rawNext = searchParams.get("next") || "";
-  const next = /^\/(?![/\\])/.test(rawNext) ? rawNext : "/profile";
+  // ".evil.com" turned this into an open redirect off-site (see safeNextPath).
+  const next = safeNextPath(searchParams.get("next"));
 
   if (code) {
     try {
