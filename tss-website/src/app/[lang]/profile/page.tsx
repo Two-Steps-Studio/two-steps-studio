@@ -5,12 +5,12 @@ import { useRouter } from "@/lib/locale-navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/hooks/use-translation";
 import ProfileForm from "./profile-form";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { PublicProfileSettings } from "@/components/profile/PublicProfileSettings";
 import { ProjectInvitations } from "@/components/projects/ProjectInvitations";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -21,10 +21,7 @@ import LogoutButton from "./logout-button";
 import Image from "next/image";
 import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { BACKGROUND_OPTIONS } from "@/lib/profile-backgrounds";
-import AvatarFrame from "@/components/AvatarFrame";
 import { Achievement, RARITY_COLOR, statForRequirement } from "@/lib/achievements";
-import { DiscordRolesPanel, findRole } from "@/components/DiscordRolesPanel";
 import { intlLocale } from "@/lib/i18n";
 
 interface RankedUser {
@@ -299,60 +296,13 @@ export default function ProfilePage() {
     const discordId = user?.user_metadata?.provider_id || user?.id;
     const isDiscordLinked = user?.app_metadata?.provider === 'discord' || user?.identities?.some((id: any) => id.provider === 'discord');
     const discordName = user?.user_metadata?.global_name || user?.user_metadata?.full_name || user?.email?.split("@")[0];
-    const xp = profile?.xp || 0;
-    // profiles.level is a stored column that can drift from the real
-    // xp-derived value (defaults to 1 in the DB even at 0 xp). The bot's
-    // own /profilowe card was fixed to compute this from xp instead of
-    // trusting the column (tss-dc-bot/index.js getLevelFromXP) - the
-    // website badge below still read the raw column, so a new/low-activity
-    // member saw "LEVEL 1" here while the bot correctly showed "LEVEL 0"
-    // for the same account.
-    const level = xp < 100 ? 0 : Math.floor(0.1 * Math.sqrt(xp));
-    // profiles.rank doesn't actually exist as a column (confirmed live -
-    // ROLE_MAP_BADGE[profile?.rank] always missed and fell through to the
-    // LEVEL badge below). Deriving the avatar badge from the same
-    // discord_roles data DiscordRolesPanel already displays gives every
-    // user a real badge instead of just LEVEL X, with no schema change.
-    const discordRoles: string[] = Array.isArray(profile?.discord_roles) ? profile.discord_roles : [];
-    const topRole = discordRoles
-        .map((r: string) => findRole(r))
-        .filter((r): r is NonNullable<ReturnType<typeof findRole>> => r !== null)
-        .sort((a, b) => a.priority - b.priority)[0];
-    const roleInfo = topRole || { color: nickColorValue || "var(--color-general)", label: `${t.profile.levelLabel} ${level}` };
     // Real effects the shop's VIP/SVIP/MVIP/X2/X3 items grant (see
     // tss-dc-bot/economyBonus.js) had nowhere on the site showing they're
     // active - a purchase that visibly does nothing until your next /work
     // is a bad experience even when it's working correctly.
     const vipTier = profile?.mvip_status ? "MVIP" : profile?.svip_status ? "SVIP" : profile?.vip_status ? "VIP" : null;
     const multiplierActive = profile?.multiplier > 1 && profile?.multiplier_expires_at && new Date(profile.multiplier_expires_at) > new Date();
-    const currentLevelStartXP = Math.pow(level / 0.1, 2);
-    const nextLevelStartXP = Math.pow((level + 1) / 0.1, 2);
-    const neededXP = nextLevelStartXP - currentLevelStartXP;
-    // profiles.level defaults to 1 in the DB, but the bot's own
-    // getLevelFromXP formula says xp<100 is level 0 - so a fresh/low-activity
-    // profile can have `level` sitting ahead of what its actual `xp` supports
-    // (currentLevelStartXP > xp). That used to clamp progress to a flat,
-    // stuck-looking 0% while the XP numbers below the bar still showed real,
-    // moving values. Fall back to xp-over-nextLevelStartXP in that case so
-    // the bar fills sensibly instead of looking broken.
-    const currentProgressXP = xp >= currentLevelStartXP ? xp - currentLevelStartXP : xp;
-    const progressDenominator = xp >= currentLevelStartXP ? neededXP : nextLevelStartXP;
-    const progress = Math.min(Math.max((currentProgressXP / progressDenominator) * 100, 0), 100);
-    const nextLevelXp = Math.round(nextLevelStartXP);
     const topList = topTab === "level" ? rankingData.usersByLevel : rankingData.usersByMoney;
-    // Same 19 backgrounds the Discord bot's profile card draws onto its
-    // 1000x500 canvas (tss-dc-bot/assets/discord/backgrounds) - copied into
-    // public/ under the same filenames so a profile.background value maps
-    // 1:1 to an asset here. "Two Steps Studio" mirrors the bot's own
-    // fallback for an unset/unrecognized background value. Validated
-    // against BACKGROUND_OPTIONS (same check the bot does with
-    // availableBackgrounds.includes(...)) because some existing profiles
-    // carry a stale value that isn't one of these filenames (seen live:
-    // a full Supabase signed URL from an older/unrelated feature) - passing
-    // that straight into the asset path 404s instead of falling back.
-    const profileBackground = profile?.background && BACKGROUND_OPTIONS.includes(profile.background)
-        ? profile.background
-        : "Two Steps Studio";
     const referralLink = discordId && typeof window !== "undefined"
         ? `${window.location.origin}/registration?ref=${discordId}`
         : "";
@@ -399,105 +349,42 @@ export default function ProfilePage() {
     return (
         <div className="container mx-auto p-6 space-y-8 md:mt-6 max-w-6xl pb-16" suppressHydrationWarning>
 
-            {/* ── PROFIL ── */}
-            {/* Content now lives directly on the banner instead of in a separate
-                near-black CardContent block below it (that block was `bg-[var(--card-bg)]`,
-                #020202 in dark mode - the solid black area the user asked to remove).
-                It's an absolute, centered overlay on top of the image with a soft
-                scrim (not a solid block) for legibility. On mobile the banner uses a
-                flexible min-height instead of the strict ratio, since the stacked
-                avatar/name/level content needs more room than a squat 2:1 box would
-                give it at narrow widths; from md: up there's enough space at 2:1 to
-                hold the row layout, so the strict ratio kicks in there. */}
-            <Card className="relative overflow-hidden rounded-2xl border-2 border-[var(--border-color)] shadow-2xl py-0 gap-0">
-                <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden bg-[var(--bg)]">
-                    <Image
-                        src={`/assets/discord/backgrounds/${encodeURIComponent(profileBackground)}.png`}
-                        alt=""
-                        fill
-                        priority
-                        className="object-cover"
-                        sizes="(max-width: 1152px) 100vw, 1152px"
-                    />
-                    <div className="absolute inset-0 bg-black/35" />
-
-                    <div className="absolute inset-0 flex items-center justify-center p-6 md:p-10">
-                        <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10 w-full max-w-4xl justify-center">
-                            <div className="relative group flex-shrink-0">
-                                {/* Purchased avatar frame (shop_items category 'frame') - a sibling
-                                    ring behind the Avatar, not a wrapper around it, so an animated
-                                    frame can spin without rotating the avatar image itself. */}
-                                <AvatarFrame frameId={profile?.equipped_frame} />
-                                <Avatar className="relative h-36 w-36 md:h-44 md:w-44 ring-4 ring-[var(--color-general)]/30 border-2 border-white/30">
-                                    <AvatarImage src={toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture)} />
-                                    <AvatarFallback className="text-4xl bg-[var(--bg)] text-ocean-ink font-bold">{discordName?.[0]}</AvatarFallback>
-                                </Avatar>
-                                <Badge className="absolute -bottom-2 -right-2 px-3 py-1 text-[var(--text)] font-bold rounded-full shadow-lg" style={{ backgroundColor: roleInfo.color }}>
-                                    {roleInfo.label}
-                                </Badge>
-                            </div>
-
-                            <div className="text-center md:text-left space-y-3 min-w-0 md:max-w-md">
-                                <div>
-                                    <h1
-                                        className={`text-3xl md:text-4xl font-bold tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] ${nickColorValue ? "" : "text-white"}`}
-                                        style={nickColorValue ? { color: nickColorValue } : undefined}
-                                    >
-                                        {discordName}
-                                    </h1>
-                                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                                        {isDiscordLinked ? (
-                                            <Badge variant="outline" className="border-emerald-400/40 bg-emerald-500/20 backdrop-blur-sm text-emerald-300 gap-1.5">
-                                                <CheckCircle2 size={12} /> {t.profile.discordVerified}
-                                            </Badge>
-                                        ) : (
-                                            <Button asChild variant="outline" size="sm" className="h-7 bg-indigo-500/20 backdrop-blur-sm border-indigo-400/40 text-indigo-300 text-xs rounded-full gap-2">
-                                                {/* Linking happens in Settings > Integrations (Discord OAuth). */}
-                                                <Link href="/settings#integrations">
-                                                    <LinkIcon size={12} /> {t.profile.connectDiscord}
-                                                </Link>
-                                            </Button>
-                                        )}
-                                        {vipTier && (
-                                            <Badge variant="outline" className="border-amber-400/40 bg-amber-500/20 backdrop-blur-sm text-amber-300 gap-1.5">
-                                                <Crown size={12} /> {vipTier}
-                                            </Badge>
-                                        )}
-                                        {multiplierActive && (
-                                            <Badge variant="outline" className="border-[var(--color-general)]/40 bg-[var(--color-general)]/20 backdrop-blur-sm text-ocean-ink gap-1.5">
-                                                <Zap size={12} /> x{profile.multiplier} {t.profile.multiplierUntil} {new Date(profile.multiplier_expires_at).toLocaleDateString(intlLocale(language))}
-                                            </Badge>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-white">
-                                    <span className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20 text-sm"><Mail size={13} /> {user?.email}</span>
-                                    <span className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20 text-sm"><Shield size={13} /> ID: {user?.id.slice(0, 8)}</span>
-                                </div>
-                                <DiscordRolesPanel discordRoles={discordRoles} />
-                            </div>
-
-                            {/* --accent-color drives the level-progress icon/%/bar - the purchased
-                                nick color is meant to recolor "nick + accents like lvl" (explicit
-                                user request), not just the name text. Falls back to the site's
-                                Ocean theme color when no nick color is equipped. */}
-                            <div
-                                className="w-full md:w-72 space-y-3 bg-black/45 backdrop-blur-md p-5 rounded-2xl border border-white/20 text-white"
-                                style={{ "--accent-color": nickColorValue || "var(--color-general)" } as React.CSSProperties}
-                            >
-                                <div className="flex items-center justify-between text-sm mb-1">
-                                    <span className="font-bold flex items-center gap-2 text-base"><Trophy size={15} className="text-[var(--accent-color)]" /> {t.profile.levelProgress}</span>
-                                    <span className="font-black text-[var(--accent-color)] text-base">{Math.round(progress)}%</span>
-                                </div>
-                                <Progress value={progress} className="h-4 rounded-full bg-[var(--surface-hover)] border-[var(--border-color)]" indicatorClassName="bg-[var(--accent-color)]" />
-                                <div className="flex justify-between text-xs font-black opacity-75">
-                                    <span>{xp} XP</span><span>{nextLevelXp} XP</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            {/* ── PROFIL ── the same header as /u/<handle>, with the owner's badges under the name. */}
+            <ProfileHeader
+                profile={{ ...profile, avatar_url: toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture) }}
+                name={profile?.username || discordName || t.nav.userFallback}
+                nickColor={nickColorValue}
+                lang={language}
+            >
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {isDiscordLinked ? (
+                        <Badge variant="outline" className="gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 size={12} /> {t.profile.discordVerified}
+                        </Badge>
+                    ) : (
+                        <Button asChild variant="outline" size="sm" className="h-7 gap-2 rounded-full text-xs">
+                            {/* Linking happens in Settings > Integrations (Discord OAuth). */}
+                            <Link href="/settings#integrations">
+                                <LinkIcon size={12} /> {t.profile.connectDiscord}
+                            </Link>
+                        </Button>
+                    )}
+                    {vipTier && (
+                        <Badge variant="outline" className="gap-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300">
+                            <Crown size={12} /> {vipTier}
+                        </Badge>
+                    )}
+                    {multiplierActive && (
+                        <Badge variant="outline" className="gap-1.5 text-ocean-ink">
+                            <Zap size={12} /> x{profile.multiplier} {t.profile.multiplierUntil} {new Date(profile.multiplier_expires_at).toLocaleDateString(intlLocale(language))}
+                        </Badge>
+                    )}
                 </div>
-            </Card>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1.5"><Mail size={13} aria-hidden="true" /> {user?.email}</span>
+                    <span className="flex items-center gap-1.5"><Shield size={13} aria-hidden="true" /> ID: {user?.id.slice(0, 8)}</span>
+                </div>
+            </ProfileHeader>
 
             {/* ── PROGRAM POLECEŃ ── */}
             <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
