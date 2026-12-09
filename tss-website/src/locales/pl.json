@@ -1744,7 +1744,11 @@
     "records": {
       "tracks": "Utwory",
       "podcasts": "Podcasty",
-      "listen": "Słuchaj na Spotify"
+      "listen": "Słuchaj na Spotify",
+      "episodes": "Odcinki",
+      "album": "Album",
+      "series": "Seria podcastu",
+      "hostedBy": "Prowadzi: {host}"
     }
   },
   "journal": {

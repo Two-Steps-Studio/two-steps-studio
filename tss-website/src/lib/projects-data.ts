@@ -311,3 +311,53 @@ export async function getProjectRecords(
     return { tracks: [], podcasts: [] };
   }
 }
+
+export type SeriesPage = { id: number; title: string; description: string | null; host: string | null; cover_image_url: string | null };
+
+/** A public podcast series and its public episodes, newest first. null = no such public series; a database error throws. */
+export const getPodcastSeries = cache(async (id: number): Promise<{ series: SeriesPage; episodes: ProjectPodcast[] } | null> => {
+  const supabase = await createClient();
+  const { data: series, error } = await supabase
+    .from("podcast_series")
+    .select("id, title, description, host, cover_image_url")
+    .eq("id", id)
+    .eq("visibility", "public")
+    .maybeSingle();
+  if (error) throw error;
+  if (!series) return null;
+  const { data: episodes, error: epError } = await supabase
+    .from("podcasts")
+    .select("id, title, description")
+    .eq("series_id", id)
+    .eq("visibility", "public")
+    .order("published_date", { ascending: false, nullsFirst: false })
+    .limit(200);
+  if (epError) throw epError;
+  return { series: series as SeriesPage, episodes: (episodes ?? []) as ProjectPodcast[] };
+});
+
+/**
+ * An album is the `album` text on music_tracks (there is no album table):
+ * its public tracks in release order. null = no public track with that album.
+ */
+export const getAlbum = cache(async (name: string): Promise<{ name: string; artist: string; cover: string | null; tracks: ProjectTrack[] } | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("music_tracks")
+    .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
+    .eq("album", name)
+    .eq("visibility", "public")
+    .order("release_date", { ascending: true, nullsFirst: false })
+    .order("id", { ascending: true })
+    .limit(100);
+  if (error) throw error;
+  const tracks = (data ?? []) as ProjectTrack[];
+  if (tracks.length === 0) return null;
+  const artists = [...new Set(tracks.map((t) => t.artist).filter(Boolean))];
+  return {
+    name,
+    artist: artists.join(", "),
+    cover: tracks.find((t) => t.cover_image_url)?.cover_image_url ?? null,
+    tracks,
+  };
+});

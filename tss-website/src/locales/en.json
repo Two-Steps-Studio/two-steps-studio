@@ -1744,7 +1744,11 @@
     "records": {
       "tracks": "Tracks",
       "podcasts": "Podcasts",
-      "listen": "Listen on Spotify"
+      "listen": "Listen on Spotify",
+      "episodes": "Episodes",
+      "album": "Album",
+      "series": "Podcast series",
+      "hostedBy": "Hosted by {host}"
     }
   },
   "journal": {

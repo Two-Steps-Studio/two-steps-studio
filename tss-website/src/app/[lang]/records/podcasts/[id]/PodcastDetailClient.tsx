@@ -156,7 +156,9 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
                     </div>
                   )}
                   {podcast.podcast_series && (
-                    <p className="text-[var(--text-muted)]">{podcast.podcast_series.title}</p>
+                    <Link href={`/records/podcasts/series/${podcast.series_id}`} className="w-fit text-[var(--text-muted)] hover:underline">
+                      {podcast.podcast_series.title}
+                    </Link>
                   )}
                   <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]">
                     <div className="flex items-center gap-2">
