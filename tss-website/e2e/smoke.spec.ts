@@ -23,6 +23,7 @@ const PUBLIC_PAGES: [string, RegExp][] = [
   ["/pl/games", /Games/],
   ["/pl/games/skyward-isles", /Skyward Isles/],
   ["/pl/records", /Records/],
+  ["/pl/records/plugins", /Wtyczki/],
   ["/pl/community", /Społeczność/],
   ["/pl/u/kenic", /kenic/],
   ["/pl/search?q=mosty", /Szukaj|Wyniki/],

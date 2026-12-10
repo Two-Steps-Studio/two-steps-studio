@@ -746,10 +746,29 @@
     "navBeats": "Beaty",
     "navPodcasts": "Podcasty",
     "navMusic": "Muzyka",
+    "navPlugins": "Wtyczki",
     "addedLabel": "Dodano:",
     "recentlyFallback": "Niedawno",
     "idLabel": "ID:",
     "configError": "Błąd konfiguracji Supabase"
+  },
+  "recordsPlugins": {
+    "title": "Wtyczki",
+    "lead": "Wtyczki audio, które robimy w Records. Na razie wszystkie są za darmo - pobierz i używaj w swoim DAW.",
+    "free": "Za darmo",
+    "version": "Wersja",
+    "downloads": "pobrań",
+    "empty": "Pierwsze wtyczki są w drodze.",
+    "emptyHint": "Zajrzyj tu wkrótce albo śledź Journal.",
+    "error": "Nie udało się wczytać wtyczek. Spróbuj za chwilę.",
+    "moreNotes": "Pełna lista zmian",
+    "filesLabel": "Pliki do pobrania",
+    "os": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux",
+      "other": "Inne pliki"
+    }
   },
   "recordsMusic": {
     "genreOther": "Inne",
@@ -2059,6 +2078,10 @@
     "newsletter": {
       "title": "Newsletter",
       "description": "Newsletter Two Steps Studio: zapis, potwierdzenie i wypisanie."
+    },
+    "plugins": {
+      "title": "Wtyczki audio",
+      "description": "Darmowe wtyczki audio od Two Steps Studio Records: pobierz wersje na Windows i macOS."
     }
   },
   "pageError": {

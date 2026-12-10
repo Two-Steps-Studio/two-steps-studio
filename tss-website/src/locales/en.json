@@ -746,10 +746,29 @@
     "navBeats": "Beats",
     "navPodcasts": "Podcasts",
     "navMusic": "Music",
+    "navPlugins": "Plugins",
     "addedLabel": "Added:",
     "recentlyFallback": "Recently",
     "idLabel": "ID:",
     "configError": "Supabase configuration error"
+  },
+  "recordsPlugins": {
+    "title": "Plugins",
+    "lead": "Audio plugins we make at Records. For now they are all free - download and use them in your DAW.",
+    "free": "Free",
+    "version": "Version",
+    "downloads": "downloads",
+    "empty": "The first plugins are on their way.",
+    "emptyHint": "Check back soon or follow the Journal.",
+    "error": "Could not load the plugins. Try again in a moment.",
+    "moreNotes": "Full changelog",
+    "filesLabel": "Downloads",
+    "os": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux",
+      "other": "Other files"
+    }
   },
   "recordsMusic": {
     "genreOther": "Other",
@@ -2059,6 +2078,10 @@
     "newsletter": {
       "title": "Newsletter",
       "description": "Two Steps Studio newsletter: subscribe, confirm and unsubscribe."
+    },
+    "plugins": {
+      "title": "Audio plugins",
+      "description": "Free audio plugins from Two Steps Studio Records: download builds for Windows and macOS."
     }
   },
   "pageError": {
