@@ -14,6 +14,7 @@ import { SidebarStats } from "./SidebarStats";
 import { supabase } from "@/lib/supabase";
 import { useMounted } from "@/hooks/use-mounted";
 import { getProfileId } from "@/lib/profile-id";
+import { useAuth } from "@/hooks/use-auth";
 import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, isActivePath, type NavItem } from "@/lib/navigation";
 
 export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
@@ -23,6 +24,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const { logo } = useSectionTheme();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
+  const { user } = useAuth();
   // Studio and Films have no "hide this section" setting, so they are always shown.
   const [categoryVisibility, setCategoryVisibility] = useState<Record<NavItem["island"] & string, boolean>>({
     studio: true,
@@ -35,11 +37,13 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   useEffect(() => {
     
     // Load category visibility from profile
+    // The user comes from AuthProvider: a getUser() here held the auth lock
+    // for a network round trip on every page and raced AuthProvider's own
+    // getSession(), which surfaced as "Lock ... was released because another
+    // request stole it" when Supabase answered slowly.
     const loadCategoryVisibility = async () => {
       if (!supabase) return;
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        
         if (user) {
           const discordId = getProfileId(user);
           const { data: profile } = await supabase
@@ -75,7 +79,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
     return () => {
       window.removeEventListener('settings-updated', handleSettingsUpdate);
     };
-  }, []);
+  }, [user]);
 
   const [stats, setStats] = useState({
     total_members: 0,

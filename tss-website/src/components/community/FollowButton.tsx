@@ -22,7 +22,7 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
   const [count, setCount] = useState(initialCount);
   const pathname = usePathname();
   const [busy, setBusy] = useState(false);
-  const row = "profileId" in target ? { profile_id: target.profileId } : { project_id: target.projectId };
+  const row: { profile_id?: string; project_id?: string } = "profileId" in target ? { profile_id: target.profileId } : { project_id: target.projectId };
 
   const toggle = async () => {
     if (!supabase || busy) return;

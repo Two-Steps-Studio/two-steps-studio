@@ -83,12 +83,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (supabase) {
       try {
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-          async (_event, session) => {
-            
+          (_event, session) => {
             if (_event === "SIGNED_OUT") void clearPrivateCaches();
             setSession(session);
             setUser(session?.user ?? null);
-            // Don't set loading to false here - it's already false after getSession()
+            // INITIAL_SESSION always arrives, so loading also ends here when
+            // getSession() above failed or was cut short.
+            setLoading(false);
           }
         );
 

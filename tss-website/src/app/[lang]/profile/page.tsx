@@ -190,12 +190,18 @@ export default function ProfilePage() {
         // Set up realtime subscription FIRST, then check current session.
         // This handles BOTH cases: refresh (where onAuthStateChange may not
         // emit if session state hasn't changed) and initial load.
-        const { data: { subscription } } = client.auth.onAuthStateChange(async (event, session) => {
+        const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT') { router.push('/login'); return; }
             if (session?.user) {
-                setUser(session.user);
+                const sessionUser = session.user;
+                setUser(sessionUser);
                 setAuthChecked(true);
-                await fetchData(session.user);
+                // Never await a Supabase call inside this callback: it runs
+                // while the auth lock is held, and every query needs that
+                // lock, so awaiting here deadlocks until the 5 s lock timeout
+                // (Supabase docs, onAuthStateChange). Run it after the
+                // callback returns instead.
+                setTimeout(() => void fetchData(sessionUser), 0);
             } else if (event === 'INITIAL_SESSION' && !session) {
                 // Do NOT redirect here. /profile is already protected by
                 // proxy.ts, which verifies the session server-side (via
