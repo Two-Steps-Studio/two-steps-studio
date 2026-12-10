@@ -191,7 +191,7 @@ const nextConfig: NextConfig = {
         ],
       },
       // "Made by / Powered by Two Steps Studio" badges are meant to be
-      // embedded on our other sites (Guidon, ZEANO, ...), so only these files
+      // embedded on other sites (ours and client sites), so only these files
       // relax the catch-all's same-origin CORP. Built by scripts/brand/build-badges.py.
       {
         source: '/badges/:path*',

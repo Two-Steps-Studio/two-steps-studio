@@ -8,25 +8,24 @@ product shows the same, current version:
 | Made by | `https://twostepsstudio.gg/badges/made-by-light.svg` | `https://twostepsstudio.gg/badges/made-by-dark.svg` |
 | Powered by | `https://twostepsstudio.gg/badges/powered-by-light.svg` | `https://twostepsstudio.gg/badges/powered-by-dark.svg` |
 
-**Made by** - we made the whole product (a game, Guidon, ZEANO).
-**Powered by** - the product runs on something of ours (our engine, API, Guidon
-under the hood), but its face is someone else's or a client's.
+**Made by** - a site or product we built for an outside client; they run it.
+**Powered by** - our own site or product, run and looked after by us (Guidon, ZEANO, ...).
 
 ## Paste it in
 
-Follows the visitor's light/dark setting:
+For our own products. Follows the visitor's light/dark setting:
 
 ```html
-<a href="https://twostepsstudio.gg" target="_blank" rel="noopener" aria-label="Made by Two Steps Studio">
+<a href="https://twostepsstudio.gg" target="_blank" rel="noopener" aria-label="Powered by Two Steps Studio">
   <picture>
-    <source srcset="https://twostepsstudio.gg/badges/made-by-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://twostepsstudio.gg/badges/made-by-light.svg" alt="Made by Two Steps Studio" width="191" height="44">
+    <source srcset="https://twostepsstudio.gg/badges/powered-by-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://twostepsstudio.gg/badges/powered-by-light.svg" alt="Powered by Two Steps Studio" width="191" height="44">
   </picture>
 </a>
 ```
 
-For Powered by, swap `made-by` for `powered-by` (same size).
-Inside a GitHub README: `[![Made by Two Steps Studio](https://twostepsstudio.gg/badges/made-by-light.svg)](https://twostepsstudio.gg)`.
+For a client site, swap `powered-by` for `made-by` and the text to "Made by" (same size).
+Inside a GitHub README: `[![Powered by Two Steps Studio](https://twostepsstudio.gg/badges/powered-by-light.svg)](https://twostepsstudio.gg)`.
 
 ## Rules
 
