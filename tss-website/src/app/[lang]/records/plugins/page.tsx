@@ -38,9 +38,9 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div className={cn("flex flex-col gap-10", theme.accent)}>
-      <header className={cn("flex flex-col gap-3 rounded-[var(--radius-card)] px-6 py-8 md:px-10", theme.bg)}>
+      <header className="honeycomb-bg flex min-h-80 flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] px-6 py-16 text-center md:min-h-96 md:px-10">
         <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-6xl">{t.title}</h1>
-        <p className="max-w-2xl text-base text-[var(--text)] md:text-lg">{t.lead}</p>
+        <p className="max-w-xl text-base text-[var(--text)] md:text-lg">{t.lead}</p>
       </header>
 
       {plugins.length === 0 ? (

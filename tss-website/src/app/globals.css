@@ -244,6 +244,32 @@ html[data-motion="off"] *::after {
   box-shadow: var(--shadow-card);
 }
 
+/* Honeycomb of sprites behind a hero (art: scripts/art/honeycomb.py).
+   One repeating tile with the texture baked in; the glow behind the text is
+   plain gradients, no blur/filters, so it stays cheap on phones. Every
+   gradient layer is no-repeat at 100%, only the last layer (the tile) repeats. */
+.honeycomb-bg {
+  --honeycomb-tile: url("/art/color/honeycomb-light.webp");
+  --honeycomb-cell: 384px;
+  /* Paper patch under the text: wider on phones, where the text spans the box. */
+  --honeycomb-clear: 78% 44%;
+  background-image:
+    radial-gradient(ellipse var(--honeycomb-clear) at 50% 48%, var(--bg) 0 45%, color-mix(in srgb, var(--bg) 85%, transparent) 62%, transparent 100%),
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--color-records-art) 45%, transparent), transparent 38%),
+    radial-gradient(circle at 70% 58%, color-mix(in srgb, var(--color-ocean-art) 40%, transparent), transparent 36%),
+    radial-gradient(circle at 55% 30%, color-mix(in srgb, var(--color-dev-art) 35%, transparent), transparent 32%),
+    var(--honeycomb-tile);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, var(--honeycomb-cell) auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-position: center;
+}
+.dark .honeycomb-bg {
+  --honeycomb-tile: url("/art/color/honeycomb-dark.webp");
+}
+@media (min-width: 768px) {
+  .honeycomb-bg { --honeycomb-cell: 576px; --honeycomb-clear: 46% 40%; }
+}
+
 /* Mobile-first responsive styles */
 @media (max-width: 1023px) {
   /* Optimalizacja pod touch - w @layer base, żeby normalne klasy Tailwinda
