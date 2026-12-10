@@ -60,7 +60,9 @@
     "notifComments": "Komentarze pod moimi postami",
     "notifReactions": "Reakcje na moje posty",
     "notifFollows": "Nowi obserwujący",
-    "notifInvites": "Zaproszenia do projektów"
+    "notifInvites": "Zaproszenia do projektów",
+    "discordAvatarSync": "Synchronizuj awatar z Discorda",
+    "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar."
   },
   "bottomNav": {
     "home": "Strona",

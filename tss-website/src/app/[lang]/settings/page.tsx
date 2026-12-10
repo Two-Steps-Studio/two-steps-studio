@@ -16,6 +16,7 @@ import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-util
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
+import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
 import packageJson from "../../../../package.json";
 
 type Prefs = {
@@ -484,6 +485,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             )}
+            <DiscordAvatarSyncSwitch />
           </CardContent>
         </Card>
       </div>
