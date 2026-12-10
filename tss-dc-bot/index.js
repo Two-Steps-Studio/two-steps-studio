@@ -30,7 +30,7 @@ const { handleReactionRoleAdd, handleReactionRoleRemove, handleReactionAdd, hand
 const { handleGiveawayStart, handleGiveawayEnd, startGiveawayScheduler, createGiveawayFromQueue } = require('./giveaways');
 const { handleTicketPanel, handleTicketOpen, handleTicketClose, createTicketPanelFromQueue } = require('./tickets');
 const { handlePromoCreate, handleRedeemCode } = require('./promo');
-const { handleVoiceStateUpdate } = require('./voiceChannels');
+const { handleVoiceStateUpdate, adoptTempChannels } = require('./voiceChannels');
 const { logActivity } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
@@ -44,7 +44,8 @@ const { handleBugReport, handleBugAutocomplete } = require('./gameReports');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const COIN = '<:CoinTSS:1548220404693213195>';
-const ALLOWED_CHANNEL_ID = '1360920823258550353';
+// Set from /admin/bot (bot_settings); this id stays the default.
+const commandsChannelId = () => getSetting('BOT_COMMANDS_CHANNEL_ID') || '1360920823258550353';
 
 // ── Rangi Levelowe ───────────────────────────────────────────
 const LEVEL_ROLES = [
@@ -645,6 +646,8 @@ client.once('clientReady', async () => {
     await loadTags(supabase);
     await reconcileVoiceSessions();
     await reconcileAfkFishingSessions(client, supabase);
+    await ensureFreshSettings(supabase);
+    await adoptTempChannels(client);
 });
 
 // site_presence gets one INSERT every 30s per open page (see
@@ -926,7 +929,7 @@ async function safeReply(interaction, options) {
 // ── Interactions ─────────────────────────────────────────────
 // Moderation/tickets/reaction-roles/giveaways are meant to work on any
 // channel (a ticket, by design, opens in a brand-new channel that can
-// never be ALLOWED_CHANNEL_ID - the "Zamknij zgłoszenie" button inside it
+// never be the commands channel - the "Zamknij zgłoszenie" button inside it
 // would otherwise always hit the single-channel block below).
 const CHANNEL_UNRESTRICTED_COMMANDS = new Set(['kick', 'ban', 'timeout', 'warn', 'warnings', 'reactionrole', 'giveaway', 'ticket_panel', 'lock', 'unlock', 'slowmode', 'serverinfo', 'userinfo']);
 const CHANNEL_UNRESTRICTED_CUSTOM_IDS = new Set(['ticket_open', 'ticket_close']);
@@ -942,11 +945,12 @@ client.on('interactionCreate', async interaction => {
         ((interaction.isButton() || interaction.isStringSelectMenu()) && CHANNEL_UNRESTRICTED_CUSTOM_IDS.has(interaction.customId));
 
     // Blokada kanału
-    if (!isChannelUnrestricted && interaction.channelId !== ALLOWED_CHANNEL_ID) {
+    const allowedChannelId = commandsChannelId();
+    if (!isChannelUnrestricted && interaction.channelId !== allowedChannelId) {
         if (interaction.isChatInputCommand() || interaction.isButton() || interaction.isStringSelectMenu()) {
             if (interaction.replied || interaction.deferred) return;
             return interaction.reply({
-                content: `❌ Komend i funkcji bota można używać wyłącznie na kanale <#${ALLOWED_CHANNEL_ID}>!`,
+                content: `❌ Komend i funkcji bota można używać wyłącznie na kanale <#${allowedChannelId}>!`,
                 flags: 1 << 6,
             });
         }

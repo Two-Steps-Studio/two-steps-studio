@@ -6,6 +6,7 @@ import { requireAuth, requireRole, isAuthError } from "@/lib/auth-helpers";
 // Keys the bot reads via settings.js (with a .env fallback when unset here)
 // - see tss-dc-bot/settings.js and db/user_roles_schema.sql.
 const SETTING_KEYS = [
+  "BOT_COMMANDS_CHANNEL_ID",
   "MOD_LOG_CHANNEL_ID",
   "TICKET_STAFF_ROLE_ID",
   "JOIN_TO_CREATE_CHANNEL_ID",

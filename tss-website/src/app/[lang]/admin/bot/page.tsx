@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "text"; channelType?: "text" | "voice" }> = {
+  BOT_COMMANDS_CHANNEL_ID: { label: "Kanał komend bota", hint: "Jedyny kanał, na którym działają zwykłe komendy bota (moderacja i tickety działają wszędzie)", kind: "channel", channelType: "text" },
   MOD_LOG_CHANNEL_ID: { label: "Kanał logów moderacji", hint: "Kanał, gdzie bot wysyła kick/ban/timeout/warn", kind: "channel", channelType: "text" },
   TICKET_STAFF_ROLE_ID: { label: "Rola obsługi zgłoszeń", hint: "Rola, która widzi nowo tworzone tickety", kind: "role" },
   JOIN_TO_CREATE_CHANNEL_ID: { label: "Kanał głosowy \"stwórz kanał\"", hint: "Kanał głosowy wyzwalający auto-kanały", kind: "channel", channelType: "voice" },
