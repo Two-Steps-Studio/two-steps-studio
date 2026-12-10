@@ -28,7 +28,7 @@ export default async function TeamPage({ params }: Props) {
   const t = messages[lang].team;
   const space = await getTeamSpace(slug);
   if (!space) notFound();
-  const { team, role, viewerId, members } = space;
+  const { team, role, staff, viewerId, members } = space;
   const { upcoming, past } = splitMeetings(space.meetings);
   const meeting = (m: (typeof upcoming)[number], isPast = false) => (
     <MeetingCard
@@ -36,7 +36,7 @@ export default async function TeamPage({ params }: Props) {
       meeting={m}
       lang={lang}
       discordUrl={isPast ? null : team.discord_url}
-      canCancel={!isPast && canManageMeeting(m, viewerId, role)}
+      canCancel={!isPast && canManageMeeting(m, viewerId, staff ? "staff" : role)}
       author={members.find((p) => p.profile_id === m.created_by)?.username ?? null}
     />
   );

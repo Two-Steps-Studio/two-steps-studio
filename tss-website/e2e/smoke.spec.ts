@@ -56,6 +56,8 @@ const PRIVATE_PAGES: [string, RegExp][] = [
   ["/pl/admin", /Pulpit/],
   ["/pl/team", /Zespół/],
   ["/pl/team/games", /Games/],
+  // kenic (admin) is not in Films: staff see every team anyway
+  ["/pl/team/films", /Films/],
   ["/pl/admin/teams", /Zespoły/],
 ];
 

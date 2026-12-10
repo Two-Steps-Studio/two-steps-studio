@@ -5,6 +5,8 @@ import type { Island } from "@/lib/navigation";
 
 export type TeamKind = "department" | "company";
 export type TeamRole = "lead" | "member";
+/** How the viewer is in a team: their membership role, or "staff" for an ADMIN/OWNER outside it. */
+export type TeamAccess = TeamRole | "staff";
 
 export interface Team {
   id: string;
@@ -74,9 +76,9 @@ export function formatMeetingTime(iso: string, lang: string): string {
   }).format(new Date(iso));
 }
 
-/** A lead edits and removes every meeting of the team, a member their own. */
-export const canManageMeeting = (m: TeamMeeting, viewerId: string, role: TeamRole) =>
-  role === "lead" || m.created_by === viewerId;
+/** A lead or staff edits and removes every meeting of the team, a member their own. */
+export const canManageMeeting = (m: TeamMeeting, viewerId: string, access: TeamAccess) =>
+  access !== "member" || m.created_by === viewerId;
 
 /** A team in /admin/teams, with everyone in it. */
 export type AdminTeam = Team & {

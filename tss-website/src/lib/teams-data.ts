@@ -1,20 +1,35 @@
-import { createClient } from "@/lib/supabase-server";
+import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { getViewerId } from "@/lib/community-data";
 import { describeDbError } from "@/lib/db-error";
-import { TEAM_COLUMNS, type Team, type TeamMeeting, type TeamMember, type TeamRole } from "@/lib/teams";
+import { requireAuth, requireRole, isAuthError } from "@/lib/auth-helpers";
+import { TEAM_COLUMNS, type Team, type TeamAccess, type TeamMeeting, type TeamMember, type TeamRole } from "@/lib/teams";
 
 // Reads go through the visitor's own session: RLS (add-team-hub.sql) shows
 // a team, its people and meetings to its members only, so a team that does
 // not come back is "not yours" and the page answers 404. Errors are logged
 // and read as "nothing there", like projects-data.ts.
+// ADMIN and OWNER see every team without being in it (kenic 2026-12-10):
+// their reads go through the service role, since RLS shows members only.
 
-export type MyTeam = Team & { role: TeamRole };
+/** Whether the signed-in account is ADMIN or OWNER (auth-helpers roles). */
+export async function isTeamStaff(): Promise<boolean> {
+  const auth = await requireAuth();
+  return !isAuthError(auth) && requireRole(auth, "ADMIN") === null;
+}
+
+/** The staff's service client, or the visitor's own RLS-scoped one. */
+async function teamClient(staff: boolean) {
+  return staff ? createServiceClient() : await createClient();
+}
+
+export type MyTeam = Team & { role: TeamAccess };
 
 export async function listMyTeams(): Promise<MyTeam[]> {
   const viewerId = await getViewerId();
   if (!viewerId) return [];
-  const supabase = await createClient();
   try {
+    const staff = await isTeamStaff();
+    const supabase = await teamClient(staff);
     const [teams, roles] = await Promise.all([
       supabase.from("teams").select(TEAM_COLUMNS).order("sort"),
       supabase.from("team_members").select("team_id, role").eq("profile_id", viewerId),
@@ -23,7 +38,7 @@ export async function listMyTeams(): Promise<MyTeam[]> {
     if (roles.error) throw roles.error;
     const roleOf = new Map((roles.data ?? []).map((r) => [r.team_id as string, r.role as TeamRole]));
     return ((teams.data ?? []) as Team[]).flatMap((t) => {
-      const role = roleOf.get(t.id);
+      const role: TeamAccess | undefined = roleOf.get(t.id) ?? (staff ? "staff" : undefined);
       return role ? [{ ...t, role }] : [];
     });
   } catch (error) {
@@ -34,7 +49,9 @@ export async function listMyTeams(): Promise<MyTeam[]> {
 
 export type TeamSpace = {
   team: Team;
-  role: TeamRole;
+  role: TeamAccess;
+  /** ADMIN/OWNER: manages every meeting, member or not. */
+  staff: boolean;
   viewerId: string;
   members: TeamMember[];
   meetings: TeamMeeting[];
@@ -44,8 +61,9 @@ export type TeamSpace = {
 export async function getTeamSpace(slug: string): Promise<TeamSpace | null> {
   const viewerId = await getViewerId();
   if (!viewerId) return null;
-  const supabase = await createClient();
   try {
+    const staff = await isTeamStaff();
+    const supabase = await teamClient(staff);
     const { data: team, error } = await supabase.from("teams").select(TEAM_COLUMNS).eq("slug", slug).maybeSingle();
     if (error) throw error;
     if (!team) return null;
@@ -58,7 +76,7 @@ export async function getTeamSpace(slug: string): Promise<TeamSpace | null> {
     if (members.error) throw members.error;
     if (meetings.error) throw meetings.error;
     const rows = (members.data ?? []) as { profile_id: string; role: TeamRole }[];
-    const role = rows.find((m) => m.profile_id === viewerId)?.role;
+    const role: TeamAccess | undefined = rows.find((m) => m.profile_id === viewerId)?.role ?? (staff ? "staff" : undefined);
     if (!role) return null;
     const { data: people } = await supabase
       .from("public_profiles")
@@ -71,7 +89,7 @@ export async function getTeamSpace(slug: string): Promise<TeamSpace | null> {
         return { ...m, username: p?.username ?? null, handle: p?.handle ?? null, avatar_url: p?.avatar_url ?? null };
       })
       .sort((a, b) => (a.role === b.role ? (a.username ?? "").localeCompare(b.username ?? "") : a.role === "lead" ? -1 : 1));
-    return { team: team as Team, role, viewerId, members: list, meetings: (meetings.data ?? []) as TeamMeeting[] };
+    return { team: team as Team, role, staff, viewerId, members: list, meetings: (meetings.data ?? []) as TeamMeeting[] };
   } catch (error) {
     console.error("[teams] space failed:", describeDbError(error));
     return null;

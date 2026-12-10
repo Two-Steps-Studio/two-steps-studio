@@ -36,6 +36,10 @@ describe("canManageMeeting", () => {
     expect(canManageMeeting(meeting({}), "222", "member")).toBe(false);
     expect(canManageMeeting(meeting({}), "222", "lead")).toBe(true);
   });
+
+  it("lets staff (ADMIN/OWNER) manage every meeting", () => {
+    expect(canManageMeeting(meeting({}), "333", "staff")).toBe(true);
+  });
 });
 
 describe("parseTeamLinks", () => {
