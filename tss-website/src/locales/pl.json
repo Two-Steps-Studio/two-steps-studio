@@ -2128,7 +2128,8 @@
     },
     "roles": {
       "lead": "Prowadzi",
-      "member": "Członek"
+      "member": "Członek",
+      "staff": "Administracja"
     },
     "back": "Wszystkie zespoły",
     "discord": "Kanał na Discordzie",
