@@ -51,6 +51,7 @@ This is a monorepo for **Two Steps Studio (TSS)**, containing:
 1. **tss-website/** - Next.js 16 web application
 2. **tss-dc-bot/** - Discord.js bot for XP/leveling, economy, and events
 3. **tss-desktop/** - Tauri 2 desktop app (Electron was removed 2026-12-08): a window on the live site, tray, tss:// links, game manager (`src-tauri/src/games.rs`), signed updates (`cargo test --lib` in `src-tauri/`, releases in `tss-desktop/RELEASING.md`)
+4. **tss-audio-ui/** - JUCE 8 module `tss_audio_ui` with the shared look of every TSS audio plugin (window frame, knobs, fonts, footprints); `example/` is the plugin template - see `tss-audio-ui/README.md`
 
 Both projects share a Supabase database for user profiles, levels, and economy data.
 
