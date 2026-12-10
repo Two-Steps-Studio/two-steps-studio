@@ -1,6 +1,8 @@
 {
   "empty-nothing-here": "png",
   "empty-offline": "png",
+  "honeycomb-dark": "webp",
+  "honeycomb-light": "webp",
   "island-studio": "png",
   "sprite-base": "png",
   "sprite-records": "png"
