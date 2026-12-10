@@ -190,6 +190,16 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
         ],
       },
+      // "Made by / Powered by Two Steps Studio" badges are meant to be
+      // embedded on our other sites (Guidon, ZEANO, ...), so only these files
+      // relax the catch-all's same-origin CORP. Built by scripts/brand/build-badges.py.
+      {
+        source: '/badges/:path*',
+        headers: [
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
       // The /dev/tools tuner needs the microphone. Same override pattern as
       // above: only this one path relaxes microphone=() to (self) - our own
       // origin, no iframes - and the browser still asks the user first.
