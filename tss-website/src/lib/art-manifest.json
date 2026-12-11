@@ -3,5 +3,8 @@
   "empty-offline": "png",
   "island-studio": "png",
   "sprite-base": "png",
-  "sprite-records": "png"
+  "sprite-dev": "png",
+  "sprite-games": "png",
+  "sprite-records": "png",
+  "sprite-studio": "png"
 }
