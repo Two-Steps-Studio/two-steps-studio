@@ -3,6 +3,7 @@ import { getProfileId } from "@/lib/profile-id";
 import { loginHref } from "@/lib/safe-next";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseFetch } from "@/lib/supabase-fetch";
+import { SITE_MARKDOWN, wantsMarkdown } from "@/lib/agent-markdown";
 import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
 // --- Rate Limiting & Security ---
@@ -84,81 +85,13 @@ function getClientIp(request: NextRequest): string {
   return "unknown";
 }
 
-// --- Bot Detection & Protection ---
-// Crawlers we want: search engines, AI search/answer engines (so the site
-// can be cited in ChatGPT, Claude, Perplexity, Google AI Overviews) and
-// link-preview bots (Discord, X, Slack... - a shared link with no preview
-// card was the visible symptom of blocking them). They go through the
-// normal flow below, locale redirect included - returning
-// NextResponse.next() early used to send Googlebot to a 404 for any
-// unprefixed URL like /games.
-const ALLOWED_BOTS =
-  /googlebot|google-inspectiontool|storebot-google|bingbot|duckduckbot|applebot|yandex|baiduspider|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|perplexitybot|perplexity-user|ccbot|discordbot|twitterbot|slackbot|linkedinbot|telegrambot|whatsapp|facebookexternalhit|meta-externalagent|redditbot|mastodon|embedly/i;
-
-const BOT_PATTERNS = [
-  /bot|crawler|spider|scraper/i,
-  /curl|wget|python|ruby|perl|node\.js|java/i,
-  /sqlmap|nikto|nuclei|nmap/i,
-];
-
-async function detectBot(request: NextRequest): Promise<{ isBot: boolean; botType: string | null }> {
-  const ua = request.headers.get("user-agent") || "";
-
-  // Check for bot patterns. botType carries the *full* user-agent (not just
-  // the matched keyword) so the allow-list check below can actually see
-  // "Googlebot"/"Bingbot"/etc. - matching only the keyword (e.g. "bot" out
-  // of "Googlebot") meant every real search-engine crawler fell through to
-  // the default "block unknown bots" branch instead of being allowed.
-  for (const pattern of BOT_PATTERNS) {
-    if (pattern.test(ua)) {
-      return { isBot: true, botType: ua || 'unknown-bot' };
-    }
-  }
-
-  // Check for suspicious header combinations
-  const accept = request.headers.get("accept") || "";
-  if (accept.includes('*/*') && !ua.includes('Mozilla')) {
-    return { isBot: true, botType: 'suspicious-accept' };
-  }
-
-  return { isBot: false, botType: null };
-}
-
-function handleBotRequest(request: NextRequest, botType: string): NextResponse {
-  // Log bot detection
-  const ip = getClientIp(request);
-  console.log(`[${new Date().toISOString()}] [BOT-DETECTION] Blocked: ${botType} from ${ip}`);
-
-  // Rate limit for bots (stricter)
-  if (rateLimitStore.has(ip) && rateLimitStore.get(ip)!.count >= MAX_REQUESTS) {
-    return NextResponse.json(
-      { error: "Too many requests. Please try again later." },
-      { status: 429, headers: { "Retry-After": "60" } }
-    );
-  }
-
-  // Block known attack tools immediately
-  if (/sqlmap|nikto|nuclei/i.test(botType)) {
-    return NextResponse.json(
-      { error: "Forbidden" },
-      { status: 403, headers: { "X-Content-Type-Options": "nosniff" } }
-    );
-  }
-
-  // Warn about scraper/crawler
-  if (/crawler|scraper/i.test(botType)) {
-    return NextResponse.json(
-      { error: "Scraping is disabled on this site" },
-      { status: 403 }
-    );
-  }
-
-  // Default: block unknown bots
-  return NextResponse.json(
-    { error: "Access denied" },
-    { status: 403 }
-  );
-}
+// --- Attack tools ---
+// Only known vulnerability scanners are refused. Telling other clients apart
+// by User-Agent used to block every non-browser one (curl, feed readers,
+// AI agents fetching a page for a person, link checkers, Stripe webhooks)
+// while any real scraper passed by sending a browser UA - all cost, no
+// protection. The rate limit below covers everyone.
+const ATTACK_TOOLS = /sqlmap|nikto|nuclei|nmap|masscan|zgrab|wpscan/i;
 
 // --- Logging for security monitoring ---
 const securityLog = (endpoint: string, action: string, user?: string, ip?: string, details?: string) => {
@@ -177,27 +110,9 @@ export async function proxy(request: NextRequest) {
   // next.config.ts's, not the stricter one this dead code implied. Removed
   // rather than left as a misleading no-op.
 
-  // Stripe's webhook delivery sends "Accept: */*" with a non-browser
-  // User-Agent, which the "suspicious-accept" heuristic below treats as a
-  // bot (403) - so no payment ever got marked paid. The route verifies the
-  // stripe-signature header itself, which is the real gate.
-  const isStripeWebhook = request.nextUrl.pathname === "/api/stripe/webhook";
-
-  // Docker HEALTHCHECK and uptime monitors are non-browser clients by
-  // definition; the route returns nothing but { ok: true }.
-  const isHealthCheck = request.nextUrl.pathname === "/api/health";
-
-  // Feed readers (Feedly, Inoreader, Miniflux...) rarely say "Mozilla" and
-  // send Accept: */*, so the heuristics below would block every one of them.
-  const isFeed = /^\/(pl|en)\/journal\/feed\.xml$/.test(request.nextUrl.pathname);
-
-  // Detect bots before rate limiting
-  if (!isStripeWebhook && !isHealthCheck && !isFeed) {
-    const botDetection = await detectBot(request);
-    const isAllowedBot = ALLOWED_BOTS.test(request.headers.get("user-agent") || "");
-    if (botDetection.isBot && !isAllowedBot) {
-      return handleBotRequest(request, botDetection.botType || '');
-    }
+  if (ATTACK_TOOLS.test(request.headers.get("user-agent") || "")) {
+    securityLog(request.url, "ATTACK_TOOL_BLOCKED", undefined, ip);
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   // Check request rate limit
@@ -209,11 +124,32 @@ export async function proxy(request: NextRequest) {
     );
   }
 
+  // The homepage has a markdown twin for AI agents: /index.md, or the
+  // homepage itself for a client that asks for markdown. Link advertises
+  // it and the sitemap; Vary keeps caches from mixing the two answers.
+  const rawPath = request.nextUrl.pathname;
+  const isHome = rawPath === "/" || rawPath === "/pl" || rawPath === "/en";
+  const markHome = <T extends Response>(res: T): T => {
+    if (isHome) {
+      res.headers.set("Vary", "Accept");
+      res.headers.set("Link", '</sitemap.xml>; rel="sitemap", </index.md>; rel="alternate"; type="text/markdown"');
+    }
+    return res;
+  };
+  if (rawPath === "/index.md" || (isHome && wantsMarkdown(request.headers.get("accept") || "", request.headers.get("user-agent") || ""))) {
+    return new NextResponse(SITE_MARKDOWN, {
+      headers: {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
   // Locale prefix (/pl, /en). Pages without one get redirected to the
   // visitor's language: cookie, then Accept-Language, then Polish. API
   // routes, the OAuth callback and files (anything with an extension) have
   // no language and pass through.
-  const rawPath = request.nextUrl.pathname;
   const hasNoLocaleScope =
     rawPath.startsWith("/api/") || rawPath.startsWith("/auth/") || /\.[a-z0-9]+$/i.test(rawPath);
   const locale = localeFromPath(rawPath);
@@ -223,7 +159,7 @@ export async function proxy(request: NextRequest) {
       request.cookies.get(LOCALE_COOKIE)?.value,
       request.headers.get("accept-language")
     ));
-    return NextResponse.redirect(url);
+    return markHome(NextResponse.redirect(url));
   }
   // Route checks below compare against unprefixed paths ("/profile").
   const pathname = stripLocale(rawPath);
@@ -257,7 +193,7 @@ export async function proxy(request: NextRequest) {
     return res;
   };
   if (!AUTH_AWARE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return remember(response);
+    return markHome(remember(response));
   }
 
   // getUser() is a network round trip to Supabase Auth to validate the JWT
