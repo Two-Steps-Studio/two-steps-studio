@@ -2,7 +2,9 @@
 // src/lib/art-manifest.json, so artSrc() (src/lib/art.ts) can serve a
 // coloured file when one exists and the line art otherwise. Runs before
 // every build and dev start; dropping a file in with the right name is all
-// it takes.
+// it takes. Each entry carries a short content hash that artSrc() adds to
+// the URL, so a repainted file under the same name is not served from cache.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -23,7 +25,13 @@ for (const file of files) {
   const name = file.slice(0, -(ext.length + 1));
   if (!(name in best) || RANK[ext] < RANK[best[name]]) best[name] = ext;
 }
-const manifest = Object.fromEntries(Object.entries(best).sort(([a], [b]) => a.localeCompare(b)));
+const version = (name, ext) =>
+  createHash("sha1").update(readFileSync(path.join(dir, `${name}.${ext}`))).digest("hex").slice(0, 8);
+const manifest = Object.fromEntries(
+  Object.entries(best)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, ext]) => [name, { ext, v: version(name, ext) }]),
+);
 const next = JSON.stringify(manifest, null, 2) + "\n";
 let prev = "";
 try {

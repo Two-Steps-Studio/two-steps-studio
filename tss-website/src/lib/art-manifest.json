@@ -1,12 +1,42 @@
 {
-  "empty-no-results": "png",
-  "empty-nothing-here": "png",
-  "empty-offline": "png",
-  "island-studio": "png",
-  "sprite-base": "png",
-  "sprite-dev": "png",
-  "sprite-films": "png",
-  "sprite-games": "png",
-  "sprite-records": "png",
-  "sprite-studio": "png"
+  "empty-no-results": {
+    "ext": "png",
+    "v": "c5e4bb14"
+  },
+  "empty-nothing-here": {
+    "ext": "png",
+    "v": "d63b8a15"
+  },
+  "empty-offline": {
+    "ext": "png",
+    "v": "b9829deb"
+  },
+  "island-studio": {
+    "ext": "png",
+    "v": "92786427"
+  },
+  "sprite-base": {
+    "ext": "png",
+    "v": "5e1d0c40"
+  },
+  "sprite-dev": {
+    "ext": "png",
+    "v": "41af3a8e"
+  },
+  "sprite-films": {
+    "ext": "png",
+    "v": "cba10f6a"
+  },
+  "sprite-games": {
+    "ext": "png",
+    "v": "48a724f2"
+  },
+  "sprite-records": {
+    "ext": "png",
+    "v": "5e273a0c"
+  },
+  "sprite-studio": {
+    "ext": "png",
+    "v": "8ae34cc7"
+  }
 }
