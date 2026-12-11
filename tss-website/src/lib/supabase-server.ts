@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { supabaseFetch } from '@/lib/supabase-fetch'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -14,6 +15,7 @@ export async function createClient() {
   }
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: supabaseFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll()
@@ -39,6 +41,7 @@ export function createServiceClient() {
   }
 
   return createSupabaseClient(supabaseUrl, supabaseServiceRoleKey, {
+    global: { fetch: supabaseFetch },
     auth: {
       autoRefreshToken: false,
       persistSession: false
@@ -54,6 +57,7 @@ export function createPublicClient() {
   }
 
   return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: supabaseFetch },
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }

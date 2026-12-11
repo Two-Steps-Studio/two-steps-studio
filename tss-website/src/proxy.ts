@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getProfileId } from "@/lib/profile-id";
 import { loginHref } from "@/lib/safe-next";
 import { createServerClient } from "@supabase/ssr";
+import { supabaseFetch } from "@/lib/supabase-fetch";
 import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
 // --- Rate Limiting & Security ---
@@ -277,6 +278,7 @@ export async function proxy(request: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
       {
+        global: { fetch: supabaseFetch },
         cookies: {
           getAll() {
             return request.cookies.getAll();
