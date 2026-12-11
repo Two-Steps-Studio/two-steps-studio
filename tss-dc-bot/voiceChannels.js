@@ -1,12 +1,9 @@
 // voiceChannels.js – "join to create" temporary voice channels
-const { ChannelType, PermissionFlagsBits } = require('discord.js');
+const { ChannelType, OverwriteType, PermissionFlagsBits } = require('discord.js');
 const { getSetting } = require('./settings');
 
-// In-memory only: a bot restart forgets which channels this feature made,
-// so a temp channel emptied out during a restart won't get auto-deleted
-// (same tradeoff already accepted for AFK fishing sessions elsewhere in
-// this bot - an orphaned empty voice channel is just clutter, not worth
-// the complexity of persisting this to the DB).
+// In-memory only; after a restart adoptTempChannels() finds them again by
+// the owner overwrite every temp channel gets (see isTempChannel).
 const tempChannels = new Set();
 
 async function handleVoiceStateUpdate(oldState, newState) {
@@ -87,4 +84,30 @@ async function createTempVoiceChannel(guild, name, ownerId) {
     return channel;
 }
 
-module.exports = { handleVoiceStateUpdate, createTempVoiceChannel };
+// Temp channels are the only voice channels next to the trigger whose
+// overwrites give a single member both ManageChannels and MoveMembers.
+function isTempChannel(channel, triggerChannelId) {
+    if (channel.type !== ChannelType.GuildVoice || channel.id === triggerChannelId) return false;
+    return channel.permissionOverwrites.cache.some((o) =>
+        o.type === OverwriteType.Member &&
+        o.allow.has(PermissionFlagsBits.ManageChannels) &&
+        o.allow.has(PermissionFlagsBits.MoveMembers));
+}
+
+// Run once on start: re-track temp channels made before a restart, and
+// delete the ones that emptied while the bot was down.
+async function adoptTempChannels(client) {
+    const triggerChannelId = getSetting('JOIN_TO_CREATE_CHANNEL_ID');
+    if (!triggerChannelId) return;
+    const trigger = await client.channels.fetch(triggerChannelId).catch(() => null);
+    if (!trigger?.parentId) return; // no category = can't tell temp channels apart
+    const siblings = await trigger.guild.channels.fetch().catch(() => null);
+    if (!siblings) return;
+    for (const channel of siblings.values()) {
+        if (channel?.parentId !== trigger.parentId || !isTempChannel(channel, triggerChannelId)) continue;
+        tempChannels.add(channel.id);
+        await deleteIfEmpty(channel);
+    }
+}
+
+module.exports = { handleVoiceStateUpdate, createTempVoiceChannel, adoptTempChannels };
