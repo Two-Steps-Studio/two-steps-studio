@@ -11,7 +11,7 @@ hand, stop regenerating it.
 |---|---|
 | `island-{games,records,dev,studio}.svg` | One island each, 3/4 view, with a street across it. Discover lays them out as a city (`IslandCity`), island pages use them as hero |
 | `walkers.svg` | Walking sprites (`<symbol id="walker-*">`), animated along the streets and bridges |
-| `sprite-base.svg`, `sprite-{games,records,dev,studio}.svg` | Sprite family, 4 expressions each: happy, wonder, sleepy, sad |
+| `sprite-base.svg`, `sprite-{games,records,dev,studio,films}.svg` | Sprite family, 4 expressions each: happy, wonder, sleepy, sad |
 | `empty-nothing-here.svg`, `empty-no-results.svg`, `empty-offline.svg` | Empty states |
 | `not-found-404.svg` | 404 page |
 

@@ -17,6 +17,7 @@ const SHEET: Record<string, string> = {
   games: "sprite-games",
   records: "sprite-records",
   dev: "sprite-dev",
+  films: "sprite-films",
 };
 const FACE_X = [80, 220, 360, 500];
 const EXTRA_RIGHT = 13;
