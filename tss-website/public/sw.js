@@ -78,6 +78,17 @@ async function cacheFirst(request, cacheName, max) {
   return response;
 }
 
+function offlinePage(request) {
+  const pl = !new URL(request.url).pathname.startsWith('/en');
+  const text = pl
+    ? 'Strona jest chwilowo niedostępna. Sprawdź połączenie i odśwież za chwilę.'
+    : 'The site is unavailable right now. Check your connection and refresh in a moment.';
+  return new Response(
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Steps Studio</title><body style="background:#0b0b10;color:#eee;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><p>${text}</p>`,
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -85,7 +96,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, PAGES, MAX_PAGES));
+    // No network and no saved copy: answer with a small page instead of
+    // rejecting, which the browser shows as its own bare network error.
+    event.respondWith(networkFirst(request, PAGES, MAX_PAGES).catch(() => offlinePage(request)));
   } else if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(cacheFirst(request, STATIC));
   } else if (CACHED_API.includes(url.pathname)) {
