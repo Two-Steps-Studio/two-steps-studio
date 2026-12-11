@@ -74,6 +74,7 @@ ACC = {
   'records': f'<path d="M-30 -44 Q-30 -82 0 -82 Q30 -82 30 -44" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><rect x="-36" y="-50" width="10" height="18" rx="4" {S}/><rect x="26" y="-50" width="10" height="18" rx="4" {S}/>',
   'dev': f'<rect x="-20" y="-24" width="40" height="22" rx="3" {S}/><path d="M-26 -2 h52" {S}/><path d="M-8 -17 l-5 4 l5 4 M8 -17 l5 4 l-5 4" {T}/>',
   'studio': f'<path d="M26 -20 l20 -30" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M44 -47 q6 -10 10 -6 q2 6 -8 10 z" {S}/>',
+  'films': f'<rect x="12" y="-28" width="30" height="20" rx="2" {S}/><path d="M12 -22 h30 M18 -28 l-3 6 M26 -28 l-3 6 M34 -28 l-3 6 M42 -28 l-3 6" {T}/><path d="M12 -29 L42 -38 L40 -44 L11 -35 Z" {S}/><path d="M19 -31 l-2 -6 M27 -33 l-2 -6 M35 -36 l-2 -6" {T}/>',
 }
 
 def landmark(kind, w):
@@ -120,7 +121,7 @@ for kind in ['games', 'records', 'dev', 'studio']:
     files[f'island-{kind}.svg'] = svg(400, 370, body, f'Wyspa {kind} - line art')
 
 faces = ['happy', 'wonder', 'sleepy', 'sad']
-for kind in ['games', 'records', 'dev', 'studio']:
+for kind in ['games', 'records', 'dev', 'studio', 'films']:
     body = ''.join(g(80 + i * 140, 0, sprite(0, 170, 1.3, ACC[kind], f)) for i, f in enumerate(faces))
     files[f'sprite-{kind}.svg'] = svg(600, 190, body, f'Duszek {kind} - ekspresje')
 files['sprite-base.svg'] = svg(600, 190, ''.join(g(80 + i * 140, 0, sprite(0, 170, 1.3, '', f)) for i, f in enumerate(faces)), 'Duszek bazowy - ekspresje')
