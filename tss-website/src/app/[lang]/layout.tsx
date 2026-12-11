@@ -124,7 +124,15 @@ export function generateJsonLd() {
     description: DESCRIPTIONS.en,
     sameAs: [
       'https://discord.gg/twostepsstudio',
+      'https://github.com/Two-Steps-Studio',
     ],
+    // The address shown on /contact.
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'two.steps.studio.contact@gmail.com',
+      availableLanguage: ['Polish', 'English'],
+    },
   };
 }
 
