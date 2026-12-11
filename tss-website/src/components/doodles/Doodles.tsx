@@ -99,7 +99,7 @@ export function MiniSprite({
   className?: string;
 }) {
   return (
-    <svg viewBox="-50 -90 100 100" aria-hidden="true" className={base(className)}>
+    <svg viewBox="-50 -90 100 100" overflow="visible" aria-hidden="true" className={base(className)}>
       <g className={walk ? "city-walker" : undefined}>
         <WalkerArt look={look} x={-50} y={-90} size={100} />
       </g>
