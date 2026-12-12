@@ -34,7 +34,12 @@ jobs:
       matrix:
         # 22.04: the AppImage links against the build machine's glibc, so
         # the oldest supported runner keeps it working on more distros.
-        os: [windows-latest, ubuntu-22.04]
+        include:
+          - os: windows-latest
+            bundles: nsis,msi
+          # Only what /download offers (src/lib/desktop-release.ts).
+          - os: ubuntu-22.04
+            bundles: appimage,deb,rpm
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -99,6 +104,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: tss-desktop/src-tauri -> target
+          # Keep the compiled crates even when a later step (signing) fails,
+          # so the next run skips most of the Rust build.
+          cache-on-failure: true
 
       - name: Install Tauri CLI
         working-directory: tss-desktop
@@ -118,6 +126,6 @@ jobs:
           prerelease: false
           # Updater files (.sig + latest.json) only here - a plain
           # `tauri build` stays keyless (RELEASING.md).
-          args: --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          args: --bundles ${{ matrix.bundles }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
           includeUpdaterJson: true
           updaterJsonPreferNsis: true
