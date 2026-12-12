@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { DiscordIdPicker, type GuildChannel, type GuildRole } from "@/components/admin/DiscordIdPicker";
+import { DiscordIdPicker, RoleMultiPicker, type GuildChannel, type GuildRole } from "@/components/admin/DiscordIdPicker";
 import { AnnouncementForm, ModerationForm } from "@/components/admin/BotActionForms";
 import AuditTab from "@/components/admin/AuditTab";
 import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
@@ -15,11 +15,12 @@ import {
   UserX, Ban, VolumeX, LogOut, History, Undo2,
 } from "lucide-react";
 
-const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "text"; channelType?: "text" | "voice" }> = {
+const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "roles" | "text"; channelType?: "text" | "voice" }> = {
   BOT_COMMANDS_CHANNEL_ID: { label: "Kanał komend bota", hint: "Jedyny kanał, na którym działają zwykłe komendy bota (moderacja i tickety działają wszędzie)", kind: "channel", channelType: "text" },
   MOD_LOG_CHANNEL_ID: { label: "Kanał logów moderacji", hint: "Kanał, gdzie bot wysyła kick/ban/timeout/warn", kind: "channel", channelType: "text" },
   TICKET_STAFF_ROLE_ID: { label: "Rola obsługi zgłoszeń", hint: "Rola, która widzi nowo tworzone tickety", kind: "role" },
   JOIN_TO_CREATE_CHANNEL_ID: { label: "Kanał głosowy \"stwórz kanał\"", hint: "Kanał głosowy wyzwalający auto-kanały", kind: "channel", channelType: "voice" },
+  TEMP_CHANNEL_ROLE_IDS: { label: "Kto widzi auto-kanały", hint: "Role, które widzą nowe auto-kanały głosowe (właściciel kanału widzi zawsze). Nic nie zaznaczone = widzą wszyscy", kind: "roles" },
   AUTO_ROLE_ID: { label: "Auto-rola", hint: "Rola nadawana automatycznie nowym członkom", kind: "role" },
   STATS_CHANNEL_ID: { label: "Kanał live-staty", hint: "Kanał głosowy pokazujący liczbę członków w nazwie", kind: "channel", channelType: "voice" },
   DISCORD_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (Dev)", hint: "Gdzie trafiają zgłoszenia z formularza rekrutacji Dev", kind: "channel", channelType: "text" },
@@ -145,6 +146,19 @@ export default function AdminBotPage() {
                       rows={2}
                       placeholder="np. słowo1, słowo2, słowo3"
                       className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
+                    />
+                  </div>
+                );
+              }
+              if (meta.kind === "roles") {
+                return (
+                  <div key={key} className="space-y-1">
+                    <label className="text-sm font-medium">{meta.label}</label>
+                    <p className="text-xs text-[var(--text-muted)]">{meta.hint}</p>
+                    <RoleMultiPicker
+                      value={values[key] || ""}
+                      onChange={(v) => setValues((val) => ({ ...val, [key]: v }))}
+                      roles={guildRoles}
                     />
                   </div>
                 );

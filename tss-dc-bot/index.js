@@ -31,6 +31,7 @@ const { handleGiveawayStart, handleGiveawayEnd, startGiveawayScheduler, createGi
 const { handleTicketPanel, handleTicketOpen, handleTicketClose, createTicketPanelFromQueue } = require('./tickets');
 const { handlePromoCreate, handleRedeemCode } = require('./promo');
 const { handleVoiceStateUpdate, adoptTempChannels } = require('./voiceChannels');
+const { handleTempPanel } = require('./tempChannelPanel');
 const { logActivity } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
@@ -940,6 +941,11 @@ const SELF_REPLY_COMMANDS = new Set(['fish', 'afk', 'event_create', 'event_join'
 const PRIVATE_COMMANDS = new Set(['settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel', 'bug']);
 
 client.on('interactionCreate', async interaction => {
+    // Temp voice channel panel: lives in that channel's own chat, so it skips
+    // the commands-channel block below (modal submits included).
+    if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith('vc:')) {
+        return handleTempPanel(interaction);
+    }
     const isChannelUnrestricted =
         (interaction.isChatInputCommand() && CHANNEL_UNRESTRICTED_COMMANDS.has(interaction.commandName)) ||
         ((interaction.isButton() || interaction.isStringSelectMenu()) && CHANNEL_UNRESTRICTED_CUSTOM_IDS.has(interaction.customId));
