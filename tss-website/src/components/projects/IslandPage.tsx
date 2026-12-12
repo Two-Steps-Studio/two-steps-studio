@@ -71,7 +71,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
           src={islandArt(island)}
           alt=""
           aria-hidden="true"
-          className="mx-auto -mb-4 h-60 w-auto md:mb-0 md:h-auto md:max-h-[30rem] md:w-full"
+          className="mx-auto -mb-4 h-60 w-auto md:mb-0 md:h-auto md:max-h-[30rem] md:w-full md:object-contain"
         />
       </section>
 
