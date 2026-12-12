@@ -9,11 +9,15 @@
   },
   "empty-offline": {
     "ext": "png",
-    "v": "b9829deb"
+    "v": "eb3131dc"
   },
   "island-studio": {
     "ext": "png",
-    "v": "92786427"
+    "v": "0e1e0093"
+  },
+  "not-found-404": {
+    "ext": "png",
+    "v": "65d0f359"
   },
   "sprite-base": {
     "ext": "png",
