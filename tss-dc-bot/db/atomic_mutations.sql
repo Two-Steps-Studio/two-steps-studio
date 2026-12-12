@@ -359,3 +359,21 @@ BEGIN
     RETURNING profiles.money, profiles.last_weekly;
 END;
 $$ LANGUAGE plpgsql;
+
+-- Only the bot (service role) may call these: none of them checks who
+-- p_user_id is. Postgres lets PUBLIC execute a new function by default.
+DO $$
+DECLARE
+  f regprocedure;
+BEGIN
+  FOR f IN
+    SELECT p.oid::regprocedure FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname IN (
+      'increment_profile_money', 'apply_work_reward', 'deposit_to_bank', 'withdraw_from_bank',
+      'pay_transfer', 'apply_xp_money_reward', 'purchase_gear_upgrade',
+      'apply_daily_reward', 'apply_weekly_reward')
+  LOOP
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', f);
+  END LOOP;
+END $$;

@@ -20,3 +20,8 @@ CREATE TABLE IF NOT EXISTS afk_fishing_sessions (
     end_time TIMESTAMP WITH TIME ZONE NOT NULL,
     last_catch_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
+
+-- Bot-only table (service role). Without RLS the public anon key could
+-- read and write every session.
+ALTER TABLE afk_fishing_sessions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON afk_fishing_sessions FROM anon, authenticated;

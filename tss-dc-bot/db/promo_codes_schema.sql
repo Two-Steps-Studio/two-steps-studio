@@ -83,3 +83,7 @@ BEGIN
     RETURN QUERY SELECT TRUE, 'Kod odebrany!'::TEXT, v_code.reward_money, v_code.reward_xp, v_new_money;
 END;
 $$;
+
+-- Called only through the service role (bot and /api/promo/redeem).
+REVOKE EXECUTE ON FUNCTION redeem_promo_code(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION redeem_promo_code(TEXT, TEXT) TO service_role;
