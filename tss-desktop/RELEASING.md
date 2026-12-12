@@ -6,7 +6,7 @@ The app lives in `tss-desktop/` and is built with Tauri 2. The window opens http
 
 Updates are signed. The app only installs an update signed with the matching key.
 
-Generate the key once, on your own computer: `cd tss-desktop && npx tauri signer generate -w ~/.tauri/tss-desktop.key`. Its public half (`.pub`) goes into `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. Keep a copy of the key and password somewhere safe. If they are lost, installed apps can no longer update themselves, and a new key means every user reinstalls once.
+Generate the key once, on your own computer: `cd tss-desktop && npx tauri signer generate -w "$HOME/.tauri/tss-desktop.key"` (works in PowerShell and bash). Its public half (`.pub`) goes into `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. Keep a copy of the key and password somewhere safe. If they are lost, installed apps can no longer update themselves, and a new key means every user reinstalls once.
 
 The release workflow needs three repository secrets under Settings -> Secrets and variables -> Actions:
 - `TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file.
