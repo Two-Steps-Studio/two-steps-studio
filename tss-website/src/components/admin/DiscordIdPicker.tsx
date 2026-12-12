@@ -69,3 +69,51 @@ export function DiscordIdPicker({
   );
 }
 
+
+// Several roles stored as comma-separated IDs (e.g. TEMP_CHANNEL_ROLE_IDS).
+// Falls back to typing IDs when the guild_roles sync hasn't run yet.
+export function RoleMultiPicker({
+  value,
+  onChange,
+  roles,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  roles: GuildRole[];
+}) {
+  const selected = value.split(",").map((id) => id.trim()).filter(Boolean);
+  if (roles.length === 0) {
+    return (
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="ID ról oddzielone przecinkami"
+        className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
+      />
+    );
+  }
+  const toggle = (id: string) =>
+    onChange((selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]).join(","));
+  const unknown = selected.filter((id) => !roles.some((r) => r.id === id));
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap gap-2">
+        {roles.map((r) => (
+          <label
+            key={r.id}
+            className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-color)] px-2 py-1 text-sm has-[:checked]:border-[var(--color-general)]"
+          >
+            <input type="checkbox" checked={selected.includes(r.id)} onChange={() => toggle(r.id)} />
+            @{r.name}
+          </label>
+        ))}
+      </div>
+      {unknown.length > 0 && (
+        <p className="text-xs text-amber-500">
+          Ustawione ID spoza listy: {unknown.join(", ")} (rola mogła zostać usunięta)
+        </p>
+      )}
+    </div>
+  );
+}

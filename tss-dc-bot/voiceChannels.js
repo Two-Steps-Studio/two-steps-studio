@@ -1,6 +1,7 @@
 // voiceChannels.js – "join to create" temporary voice channels
 const { ChannelType, OverwriteType, PermissionFlagsBits } = require('discord.js');
 const { getSetting } = require('./settings');
+const { tempChannelOverwrites, postPanel } = require('./tempChannelPanel');
 
 // In-memory only; after a restart adoptTempChannels() finds them again by
 // the owner overwrite every temp channel gets (see isTempChannel).
@@ -19,12 +20,7 @@ async function handleVoiceStateUpdate(oldState, newState) {
                 name: `Kanał ${newState.member.displayName}`.slice(0, 90),
                 type: ChannelType.GuildVoice,
                 parent: triggerChannel?.parentId ?? null,
-                permissionOverwrites: [
-                    {
-                        id: newState.member.id,
-                        allow: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.MoveMembers],
-                    },
-                ],
+                permissionOverwrites: tempChannelOverwrites(guild, newState.member.id),
             });
             let moved = true;
             await newState.member.voice.setChannel(newChannel).catch(() => { moved = false; });
@@ -37,6 +33,7 @@ async function handleVoiceStateUpdate(oldState, newState) {
                 return;
             }
             tempChannels.add(newChannel.id);
+            await postPanel(newChannel);
         } catch (e) {
             console.error('[VOICE] Błąd tworzenia kanału:', e.message);
         }
@@ -75,11 +72,10 @@ async function createTempVoiceChannel(guild, name, ownerId) {
         name: name.slice(0, 90),
         type: ChannelType.GuildVoice,
         parent: triggerChannel?.parentId ?? null,
-        permissionOverwrites: [
-            { id: ownerId, allow: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.MoveMembers] },
-        ],
+        permissionOverwrites: tempChannelOverwrites(guild, ownerId),
     });
     tempChannels.add(channel.id);
+    await postPanel(channel);
     setTimeout(() => deleteIfEmpty(guild.channels.cache.get(channel.id)), UNUSED_GRACE_MS);
     return channel;
 }
