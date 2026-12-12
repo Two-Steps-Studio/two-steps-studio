@@ -17,7 +17,14 @@ import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
 import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
+import Image from "next/image";
 import packageJson from "../../../../package.json";
+
+const discordLogo = (
+  <div className="w-12 h-12 rounded-full bg-[#5865F2] flex items-center justify-center shrink-0">
+    <Image src="/assets/Logo/Discord/discord_logo.svg" alt="" width={26} height={20} className="brightness-0 invert" />
+  </div>
+);
 
 type Prefs = {
   animations: boolean;
@@ -431,9 +438,7 @@ export default function SettingsPage() {
             {integrations.find((i) => i.provider === "discord") ? (
               <div className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg)]/50 space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center">
-                    <span className="text-[var(--text)] font-bold text-xl">D</span>
-                  </div>
+                  {discordLogo}
                   <div className="flex-1">
                     <div className="font-bold text-[var(--text)]">Discord</div>
                     <div className="text-sm opacity-60">{integrations.find((i) => i.provider === "discord")?.username}</div>
@@ -465,9 +470,7 @@ export default function SettingsPage() {
               <div className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg)]/50">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center">
-                      <span className="text-[var(--text)] font-bold text-xl">D</span>
-                    </div>
+                    {discordLogo}
                     <div>
                       <div className="font-bold text-[var(--text)]">Discord</div>
                       <div className="text-sm opacity-60">{t.settings.connectDiscordDesc}</div>
