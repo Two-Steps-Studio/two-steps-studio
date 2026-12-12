@@ -6,13 +6,14 @@ The app lives in `tss-desktop/` and is built with Tauri 2. The window opens http
 
 Updates are signed. The app only installs an update signed with the matching key.
 
-1. Generate the key once, on your own computer:
-   `cd tss-desktop && npx tauri signer generate -w ~/.tauri/tss-desktop.key`
-   Pick a password and keep the key file. If it is lost, installed apps can no longer update themselves.
-2. Replace `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` with the contents of `~/.tauri/tss-desktop.key.pub`, and commit that change.
-3. Add two repository secrets under Settings -> Secrets and variables -> Actions:
-   - `TAURI_SIGNING_PRIVATE_KEY`: the contents of `~/.tauri/tss-desktop.key`.
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password.
+The key was generated on 2026-12-12 and its public half is already in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. The private key and its password were handed to kenic; keep a copy somewhere safe. If they are lost, installed apps can no longer update themselves, and a new key means every user reinstalls once.
+
+The release workflow needs three repository secrets under Settings -> Secrets and variables -> Actions:
+- `TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file.
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password.
+- `NEXT_PUBLIC_SUPABASE_URL`: the site's Supabase URL. Games are downloaded only from that host.
+
+To replace the key: `cd tss-desktop && npx tauri signer generate -w ~/.tauri/tss-desktop.key`, put the `.pub` contents into `plugins.updater.pubkey`, and update both key secrets.
 
 ## A release
 
