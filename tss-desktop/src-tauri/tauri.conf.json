@@ -33,7 +33,7 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdGNjBFRkFFNTNFNEVBRjAKUldUdzZ1UlRydTlnZjRwbmVwVnJDd0ZCV2lsSW9LYkk0MVBBaHJWMy9YWGJOR0dQRGRRSXh2MVMK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBFQzYxRDEwNTQ3MDdDRjYKUldUMmZIQlVFQjNHRG1SdFYxUS8xQURHMHRnVHhsN1FGQW4yeGxTc3k0bXJEajl1R1piTEJqT3cK",
       "endpoints": [
         "https://github.com/Two-Steps-Studio/two-steps-studio/releases/latest/download/latest.json"
       ]
