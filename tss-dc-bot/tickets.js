@@ -3,6 +3,12 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType,
 const { getSetting } = require('./settings');
 
 // ── /ticket_panel (admin) – posts the "open a ticket" button ──
+// Category for new tickets, set in /admin/bot; unset or not a category = none.
+function ticketCategoryId(guild) {
+    const id = getSetting('TICKET_CATEGORY_ID');
+    return id && guild.channels.cache.get(id)?.type === ChannelType.GuildCategory ? id : null;
+}
+
 async function handleTicketPanel(interaction) {
     const embed = new EmbedBuilder()
         .setColor('#1bbdbd')
@@ -71,6 +77,7 @@ async function handleTicketOpen(interaction, supabase) {
         channel = await interaction.guild.channels.create({
             name: `zgloszenie-${interaction.user.username}`.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 90) || `zgloszenie-${interaction.user.id}`,
             type: ChannelType.GuildText,
+            parent: ticketCategoryId(interaction.guild),
             permissionOverwrites: overwrites,
         });
     } catch (e) {
