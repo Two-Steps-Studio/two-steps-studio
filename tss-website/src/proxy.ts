@@ -167,6 +167,7 @@ export async function proxy(request: NextRequest) {
 
   // Only create Supabase client if credentials exist
   let user = null;
+  let signedIn = false;
   let supabase = null;
   let response = NextResponse.next({
     request: {
@@ -236,7 +237,16 @@ export async function proxy(request: NextRequest) {
       }
     );
 
-    user = (await supabase.auth.getUser()).data.user;
+    // getClaims() verifies the access token locally against the project's
+    // ES256 signing key (refreshing it first if it expired), so a signed-in
+    // navigation no longer waits for a round trip to Supabase Auth. Only
+    // the /games and /records checks below need the full user (identities
+    // give the Discord id), so only they still call getUser().
+    const { data: claimsData } = await supabase.auth.getClaims();
+    signedIn = !!claimsData?.claims?.sub;
+    if (signedIn && (pathname.startsWith("/games") || pathname.startsWith("/records"))) {
+      user = (await supabase.auth.getUser()).data.user;
+    }
   }
 
   // Protected routes
@@ -298,13 +308,13 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith(route)
   );
 
-  if (isProtectedRoute && !user) {
+  if (isProtectedRoute && !signedIn) {
     securityLog(request.url, "UNAUTHORIZED_ACCESS", undefined, ip, `Attempted access to: ${pathname}`);
     // ?next= brings them back here after signing in.
     return NextResponse.redirect(new URL(localized(loginHref(request.nextUrl.pathname + request.nextUrl.search)), request.url));
   }
 
-  if (isAuthRoute && user) {
+  if (isAuthRoute && signedIn) {
     return NextResponse.redirect(new URL(localized("/profile"), request.url));
   }
 
