@@ -1,5 +1,7 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase-server";
+import { connection } from "next/server";
+import { createClient, createPublicClient } from "@/lib/supabase-server";
+import { sharedCache } from "@/lib/shared-cache";
 import { JOURNAL_COLUMNS, type JournalEntry, type JournalKind } from "@/lib/journal";
 import { describeDbError } from "@/lib/db-error";
 import { ilikeAny } from "@/lib/search";
@@ -10,19 +12,25 @@ import { ilikeAny } from "@/lib/search";
 
 const nowIso = () => new Date().toISOString();
 
+// Published entries are the same for every visitor, so the list is read
+// with the anon client and shared for a minute (see shared-cache.ts).
+// connection() keeps the pages that call this rendered per request.
 export async function listJournal(opts: { kind?: JournalKind; projectId?: string; limit?: number } = {}) {
-  const supabase = await createClient();
+  await connection();
+  const key = `journal:${opts.kind ?? ""}:${opts.projectId ?? ""}:${opts.limit ?? 30}`;
   try {
-    let q = supabase
-      .from("news")
-      .select(JOURNAL_COLUMNS)
-      .not("published_at", "is", null)
-      .lte("published_at", nowIso());
-    if (opts.kind) q = q.eq("kind", opts.kind);
-    if (opts.projectId) q = q.eq("project_id", opts.projectId);
-    const { data, error } = await q.order("published_at", { ascending: false }).limit(opts.limit ?? 30);
-    if (error) throw error;
-    return (data ?? []) as unknown as JournalEntry[];
+    return await sharedCache(key, 60_000, async () => {
+      let q = createPublicClient()
+        .from("news")
+        .select(JOURNAL_COLUMNS)
+        .not("published_at", "is", null)
+        .lte("published_at", nowIso());
+      if (opts.kind) q = q.eq("kind", opts.kind);
+      if (opts.projectId) q = q.eq("project_id", opts.projectId);
+      const { data, error } = await q.order("published_at", { ascending: false }).limit(opts.limit ?? 30);
+      if (error) throw error;
+      return (data ?? []) as unknown as JournalEntry[];
+    });
   } catch (error) {
     console.error("[journal] list failed:", describeDbError(error));
     return [];
