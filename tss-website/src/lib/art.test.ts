@@ -8,6 +8,15 @@ describe("artSrc", () => {
     expect(artSrc("island-dev")).toBe("/art/lineart/island-dev.svg");
   });
 
+  it("serves the smaller WebP copy of a PNG when the build made one", async () => {
+    vi.resetModules();
+    vi.doMock("./art-manifest.json", () => ({
+      default: { "island-studio": { ext: "png", v: "abc12345", web: "island-studio-abc12345.webp" } },
+    }));
+    const { artSrc } = await import("./art");
+    expect(artSrc("island-studio")).toBe("/art/web/island-studio-abc12345.webp");
+  });
+
   it("tells whether a coloured file exists", async () => {
     vi.resetModules();
     vi.doMock("./art-manifest.json", () => ({ default: { "sprite-records": { ext: "png", v: "abc12345" } } }));
