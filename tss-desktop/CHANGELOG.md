@@ -1,5 +1,9 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.0.1
+
+- Maintenance release with no visible changes. Apps on 2.0.0 update to it on their own.
+
 ## 2.0.0
 
 - New desktop app built on Tauri instead of Electron. It is smaller and opens the TSS site online.
