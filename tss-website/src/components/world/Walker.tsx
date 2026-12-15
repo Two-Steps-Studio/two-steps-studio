@@ -1,36 +1,34 @@
 import type { ReactNode } from "react";
-import { pathD, pathLength, type Point } from "./city-layout";
+import type { Point } from "./city-layout";
 import { WalkerArt } from "./WalkerArt";
 
-const SPEED = 55; // city units per second
-
-/** A sprite walking a street back and forth (SVG animateMotion, no JS per frame). */
-export function Walker({ look, route, offset, scale, ground, children }: {
+/**
+ * A sprite on the city map, drawn where it starts. city-life.ts finds it by
+ * data-walker and moves it along its track (the whole route or one island's
+ * street), so the server-rendered map already shows everyone in place.
+ */
+export function Walker({ id, look, track, offset, at, scale, ground, children }: {
+  id: string;
   look: string;
-  route: readonly Point[];
+  /** "route" or an island index. */
+  track: string;
   offset: number;
+  /** Starting point (sampleTrack at offset). */
+  at: Point;
   scale: number;
   /** Drawn under the sprite's feet and moving with it. */
   ground?: ReactNode;
   /** Drawn above the sprite and moving with it, e.g. a name tag. */
   children?: ReactNode;
 }) {
-  const dur = (2 * pathLength(route)) / SPEED;
   const size = 100 * scale;
   return (
-    <g>
-      <animateMotion
-        dur={`${dur.toFixed(1)}s`}
-        begin={`${(-offset * dur).toFixed(1)}s`}
-        repeatCount="indefinite"
-        path={pathD(route)}
-        keyPoints="0;1;0"
-        keyTimes="0;0.5;1"
-        calcMode="linear"
-      />
+    <g data-walker={id} data-look={look} data-track={track} data-offset={offset} transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`}>
       {ground}
-      <g className="city-walker">
-        <WalkerArt look={look} x={-size / 2} y={-0.9 * size} size={size} />
+      <g data-body>
+        <g data-step className="city-walker">
+          <WalkerArt look={look} x={-size / 2} y={-0.9 * size} size={size} />
+        </g>
       </g>
       {children}
     </g>

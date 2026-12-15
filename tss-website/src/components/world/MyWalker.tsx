@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CITY_WALKER_ADDED } from "./city-life";
 import type { Point } from "./city-layout";
 import { Walker } from "./Walker";
 
@@ -21,8 +22,9 @@ const FRAME_RING: Record<string, string> = {
  * with their name in their shop nick colour above it and their avatar
  * frame as a ring at their feet. Guests see nothing.
  */
-export function MyWalker({ route, scale }: { route: readonly Point[]; scale: number }) {
+export function MyWalker({ at, scale }: { at: Point; scale: number }) {
   const [sprite, setSprite] = useState<Sprite | null>(null);
+  const tag = useRef<SVGTextElement>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -33,18 +35,26 @@ export function MyWalker({ route, scale }: { route: readonly Point[]; scale: num
     return () => ctrl.abort();
   }, []);
 
+  // Tell the map's animation loop a new walker is in.
+  useEffect(() => {
+    if (sprite) tag.current?.dispatchEvent(new Event(CITY_WALKER_ADDED, { bubbles: true }));
+  }, [sprite]);
+
   if (!sprite) return null;
   const size = 100 * scale;
   const ring = sprite.frame ? FRAME_RING[sprite.frame] : undefined;
   return (
     <Walker
+      id="me"
       look={sprite.look}
-      route={route}
+      track="route"
       offset={0}
+      at={at}
       scale={scale}
       ground={ring && <ellipse cx={0} cy={0.04 * size} rx={0.38 * size} ry={0.1 * size} fill="none" stroke={ring} strokeWidth={5 * scale} />}
     >
       <text
+        ref={tag}
         y={-1.0 * size}
         textAnchor="middle"
         fontSize={22 * scale}

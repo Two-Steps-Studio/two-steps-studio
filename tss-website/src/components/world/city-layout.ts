@@ -4,7 +4,8 @@ import meta from "./island-meta.json";
 // two overlapping columns, each one a step lower than the last, and a rope
 // bridge runs from an island's inner rim down to the next one's. The sprites'
 // route walks each street out and back to the rim its next bridge leaves
-// from. Islands never move, so the bridges and walkers stay where the art is.
+// from. Islands float a little in the browser (city-life.ts); routeOwners
+// says which island each route point rides on, so walkers move with them.
 // Pure and seeded, so the server and the browser draw the same map. Island
 // geometry comes from scripts/art/islands_v2.py (island-meta.json) -
 // regenerate both together.
@@ -36,6 +37,12 @@ export interface City {
   bridges: Bridge[];
   /** Whole walk down the map, first island's street to the last one's. */
   route: Point[];
+  /**
+   * Which island each route point stands on: i on island i's street,
+   * i + t on the bridge from island i to i + 1 (t = 0..1, linear in x), so
+   * a walker can follow islands that float independently.
+   */
+  routeOwners: number[];
   /** Walker size the art was drawn for. */
   spriteScale: number;
 }
@@ -92,14 +99,21 @@ export function layoutCity(kinds: readonly IslandKind[], seed = 7): City {
   // The first street is walked towards its bridge; every later one from the
   // rim its bridge lands on to the far end and, unless it is the last, back.
   const route: Point[] = [];
+  const routeOwners: number[] = [];
+  const walk = (pts: readonly Point[], owner: (k: number) => number) =>
+    pts.forEach((p, k) => {
+      route.push(p);
+      routeOwners.push(owner(k));
+    });
   islands.forEach((s, i) => {
     const out = inner(s, i);
-    if (i === 0) route.push(...[...out].reverse());
+    if (i === 0) walk([...out].reverse(), () => i);
     else {
-      route.push(...out);
-      if (bridges[i]) route.push(...[...out].reverse().slice(1));
+      walk(out, () => i);
+      if (bridges[i]) walk([...out].reverse().slice(1), () => i);
     }
-    if (bridges[i]) route.push(...bridges[i].deck.slice(1, -1));
+    const deck = bridges[i]?.deck;
+    if (deck) walk(deck.slice(1, -1), (k) => i + (k + 1) / (deck.length - 1));
   });
 
   return {
@@ -108,6 +122,7 @@ export function layoutCity(kinds: readonly IslandKind[], seed = 7): City {
     islands,
     bridges,
     route,
+    routeOwners,
     spriteScale: meta[kinds[0]]?.sprite ?? 1,
   };
 }

@@ -370,13 +370,31 @@ picture:has(img[src$=".avif"]) {
 }
 
 /* Discover map (components/world): walkers bob a little as they walk.
-   Islands never move - bridges and walkers are drawn at fixed points of them. */
+   Islands float in city-life.ts, which moves bridges and walkers with them. */
 @keyframes city-step {
   from { transform: translateY(0); }
   to { transform: translateY(-6px); }
 }
 .city-walker {
   animation: city-step 0.32s ease-in-out infinite alternate;
+}
+/* Sprites let the cursor through to the island link; city-life.ts finds
+   them by position. Puffs: notes, sparks and hearts floating up. */
+[data-walker], .city-puffs {
+  pointer-events: none;
+}
+@keyframes city-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), -110px) scale(1.15); }
+}
+.city-puff {
+  animation: city-puff 1.6s ease-out forwards;
+  font-weight: 700;
+  text-anchor: middle;
+  stroke: #2b1d32;
+  stroke-width: 1.5px;
+  paint-order: stroke;
 }
 .city-island:focus-visible {
   outline: 3px solid var(--color-primary);

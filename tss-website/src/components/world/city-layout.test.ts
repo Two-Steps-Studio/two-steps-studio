@@ -47,4 +47,14 @@ describe("layoutCity", () => {
     const last = city.islands.at(-1)!.street;
     expect([last[0], last.at(-1)]).toContainEqual(route.at(-1));
   });
+
+  it("tags every route point with the island (or bridge share) it stands on", () => {
+    const city = layoutCity(KINDS);
+    expect(city.routeOwners).toHaveLength(city.route.length);
+    expect(city.routeOwners[0]).toBe(0);
+    expect(city.routeOwners.at(-1)).toBe(KINDS.length - 1);
+    for (let i = 1; i < city.routeOwners.length; i++) {
+      expect(Math.abs(city.routeOwners[i] - city.routeOwners[i - 1])).toBeLessThanOrEqual(1);
+    }
+  });
 });
