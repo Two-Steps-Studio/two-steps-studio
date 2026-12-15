@@ -3,8 +3,8 @@ import { artSrc, hasColor } from "@/lib/art";
 // One sprite in the 100x100 box the line-art walkers use (walkers.svg,
 // viewBox -50 -90 100 100, feet at y 0). When kenic has painted the
 // matching sheet (public/art/color/sprite-<name>.png, see
-// do-pomalowania/README.md) it shows the first face from that sheet;
-// otherwise the line art.
+// do-pomalowania/README.md) it shows one of that sheet's four faces;
+// otherwise the line art (one face only).
 //
 // The sheet templates (public/art/lineart/sprite-*.svg) are 600x190 with
 // four faces centred at x 80/220/360/500, feet at y 170, drawn at 1.3x the
@@ -22,7 +22,13 @@ const SHEET: Record<string, string> = {
 const FACE_X = [80, 220, 360, 500];
 const EXTRA_RIGHT = 13;
 
-export function WalkerArt({ look, x, y, size }: { look: string; x: number; y: number; size: number }) {
+/** Faces on a painted sheet, left to right. */
+export const FACE = { happy: 0, surprised: 1, bliss: 2, sad: 3 } as const;
+
+/** viewBox showing one face of a painted sheet (city-life.ts swaps it live). */
+export const faceViewBox = (face: number) => `${FACE_X[face] - 65} 53 ${130 + EXTRA_RIGHT} 130`;
+
+export function WalkerArt({ look, x, y, size, face = 0 }: { look: string; x: number; y: number; size: number; face?: number }) {
   const sheet = SHEET[look];
   if (sheet && hasColor(sheet)) {
     return (
@@ -31,7 +37,8 @@ export function WalkerArt({ look, x, y, size }: { look: string; x: number; y: nu
         y={y}
         width={(size * (130 + EXTRA_RIGHT)) / 130}
         height={size}
-        viewBox={`${FACE_X[0] - 65} 53 ${130 + EXTRA_RIGHT} 130`}
+        viewBox={faceViewBox(face)}
+        data-face
       >
         <image href={artSrc(sheet)} width={600} height={190} />
       </svg>
