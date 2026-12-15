@@ -36,8 +36,8 @@ By participating in the Two Steps Studio community, you agree to follow the stan
 
 Before contributing, make sure you have:
 
-* **Node.js 18+**
-* **npm or pnpm**
+* **Node.js 22** (same as the website's Docker image)
+* **npm**
 * **Git**
 * A GitHub account
 * A basic understanding of the project's structure
@@ -52,8 +52,8 @@ For project-specific requirements, check the [README](./README.md).
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Two-Steps-Studio/tss.git
-cd tss
+git clone https://github.com/Two-Steps-Studio/two-steps-studio.git
+cd two-steps-studio
 ```
 
 ### 2. Install Dependencies
@@ -80,7 +80,7 @@ npm install
 
 Some parts of the project require environment variables.
 
-Create the required `.env` files locally and configure them according to the project's documentation.
+Copy `tss-website/.env.example` to `tss-website/.env.local` and `tss-dc-bot/.env.example` to `tss-dc-bot/.env`, then fill in the values.
 
 **Never commit secrets or `.env` files to the repository.**
 
@@ -184,15 +184,15 @@ ci(build): improve production build workflow
 
 Common commit types:
 
-* `feat` — new functionality
-* `fix` — bug fix
-* `docs` — documentation
-* `style` — formatting or non-functional style changes
-* `refactor` — code restructuring
-* `test` — tests
-* `chore` — maintenance
-* `perf` — performance improvements
-* `ci` — CI/CD changes
+* `feat` - new functionality
+* `fix` - bug fix
+* `docs` - documentation
+* `style` - formatting or non-functional style changes
+* `refactor` - code restructuring
+* `test` - tests
+* `chore` - maintenance
+* `perf` - performance improvements
+* `ci` - CI/CD changes
 
 Keep commits focused. Avoid combining unrelated changes into a single commit.
 
@@ -258,8 +258,8 @@ The project uses **Supabase** for database functionality.
 
 When modifying the database:
 
-* Use migrations for schema changes
-* Do not manually modify production databases
+* Use migrations for schema changes (`tss-website/src/db/migrations/`)
+* Add a new migration to `ORDER` in `scripts/db/bundle-migrations.mjs` and run `npm run db:bundle`, so `src/db/rebuild-all.sql` stays current; production gets changes by running that file in the Supabase SQL Editor
 * Use Row Level Security (RLS) where required
 * Verify policies for every affected table
 * Add indexes where they provide meaningful query improvements
@@ -273,23 +273,14 @@ A feature is not considered complete if it works only because security policies 
 
 ---
 
-# Git Hooks
+# CI
 
-The project may use **Husky** for Git hooks.
-
-If the repository contains the required setup, initialize the hooks with:
+GitHub Actions run on pull requests that touch their folder: `website-ci.yml` for `tss-website/` (lint, typecheck, unit tests, translation check, build, e2e smoke tests, Docker image) and `desktop-ci.yml` for `tss-desktop/` (formatting, clippy, Rust tests). Run the same checks locally before you push:
 
 ```bash
-npm run setup:husky
+cd tss-website
+npm run lint && npm run typecheck && npm test && npm run build
 ```
-
-Before committing, make sure the project passes its available checks:
-
-```bash
-npm run lint
-```
-
-Additional checks may be required depending on the project.
 
 ---
 
@@ -318,11 +309,12 @@ Do not add tests purely to increase a coverage number. Tests should verify meani
 
 ## Testing Tools
 
-Depending on the project, TSS may use:
+The website uses:
 
-* **Vitest** — unit and integration testing
-* **Playwright** — end-to-end testing
-* **React Testing Library** — React component testing
+* **Vitest** - unit tests, `*.test.ts` files next to the code they test (`npm test`)
+* **Playwright** - smoke tests against a mock Supabase (`npm run test:e2e`, see `tss-website/e2e/README.md`)
+
+There is no component test runner. The bot has no automated tests yet.
 
 Check the project's configuration before introducing a new testing framework.
 
@@ -397,11 +389,10 @@ For example:
 
 ```bash
 npm run lint
+npm run typecheck
 npm test
 npm run build
 ```
-
-If a command does not exist in the project, do not add it just for the pull request.
 
 Make sure the application builds successfully when your changes affect the build.
 
@@ -515,14 +506,14 @@ A good feature request focuses on the problem rather than prescribing a specific
 
 Common labels include:
 
-* `bug` — something is not working correctly
-* `enhancement` — improvement or new functionality
-* `documentation` — documentation changes
-* `good first issue` — suitable for new contributors
-* `help wanted` — additional contributors are welcome
-* `performance` — performance-related issue
-* `security` — security-related issue
-* `question` — question or request for clarification
+* `bug` - something is not working correctly
+* `enhancement` - improvement or new functionality
+* `documentation` - documentation changes
+* `good first issue` - suitable for new contributors
+* `help wanted` - additional contributors are welcome
+* `performance` - performance-related issue
+* `security` - security-related issue
+* `question` - question or request for clarification
 
 ---
 
@@ -642,9 +633,9 @@ A pull request should not become a collection of unrelated refactors.
 
 Depending on the type of discussion:
 
-* **GitHub Issues** — bugs and feature requests
-* **GitHub Discussions** — questions and general technical discussion
-* **Discord** — real-time community communication
+* **GitHub Issues** - bugs and feature requests
+* **GitHub Discussions** - questions and general technical discussion
+* **Discord** - real-time community communication
 
 ---
 
@@ -654,13 +645,13 @@ All significant contributions may be reviewed by TSS maintainers.
 
 We value:
 
-* **Clarity** — readable and understandable code
-* **Correctness** — functionality works as intended
-* **Security** — no unnecessary vulnerabilities
-* **Consistency** — follows project conventions
-* **Maintainability** — easy to modify in the future
-* **Documentation** — important behavior is documented
-* **Testing** — important functionality is properly verified
+* **Clarity** - readable and understandable code
+* **Correctness** - functionality works as intended
+* **Security** - no unnecessary vulnerabilities
+* **Consistency** - follows project conventions
+* **Maintainability** - easy to modify in the future
+* **Documentation** - important behavior is documented
+* **Testing** - important functionality is properly verified
 
 Code review is a collaborative process. Feedback is intended to improve the project, not the contributor.
 
@@ -680,7 +671,7 @@ If you are unsure how to contribute:
 
 # License
 
-By contributing to Two Steps Studio, you agree that your contributions will be licensed under the project's [MIT License](./LICENSE).
+By contributing to Two Steps Studio, you agree that your contributions will be licensed under the project's [GPL-3.0 License](./LICENSE).
 
 ---
 

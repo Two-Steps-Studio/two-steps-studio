@@ -8,7 +8,7 @@ Add these variables to your `.env.local` file:
 # Discord OAuth Configuration
 DISCORD_CLIENT_ID=your_discord_client_id
 DISCORD_CLIENT_SECRET=your_discord_client_secret
-DISCORD_REDIRECT_URI=http://localhost:3000/api/integrations/discord/callback
+DISCORD_REDIRECT_URI=http://localhost:6767/api/integrations/discord/callback
 ```
 
 ## Discord Application Setup
@@ -18,7 +18,7 @@ DISCORD_REDIRECT_URI=http://localhost:3000/api/integrations/discord/callback
 3. Go to "OAuth2" → "General"
 4. Copy "Client ID" to `DISCORD_CLIENT_ID`
 5. Copy "Client Secret" to `DISCORD_CLIENT_SECRET`
-6. Add redirect URI: `http://localhost:3000/api/integrations/discord/callback`
+6. Add redirect URI: `http://localhost:6767/api/integrations/discord/callback`
 7. For production, add your production redirect URI
 8. Enable required scopes: `identify`, `email`
 
