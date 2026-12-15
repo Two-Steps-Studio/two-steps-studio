@@ -14,6 +14,21 @@
     "v": "eb3131dc",
     "web": "empty-offline-eb3131dc.webp"
   },
+  "island-dev": {
+    "ext": "png",
+    "v": "f765ac68",
+    "web": "island-dev-f765ac68.webp"
+  },
+  "island-films": {
+    "ext": "png",
+    "v": "c28bb446",
+    "web": "island-films-c28bb446.webp"
+  },
+  "island-games": {
+    "ext": "png",
+    "v": "9268c352",
+    "web": "island-games-9268c352.webp"
+  },
   "island-records": {
     "ext": "png",
     "v": "6107fe52",
