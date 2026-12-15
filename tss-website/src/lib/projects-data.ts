@@ -1,5 +1,7 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase-server";
+import { connection } from "next/server";
+import { createClient, createPublicClient } from "@/lib/supabase-server";
+import { sharedCache } from "@/lib/shared-cache";
 import {
   PROJECT_CARD_COLUMNS,
   PROJECT_PAGE_COLUMNS,
@@ -17,20 +19,26 @@ import { ilikeAny } from "@/lib/search";
 // a crashed page. createClient() stays outside the try: it reads cookies(),
 // and catching that signal would let Next prerender the page as static.
 
+// Public projects look the same to every visitor, so these two lists use
+// the anon client and are shared for a minute (see shared-cache.ts).
+// connection() keeps the pages that call them rendered per request.
+
 /** Public projects of one island, featured first. Unlisted ones stay out. */
 export async function listIslandProjects(island: Island): Promise<Project[]> {
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data, error } = await supabase
-      .from("projects")
-      .select(PROJECT_CARD_COLUMNS)
-      .eq("island", island)
-      .eq("visibility", "public")
-      .order("featured", { ascending: false })
-      .order("updated_at", { ascending: false })
-      .limit(60);
-    if (error) throw error;
-    return (data ?? []) as unknown as Project[];
+    return await sharedCache(`projects:island:${island}`, 60_000, async () => {
+      const { data, error } = await createPublicClient()
+        .from("projects")
+        .select(PROJECT_CARD_COLUMNS)
+        .eq("island", island)
+        .eq("visibility", "public")
+        .order("featured", { ascending: false })
+        .order("updated_at", { ascending: false })
+        .limit(60);
+      if (error) throw error;
+      return (data ?? []) as unknown as Project[];
+    });
   } catch (error) {
     console.error(`[projects] list ${island} failed:`, describeDbError(error));
     return [];
@@ -39,17 +47,19 @@ export async function listIslandProjects(island: Island): Promise<Project[]> {
 
 /** Discover: the newest public projects from every island, featured first. */
 export async function listRecentProjects(limit = 6): Promise<Project[]> {
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data, error } = await supabase
-      .from("projects")
-      .select(PROJECT_CARD_COLUMNS)
-      .eq("visibility", "public")
-      .order("featured", { ascending: false })
-      .order("updated_at", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
-    return (data ?? []) as unknown as Project[];
+    return await sharedCache(`projects:recent:${limit}`, 60_000, async () => {
+      const { data, error } = await createPublicClient()
+        .from("projects")
+        .select(PROJECT_CARD_COLUMNS)
+        .eq("visibility", "public")
+        .order("featured", { ascending: false })
+        .order("updated_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return (data ?? []) as unknown as Project[];
+    });
   } catch (error) {
     console.error("[projects] list recent failed:", describeDbError(error));
     return [];

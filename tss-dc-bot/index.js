@@ -1755,14 +1755,23 @@ function findWelcomeChannel(guild) {
     );
 }
 
+async function giveAutoRole(member) {
+    const autoRoleId = getSetting('AUTO_ROLE_ID');
+    if (!autoRoleId) return;
+    await member.roles.add(autoRoleId).catch(e => console.error('[AUTOROLE] Błąd nadawania roli:', e.message));
+}
+
+client.on('guildMemberUpdate', async (oldMember, newMember) => {
+    if (oldMember.pending && !newMember.pending) await giveAutoRole(newMember);
+});
+
 // ── Welcome ──────────────────────────────────────────────────
 client.on('guildMemberAdd', async member => {
     logActivity(supabase, 'join', member.user.username);
 
-    const autoRoleId = getSetting('AUTO_ROLE_ID');
-    if (autoRoleId) {
-        await member.roles.add(autoRoleId).catch(e => console.error('[AUTOROLE] Błąd nadawania roli:', e.message));
-    }
+    // With Discord's rules screening on, the member is pending until they
+    // accept - a role given now would let them skip it (see guildMemberUpdate).
+    if (!member.pending) await giveAutoRole(member);
 
     const ch = findWelcomeChannel(member.guild);
     if (!ch) return;

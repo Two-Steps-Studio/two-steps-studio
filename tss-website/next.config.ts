@@ -175,6 +175,16 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=3600, must-revalidate' },
         ],
       },
+      // Build output: every file name carries a content hash, so it never
+      // changes under the same URL. Without this the catch-all's no-store
+      // made every visit download ~0.7 MB of JS/CSS/fonts again from the
+      // home server, and Cloudflare could not keep a copy either.
+      {
+        source: '/_next/static/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
       {
         source: '/assets/(.*)',
         headers: [
@@ -188,6 +198,15 @@ const nextConfig: NextConfig = {
         source: '/:dir(art|og)/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
+        ],
+      },
+      // WebP copies of the painted art, named by the PNG's hash
+      // (scripts/art/art-manifest.mjs), so they never change either. After the
+      // /art rule above, so this one wins.
+      {
+        source: '/art/web/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
       // "Made by / Powered by Two Steps Studio" badges are meant to be

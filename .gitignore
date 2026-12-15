@@ -272,3 +272,6 @@ graphify-out/
 # Playwright output (tss-website e2e)
 test-results/
 playwright-report/
+
+# WebP copies of the painted art, made by scripts/art/art-manifest.mjs
+tss-website/public/art/web/

@@ -4,16 +4,25 @@
 // every build and dev start; dropping a file in with the right name is all
 // it takes. Each entry carries a short content hash that artSrc() adds to
 // the URL, so a repainted file under the same name is not served from cache.
+//
+// PNGs straight from Krita are huge (an island is 2360 px wide, ~650 KB) and
+// the site is served from kenic's home connection, so each PNG also gets a
+// smaller WebP copy in public/art/web (not in git, rebuilt when the PNG
+// changes). The site serves that copy; the PNG stays the source.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const dir = path.join(root, "public/art/color");
+const webDir = path.join(root, "public/art/web");
 const out = path.join(root, "src/lib/art-manifest.json");
 const EXT = /\.(webp|png|svg)$/i;
 // Prefer the lightest format when the same drawing exists twice.
 const RANK = { webp: 0, svg: 1, png: 2 };
+// Widest the site ever draws a file (an island at 2x on a wide screen).
+const MAX_WIDTH = 1400;
 
 let files = [];
 try {
@@ -27,11 +36,31 @@ for (const file of files) {
 }
 const version = (name, ext) =>
   createHash("sha1").update(readFileSync(path.join(dir, `${name}.${ext}`))).digest("hex").slice(0, 8);
-const manifest = Object.fromEntries(
-  Object.entries(best)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, ext]) => [name, { ext, v: version(name, ext) }]),
-);
+
+// WebP copy of a PNG, named by the PNG's hash, so an unchanged PNG is not
+// converted again. Old copies are removed.
+mkdirSync(webDir, { recursive: true });
+const keep = new Set();
+const manifest = {};
+for (const [name, ext] of Object.entries(best).sort(([a], [b]) => a.localeCompare(b))) {
+  const v = version(name, ext);
+  if (ext !== "png") {
+    manifest[name] = { ext, v };
+    continue;
+  }
+  const webName = `${name}-${v}.webp`;
+  keep.add(webName);
+  const webPath = path.join(webDir, webName);
+  if (!existsSync(webPath)) {
+    await sharp(path.join(dir, `${name}.png`))
+      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+      .webp({ quality: 85, alphaQuality: 90, effort: 5 })
+      .toFile(webPath);
+  }
+  manifest[name] = { ext, v, web: webName };
+}
+for (const file of readdirSync(webDir)) if (!keep.has(file)) rmSync(path.join(webDir, file));
+
 const next = JSON.stringify(manifest, null, 2) + "\n";
 let prev = "";
 try {

@@ -52,7 +52,7 @@ This is a monorepo for **Two Steps Studio (TSS)**, containing:
 2. **tss-dc-bot/** - Discord.js bot for XP/leveling, economy, and events
 3. **tss-desktop/** - Tauri 2 desktop app (Electron was removed 2026-12-08): a window on the live site, tray, tss:// links, game manager (`src-tauri/src/games.rs`), signed updates (`cargo test --lib` in `src-tauri/`, releases in `tss-desktop/RELEASING.md`)
 
-Both projects share a Supabase database for user profiles, levels, and economy data.
+The website and the bot share a Supabase database for user profiles, levels, and economy data.
 
 ## Project Structure
 
@@ -66,12 +66,15 @@ tss/
 │   │   └── hooks/       # Custom React hooks
 │   └── next.config.ts
 │
-└── tss-dc-bot/          # Discord.js bot
-    ├── index.js         # Main bot entry
-    ├── profileGenerator.js  # Canvas-based profile cards
-    ├── shop.js
-    ├── events/
-    └── fishing/
+├── tss-dc-bot/          # Discord.js bot
+│   ├── index.js         # Main bot entry
+│   ├── profileGenerator.js  # Canvas-based profile cards
+│   ├── shop.js
+│   ├── events/
+│   └── fishing/
+│
+├── tss-desktop/         # Tauri 2 desktop app (src-tauri/)
+└── do-pomalowania/      # line-art templates to paint, not shipped
 ```
 
 ## Development Commands
@@ -109,7 +112,7 @@ No build step required - runs directly with Node.js.
 ## Architecture
 
 ### Website Stack
-- **Framework**: Next.js 15 with App Router
+- **Framework**: Next.js 16 with App Router
 - **React**: Version 19
 - **Styling**: Tailwind CSS v4 with custom theme system
 - **UI Components**: shadcn/ui components in `src/components/ui/`
@@ -148,7 +151,7 @@ The middleware (`src/proxy.ts` — Next.js 16 renamed the `middleware.ts` conven
 - **Profile Cards**: Canvas-generated profile images synced with website
 
 ### Shared Data
-Both projects use the same Supabase instance:
+The website and the bot use the same Supabase instance:
 - User profiles, levels, XP
 - Economy (coins, inventory)
 - Fishing data

@@ -1,50 +1,62 @@
 {
   "empty-no-results": {
     "ext": "png",
-    "v": "c5e4bb14"
+    "v": "c5e4bb14",
+    "web": "empty-no-results-c5e4bb14.webp"
   },
   "empty-nothing-here": {
     "ext": "png",
-    "v": "d63b8a15"
+    "v": "d63b8a15",
+    "web": "empty-nothing-here-d63b8a15.webp"
   },
   "empty-offline": {
     "ext": "png",
-    "v": "eb3131dc"
+    "v": "eb3131dc",
+    "web": "empty-offline-eb3131dc.webp"
   },
   "island-records": {
     "ext": "png",
-    "v": "6107fe52"
+    "v": "6107fe52",
+    "web": "island-records-6107fe52.webp"
   },
   "island-studio": {
     "ext": "png",
-    "v": "0e1e0093"
+    "v": "0e1e0093",
+    "web": "island-studio-0e1e0093.webp"
   },
   "not-found-404": {
     "ext": "png",
-    "v": "65d0f359"
+    "v": "65d0f359",
+    "web": "not-found-404-65d0f359.webp"
   },
   "sprite-base": {
     "ext": "png",
-    "v": "5e1d0c40"
+    "v": "5e1d0c40",
+    "web": "sprite-base-5e1d0c40.webp"
   },
   "sprite-dev": {
     "ext": "png",
-    "v": "41af3a8e"
+    "v": "41af3a8e",
+    "web": "sprite-dev-41af3a8e.webp"
   },
   "sprite-films": {
     "ext": "png",
-    "v": "cba10f6a"
+    "v": "cba10f6a",
+    "web": "sprite-films-cba10f6a.webp"
   },
   "sprite-games": {
     "ext": "png",
-    "v": "48a724f2"
+    "v": "48a724f2",
+    "web": "sprite-games-48a724f2.webp"
   },
   "sprite-records": {
     "ext": "png",
-    "v": "5e273a0c"
+    "v": "5e273a0c",
+    "web": "sprite-records-5e273a0c.webp"
   },
   "sprite-studio": {
     "ext": "png",
-    "v": "8ae34cc7"
+    "v": "8ae34cc7",
+    "web": "sprite-studio-8ae34cc7.webp"
   }
 }
