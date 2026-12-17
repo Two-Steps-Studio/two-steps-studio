@@ -2,26 +2,33 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { UI_PREFS_EVENT, animationsOff } from "@/lib/storage";
+import type { City } from "./city-layout";
+import { CITY_WALKER_ADDED, startCityLife } from "./city-life";
 
 // Frame around the island map. The map fits the page width and runs top to
-// bottom, so the page's own scroll moves through it. Pauses the SVG's
-// walkers under reduced motion, which SMIL animations don't respect on
-// their own, and when the "Animacje" switch in Settings is off.
-export function CityViewport({ label, children }: { label: string; children: ReactNode }) {
+// bottom, so the page's own scroll moves through it. Starts the map's
+// animation (city-life.ts) and keeps it still under reduced motion and when
+// the "Animacje" switch in Settings is off.
+export function CityViewport({ label, city, children }: { label: string; city: City; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const svg = box.current?.querySelector("svg");
+    const el = box.current;
+    const svg = el?.querySelector("svg");
+    if (!el || !svg) return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => (query.matches || animationsOff() ? svg?.pauseAnimations() : svg?.unpauseAnimations());
-    apply();
-    query.addEventListener("change", apply);
-    window.addEventListener(UI_PREFS_EVENT, apply);
+    const life = startCityLife(svg, city, () => query.matches || animationsOff());
+    const sync = () => life.sync();
+    query.addEventListener("change", life.restart);
+    window.addEventListener(UI_PREFS_EVENT, life.restart);
+    el.addEventListener(CITY_WALKER_ADDED, sync);
     return () => {
-      query.removeEventListener("change", apply);
-      window.removeEventListener(UI_PREFS_EVENT, apply);
+      life.stop();
+      query.removeEventListener("change", life.restart);
+      window.removeEventListener(UI_PREFS_EVENT, life.restart);
+      el.removeEventListener(CITY_WALKER_ADDED, sync);
     };
-  }, []);
+  }, [city]);
 
   return (
     <div ref={box} role="region" aria-label={label} className="city-viewport mx-auto w-full max-w-5xl">
