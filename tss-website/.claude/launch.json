@@ -5,7 +5,7 @@
       "name": "tss-website",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "port": 3000
+      "port": 6767
     }
   ]
 }

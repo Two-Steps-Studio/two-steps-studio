@@ -3,9 +3,6 @@
 .env.local
 .env.production
 
-# Vercel (vercel env pull writes real secret values into .vercel/env)
-.vercel
-
 # Node modules
 node_modules
 npm-debug.log*

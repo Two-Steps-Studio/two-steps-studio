@@ -25,14 +25,6 @@ out/
 dist/
 build/
 
-# Electron
-dist-electron/
-# Any scratch/alternate packaging output dir. Also keeps Tailwind v4's
-# auto content detection from scanning packed .asar blobs (which contain
-# prerendered HTML and would otherwise emit broken utilities).
-dist-electron*/
-.electron/
-
 # TypeScript
 *.tsbuildinfo
 *.tsbuildinfo.*
@@ -50,7 +42,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 # =====================================================
-# ELECTRON BUILDS
+# INSTALLER PACKAGES
 # =====================================================
 
 # DMG files (macOS)
@@ -65,7 +57,7 @@ yarn-error.log*
 *.deb
 *.rpm
 
-# Electron cache
+# Caches
 .cache/
 npm-debug.log
 
