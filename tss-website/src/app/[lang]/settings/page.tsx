@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/hooks/use-mounted";
+import { usePrefersDark } from "@/hooks/use-prefers-dark";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -52,11 +53,7 @@ export default function SettingsPage() {
   // (and during hydration) no option may look selected, or React reports
   // a hydration mismatch on aria-pressed and the classes.
   const mounted = useMounted();
-  const [resolvedTheme, setResolvedTheme] = useState<string>("light");
-  useEffect(() => {
-    setResolvedTheme(typeof window !== "undefined" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light");
-  }, []);
-  const darkMode = resolvedTheme === "dark";
+  const darkMode = usePrefersDark();
   const [prefs, setPrefs] = useState<Prefs>(() => ({
     animations: true,
     seasonal: true,

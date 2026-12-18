@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -27,39 +27,70 @@ function rubberband(overshoot: number, dimension: number, constant = 0.55) {
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
 }
 
+type Size = { w: number; h: number };
+type Point = { x: number; y: number };
+
+// How far the image may be panned from center before an edge would show.
+function maxPanFor(natural: Size, zoom: number): Point {
+  const baseScale = natural.w && natural.h ? Math.max(VIEWPORT / natural.w, VIEWPORT / natural.h) : 1;
+  const displayScale = baseScale * zoom;
+  return {
+    x: Math.max(0, (natural.w * displayScale - VIEWPORT) / 2),
+    y: Math.max(0, (natural.h * displayScale - VIEWPORT) / 2),
+  };
+}
+
+function clampToMax(p: Point, max: Point): Point {
+  return {
+    x: Math.min(max.x, Math.max(-max.x, p.x)),
+    y: Math.min(max.y, Math.max(-max.y, p.y)),
+  };
+}
+
 export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropperProps) {
   const { t } = useLanguage();
-  const [imgUrl, setImgUrl] = useState<string | null>(null);
-  const [natural, setNatural] = useState({ w: 0, h: 0 });
+  const [natural, setNatural] = useState<Size>({ w: 0, h: 0 });
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
   const [isSettling, setIsSettling] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; startPanX: number; startPanY: number } | null>(null);
 
-  useEffect(() => {
-    if (!file) {
-      setImgUrl(null);
-      return;
+  // A new file starts uncropped: reset zoom/pan while rendering instead of
+  // from an effect, so the new image never shows with the old crop.
+  const [prevFile, setPrevFile] = useState(file);
+  if (file !== prevFile) {
+    setPrevFile(file);
+    if (file) {
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
     }
-    const url = URL.createObjectURL(file);
-    setImgUrl(url);
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  }
+
+  // The object URL is created and revoked with the <img> element that shows
+  // it (a ref callback with cleanup, re-run only when the file changes), so
+  // it never has to pass through state.
+  const attachImage = useCallback(
+    (img: HTMLImageElement | null) => {
+      imgRef.current = img;
+      if (!img || !file) return;
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      return () => {
+        imgRef.current = null;
+        URL.revokeObjectURL(url);
+      };
+    },
+    [file],
+  );
 
   const baseScale = natural.w && natural.h ? Math.max(VIEWPORT / natural.w, VIEWPORT / natural.h) : 1;
   const displayScale = baseScale * zoom;
   const displayedW = natural.w * displayScale;
   const displayedH = natural.h * displayScale;
-  const maxPanX = Math.max(0, (displayedW - VIEWPORT) / 2);
-  const maxPanY = Math.max(0, (displayedH - VIEWPORT) / 2);
+  const { x: maxPanX, y: maxPanY } = maxPanFor(natural, zoom);
 
-  const clampPan = (p: { x: number; y: number }) => ({
-    x: Math.min(maxPanX, Math.max(-maxPanX, p.x)),
-    y: Math.min(maxPanY, Math.max(-maxPanY, p.y)),
-  });
+  const clampPan = (p: Point) => clampToMax(p, { x: maxPanX, y: maxPanY });
 
   // While actively dragging, resist past the edge instead of stopping dead
   // (rubber-banding) - only the release snap-back below ever hard-clamps.
@@ -68,11 +99,18 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
     y: Math.abs(p.y) <= maxPanY ? p.y : Math.sign(p.y) * (maxPanY + rubberband(Math.abs(p.y) - maxPanY, VIEWPORT)),
   });
 
-  // Re-clamp whenever zoom shrinks the allowed pan range (e.g. zooming back
-  // out toward 1x after having dragged near an edge at higher zoom).
-  useEffect(() => {
-    setPan((p) => clampPan(p));
-  }, [zoom, natural.w, natural.h]);
+  // Re-clamp whenever zoom or the image size shrinks the allowed pan range
+  // (e.g. zooming back out toward 1x after having dragged near an edge at
+  // higher zoom) - in the handlers that change them, against the new range.
+  const changeZoom = (nextZoom: number) => {
+    setZoom(nextZoom);
+    setPan((p) => clampToMax(p, maxPanFor(natural, nextZoom)));
+  };
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const nextNatural = { w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight };
+    setNatural(nextNatural);
+    setPan((p) => clampToMax(p, maxPanFor(nextNatural, zoom)));
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
     dragRef.current = { startX: e.clientX, startY: e.clientY, startPanX: pan.x, startPanY: pan.y };
@@ -121,7 +159,7 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
           <DialogTitle className="flex items-center gap-2">{t.profileForm.cropTitle}</DialogTitle>
         </DialogHeader>
 
-        {imgUrl && (
+        {file && (
           <div className="flex flex-col items-center gap-4">
             <div
               className="relative rounded-full overflow-hidden touch-none select-none cursor-grab active:cursor-grabbing bg-black/20"
@@ -134,11 +172,10 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
               {/* Plain <img>: cropped via canvas from the raw element - next/image's
                   optimizer would just get in the way here. */}
               <img
-                ref={imgRef}
-                src={imgUrl}
+                ref={attachImage}
                 alt=""
                 draggable={false}
-                onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+                onLoad={onImageLoad}
                 onTransitionEnd={() => setIsSettling(false)}
                 style={{
                   position: "absolute",
@@ -155,7 +192,7 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
 
             <div className="flex items-center gap-3 w-full px-2">
               <ZoomIn size={16} className="text-[var(--text)] opacity-60 shrink-0" />
-              <Slider value={[zoom]} onValueChange={([v]) => setZoom(v)} min={1} max={3} step={0.01} />
+              <Slider value={[zoom]} onValueChange={([v]) => changeZoom(v)} min={1} max={3} step={0.01} />
             </div>
             <p className="text-xs text-[var(--text)] opacity-60 text-center">{t.profileForm.cropHint}</p>
           </div>

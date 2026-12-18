@@ -61,27 +61,26 @@ const fetchRankingData = async () => {
 export default function ProfilePage() {
     const router = useRouter();
     const { t, language } = useLanguage();
-    const [loading, setLoading] = useState(true);
+    // Without a Supabase client (env not configured) there's nothing to load,
+    // so both flags start out settled instead of being set from the effect.
+    const [loading, setLoading] = useState(!!supabase);
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
-    const [authChecked, setAuthChecked] = useState(false);
+    const [authChecked, setAuthChecked] = useState(!supabase);
     const [rankingData, setRankingData] = useState<{ usersByLevel: any[]; usersByMoney: any[] }>({ usersByLevel: [], usersByMoney: [] });
     const [topTab, setTopTab] = useState<"level" | "money">("level");
     const [refLinkCopied, setRefLinkCopied] = useState(false);
     // Resolved hex value for profile?.equipped_nick_color, which stores a
-    // shop_items.id reference, not the color directly.
-    const [nickColorValue, setNickColorValue] = useState<string | null>(null);
+    // shop_items.id reference, not the color directly. Kept together with
+    // the id it was resolved for, so a stale color never shows for another id.
+    const [resolvedNickColor, setResolvedNickColor] = useState<{ id: string | number; value: string | null } | null>(null);
     const [achievements, setAchievements] = useState<Achievement[]>([]);
     const [promoCode, setPromoCode] = useState("");
     const [redeemingPromo, setRedeemingPromo] = useState(false);
 
     useEffect(() => {
         const client = supabase;
-        if (!client) {
-            setAuthChecked(true);
-            setLoading(false);
-            return;
-        }
+        if (!client) return;
         let channel: any = null;
         // onAuthStateChange (INITIAL_SESSION) and the getSession() fallback
         // below can both observe an active session on mount and call
@@ -249,17 +248,18 @@ export default function ProfilePage() {
         // the matching SVG design) - only nick_color still needs its raw
         // hex value resolved from shop_items.
         const nickColorId = profile?.equipped_nick_color;
-        if (!nickColorId || !supabase) {
-            setNickColorValue(null);
-            return;
-        }
+        if (!nickColorId || !supabase) return;
         supabase
             .from("shop_items")
             .select("value")
             .eq("id", nickColorId)
             .maybeSingle()
-            .then(({ data }) => setNickColorValue(data?.value ?? null));
+            .then(({ data }) => setResolvedNickColor({ id: nickColorId, value: data?.value ?? null }));
     }, [profile?.equipped_nick_color]);
+    const nickColorValue =
+        profile?.equipped_nick_color && resolvedNickColor?.id === profile.equipped_nick_color
+            ? resolvedNickColor?.value ?? null
+            : null;
 
     // Public catalog (RLS: "Anyone can view achievements") - fetched once,
     // "unlocked" is computed below from profile.level/total_messages/

@@ -12,7 +12,6 @@ export function OnlineChart() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     fetch("/api/site-stats-history")
       .then((r) => r.json())
       .then((d: Partial<Resp>) => {
@@ -89,8 +88,10 @@ export function OnlineChart() {
         if (!b || typeof b !== 'object') {
           continue;
         }
-        const date = new Date(b.t);
-        const time = isNaN(date.getTime()) ? Date.now() : date.getTime();
+        const time = new Date(b.t).getTime();
+        // An unparseable timestamp has no place on the time axis - skip the
+        // bucket (it used to be plotted at "now", which made render impure).
+        if (isNaN(time)) continue;
         xs.push(time);
         ys.push(typeof b.total === 'number' && !isNaN(b.total) ? b.total : 0);
         ysLogged.push(typeof b.logged_in === 'number' && !isNaN(b.logged_in) ? b.logged_in : 0);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 export type ColorTheme = "ocean" | "crimson" | "emerald" | "violet" | "amber";
 
@@ -25,25 +25,37 @@ function applyThemeToElement(newTheme: ColorTheme) {
   }
 }
 
+const COLOR_THEMES: readonly string[] = ["ocean", "crimson", "emerald", "violet", "amber"];
+
+// The saved theme lives in localStorage; "default" is a legacy name for ocean.
+function readSavedTheme(): ColorTheme {
+  let savedTheme = localStorage.getItem("color-theme");
+  if (savedTheme === "default") savedTheme = "ocean";
+  return savedTheme && COLOR_THEMES.includes(savedTheme) ? (savedTheme as ColorTheme) : "ocean";
+}
+
+// localStorage has no change event within the same tab, so setTheme below
+// notifies the providers itself.
+const themeListeners = new Set<() => void>();
+function subscribeToTheme(onChange: () => void) {
+  themeListeners.add(onChange);
+  return () => {
+    themeListeners.delete(onChange);
+  };
+}
+
 export function ColorThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ColorTheme>("ocean");
+  // "ocean" on the server and during hydration, the saved theme afterwards.
+  const theme = useSyncExternalStore(subscribeToTheme, readSavedTheme, () => "ocean" as const);
 
   useEffect(() => {
-    let savedTheme = localStorage.getItem("color-theme") as string;
-    if (savedTheme === "default") savedTheme = "ocean";
-
-    if (savedTheme && ["ocean", "crimson", "emerald", "violet", "amber"].includes(savedTheme)) {
-      setThemeState(savedTheme as ColorTheme);
-      applyThemeToElement(savedTheme as ColorTheme);
-    } else {
-      applyThemeToElement("ocean");
-    }
+    applyThemeToElement(readSavedTheme());
   }, []);
 
   const setTheme = (newTheme: ColorTheme) => {
     applyThemeToElement(newTheme);
     localStorage.setItem("color-theme", newTheme);
-    setThemeState(newTheme);
+    themeListeners.forEach((listener) => listener());
   };
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState, useCallback, useReducer, useRef, useSyncExternalStore } from 'react';
 import { getGamesApi } from '@/lib/desktop-games';
 import type {
   LibraryEntry, GameSyncProgress, GameSyncCompleteEvent, GameSyncErrorEvent,
@@ -70,18 +70,20 @@ function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enable
 export function useGameLibrary() {
   const hasGames = useHasGamesApi();
   const [library, setLibrary] = useState<Record<string, LibraryEntry>>({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  // Outside the desktop app there is no library to wait for.
+  const isLoading = hasGames && !loaded;
 
-  const refresh = useCallback(async () => {
-    if (!hasGames) {
-      setIsLoading(false);
-      return;
-    }
-    const result = await getGamesApi()!.getLibrary();
-    if (result.success && result.library) {
-      setLibrary(result.library);
-    }
-    setIsLoading(false);
+  // State is only set in the promise callback, never synchronously - the
+  // effect below calls this on mount.
+  const refresh = useCallback(async (): Promise<void> => {
+    if (!hasGames) return;
+    return getGamesApi()!.getLibrary().then((result) => {
+      if (result.success && result.library) {
+        setLibrary(result.library);
+      }
+      setLoaded(true);
+    });
   }, [hasGames]);
 
   useEffect(() => {
@@ -130,25 +132,33 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
   const [pid, setPid] = useState<number | null>(null);
   const modeRef = useRef<GameSyncMode>('install');
 
-  const fetchCurrentRelease = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/games/${gameId}/releases/current?platform=${encodeURIComponent(platform)}`);
-      const data = await res.json();
-      if (data.success && data.data) {
-        setCurrentReleaseId(data.data.id);
-        setCurrentVersion(data.data.version);
-      } else {
-        setCurrentReleaseId(null);
-        setCurrentVersion(null);
-      }
-    } catch (err) {
-      console.error('Failed to fetch current release:', err);
-    }
-  }, [gameId, platform]);
+  // Bumped to refetch the current release (after a sync completes). The fetch
+  // lives in the effect, so a response that arrives after a newer request
+  // started is dropped.
+  const [releaseKey, refetchCurrentRelease] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
-    fetchCurrentRelease();
-  }, [fetchCurrentRelease]);
+    let ignore = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/games/${gameId}/releases/current?platform=${encodeURIComponent(platform)}`);
+        const data = await res.json();
+        if (ignore) return;
+        if (data.success && data.data) {
+          setCurrentReleaseId(data.data.id);
+          setCurrentVersion(data.data.version);
+        } else {
+          setCurrentReleaseId(null);
+          setCurrentVersion(null);
+        }
+      } catch (err) {
+        console.error('Failed to fetch current release:', err);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [gameId, platform, releaseKey]);
 
   // The main process already tracks running/syncing state independently of
   // any particular component instance (games.rs's running/syncing
@@ -187,7 +197,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
     setActivePhase(null);
     setProgress(null);
     refreshLibrary();
-    fetchCurrentRelease();
+    refetchCurrentRelease();
   }, hasGames);
 
   useGameEvent<GameSyncErrorEvent>('error', (data) => {

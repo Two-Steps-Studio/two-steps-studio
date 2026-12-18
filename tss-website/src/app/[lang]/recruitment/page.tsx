@@ -1,10 +1,11 @@
 "use client";
 
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
+import { useLegacyDarkMode } from "@/hooks/use-prefers-dark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,27 +15,7 @@ import { toast } from "sonner";
 import { Loader2, Users, Send } from "lucide-react";
 
 export default function RekrutacjaPage() {
-  const [darkMode, setDarkMode] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      try {
-        setDarkMode(JSON.parse(saved));
-      } catch {
-        // Corrupted/non-JSON value left over from a previous format --
-        // ignore it and keep the useState(false) default instead of
-        // crashing the page.
-      }
-    } else if (typeof window !== 'undefined' && window.matchMedia) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      setDarkMode(mediaQuery.matches);
-
-      const handler = (e: MediaQueryListEvent) => setDarkMode(e.matches);
-      mediaQuery.addEventListener('change', handler);
-      return () => mediaQuery.removeEventListener('change', handler);
-    }
-  }, []);
+  const darkMode = useLegacyDarkMode();
 
   const { t } = useLanguage();
   const router = useRouter();

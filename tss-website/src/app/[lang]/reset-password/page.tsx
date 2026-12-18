@@ -17,7 +17,8 @@ export default function ResetPasswordPage() {
   const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<"checking" | "valid" | "invalid">("checking");
+  // No Supabase client (env not configured) means no way to verify a link.
+  const [status, setStatus] = useState<"checking" | "valid" | "invalid">(supabase ? "checking" : "invalid");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,10 +34,7 @@ export default function ResetPasswordPage() {
   //    (kept as a fallback for any link still using the old ConfirmationURL
   //    format), confirmed here via onAuthStateChange/getSession.
   useEffect(() => {
-    if (!supabase) {
-      setStatus("invalid");
-      return;
-    }
+    if (!supabase) return;
 
     const tokenHash = searchParams.get("token_hash");
     const type = searchParams.get("type");

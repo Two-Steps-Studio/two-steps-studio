@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Users, Wifi, Clock, MessageSquare, Trophy, Coins, UserPlus, TrendingUp, ShoppingBag, Bot, Paperclip, LogOut } from "lucide-react";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
+import { useMounted } from "@/hooks/use-mounted";
 
 interface Stats {
   online_users: number;
@@ -53,7 +54,8 @@ export default function DashboardPage() {
   const [byLevel, setByLevel] = useState<LeaderUser[]>([]);
   const [byMoney, setByMoney] = useState<LeaderUser[]>([]);
   const [activity, setActivity] = useState<ActivityEvent[]>([]);
-  const [now, setNow] = useState<Date | null>(null);
+  const mounted = useMounted();
+  const [clock, setNow] = useState(() => new Date());
   const [page, setPage] = useState(0);
 
   // Rotates the main content area between chart / leaderboards / activity
@@ -64,14 +66,14 @@ export default function DashboardPage() {
     return () => clearInterval(rotate);
   }, []);
 
-  // Clock ticks client-side only - starting from null and setting on mount
-  // avoids a server/client render mismatch (the server has no "current
-  // time" that would match the client's).
+  // Clock ticks client-side only - it's hidden until mounted, so the server
+  // render and hydration (which have no "current time" matching the
+  // client's) show the placeholder instead of a mismatched time.
   useEffect(() => {
-    setNow(new Date());
     const tick = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(tick);
   }, []);
+  const now = mounted ? clock : null;
 
   useEffect(() => {
     let cancelled = false;

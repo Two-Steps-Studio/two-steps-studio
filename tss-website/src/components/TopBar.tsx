@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import { Moon, Sun, User as UserIcon, Bell, Briefcase, LogIn, Languages, Upload } from "lucide-react";
 import { Button } from "./ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "@/components/locale-link";
 import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,16 @@ import { supabase } from "@/lib/supabase";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { useMounted } from "@/hooks/use-mounted";
 
+const noopSubscribe = () => () => {};
+
+function readCachedPlnBalance(): string | null {
+  try {
+    return localStorage.getItem("pln_balance");
+  } catch {
+    return null;
+  }
+}
+
 export function TopBar({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const { t, language, setLanguage } = useLanguage();
@@ -29,23 +39,17 @@ export function TopBar({ className }: { className?: string }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
-  // null = unknown: the balance is hidden rather than showing a made-up 0,00 zł.
-  const [plnBalance, setPlnBalance] = useState<string | null>(null);
-
-  // Hydrate plnBalance from localStorage on client only (after mount)
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("pln_balance");
-      if (stored !== null) {
-        setPlnBalance(
-          Number(stored).toLocaleString("pl-PL", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        );
-      }
-    } catch {}
-  }, []);
+  // Balance from this session's query/events, else the one cached in
+  // localStorage by an earlier visit (read on the client only - the server
+  // and hydration see null). null = unknown: the balance is hidden rather
+  // than showing a made-up 0,00 zł.
+  const [livePlnBalance, setPlnBalance] = useState<number | null>(null);
+  const cachedPlnBalance = useSyncExternalStore(noopSubscribe, readCachedPlnBalance, () => null);
+  const plnBalanceValue = livePlnBalance ?? (cachedPlnBalance !== null ? Number(cachedPlnBalance) : null);
+  const plnBalance =
+    plnBalanceValue === null
+      ? null
+      : plnBalanceValue.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -100,7 +104,7 @@ export function TopBar({ className }: { className?: string }) {
       if (moneyError || !money) return;
       const balance = Number(money.pln_balance ?? 0);
       localStorage.setItem("pln_balance", String(balance));
-      setPlnBalance(balance.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      setPlnBalance(balance);
     };
     loadProfile();
   }, [user]);
@@ -112,12 +116,7 @@ export function TopBar({ className }: { className?: string }) {
       if (d.username) setDisplayName(d.username);
       if (d.pln_balance !== undefined) {
         localStorage.setItem("pln_balance", String(d.pln_balance));
-        setPlnBalance(
-          Number(d.pln_balance).toLocaleString("pl-PL", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        );
+        setPlnBalance(Number(d.pln_balance));
       }
     };
     window.addEventListener("profile:updated", handler as any);
