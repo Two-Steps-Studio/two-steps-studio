@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,23 +48,29 @@ export default function PodcastsAdminPage() {
     })();
   }, []);
 
-  const fetchPodcasts = async () => {
-    try {
-      const res = await fetch("/api/podcasts");
-      const data = await res.json();
-      setPodcasts(data.data || []);
-    } catch (error) {
-      console.error("Błąd pobierania podcastów:", error);
-      toast.error(t.devPodcastsAdmin.errors.loadFailed);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Handlers call reload() to refetch. The fetch lives in the effect, so a
+  // response that arrives after a newer request started is dropped.
+  const [reloadKey, reload] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
     if (!isAdmin) return;
-    fetchPodcasts();
-  }, [isAdmin]);
+    let ignore = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/podcasts");
+        const data = await res.json();
+        if (!ignore) setPodcasts(data.data || []);
+      } catch (error) {
+        console.error("Błąd pobierania podcastów:", error);
+        toast.error(t.devPodcastsAdmin.errors.loadFailed);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, reloadKey]);
 
 
   const handleDelete = async (id: number) => {
@@ -76,7 +82,7 @@ export default function PodcastsAdminPage() {
 
       if (data.success) {
         toast.success(t.devPodcastsAdmin.podcastDeleted);
-        fetchPodcasts();
+        reload();
       } else {
         toast.error(data.error || t.devCrudCommon.errorDeleting);
       }
@@ -292,7 +298,7 @@ export default function PodcastsAdminPage() {
           onSave={() => {
             setShowCreateModal(false);
             setEditingPodcast(null);
-            fetchPodcasts();
+            reload();
           }}
         />
       )}

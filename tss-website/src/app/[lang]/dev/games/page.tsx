@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,23 +77,29 @@ export default function GamesAdminPage() {
     })();
   }, []);
 
-  const fetchGames = async () => {
-    try {
-      const res = await fetch("/api/games");
-      const data = await res.json();
-      setGames(data.data || []);
-    } catch (error) {
-      console.error("Błąd pobierania gier:", error);
-      toast.error(t.devGamesAdmin.errors.loadFailed);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Handlers call reload() to refetch. The fetch lives in the effect, so a
+  // response that arrives after a newer request started is dropped.
+  const [reloadKey, reload] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
     if (!isAdmin) return;
-    fetchGames();
-  }, [isAdmin]);
+    let ignore = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/games");
+        const data = await res.json();
+        if (!ignore) setGames(data.data || []);
+      } catch (error) {
+        console.error("Błąd pobierania gier:", error);
+        toast.error(t.devGamesAdmin.errors.loadFailed);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, reloadKey]);
 
 
   const handleDelete = async (id: number) => {
@@ -105,7 +111,7 @@ export default function GamesAdminPage() {
 
       if (data.success) {
         toast.success(t.devGamesAdmin.gameDeleted);
-        fetchGames();
+        reload();
       } else {
         toast.error(data.error || t.devCrudCommon.errorDeleting);
       }
@@ -335,7 +341,7 @@ export default function GamesAdminPage() {
           onSave={() => {
             setShowCreateModal(false);
             setEditingGame(null);
-            fetchGames();
+            reload();
           }}
         />
       )}

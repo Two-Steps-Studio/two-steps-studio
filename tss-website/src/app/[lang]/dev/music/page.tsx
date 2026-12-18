@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,23 +63,29 @@ export default function MusicAdminPage() {
     })();
   }, []);
 
-  const fetchTracks = async () => {
-    try {
-      const res = await fetch("/api/music");
-      const data = await res.json();
-      setTracks(data.data || []);
-    } catch (error) {
-      console.error("Błąd pobierania utworów:", error);
-      toast.error(t.devMusicAdmin.errors.loadFailed);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Handlers call reload() to refetch. The fetch lives in the effect, so a
+  // response that arrives after a newer request started is dropped.
+  const [reloadKey, reload] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
     if (!isAdmin) return;
-    fetchTracks();
-  }, [isAdmin]);
+    let ignore = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/music");
+        const data = await res.json();
+        if (!ignore) setTracks(data.data || []);
+      } catch (error) {
+        console.error("Błąd pobierania utworów:", error);
+        toast.error(t.devMusicAdmin.errors.loadFailed);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, reloadKey]);
 
 
   const handleDelete = async (id: number) => {
@@ -91,7 +97,7 @@ export default function MusicAdminPage() {
 
       if (data.success) {
         toast.success(t.devMusicAdmin.trackDeleted);
-        fetchTracks();
+        reload();
       } else {
         toast.error(data.error || t.devCrudCommon.errorDeleting);
       }
@@ -290,7 +296,7 @@ export default function MusicAdminPage() {
           onSave={() => {
             setShowCreateModal(false);
             setEditingTrack(null);
-            fetchTracks();
+            reload();
           }}
         />
       )}
