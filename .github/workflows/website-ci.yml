@@ -31,9 +31,8 @@ jobs:
       run:
         working-directory: tss-website
     env:
-      # Electron and Playwright binaries aren't needed to lint, test or build
-      # the web app - skipping them saves a few hundred MB per run.
-      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # Playwright's browsers aren't needed to lint, test or build the web
+      # app - skipping them saves a few hundred MB per run.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -54,8 +53,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # next.config.ts has typescript.ignoreBuildErrors, so `next build`
-      # alone would ship type errors - this is the step that catches them.
+      # `next build` (and the Docker image) also fail on type errors; this
+      # step reports them sooner.
       - name: Typecheck
         run: npm run typecheck
 
@@ -79,7 +78,6 @@ jobs:
       run:
         working-directory: tss-website
     env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       NEXT_TELEMETRY_DISABLED: "1"
       # Baked into the build: the browser talks to the mock, not Supabase.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329

@@ -11,7 +11,8 @@ interface RouteParams {
 
 // GET /api/games/[id]/releases/current?platform=windows
 // Returns the currently-published release for a game+platform, used by the
-// Electron client to check "do I have the latest version installed".
+// desktop app (src/hooks/use-desktop.ts) to check "do I have the latest
+// version installed".
 export async function GET(request: Request, { params }: RouteParams) {
   let supabase;
   try {

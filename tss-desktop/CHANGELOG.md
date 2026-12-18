@@ -1,5 +1,9 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.0.1
+
+- The installer speaks Polish, English or German, following Windows.
+
 ## 2.0.0
 
 - New desktop app built on Tauri instead of Electron. It is smaller and opens the TSS site online.
