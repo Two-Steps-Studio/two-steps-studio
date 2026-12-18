@@ -29,14 +29,14 @@ const eslintConfig = [
       'import/no-self-import': 'off',
       'import/no-cycle': 'off',
       'import/no-useless-path-segments': 'off',
-      // React Compiler rules (eslint-plugin-react-hooks v6). immutability,
-      // static-components and refs have no remaining hits and stay errors.
-      // These two still flag existing code, mostly data fetching that sets
-      // state after an await (the rule can't tell that apart from a
-      // synchronous setState) - warnings so they stay visible without
-      // blocking CI. Don't add new ones; switch back to errors once cleared.
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
+      // React Compiler rules (eslint-plugin-react-hooks). All of them are
+      // errors. set-state-in-effect can't follow an await inside a
+      // component-level async function that has try/catch or branches, so
+      // write data fetching as an async IIFE inside the effect with an
+      // `ignore` flag in its cleanup, and refetch from handlers by bumping a
+      // useReducer counter in the effect's deps (see src/app/[lang]/dev/games).
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/purity': 'error',
     },
   },
 ];
