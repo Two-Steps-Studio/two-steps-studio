@@ -56,24 +56,28 @@ export default function AdminRecruitmentPage() {
     })();
   }, []);
 
-  const fetchApplications = async () => {
-    setLoading(true);
-    try {
-      const params = filter === "all" ? "" : `?status=${filter}`;
-      const response = await fetch(`/api/admin/recruitment${params}`);
-      const data = await response.json();
-      setApplications(data.applications || []);
-    } catch (error) {
-      console.error("Failed to fetch applications:", error);
-      toast.error("Nie udało się załadować zgłoszeń.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // `loading` starts out true and the filter buttons set it before switching,
+  // so the effect doesn't set state synchronously. The fetch lives in the
+  // effect, so a response for a filter that's no longer selected is dropped.
   useEffect(() => {
     if (!isAdmin) return;
-    fetchApplications();
+    let ignore = false;
+    (async () => {
+      try {
+        const params = filter === "all" ? "" : `?status=${filter}`;
+        const response = await fetch(`/api/admin/recruitment${params}`);
+        const data = await response.json();
+        if (!ignore) setApplications(data.applications || []);
+      } catch (error) {
+        console.error("Failed to fetch applications:", error);
+        toast.error("Nie udało się załadować zgłoszeń.");
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
   }, [isAdmin, filter]);
 
   const handleStatusChange = async (id: string, status: "accepted" | "rejected") => {
@@ -134,7 +138,11 @@ export default function AdminRecruitmentPage() {
             <Button
               key={f}
               variant={filter === f ? "default" : "outline"}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                if (f === filter) return;
+                setLoading(true);
+                setFilter(f);
+              }}
               className="rounded-full capitalize"
             >
               {f === "all" ? "Wszystkie" : STATUS_LABEL[f]}

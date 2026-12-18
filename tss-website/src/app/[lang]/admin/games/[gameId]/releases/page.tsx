@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, useReducer, use } from "react";
 import Link from "@/components/locale-link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -45,28 +45,36 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
     })();
   }, []);
 
-  const fetchReleases = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(`/api/admin/games/${gameId}/releases`);
-      const data = await response.json();
-      setReleases(data.data || []);
-    } catch (error) {
-      console.error("Failed to fetch releases:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // `loading` starts out true for the first load and archiveRelease sets it
+  // before calling reload(). The fetch lives in the effect, so a response that
+  // arrives after a newer request started is dropped.
+  const [reloadKey, reload] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
-    if (isAdmin) fetchReleases();
-  }, [isAdmin]);
+    if (!isAdmin) return;
+    let ignore = false;
+    (async () => {
+      try {
+        const response = await fetch(`/api/admin/games/${gameId}/releases`);
+        const data = await response.json();
+        if (!ignore) setReleases(data.data || []);
+      } catch (error) {
+        console.error("Failed to fetch releases:", error);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, reloadKey]);
 
   const archiveRelease = async (releaseId: string) => {
     if (!confirm("Zarchiwizować to wydanie? Pliki w Storage nie zostaną usunięte.")) return;
     try {
       await fetch(`/api/admin/games/releases/${releaseId}`, { method: "DELETE" });
-      fetchReleases();
+      setLoading(true);
+      reload();
     } catch (error) {
       console.error("Failed to archive release:", error);
     }

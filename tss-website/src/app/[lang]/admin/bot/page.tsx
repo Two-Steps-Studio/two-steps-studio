@@ -9,6 +9,7 @@ import { DiscordIdPicker, RoleMultiPicker, type GuildChannel, type GuildRole } f
 import { AnnouncementForm, ModerationForm } from "@/components/admin/BotActionForms";
 import AuditTab from "@/components/admin/AuditTab";
 import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
+import { useFlash } from "@/hooks/use-flash";
 import {
   Settings, Users, ScrollText, Gift, ShieldAlert, Loader2, Search, Save, Check,
   AlertTriangle, UserPlus, TrendingUp, ShoppingBag, MessageSquare, Ticket, PartyPopper,
@@ -44,7 +45,7 @@ export default function AdminBotPage() {
   const [forbidden, setForbidden] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saved, flashSaved] = useFlash(4000);
   const [guildChannels, setGuildChannels] = useState<GuildChannel[]>([]);
   const [guildRoles, setGuildRoles] = useState<GuildRole[]>([]);
 
@@ -77,7 +78,7 @@ export default function AdminBotPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      if (res.ok) setSavedAt(Date.now());
+      if (res.ok) flashSaved();
     } finally {
       setSaving(false);
     }
@@ -185,7 +186,7 @@ export default function AdminBotPage() {
               <Button onClick={save} disabled={saving}>
                 {saving ? "Zapisywanie..." : "Zapisz"}
               </Button>
-              {savedAt && Date.now() - savedAt < 4000 && <Badge variant="outline">Zapisano</Badge>}
+              {saved && <Badge variant="outline">Zapisano</Badge>}
             </div>
             <p className="text-xs text-[var(--text-muted)]">
               Bot odczytuje te wartości co ok. minutę — zmiana zadziała bez restartu.
@@ -221,21 +222,29 @@ function UsersTab() {
   const [search, setSearch] = useState("");
   const [loadingUsers, setLoadingUsers] = useState(true);
 
-  const load = (q: string) => {
-    setLoadingUsers(true);
-    fetch(`/api/admin/users?limit=100${q ? `&search=${encodeURIComponent(q)}` : ""}`)
-      .then((res) => res.json())
-      .then((data) => setUsers(data.users || []))
-      .finally(() => setLoadingUsers(false));
-  };
-
+  // One effect for the first load and every search: the empty query (first
+  // load, cleared field) loads right away, typing is debounced by 350ms, and
+  // a response for a query that's no longer current is dropped.
   useEffect(() => {
-    load("");
-  }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => load(search), 350);
-    return () => clearTimeout(t);
+    let ignore = false;
+    const t = setTimeout(
+      () => {
+        setLoadingUsers(true);
+        fetch(`/api/admin/users?limit=100${search ? `&search=${encodeURIComponent(search)}` : ""}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (!ignore) setUsers(data.users || []);
+          })
+          .finally(() => {
+            if (!ignore) setLoadingUsers(false);
+          });
+      },
+      search ? 350 : 0,
+    );
+    return () => {
+      ignore = true;
+      clearTimeout(t);
+    };
   }, [search]);
 
   const updateUserLocally = (id: string, patch: Partial<BotUser>) => {
@@ -284,7 +293,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
   const [xp, setXp] = useState(user.xp ?? 0);
   const [vip, setVip] = useState({ vip_status: user.vip_status, svip_status: user.svip_status, mvip_status: user.mvip_status });
   const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saved, flashSaved] = useFlash(3000);
 
   // Only what changed goes to the API (and to the audit log).
   const next = { money, bank, level, xp, ...vip };
@@ -303,7 +312,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
       });
       if (res.ok) {
         onSaved(patch);
-        setSavedAt(Date.now());
+        flashSaved();
       } else {
         const body = await res.json().catch(() => ({}));
         toast.error(`Nie zapisano: ${body.error ?? res.status}`);
@@ -385,7 +394,7 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        {savedAt && Date.now() - savedAt < 3000 && <Check size={16} className="text-ocean-ink" />}
+        {saved && <Check size={16} className="text-ocean-ink" />}
         <Button size="sm" onClick={save} disabled={!dirty || saving}>
           <Save size={14} className="mr-1" /> {saving ? "..." : "Zapisz"}
         </Button>
@@ -695,7 +704,7 @@ function NewGiveawayForm({ onQueued, channels }: { onQueued: () => void; channel
   const [minutes, setMinutes] = useState(60);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [queuedAt, setQueuedAt] = useState<number | null>(null);
+  const [queued, flashQueued] = useFlash(4000);
 
   const submit = async () => {
     setError(null);
@@ -715,7 +724,7 @@ function NewGiveawayForm({ onQueued, channels }: { onQueued: () => void; channel
         return;
       }
       setPrize("");
-      setQueuedAt(Date.now());
+      flashQueued();
       onQueued();
     } finally {
       setSending(false);
@@ -772,7 +781,7 @@ function NewGiveawayForm({ onQueued, channels }: { onQueued: () => void; channel
           <Button onClick={submit} disabled={sending || !channelId.trim() || !prize.trim()}>
             {sending ? "Wysyłanie..." : "Uruchom giveaway"}
           </Button>
-          {queuedAt && Date.now() - queuedAt < 4000 && (
+          {queued && (
             <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki — bot odbierze w ciągu ~60s.</span>
           )}
         </div>
@@ -785,7 +794,7 @@ function NewTicketPanelForm({ onQueued, channels }: { onQueued: () => void; chan
   const [channelId, setChannelId] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [queuedAt, setQueuedAt] = useState<number | null>(null);
+  const [queued, flashQueued] = useFlash(4000);
 
   const submit = async () => {
     setError(null);
@@ -802,7 +811,7 @@ function NewTicketPanelForm({ onQueued, channels }: { onQueued: () => void; chan
         return;
       }
       setChannelId("");
-      setQueuedAt(Date.now());
+      flashQueued();
       onQueued();
     } finally {
       setSending(false);
@@ -826,7 +835,7 @@ function NewTicketPanelForm({ onQueued, channels }: { onQueued: () => void; chan
           <Button onClick={submit} disabled={sending || !channelId.trim()}>
             {sending ? "Wysyłanie..." : "Wyślij panel"}
           </Button>
-          {queuedAt && Date.now() - queuedAt < 4000 && (
+          {queued && (
             <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki — bot odbierze w ciągu ~60s.</span>
           )}
         </div>
