@@ -8,7 +8,10 @@ export const BOT_COMMAND_TYPES = [
 ] as const;
 export type BotCommandType = (typeof BOT_COMMAND_TYPES)[number];
 
-export const BOT_COMMAND_LABELS: Record<BotCommandType, string> = {
+// The panel queues these two itself (/admin/members), never through parseBotCommand.
+export const BOT_COMMAND_LABELS: Record<BotCommandType | "member_sync" | "role_mapping_sync", string> = {
+  member_sync: "Role członków",
+  role_mapping_sync: "Połączenie roli Discorda",
   giveaway_start: "Giveaway",
   ticket_panel: "Panel ticketów",
   announcement: "Ogłoszenie",

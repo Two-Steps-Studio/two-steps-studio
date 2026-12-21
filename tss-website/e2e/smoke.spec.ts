@@ -59,6 +59,7 @@ const PRIVATE_PAGES: [string, RegExp][] = [
   // kenic (admin) is not in Films: staff see every team anyway
   ["/pl/team/films", /Films/],
   ["/pl/admin/teams", /Zespoły/],
+  ["/pl/admin/members", /Członkowie/],
 ];
 
 for (const [path, heading] of PRIVATE_PAGES) {

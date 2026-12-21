@@ -20,7 +20,24 @@ const FIELD_LABELS: Record<string, string> = {
   vip_status: "VIP", svip_status: "SVIP", mvip_status: "MVIP",
 };
 
+// /admin/members, /admin/teams and the bot writing back role changes made on Discord.
+const MEMBER_LABELS: Record<string, string> = {
+  "member.admit": "przyjął(ęła) do studia",
+  "member.team_set": "dodał(a) do działu",
+  "member.team_remove": "usunął(ęła) z działu",
+  "member.role_set": "zmienił(a) rolę strony",
+  "member.leave": "wypisał(a) ze studia",
+  "member.discord_sync": "Discord: zmiana ról przeniesiona na stronę",
+  "role_mapping.add": "przypisał(a) rolę Discorda",
+  "role_mapping.remove": "usunął(ęła) przypisanie roli Discorda",
+  "role_mapping.synced": "Discord: połączył osoby z rolą",
+  "team.member.set": "dodał(a) do zespołu",
+  "team.member.remove": "usunął(ęła) z zespołu",
+  "team.update": "zmienił(a) linki zespołu",
+};
+
 function describe(e: Entry): string {
+  if (MEMBER_LABELS[e.action]) return `${MEMBER_LABELS[e.action]}${e.target ? `: ${e.target_name ?? e.target}` : ""}`;
   if (e.action === "user.update") return `zmienił(a) usera ${e.target_name ?? e.target}`;
   if (e.action === "bot.settings") return "zmienił(a) ustawienia bota";
   const type = e.action.replace(/^bot\./, "") as BotCommandType;

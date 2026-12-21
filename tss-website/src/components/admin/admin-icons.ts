@@ -1,4 +1,4 @@
-import { Bot, Briefcase, Bug, Flag, Gamepad2, Inbox, LayoutDashboard, Library, Mail, Mic, Music, type LucideIcon } from "lucide-react";
+import { Bot, Briefcase, Bug, Flag, Gamepad2, Inbox, LayoutDashboard, Library, Mail, Mic, Music, Users, type LucideIcon } from "lucide-react";
 import type { AdminPanelIcon } from "@/lib/admin-panels";
 
 export const ADMIN_ICONS: Record<AdminPanelIcon, LucideIcon> = {
@@ -13,4 +13,5 @@ export const ADMIN_ICONS: Record<AdminPanelIcon, LucideIcon> = {
   newsletter: Mail,
   gameReports: Bug,
   teams: Briefcase,
+  members: Users,
 };

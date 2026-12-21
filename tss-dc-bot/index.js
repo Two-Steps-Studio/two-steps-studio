@@ -36,6 +36,7 @@ const { logActivity } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
+const { runMemberSync, runRoleMappingSync, onMemberRolesChanged } = require('./memberSync');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
@@ -713,6 +714,10 @@ async function processBotCommands() {
                     await createGiveawayFromQueue(client, supabase, cmd.payload);
                 } else if (cmd.type === 'ticket_panel') {
                     await createTicketPanelFromQueue(client, cmd.payload);
+                } else if (cmd.type === 'member_sync') {
+                    await runMemberSync(client, supabase, cmd.payload);
+                } else if (cmd.type === 'role_mapping_sync') {
+                    await runRoleMappingSync(client, supabase, cmd.payload, ensureMemberProfile);
                 } else if (!(await runPanelCommand(client, supabase, cmd))) {
                     throw new Error(`Nieznany typ polecenia: ${cmd.type}`);
                 }
@@ -1761,8 +1766,16 @@ async function giveAutoRole(member) {
     await member.roles.add(autoRoleId).catch(e => console.error('[AUTOROLE] Błąd nadawania roli:', e.message));
 }
 
+// team_members / user_roles point at profiles, so a Discord-only member gets
+// one first (getProfile also refreshes the role names the panel compares).
+function ensureMemberProfile(member) {
+    const roles = member.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name);
+    return getProfile(member.id, member.user.username, roles, member.user.displayAvatarURL({ extension: 'png', size: 256 }));
+}
+
 client.on('guildMemberUpdate', async (oldMember, newMember) => {
     if (oldMember.pending && !newMember.pending) await giveAutoRole(newMember);
+    await onMemberRolesChanged(supabase, oldMember, newMember, ensureMemberProfile);
 });
 
 // ── Welcome ──────────────────────────────────────────────────
