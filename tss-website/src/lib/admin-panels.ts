@@ -1,3 +1,5 @@
+import type { StudioOverview } from "@/lib/studio-status";
+
 // The admin panels, in one list shared by the /admin home and the side menu
 // every admin page carries. The catalog editors live under /dev (their own
 // admin check); the menu is their way in from the panel.
@@ -33,6 +35,7 @@ export function botHealth(recordedAt: string | null | undefined, now = Date.now(
 }
 
 export type AdminOverview = {
+  studio: StudioOverview;
   submissionsNew: number;
   recruitmentPending: number;
   reportsOpen: number;

@@ -37,6 +37,7 @@ const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
 const { runMemberSync, runRoleMappingSync, onMemberRolesChanged } = require('./memberSync');
+const { runStudioWatch } = require('./studioWatch');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
@@ -778,6 +779,7 @@ async function updateDiscordStats() {
         await cleanupSitePresence();
         await cleanupDiscordOnlineHistory();
         await processBotCommands();
+        await runStudioWatch(client, supabase).catch(e => console.error('[STUDIO WATCH]', e.message));
 
         const guild = client.guilds.cache.first();
         if (!guild) return;

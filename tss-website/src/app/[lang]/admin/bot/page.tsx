@@ -27,6 +27,8 @@ const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "chann
   DISCORD_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (Dev)", hint: "Gdzie trafiają zgłoszenia z formularza rekrutacji Dev", kind: "channel", channelType: "text" },
   DISCORD_ADMIN_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (Administracja)", hint: "Gdzie trafiają zgłoszenia z formularza rekrutacji administracji Discorda", kind: "channel", channelType: "text" },
   DISCORD_GENERAL_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (ogólny)", hint: "Zapasowy kanał, gdy powyższe nie są ustawione", kind: "channel", channelType: "text" },
+  ALERT_USER_IDS: { label: "Kto dostaje alarmy", hint: "ID Discorda oddzielone przecinkami. Bot pisze prywatnie, gdy coś w studiu padnie lub wróci, i co 5 minut o nowych zgłoszeniach. Puste = właściciel serwera", kind: "text" },
+  GUIDON_URL: { label: "Adres Guidona", hint: "Np. https://guidon.twostepsstudio.gg - bot sprawdza co 5 minut, czy odpowiada. Puste = bez sprawdzania", kind: "text" },
   BLOCKED_WORDS: { label: "Zablokowane słowa (automod)", hint: "Słowa oddzielone przecinkami - wiadomość z którymkolwiek zostanie usunięta", kind: "text" },
 };
 

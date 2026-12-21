@@ -6,6 +6,7 @@ import Link from "@/components/locale-link";
 import { ADMIN_PANELS, type AdminOverview, type BotHealth } from "@/lib/admin-panels";
 import { ADMIN_ICONS } from "@/components/admin/admin-icons";
 import { cn } from "@/lib/utils";
+import { SERVICE_LABELS, type ServiceState } from "@/lib/studio-status";
 
 const HEALTH: Record<BotHealth, { label: string; dot: string }> = {
   online: { label: "Bot działa", dot: "bg-emerald-500" },
@@ -21,6 +22,20 @@ function timeAgo(iso: string | null) {
   const h = Math.round(min / 60);
   return h < 48 ? `${h} godz. temu` : `${Math.round(h / 24)} dni temu`;
 }
+
+const SERVICE: Record<ServiceState, { dot: string; word: string }> = {
+  ok: { dot: "bg-emerald-500", word: "działa" },
+  down: { dot: "bg-red-500", word: "nie działa" },
+  unknown: { dot: "bg-[var(--text-muted)]", word: "brak danych" },
+};
+
+// "od 3 godz." from an ISO time; the same steps as timeAgo.
+function sinceText(iso: string | null) {
+  if (!iso) return "";
+  return `od ${timeAgo(iso).replace(/ temu$/, "")}`;
+}
+
+const dateText = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
 
 function Stat({ href, label, value, warn }: { href: string; label: string; value: number; warn?: boolean }) {
   return (
@@ -66,7 +81,7 @@ export default function AdminPage() {
     <div className="flex flex-col gap-8 pb-12">
       <header className="flex flex-col gap-1">
         <h1 className="text-4xl font-bold text-[var(--text)]">Pulpit</h1>
-        <p className="text-[var(--text-muted)]">Co czeka na Ciebie na stronie i na Discordzie.</p>
+        <p className="text-[var(--text-muted)]">Co czeka na Ciebie i czy wszystko w studiu działa.</p>
       </header>
 
       <section aria-labelledby="queue" className="flex flex-col gap-3">
@@ -77,6 +92,47 @@ export default function AdminPage() {
           <Stat href="/admin/moderation" label="Zgłoszenia do moderacji" value={data.reportsOpen} warn />
           <Stat href="/admin/bot" label="Otwarte tickety na Discordzie" value={data.ticketsOpen} />
         </div>
+      </section>
+
+      <section aria-labelledby="studio" className="flex flex-col gap-3">
+        <h2 id="studio" className="text-lg font-semibold">Studio</h2>
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {data.studio.services.map((s) => (
+            <li key={s.key} className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4">
+              <span className="flex items-center gap-2 font-semibold">
+                <span className={cn("h-2.5 w-2.5 rounded-full", SERVICE[s.state].dot)} aria-hidden="true" />
+                {SERVICE_LABELS[s.key]}
+              </span>
+              <span className={cn("text-sm", s.state === "down" ? "font-semibold text-red-600" : "text-[var(--text-muted)]")}>
+                {SERVICE[s.state].word} {s.state !== "unknown" && sinceText(s.since)}
+              </span>
+              {s.detail && <span className="text-xs tabular-nums text-[var(--text-muted)]">{s.detail}</span>}
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link href="/download" className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]">
+            <span className="font-semibold">Aplikacja desktop</span>
+            <span className="text-sm text-[var(--text-muted)]">
+              {data.studio.desktop ? `v${data.studio.desktop.version}, ${dateText(data.studio.desktop.releasedAt)}` : "Brak wydania albo GitHub nie odpowiada"}
+            </span>
+          </Link>
+          <Link href="/records/plugins" className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]">
+            <span className="font-semibold">Wtyczki VST</span>
+            {data.studio.plugins?.length ? (
+              <ul className="text-sm text-[var(--text-muted)]">
+                {data.studio.plugins.map((p) => (
+                  <li key={p.name}>{p.name} v{p.version}, {dateText(p.releasedAt)}, pobrań: {p.downloads}</li>
+                ))}
+              </ul>
+            ) : (
+              <span className="text-sm text-[var(--text-muted)]">{data.studio.plugins ? "Jeszcze nic nie wydano" : "Repo wtyczek nie jest podłączone"}</span>
+            )}
+          </Link>
+        </div>
+        <p className="text-xs text-[var(--text-muted)]">
+          Bot sprawdza to co 5 minut i pisze prywatnie, gdy coś padnie lub wróci. Kto dostaje alarmy: <Link href="/admin/bot" className="underline">Bot Discord, Ustawienia</Link>.
+        </p>
       </section>
 
       <section aria-labelledby="bot" className="flex flex-col gap-3">
