@@ -1,22 +1,19 @@
 import { NextResponse } from "next/server";
-import { requireAuth, requireRole, isAuthError, type AuthContext } from "@/lib/auth-helpers";
+import type { AuthContext } from "@/lib/auth-helpers";
+import { inScope, requireTeamScope } from "@/lib/team-access-server";
 import { createServiceClient } from "@/lib/supabase-server";
 import { logAdminAction } from "@/lib/admin-audit";
 import { guidonProjectId, openTasksByColumn, taskFromGameReport } from "@/lib/guidon";
 import { GuidonError, guidonBoardUrl, guidonColumns, guidonConfigured, guidonCreateTask, guidonSetStatus, guidonTasks } from "@/lib/guidon-server";
 
 // /admin/tasks: each team's open Guidon tasks, adding one, moving one, and
-// turning a game report into a task on the Games board. ADMIN and up; the
-// Guidon key stays on the server (guidon-server.ts).
+// turning a game report into a task on the Games board. ADMIN and up see
+// every team, a team lead only the teams they lead (and no game reports);
+// the Guidon key stays on the server (guidon-server.ts).
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUS_RE = /^[a-z][a-z0-9_]{0,39}$/;
 
-async function admin(): Promise<AuthContext | NextResponse> {
-  const auth = await requireAuth();
-  if (isAuthError(auth)) return auth;
-  return requireRole(auth, "ADMIN") ?? auth;
-}
 const actorOf = (auth: AuthContext) => auth.profile?.id || auth.user.id;
 const fail = (e: unknown) => {
   if (e instanceof GuidonError) return NextResponse.json({ error: e.message }, { status: e.status >= 500 ? 502 : e.status });
@@ -30,9 +27,9 @@ async function teamsWithBoards() {
 }
 
 export async function GET(request: Request) {
-  const auth = await admin();
-  if (isAuthError(auth)) return auth;
-  const teams = await teamsWithBoards();
+  const scope = await requireTeamScope();
+  if (scope instanceof NextResponse) return scope;
+  const teams = (await teamsWithBoards()).filter((t) => inScope(scope, t.id));
   if (!guidonConfigured()) return NextResponse.json({ configured: false, teams });
   const team = teams.find((t) => t.id === new URL(request.url).searchParams.get("team")) ?? teams.find((t) => t.projectId);
   if (!team?.projectId) return NextResponse.json({ configured: true, teams, team: team?.id ?? null, board: null });
@@ -48,15 +45,17 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await admin();
-  if (isAuthError(auth)) return auth;
+  const scope = await requireTeamScope();
+  if (scope instanceof NextResponse) return scope;
+  const { auth } = scope;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  const teams = await teamsWithBoards();
+  const teams = (await teamsWithBoards()).filter((t) => inScope(scope, t.id));
   const db = createServiceClient();
 
   try {
     // A game report becomes a task on the Games board, once.
     if (typeof body?.report_id === "string" && UUID_RE.test(body.report_id)) {
+      if (!scope.isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       const games = teams.find((t) => t.slug === "games");
       if (!games?.projectId) return NextResponse.json({ error: "Dział Games nie ma tablicy w Guidonie (/admin/teams)" }, { status: 409 });
       const { data: report } = await db.from("game_reports").select("*").eq("id", body.report_id).maybeSingle();
@@ -87,13 +86,20 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await admin();
-  if (isAuthError(auth)) return auth;
+  const scope = await requireTeamScope();
+  if (scope instanceof NextResponse) return scope;
+  const { auth } = scope;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const taskId = typeof body?.task_id === "string" ? body.task_id : "";
   const status = typeof body?.status === "string" ? body.status : "";
   if (!UUID_RE.test(taskId) || !STATUS_RE.test(status)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   try {
+    // A lead moves only tasks on a board of a team they lead.
+    if (!scope.isAdmin) {
+      const team = (await teamsWithBoards()).find((t) => t.id === body?.team_id && inScope(scope, t.id));
+      const onBoard = team?.projectId && (await guidonTasks(team.projectId)).some((t) => t.id === taskId);
+      if (!onBoard) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     await guidonSetStatus(taskId, status);
     await logAdminAction(createServiceClient(), { actorId: actorOf(auth), action: "guidon.task.status", target: taskId, detail: { status } });
     return NextResponse.json({ ok: true });

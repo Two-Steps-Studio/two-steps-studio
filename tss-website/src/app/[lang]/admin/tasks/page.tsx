@@ -41,7 +41,7 @@ export default function AdminTasksPage() {
   useEffect(() => load(team), [load, team]);
 
   if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
+  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów i szefów działów.</p>;
   if (!data) return null;
 
   const send = async (method: string, body: unknown, ok: string) => {
@@ -115,7 +115,7 @@ export default function AdminTasksPage() {
                               value={t.status}
                               aria-label={`Przenieś: ${t.title}`}
                               className="h-7 rounded border border-[var(--border-color)] bg-[var(--card-bg)] px-1 text-xs"
-                              onChange={(e) => send("PATCH", { task_id: t.id, status: e.target.value }, "Przeniesione.")}
+                              onChange={(e) => send("PATCH", { task_id: t.id, team_id: data.team, status: e.target.value }, "Przeniesione.")}
                             >
                               {data.board!.columns.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
                             </select>

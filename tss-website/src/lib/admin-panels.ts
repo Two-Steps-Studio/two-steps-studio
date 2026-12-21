@@ -7,13 +7,15 @@ export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
   | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy";
 
-export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string }[] = [
+// lead: also open to a team lead who is not staff, scoped to their teams
+// (src/lib/team-access-server.ts).
+export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string; lead?: true }[] = [
   { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
   { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
   { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
   { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
   { href: "/admin/members", icon: "members", title: "Członkowie", description: "Ludzie studia, działy i role, zsynchronizowane z Discordem." },
-  { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie." },
+  { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie.", lead: true },
   { href: "/admin/teams", icon: "teams", title: "Zespoły", description: "Kto jest w którym dziale i firmie, linki do Discorda i Guidona." },
   { href: "/admin/events", icon: "events", title: "Eventy", description: "Eventy społeczności z ogłoszeniem i przypomnieniem na Discordzie." },
   { href: "/admin/economy", icon: "economy", title: "Ekonomia", description: "Korekty monet, PLN i VIP z powodem, historią i cofaniem." },
@@ -47,3 +49,14 @@ export type AdminOverview = {
   botCommandsFailed: number;
   bot: { health: BotHealth; recordedAt: string | null; members: number; online: number };
 };
+
+const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/g, "l");
+
+/** Panels whose title or description matches a Ctrl+K query, title matches first. */
+export function matchPanels(query: string, limit = 4) {
+  const q = fold(query.trim());
+  if (q.length < 2) return [];
+  const byTitle = ADMIN_PANELS.filter((p) => fold(p.title).includes(q));
+  const byText = ADMIN_PANELS.filter((p) => !byTitle.includes(p) && fold(p.description).includes(q));
+  return [...byTitle, ...byText].slice(0, limit);
+}
