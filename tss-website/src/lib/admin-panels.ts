@@ -5,7 +5,7 @@ import type { StudioOverview } from "@/lib/studio-status";
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks";
+  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps";
 
 export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string }[] = [
   { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
@@ -18,6 +18,7 @@ export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; 
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety." },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
   { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania." },
+  { href: "/admin/releases", icon: "apps", title: "Wydania aplikacji", description: "Aplikacja desktopowa i wtyczki audio: budowanie i publikacja." },
   { href: "/dev/games", icon: "games", title: "Katalog gier", description: "Gry, opisy, zrzuty i wymagania." },
   { href: "/dev/music", icon: "music", title: "Muzyka", description: "Utwory, pliki audio, okładki, albumy." },
   { href: "/dev/podcasts", icon: "podcasts", title: "Podcasty", description: "Serie i odcinki podcastów." },

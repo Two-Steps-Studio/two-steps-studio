@@ -34,6 +34,12 @@ const MEMBER_LABELS: Record<string, string> = {
   "team.member.set": "dodał(a) do zespołu",
   "team.member.remove": "usunął(ęła) z zespołu",
   "team.update": "zmienił(a) linki zespołu",
+  "guidon.task.create": "dodał(a) zadanie w Guidonie",
+  "guidon.task.from_report": "zrobił(a) zadanie ze zgłoszenia z gry",
+  "guidon.task.status": "przeniósł(a) zadanie w Guidonie",
+  "release.desktop.build": "zaczął(ęła) budować aplikację desktopową",
+  "release.desktop.publish": "opublikował(a) aplikację desktopową",
+  "release.plugins.publish": "opublikował(a) wtyczkę",
 };
 
 function describe(e: Entry): string {
