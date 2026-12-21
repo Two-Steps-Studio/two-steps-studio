@@ -37,6 +37,8 @@ const MEMBER_LABELS: Record<string, string> = {
   "guidon.task.create": "dodał(a) zadanie w Guidonie",
   "guidon.task.from_report": "zrobił(a) zadanie ze zgłoszenia z gry",
   "guidon.task.status": "przeniósł(a) zadanie w Guidonie",
+  "event.create": "dodał(a) event",
+  "event.delete": "usunął(ęła) event",
   "release.desktop.build": "zaczął(ęła) budować aplikację desktopową",
   "release.desktop.publish": "opublikował(a) aplikację desktopową",
   "release.plugins.publish": "opublikował(a) wtyczkę",
@@ -46,6 +48,7 @@ function describe(e: Entry): string {
   if (MEMBER_LABELS[e.action]) return `${MEMBER_LABELS[e.action]}${e.target ? `: ${e.target_name ?? e.target}` : ""}`;
   if (e.action === "user.update") return `zmienił(a) usera ${e.target_name ?? e.target}`;
   if (e.action === "bot.settings") return "zmienił(a) ustawienia bota";
+  if (e.action === "bot.cancel") return "anulował(a) zaplanowane ogłoszenie";
   const type = e.action.replace(/^bot\./, "") as BotCommandType;
   const label = BOT_COMMAND_LABELS[type] ?? e.action;
   return type.startsWith("mod_") ? `${label}: ${e.target_name ?? e.target}` : `${label} na kanał ${e.target}`;

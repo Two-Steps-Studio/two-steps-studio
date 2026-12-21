@@ -10,15 +10,17 @@ import { getReleasesOverview, publishDraft, runDesktopBuild } from "@/lib/releas
 
 export async function GET() {
   const auth = await requireAuth();
+  if (isAuthError(auth)) return auth;
   const denied = requireRole(auth, "ADMIN");
-  if (denied || isAuthError(auth)) return denied ?? auth;
+  if (denied) return denied;
   return NextResponse.json({ ...(await getReleasesOverview()), canRelease: auth.roles.includes("OWNER") });
 }
 
 export async function POST(request: Request) {
   const auth = await requireAuth();
+  if (isAuthError(auth)) return auth;
   const denied = requireRole(auth, "OWNER");
-  if (denied || isAuthError(auth)) return denied ?? auth;
+  if (denied) return denied;
   const body = (await request.json().catch(() => null)) as { action?: unknown; repo?: unknown; release_id?: unknown } | null;
   const actorId = auth.profile?.id || auth.user.id;
   const db = createServiceClient();

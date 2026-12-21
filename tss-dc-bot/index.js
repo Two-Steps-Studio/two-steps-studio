@@ -698,12 +698,13 @@ async function cleanupDiscordOnlineHistory() {
 // Limit 5/tick so a burst of queued commands can't hold up the stats loop.
 async function processBotCommands() {
     try {
-        const { data: pending, error } = await supabase
-            .from('bot_commands')
-            .select('*')
-            .eq('status', 'pending')
-            .order('created_at', { ascending: true })
-            .limit(5);
+        // run_at (add-scheduled-announcements.sql): a scheduled announcement
+        // waits until its time. Before that migration the column is missing
+        // (42703) - then everything pending is due, as before.
+        const due = () => supabase.from('bot_commands').select('*').eq('status', 'pending')
+            .order('created_at', { ascending: true }).limit(5);
+        let { data: pending, error } = await due().or(`run_at.is.null,run_at.lte.${new Date().toISOString()}`);
+        if (error?.code === '42703') ({ data: pending, error } = await due());
         if (error) {
             if (error.code !== 'PGRST205') console.error('[BOT COMMANDS] Fetch error:', error.message);
             return; // table not created yet (PGRST205) - silently no-op

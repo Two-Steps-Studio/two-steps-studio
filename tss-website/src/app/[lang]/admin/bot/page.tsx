@@ -536,10 +536,11 @@ interface TicketRow {
 interface BotCommand {
   id: number;
   type: string;
-  status: "pending" | "done" | "failed";
+  status: "pending" | "done" | "failed" | "cancelled";
   error: string | null;
   payload: { prize?: string; title?: string };
   created_at: string;
+  run_at?: string | null;
 }
 
 function EngagementTab() {
@@ -576,11 +577,14 @@ function EngagementTab() {
     Promise.all([loadEngagement(), loadCommands()]).finally(() => setLoading(false));
   }, []);
 
+  const cancelCommand = (id: number) =>
+    fetch(`/api/admin/bot-commands?id=${id}`, { method: "DELETE" }).finally(loadCommands);
+
   // Bot picks commands up on its 60s stats loop - poll a bit faster while
   // anything is still pending so the status badge updates without a manual
   // refresh, then stop once nothing's waiting.
   useEffect(() => {
-    const hasPending = commands.some((c) => c.status === "pending");
+    const hasPending = commands.some((c) => c.status === "pending" && !(c.run_at && new Date(c.run_at) > new Date()));
     if (!hasPending) return;
     const t = setInterval(() => {
       loadCommands();
@@ -624,9 +628,16 @@ function EngagementTab() {
                   {BOT_COMMAND_LABELS[c.type as BotCommandType] ?? c.type}
                   {c.payload?.prize || c.payload?.title ? `: ${c.payload.prize || c.payload.title}` : ""}
                 </span>
-                <Badge variant={c.status === "done" ? "default" : c.status === "failed" ? "destructive" : "secondary"}>
-                  {c.status === "pending" ? "w kolejce..." : c.status === "done" ? "wysłane" : `błąd: ${c.error}`}
-                </Badge>
+                {c.status === "pending" && c.run_at && new Date(c.run_at) > new Date() ? (
+                  <span className="flex shrink-0 items-center gap-2">
+                    <Badge variant="outline">{new Date(c.run_at).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}</Badge>
+                    <Button size="sm" variant="ghost" onClick={() => cancelCommand(c.id)}>Anuluj</Button>
+                  </span>
+                ) : (
+                  <Badge variant={c.status === "done" ? "default" : c.status === "failed" ? "destructive" : "secondary"}>
+                    {c.status === "pending" ? "w kolejce..." : c.status === "done" ? "wysłane" : c.status === "cancelled" ? "anulowane" : `błąd: ${c.error}`}
+                  </Badge>
+                )}
               </div>
             ))}
           </CardContent>

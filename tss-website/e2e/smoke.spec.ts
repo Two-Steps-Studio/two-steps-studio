@@ -62,6 +62,7 @@ const PRIVATE_PAGES: [string, RegExp][] = [
   ["/pl/admin/members", /Członkowie/],
   ["/pl/admin/tasks", /Zadania/],
   ["/pl/admin/releases", /Wydania aplikacji/],
+  ["/pl/admin/events", /Eventy/],
 ];
 
 for (const [path, heading] of PRIVATE_PAGES) {
