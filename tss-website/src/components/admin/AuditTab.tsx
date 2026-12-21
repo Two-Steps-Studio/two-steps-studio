@@ -37,6 +37,8 @@ const MEMBER_LABELS: Record<string, string> = {
   "guidon.task.create": "dodał(a) zadanie w Guidonie",
   "guidon.task.from_report": "zrobił(a) zadanie ze zgłoszenia z gry",
   "guidon.task.status": "przeniósł(a) zadanie w Guidonie",
+  "economy.adjust": "poprawił(a) ekonomię",
+  "economy.revert": "cofnął(ęła) korektę ekonomii",
   "event.create": "dodał(a) event",
   "event.delete": "usunął(ęła) event",
   "release.desktop.build": "zaczął(ęła) budować aplikację desktopową",

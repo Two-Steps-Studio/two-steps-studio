@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import Link from "@/components/locale-link";
 import { DiscordIdPicker, RoleMultiPicker, type GuildChannel, type GuildRole } from "@/components/admin/DiscordIdPicker";
 import { AnnouncementForm, ModerationForm } from "@/components/admin/BotActionForms";
 import AuditTab from "@/components/admin/AuditTab";
@@ -280,16 +281,13 @@ function UsersTab() {
 }
 
 function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<BotUser>) => void }) {
-  const [money, setMoney] = useState(user.money ?? 0);
-  const [bank, setBank] = useState(user.bank ?? 0);
   const [level, setLevel] = useState(user.level ?? 0);
   const [xp, setXp] = useState(user.xp ?? 0);
-  const [vip, setVip] = useState({ vip_status: user.vip_status, svip_status: user.svip_status, mvip_status: user.mvip_status });
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
   // Only what changed goes to the API (and to the audit log).
-  const next = { money, bank, level, xp, ...vip };
+  const next = { level, xp };
   const patch = Object.fromEntries(
     Object.entries(next).filter(([key, value]) => user[key as keyof BotUser] !== value),
   ) as Partial<BotUser>;
@@ -350,41 +348,18 @@ function UserRow({ user, onSaved }: { user: BotUser; onSaved: (patch: Partial<Bo
           className="w-24 rounded border border-[var(--border-color)] bg-[var(--bg)] px-2 py-1 text-sm"
         />
       </label>
-      <label className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-        Kasa
-        <input
-          type="number"
-          value={money}
-          onChange={(e) => setMoney(parseInt(e.target.value) || 0)}
-          className="w-24 rounded border border-[var(--border-color)] bg-[var(--bg)] px-2 py-1 text-sm"
-        />
-      </label>
-      <label className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-        Bank
-        <input
-          type="number"
-          value={bank}
-          onChange={(e) => setBank(parseInt(e.target.value) || 0)}
-          className="w-24 rounded border border-[var(--border-color)] bg-[var(--bg)] px-2 py-1 text-sm"
-        />
-      </label>
-
-      <div className="flex items-center gap-1">
-        {(["vip_status", "svip_status", "mvip_status"] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setVip((v) => ({ ...v, [key]: !v[key] }))}
-            className={`px-2 py-1 rounded-md text-[0.625rem] font-bold border transition-colors ${
-              vip[key]
-                ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
-                : "bg-transparent text-[var(--text-muted)] border-[var(--border-color)]"
-            }`}
-          >
-            {key.replace("_status", "")}
-          </button>
+      <Link
+        href={`/admin/economy?user=${encodeURIComponent(user.id)}`}
+        className="flex items-center gap-2 text-xs text-[var(--text-muted)] underline-offset-2 hover:underline"
+        title="Korekta monet i VIP z powodem"
+      >
+        <span className="tabular-nums">{(user.money ?? 0).toLocaleString("pl-PL")} monet</span>
+        <span className="tabular-nums">bank {(user.bank ?? 0).toLocaleString("pl-PL")}</span>
+        {(["vip_status", "svip_status", "mvip_status"] as const).filter((k) => user[k]).map((k) => (
+          <span key={k} className="rounded border border-[var(--border-color)] px-1 font-bold uppercase">{k.replace("_status", "")}</span>
         ))}
-      </div>
+        <span>Korekta</span>
+      </Link>
 
       <div className="ml-auto flex items-center gap-2">
         {savedAt && Date.now() - savedAt < 3000 && <Check size={16} className="text-ocean-ink" />}

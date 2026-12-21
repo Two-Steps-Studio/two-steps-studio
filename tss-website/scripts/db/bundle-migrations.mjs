@@ -30,6 +30,7 @@ export const ORDER = [
   "add-studio-status.sql",
   "add-guidon-links.sql",
   "add-scheduled-announcements.sql",
+  "add-economy-adjustments.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
