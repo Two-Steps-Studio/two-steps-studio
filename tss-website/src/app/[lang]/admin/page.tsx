@@ -130,6 +130,16 @@ export default function AdminPage() {
             )}
           </Link>
         </div>
+        {data.studio.guidon && data.studio.guidon.length > 0 && (
+          <Link href="/admin/tasks" className="flex flex-col gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]">
+            <span className="font-semibold">Otwarte zadania w Guidonie</span>
+            <span className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--text-muted)]">
+              {data.studio.guidon.map((g) => (
+                <span key={g.team}>{g.team}: <strong className="tabular-nums text-[var(--text)]">{g.open ?? "?"}</strong></span>
+              ))}
+            </span>
+          </Link>
+        )}
         <p className="text-xs text-[var(--text-muted)]">
           Bot sprawdza to co 5 minut i pisze prywatnie, gdy coś padnie lub wróci. Kto dostaje alarmy: <Link href="/admin/bot" className="underline">Bot Discord, Ustawienia</Link>.
         </p>

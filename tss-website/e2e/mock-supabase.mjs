@@ -33,7 +33,7 @@ const profiles = [
   { id: "222", handle: "mira", username: "mira", avatar_url: null, xp: 300, equipped_frame: null, equipped_nick_color: null, background: null, discord_roles: [], total_messages: 120, total_voice_minutes: 40, joined_at: "2025-06-01T10:00:00Z", profile_island: "records", show_projects: true, show_achievements: false, show_stats: true },
 ];
 const teams = [
-  { id: "00000000-0000-4000-8000-0000000000a1", slug: "games", kind: "department", name: "Games", description: "Gry studia: od prototypu do wydania.", island: "games", discord_url: "https://discord.com/channels/1/2", guidon_url: "https://useguidon.com/projects/games", sort: 20 },
+  { id: "00000000-0000-4000-8000-0000000000a1", slug: "games", kind: "department", name: "Games", description: "Gry studia: od prototypu do wydania.", island: "games", discord_url: "https://discord.com/channels/1/2", guidon_url: "http://127.0.0.1:54330/projects/00000000-0000-4000-8000-00000000b0a1", sort: 20 },
   { id: "00000000-0000-4000-8000-0000000000a2", slug: "zeano", kind: "company", name: "ZEANO", description: null, island: null, discord_url: null, guidon_url: null, sort: 70 },
   { id: "00000000-0000-4000-8000-0000000000a3", slug: "films", kind: "department", name: "Films", description: null, island: "films", discord_url: null, guidon_url: null, sort: 40 },
 ];

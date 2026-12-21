@@ -5,7 +5,7 @@ import type { StudioOverview } from "@/lib/studio-status";
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members";
+  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks";
 
 export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string }[] = [
   { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
@@ -13,6 +13,7 @@ export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; 
   { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
   { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
   { href: "/admin/members", icon: "members", title: "Członkowie", description: "Ludzie studia, działy i role, zsynchronizowane z Discordem." },
+  { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie." },
   { href: "/admin/teams", icon: "teams", title: "Zespoły", description: "Kto jest w którym dziale i firmie, linki do Discorda i Guidona." },
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety." },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },

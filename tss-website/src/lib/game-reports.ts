@@ -29,7 +29,7 @@ export interface GameReport {
 }
 
 /** A report in the staff queue: who sent it, as a name when known. */
-export type AdminGameReport = GameReport & { discord_id: string | null; reporter: string | null };
+export type AdminGameReport = GameReport & { discord_id: string | null; reporter: string | null; guidon_task_id?: string | null };
 
 /** What the game page form sends, checked before it reaches the database. */
 export type GameReportInput = {

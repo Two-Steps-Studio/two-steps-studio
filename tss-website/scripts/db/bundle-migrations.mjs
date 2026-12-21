@@ -28,6 +28,7 @@ export const ORDER = [
   "harden-economy-rpcs.sql",
   "add-member-sync.sql",
   "add-studio-status.sql",
+  "add-guidon-links.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");

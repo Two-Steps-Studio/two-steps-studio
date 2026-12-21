@@ -129,6 +129,9 @@ export default function GameReportsPage() {
                     Zrzut ekranu
                   </a>
                 )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <GuidonButton report={r} />
+                </div>
                 <label className="flex items-center gap-2 text-sm">
                   Status
                   <select
@@ -147,5 +150,30 @@ export default function GameReportsPage() {
         </>
       )}
     </div>
+  );
+}
+
+// One click: the report becomes a Backlog task on the Games board in Guidon.
+function GuidonButton({ report }: { report: AdminGameReport }) {
+  const [state, setState] = useState<{ url?: string; error?: string; busy?: boolean }>({});
+  if (report.guidon_task_id && !state.url) return <span className="text-sm text-muted-foreground">Jest zadanie w Guidonie</span>;
+  if (state.url) return <a href={state.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">Zadanie w Guidonie dodane</a>;
+  return (
+    <>
+      <button
+        type="button"
+        disabled={state.busy}
+        className="rounded-full border border-[var(--border-color)] px-3 py-1 text-sm font-semibold hover:border-[var(--text)]"
+        onClick={async () => {
+          setState({ busy: true });
+          const res = await fetch("/api/admin/guidon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ report_id: report.id }) });
+          const data = await res.json().catch(() => null);
+          setState(res.ok ? { url: data?.url } : { error: data?.error || "Nie udało się" });
+        }}
+      >
+        Zadanie w Guidonie
+      </button>
+      {state.error && <span role="alert" className="text-sm text-destructive">{state.error}</span>}
+    </>
   );
 }

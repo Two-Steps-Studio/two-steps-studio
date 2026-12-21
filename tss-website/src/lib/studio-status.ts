@@ -24,6 +24,8 @@ export interface StudioOverview {
   services: ServiceStatus[];
   desktop: { version: string; releasedAt: string } | null;
   plugins: { name: string; version: string; releasedAt: string; downloads: number }[] | null;
+  /** Open top-level tasks per team with a Guidon board; null when Guidon is not connected. */
+  guidon: { team: string; open: number | null }[] | null;
 }
 
 // The bot checks every 5 minutes; three missed checks and the row is old news.
