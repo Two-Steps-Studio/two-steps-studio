@@ -151,6 +151,16 @@ pub(crate) fn safe_folder_name(name: &str) -> String {
     }
 }
 
+/// The game's folder in the picked one. Picking the game's own folder, to
+/// continue an install, must not nest a second copy in it.
+fn game_dir(picked: PathBuf, name: &str) -> PathBuf {
+    if picked.file_name().is_some_and(|n| n == name) {
+        picked
+    } else {
+        picked.join(name)
+    }
+}
+
 /// UTC time as an ISO 8601 string, like JavaScript's toISOString().
 pub(crate) fn iso_time(t: SystemTime) -> String {
     let d = t.duration_since(UNIX_EPOCH).unwrap_or_default();
@@ -274,9 +284,10 @@ pub(crate) async fn game_choose_install_dir(
     let Some(folder) = picked.and_then(|p| p.into_path().ok()) else {
         return Ok(json!({ "canceled": true }));
     };
-    let dir = folder.join(safe_folder_name(
-        suggested_folder_name.as_deref().unwrap_or("Game"),
-    ));
+    let dir = game_dir(
+        folder,
+        &safe_folder_name(suggested_folder_name.as_deref().unwrap_or("Game")),
+    );
     state.picked.lock().unwrap().insert(dir.clone());
     Ok(json!({ "canceled": false, "path": dir }))
 }
@@ -547,8 +558,106 @@ fn network_error(_: reqwest::Error) -> (String, bool) {
 
 const ATTEMPTS: u32 = 4;
 
-/// One file, hashed while it streams, retried on network and 5xx errors.
-/// Progress from a failed attempt is taken back.
+fn partial_path(dest: &Path) -> PathBuf {
+    PathBuf::from(format!("{}.tmp", dest.display()))
+}
+
+/// What an earlier attempt left of a file: its hash so far and its length.
+async fn partial(tmp: &Path, size: u64) -> (Sha256, u64) {
+    let tmp = tmp.to_path_buf();
+    let read = move || {
+        let mut file = std::fs::File::open(tmp).ok()?;
+        if file.metadata().ok()?.len() >= size {
+            return None;
+        }
+        let mut hasher = Sha256::new();
+        let have = std::io::copy(&mut file, &mut hasher).ok()?;
+        Some((hasher, have))
+    };
+    tauri::async_runtime::spawn_blocking(read)
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_default()
+}
+
+/// One attempt at a file, hashed while it streams into `tmp`. It continues
+/// what `tmp` already holds, so a game packed in one big file does not start
+/// over after a lost connection. Err is (message, worth retrying).
+async fn fetch(
+    client: &reqwest::Client,
+    f: &SyncFile,
+    tmp: &Path,
+    cancel: &AtomicBool,
+    mut on_bytes: impl FnMut(u64),
+) -> Result<(), (String, bool)> {
+    let cancelled = || ("cancelled".to_string(), false);
+    let (mut hasher, have) = partial(tmp, f.file.size).await;
+    let mut request = client.get(&f.signed_url);
+    if have > 0 {
+        request = request.header(reqwest::header::RANGE, format!("bytes={have}-"));
+    }
+    let mut response = or_cancel(cancel, request.send())
+        .await
+        .ok_or_else(cancelled)?
+        .map_err(network_error)?;
+    let status = response.status();
+    if !status.is_success() {
+        let retry = status.as_u16() == 408 || status.as_u16() == 429 || status.is_server_error();
+        return Err((
+            format!("Pobieranie nie powiodło się (HTTP {})", status.as_u16()),
+            retry,
+        ));
+    }
+    // A server that ignores the range sends the whole file.
+    let resumed = have > 0 && status == reqwest::StatusCode::PARTIAL_CONTENT;
+    if resumed {
+        on_bytes(have);
+    } else {
+        hasher = Sha256::new();
+    }
+    let mut out = tokio::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .append(resumed)
+        .truncate(!resumed)
+        .open(tmp)
+        .await
+        .map_err(|e| (io_error(e), false))?;
+    loop {
+        let chunk = match or_cancel(cancel, response.chunk()).await {
+            Some(Ok(Some(chunk))) => chunk,
+            Some(Ok(None)) => break,
+            stopped => {
+                // Keep what arrived for the next attempt.
+                let _ = out.flush().await;
+                return Err(match stopped {
+                    Some(Err(e)) => network_error(e),
+                    _ => cancelled(),
+                });
+            }
+        };
+        hasher.update(&chunk);
+        out.write_all(&chunk)
+            .await
+            .map_err(|e| (io_error(e), false))?;
+        on_bytes(chunk.len() as u64);
+    }
+    out.flush().await.map_err(|e| (io_error(e), false))?;
+    drop(out);
+    if !hex(&hasher.finalize()).eq_ignore_ascii_case(&f.file.sha256) {
+        // Leftovers of another version or a damaged transfer: start over.
+        let _ = tokio::fs::remove_file(tmp).await;
+        return Err((
+            format!("Suma kontrolna pliku się nie zgadza: {}", f.file.path),
+            true,
+        ));
+    }
+    Ok(())
+}
+
+/// One file, retried on network and 5xx errors. Progress from a failed
+/// attempt is taken back; the next one counts what it can keep.
 async fn download(
     client: &reqwest::Client,
     f: &SyncFile,
@@ -560,73 +669,28 @@ async fn download(
     if let Some(dir) = dest.parent() {
         tokio::fs::create_dir_all(dir).await.map_err(io_error)?;
     }
-    let tmp = PathBuf::from(format!("{}.tmp", dest.display()));
-    let mut last_error = String::new();
-    for attempt in 1..=ATTEMPTS {
-        let mut got = 0u64;
-        let result: Result<(), (String, bool)> = async {
-            let cancelled = || ("cancelled".to_string(), false);
-            let mut response = or_cancel(cancel, client.get(&f.signed_url).send())
-                .await
-                .ok_or_else(cancelled)?
-                .map_err(network_error)?;
-            let status = response.status();
-            if !status.is_success() {
-                let retry =
-                    status.as_u16() == 408 || status.as_u16() == 429 || status.is_server_error();
-                return Err((
-                    format!("Pobieranie nie powiodło się (HTTP {})", status.as_u16()),
-                    retry,
-                ));
-            }
-            let mut out = tokio::fs::File::create(&tmp)
-                .await
-                .map_err(|e| (io_error(e), false))?;
-            let mut hasher = Sha256::new();
-            while let Some(chunk) = or_cancel(cancel, response.chunk())
-                .await
-                .ok_or_else(cancelled)?
-                .map_err(network_error)?
-            {
-                hasher.update(&chunk);
-                out.write_all(&chunk)
-                    .await
-                    .map_err(|e| (io_error(e), false))?;
-                got += chunk.len() as u64;
-                progress.bytes_done += chunk.len() as u64;
-                progress.emit("downloading", &f.file.path, index, false);
-            }
-            out.flush().await.map_err(|e| (io_error(e), false))?;
-            drop(out);
-            if !hex(&hasher.finalize()).eq_ignore_ascii_case(&f.file.sha256) {
-                // Could be a cut-off transfer, so it is retried.
-                return Err((
-                    format!("Suma kontrolna pliku się nie zgadza: {}", f.file.path),
-                    true,
-                ));
-            }
-            tokio::fs::rename(&tmp, dest)
-                .await
-                .map_err(|e| (io_error(e), false))
-        }
+    let tmp = partial_path(dest);
+    let mut attempt = 1;
+    loop {
+        let before = progress.bytes_done;
+        let result = fetch(client, f, &tmp, cancel, |bytes| {
+            progress.bytes_done += bytes;
+            progress.emit("downloading", &f.file.path, index, false);
+        })
         .await;
-        match result {
-            Ok(()) => return Ok(()),
-            Err((error, retry)) => {
-                let _ = tokio::fs::remove_file(&tmp).await;
-                progress.bytes_done -= got;
-                last_error = error;
-                if !retry || attempt == ATTEMPTS || cancel.load(Ordering::Relaxed) {
-                    break;
-                }
-                let pause = tokio::time::sleep(Duration::from_millis(500 << (attempt - 1)));
-                if or_cancel(cancel, pause).await.is_none() {
-                    break;
-                }
-            }
+        let Err((error, retry)) = result else {
+            return tokio::fs::rename(&tmp, dest).await.map_err(io_error);
+        };
+        progress.bytes_done = before;
+        if !retry || attempt == ATTEMPTS {
+            return Err(error);
         }
+        let pause = tokio::time::sleep(Duration::from_millis(500 << (attempt - 1)));
+        if or_cancel(cancel, pause).await.is_none() {
+            return Err(error);
+        }
+        attempt += 1;
     }
-    Err(last_error)
 }
 
 #[tauri::command]
@@ -722,6 +786,7 @@ fn remove_game_files(
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
             _ => {}
         }
+        let _ = std::fs::remove_file(partial_path(&path));
         for dir in path.ancestors().skip(1) {
             if !dir.starts_with(install_dir) || std::fs::remove_dir(dir).is_err() {
                 break;
@@ -834,6 +899,81 @@ mod tests {
         assert_eq!(safe_folder_name(".."), "Game");
         assert_eq!(safe_folder_name("a/../b"), "a_.._b");
         assert_eq!(safe_folder_name(""), "Game");
+    }
+
+    #[test]
+    fn picking_the_games_own_folder_does_not_nest_it() {
+        let own = PathBuf::from("/gry/Pixel Courier");
+        assert_eq!(game_dir("/gry".into(), "Pixel Courier"), own);
+        assert_eq!(game_dir(own.clone(), "Pixel Courier"), own);
+    }
+
+    /// Answers one request per item with it, and returns the requests.
+    fn serve(answers: Vec<&'static str>) -> (String, std::thread::JoinHandle<Vec<String>>) {
+        use std::io::{Read, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/f", server.local_addr().unwrap());
+        let requests = std::thread::spawn(move || {
+            let answer = |answer: &str| {
+                let (mut socket, _) = server.accept().unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    socket.read_exact(&mut byte).unwrap();
+                    request.push(byte[0]);
+                }
+                socket.write_all(answer.as_bytes()).unwrap();
+                String::from_utf8(request).unwrap().to_lowercase()
+            };
+            answers.into_iter().map(answer).collect()
+        });
+        (url, requests)
+    }
+
+    #[test]
+    fn a_cut_off_file_continues_where_it_stopped() {
+        let (signed_url, requests) = serve(vec![
+            "HTTP/1.1 200 OK\r\ncontent-length: 10\r\nconnection: close\r\n\r\n0123",
+            "HTTP/1.1 206 Partial Content\r\ncontent-length: 6\r\nconnection: close\r\n\r\n456789",
+            // Ignores the range: the whole file again.
+            "HTTP/1.1 200 OK\r\ncontent-length: 10\r\nconnection: close\r\n\r\n0123456789",
+        ]);
+        let file = SyncFile {
+            file: FileEntry {
+                path: "a.pak".into(),
+                size: 10,
+                sha256: hex(&Sha256::digest(b"0123456789")),
+            },
+            signed_url,
+        };
+        let tmp = std::env::temp_dir().join(format!("tss-resume-{}.tmp", std::process::id()));
+        let _ = std::fs::remove_file(&tmp);
+        let client = http_client().unwrap();
+        let cancel = AtomicBool::new(false);
+        let attempt = || {
+            let mut counted = 0;
+            let result =
+                tauri::async_runtime::block_on(fetch(&client, &file, &tmp, &cancel, |n| {
+                    counted += n
+                }));
+            (result, counted)
+        };
+
+        let (cut, _) = attempt();
+        assert!(cut.unwrap_err().1, "worth retrying");
+        assert_eq!(std::fs::read(&tmp).unwrap(), b"0123");
+        assert_eq!(attempt(), (Ok(()), 10));
+        assert_eq!(std::fs::read(&tmp).unwrap(), b"0123456789");
+
+        std::fs::write(&tmp, "stale").unwrap();
+        assert_eq!(attempt(), (Ok(()), 10));
+        assert_eq!(std::fs::read(&tmp).unwrap(), b"0123456789");
+        std::fs::remove_file(&tmp).unwrap();
+
+        let requests = requests.join().unwrap();
+        assert!(!requests[0].contains("range:"));
+        assert!(requests[1].contains("range: bytes=4-"));
+        assert!(requests[2].contains("range: bytes=5-"));
     }
 
     #[test]

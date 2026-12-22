@@ -1383,6 +1383,8 @@
     "verify": "Verify",
     "uninstall": "Uninstall",
     "retry": "Try again",
+    "login": "Sign in to install",
+    "loginShort": "Sign in",
     "unavailable": "This game has no version for your system yet.",
     "unavailableShort": "No version",
     "uninstallTitle": "Uninstall {title}?",

@@ -202,3 +202,12 @@ export function serverError(scope: string, error: unknown): NextResponse {
   console.error(scope, error);
   return NextResponse.json({ error: "Internal server error" }, { status: 500 });
 }
+
+/**
+ * Redirects to a page of this site. The Location stays relative because in
+ * the Docker image request.url is the address the server listens on
+ * (https://0.0.0.0:3000), and a redirect built from it leaves the site.
+ */
+export function redirectToPage(path: string): NextResponse {
+  return new NextResponse(null, { status: 307, headers: { Location: path } });
+}

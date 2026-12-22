@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { redirectToPage } from "@/lib/api-response";
 import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase-server";
 
@@ -15,10 +15,10 @@ import { createClient } from "@/lib/supabase-server";
 // sees a real, cookie-backed session on the very next request) before
 // redirecting anywhere protected.
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  // SECURITY: `next` is concatenated onto the origin, so "@evil.com" or
-  // ".evil.com" turned this into an open redirect off-site (see safeNextPath).
+  // SECURITY: `next` comes from the link, so only a path on this site may
+  // pass, or this is an open redirect (see safeNextPath).
   const next = safeNextPath(searchParams.get("next"));
 
   if (code) {
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        return NextResponse.redirect(`${origin}${next}`);
+        return redirectToPage(next);
       }
       console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
     } catch (err: any) {
@@ -34,5 +34,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
+  return redirectToPage("/login?error=oauth_failed");
 }

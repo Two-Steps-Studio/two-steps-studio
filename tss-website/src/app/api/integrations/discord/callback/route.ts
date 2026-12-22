@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { redirectToPage } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { desktopCallbackUrl, exchangeCodeForToken, getDiscordUser, getDiscordAvatarUrl } from "@/lib/discord-oauth";
 
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
 
   if (!code) {
     // Discord sends no code when the person presses Cancel there.
-    return NextResponse.redirect(new URL("/settings?error=discord_connection_failed", request.url));
+    return redirectToPage("/settings?error=discord_connection_failed");
   }
 
   // SECURITY: verify state against the httpOnly cookie set by /connect, not
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
   if (!state || !storedState || state !== storedState) {
     const appUrl = desktopCallbackUrl(searchParams);
     if (appUrl) return NextResponse.redirect(appUrl);
-    const res = NextResponse.redirect(new URL("/settings?error=invalid_state", request.url));
+    const res = redirectToPage("/settings?error=invalid_state");
     res.cookies.delete("discord_oauth_state");
     return res;
   }
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
   // Get current user
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
-    return NextResponse.redirect(new URL("/login?error=unauthorized", request.url));
+    return redirectToPage("/login?error=unauthorized");
   }
 
   try {
@@ -61,9 +62,7 @@ export async function GET(request: Request) {
       .maybeSingle();
 
     if (existingIntegration && existingIntegration.user_id !== user.id) {
-      return NextResponse.redirect(
-        new URL("/settings?error=discord_already_connected", request.url)
-      );
+      return redirectToPage("/settings?error=discord_already_connected");
     }
 
     // Check if user already has Discord integration
@@ -119,7 +118,7 @@ export async function GET(request: Request) {
 
     if (writeError) {
       console.error("Discord integration write failed:", writeError.message);
-      const res = NextResponse.redirect(new URL("/settings?error=discord_connection_failed", request.url));
+      const res = redirectToPage("/settings?error=discord_connection_failed");
       res.cookies.delete("discord_oauth_state");
       return res;
     }
@@ -145,16 +144,12 @@ export async function GET(request: Request) {
     }
 
     // Redirect back to settings with success
-    const res = NextResponse.redirect(
-      new URL("/settings?success=discord_connected", request.url)
-    );
+    const res = redirectToPage("/settings?success=discord_connected");
     res.cookies.delete("discord_oauth_state");
     return res;
 
   } catch (error) {
     console.error("Discord OAuth error:", error);
-    return NextResponse.redirect(
-      new URL("/settings?error=discord_connection_failed", request.url)
-    );
+    return redirectToPage("/settings?error=discord_connection_failed");
   }
 }
