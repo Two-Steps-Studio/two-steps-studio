@@ -207,6 +207,10 @@ fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
 /// A file error in words a player can act on.
 pub(crate) fn io_error(e: std::io::Error) -> String {
     use std::io::ErrorKind;
+    // ERROR_SHARING_VIOLATION: another program has the file open.
+    if cfg!(windows) && e.raw_os_error() == Some(32) {
+        return "Plik gry jest używany przez inny program. Zamknij grę i spróbuj ponownie".into();
+    }
     match e.kind() {
         ErrorKind::StorageFull => "Brak miejsca na dysku".into(),
         ErrorKind::PermissionDenied => {
@@ -654,20 +658,7 @@ fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, Stri
     if state.syncing.lock().unwrap().contains_key(game_id) {
         return Err("Trwa aktualizacja gry - poczekaj aż się zakończy".into());
     }
-    // Checked again at launch: the library file or the folder could have
-    // been changed since the install (a symlink pointing out, for one).
-    let exe = safe_join(&entry.install_dir, &entry.executable_path)
-        .and_then(|p| p.canonicalize().map_err(|e| e.to_string()))
-        .map_err(|e| format!("Nie znaleziono pliku wykonywalnego: {e}"))?;
-    let dir = entry
-        .install_dir
-        .canonicalize()
-        .map_err(|e| e.to_string())?;
-    if !exe.starts_with(&dir) {
-        return Err("Plik wykonywalny wskazuje poza katalog instalacji".into());
-    }
-    let mut child = std::process::Command::new(&exe)
-        .current_dir(exe.parent().unwrap_or(&dir))
+    let mut child = game_command(&entry.install_dir, &entry.executable_path)?
         .spawn()
         .map_err(|e| format!("Nie udało się uruchomić gry: {e}"))?;
     let pid = child.id();
@@ -695,6 +686,51 @@ fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, Stri
     Ok(pid)
 }
 
+/// Checked again at launch: the library file or the folder could have been
+/// changed since the install (a symlink pointing out, for one).
+fn game_command(install_dir: &Path, executable: &str) -> Result<std::process::Command, String> {
+    let exe = safe_join(install_dir, executable)?;
+    let real = |p: &Path| {
+        p.canonicalize()
+            .map_err(|e| format!("Nie znaleziono pliku wykonywalnego: {e}"))
+    };
+    if !real(&exe)?.starts_with(real(install_dir)?) {
+        return Err("Plik wykonywalny wskazuje poza katalog instalacji".into());
+    }
+    // Not the canonical paths: on Windows those start with \\?\, and many
+    // games cannot open their files from such a working folder.
+    let mut command = std::process::Command::new(&exe);
+    command.current_dir(exe.parent().unwrap_or(install_dir));
+    Ok(command)
+}
+
+/// Deletes only the files this app wrote, then folders left empty: a game
+/// installed into a folder with other files never takes them along. The
+/// executable goes first: Windows locks it while the game runs, so a refusal
+/// leaves the game whole.
+fn remove_game_files(
+    install_dir: &Path,
+    executable: &str,
+    manifest: &[FileEntry],
+) -> std::io::Result<()> {
+    let rest = manifest.iter().map(|f| f.path.as_str());
+    for rel in std::iter::once(executable).chain(rest) {
+        let Ok(path) = safe_join(install_dir, rel) else {
+            continue;
+        };
+        match std::fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+        for dir in path.ancestors().skip(1) {
+            if !dir.starts_with(install_dir) || std::fs::remove_dir(dir).is_err() {
+                break;
+            }
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub(crate) async fn game_uninstall(
     app: AppHandle,
@@ -714,19 +750,16 @@ pub(crate) async fn game_uninstall(
     let Some(entry) = library.remove(&game_id) else {
         return Ok(json!({ "success": false, "error": "Gra nie jest zainstalowana" }));
     };
-    // Only the files this app wrote, then folders left empty: a game
-    // installed into a folder with other files never takes them along.
-    for f in &entry.manifest {
-        if let Ok(path) = safe_join(&entry.install_dir, &f.path) {
-            let _ = tokio::fs::remove_file(&path).await;
-            let mut dir = path.parent().map(Path::to_path_buf);
-            while let Some(d) = dir {
-                if !d.starts_with(&entry.install_dir) || tokio::fs::remove_dir(&d).await.is_err() {
-                    break;
-                }
-                dir = d.parent().map(Path::to_path_buf);
-            }
-        }
+    let removed = tauri::async_runtime::spawn_blocking(move || {
+        remove_game_files(&entry.install_dir, &entry.executable_path, &entry.manifest)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    if removed.is_err() {
+        // Still in the library, so it can be tried again.
+        return Ok(
+            json!({ "success": false, "error": "Nie udało się usunąć plików gry. Zamknij grę i spróbuj ponownie" }),
+        );
     }
     write_library(&app, &library)?;
     emit(
@@ -830,6 +863,59 @@ mod tests {
         let mode = std::fs::metadata(&path).unwrap().permissions().mode();
         std::fs::remove_file(&path).unwrap();
         assert_eq!(mode & 0o777, 0o755);
+    }
+
+    fn installed(name: &str) -> (PathBuf, Vec<FileEntry>) {
+        let root = std::env::temp_dir().join(format!("tss-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("bin/data")).unwrap();
+        let files = ["bin/game.exe", "bin/data/a.pak"];
+        let manifest = files.map(|path| {
+            std::fs::write(root.join(path), "x").unwrap();
+            FileEntry {
+                path: path.into(),
+                size: 1,
+                sha256: String::new(),
+            }
+        });
+        (root, manifest.into())
+    }
+
+    #[test]
+    fn a_game_starts_in_its_own_folder_by_a_plain_path() {
+        let (root, _) = installed("launch");
+        let command = game_command(&root, "bin/game.exe").unwrap();
+        assert_eq!(command.get_current_dir(), Some(root.join("bin").as_path()));
+        assert_eq!(command.get_program(), root.join("bin/game.exe"));
+        assert!(game_command(&root, "bin/missing.exe").is_err());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn uninstall_keeps_files_the_game_did_not_bring() {
+        let (root, manifest) = installed("uninstall");
+        std::fs::write(root.join("bin/save.dat"), "mine").unwrap();
+        remove_game_files(&root, "bin/game.exe", &manifest).unwrap();
+        assert!(!root.join("bin/game.exe").exists());
+        assert!(!root.join("bin/data").exists());
+        assert!(root.join("bin/save.dat").exists());
+        // Again after a half-finished uninstall: missing files are fine.
+        std::fs::remove_file(root.join("bin/save.dat")).unwrap();
+        std::fs::write(root.join("bin/game.exe"), "x").unwrap();
+        remove_game_files(&root, "bin/game.exe", &manifest).unwrap();
+        assert!(!root.exists());
+    }
+
+    /// Windows keeps the .exe of a running game locked.
+    #[test]
+    fn uninstall_stops_at_a_locked_executable() {
+        let (root, manifest) = installed("locked");
+        // A folder in its place cannot be removed as a file on any system.
+        std::fs::remove_file(root.join("bin/game.exe")).unwrap();
+        std::fs::create_dir(root.join("bin/game.exe")).unwrap();
+        assert!(remove_game_files(&root, "bin/game.exe", &manifest).is_err());
+        assert!(root.join("bin/data/a.pak").exists());
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

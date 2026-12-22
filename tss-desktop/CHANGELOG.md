@@ -10,6 +10,8 @@
 - Games: clear messages for a full disk, missing permissions and a lost connection. Download progress shows on the taskbar.
 - Linux: installed games get permission to run.
 - Errors are written to desktop.log in the app's log folder.
+- Windows: games start in a plain folder path, so ones that load files from their own folder work.
+- Games: uninstalling a game that is still open says so instead of leaving its files behind.
 - The installer speaks Polish, English or German, following Windows.
 
 ## 2.0.0

@@ -75,7 +75,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       getReleaseFilePath(typedRelease.game_id, typedRelease.platform, typedRelease.version, rel)
     );
 
-    const signed = await createGameFileDownloadUrls(storagePaths, 3600);
+    const signed = await createGameFileDownloadUrls(storagePaths);
 
     const storagePathToRelative = new Map(storagePaths.map((sp, i) => [sp, relativePaths[i]]));
     const results: SignedDownloadEntry[] = [];
