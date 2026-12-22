@@ -1,14 +1,14 @@
-# Deploying the website (VPS + Docker)
+# Deploying the website (own server + Docker)
 
-The website runs as a Docker container on our own VPS in the EU, next to
-the Discord bot. Cloudflare sits in front of it (DNS, TLS, CDN) through a
-Cloudflare Tunnel, so the VPS needs no open HTTP ports.
+The website runs as a Docker container on our own server (TrueNAS), next
+to the Discord bot. Cloudflare sits in front of it (DNS, TLS, CDN) through
+a Cloudflare Tunnel, so the server needs no open HTTP ports.
 
 ## One-time setup
 
-1. VPS with Docker Engine and the Compose plugin (any EU provider, 2 vCPU /
-   4 GB RAM is enough for the site and the bot).
-2. `git clone` this repo on the VPS.
+1. A server with Docker Engine and the Compose plugin (ours is TrueNAS;
+   2 vCPU / 4 GB RAM is enough for the site and the bot).
+2. `git clone` this repo on the server.
 3. `cp tss-website/.env.example tss-website/.env.production` and fill it in.
    Add `CLOUDFLARE_TUNNEL_TOKEN=...` to the same file.
 4. `tss-dc-bot/.env` for the bot, as before.
@@ -31,7 +31,7 @@ are read at start, so `docker compose restart tss-website` is enough.
 
 ## Checks
 
-- `curl http://127.0.0.1:3000/api/health` on the VPS answers `{"ok":true}`.
+- `curl http://127.0.0.1:3000/api/health` on the server answers `{"ok":true}`.
 - `docker compose ps` shows `tss-website` as `healthy`.
 - Logs: `docker compose logs -f tss-website`.
 

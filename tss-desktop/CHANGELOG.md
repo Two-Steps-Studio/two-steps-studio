@@ -10,6 +10,7 @@
 - Games: clear messages for a full disk, missing permissions and a lost connection. Download progress shows on the taskbar.
 - Linux: installed games get permission to run.
 - Errors are written to desktop.log in the app's log folder.
+- The installer speaks Polish, English or German, following Windows.
 
 ## 2.0.0
 
