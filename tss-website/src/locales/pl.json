@@ -62,7 +62,9 @@
     "notifFollows": "Nowi obserwujący",
     "notifInvites": "Zaproszenia do projektów",
     "discordAvatarSync": "Synchronizuj awatar z Discorda",
-    "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar."
+    "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar.",
+    "discordConnected": "Konto Discord połączone.",
+    "discordTaken": "To konto Discord jest już połączone z innym kontem TSS."
   },
   "bottomNav": {
     "home": "Strona",
@@ -1023,7 +1025,8 @@
     "discordErrorTitle": "Błąd logowania Discord",
     "unexpectedErrorTitle": "Wystąpił nieoczekiwany błąd",
     "checkConnection": "Sprawdź połączenie internetowe lub spróbuj za chwilę.",
-    "googleErrorTitle": "Błąd logowania Google"
+    "googleErrorTitle": "Błąd logowania Google",
+    "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz."
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
@@ -1378,7 +1381,12 @@
     "gameRunning": "Gra uruchomiona",
     "updateTo": "Aktualizuj do",
     "verify": "Zweryfikuj",
-    "uninstall": "Odinstaluj"
+    "uninstall": "Odinstaluj",
+    "retry": "Spróbuj ponownie",
+    "unavailable": "Ta gra nie ma jeszcze wersji na Twój system.",
+    "unavailableShort": "Brak wersji",
+    "uninstallTitle": "Odinstalować {title}?",
+    "uninstallDesc": "Usuniemy pliki gry z tego komputera. Możesz ją później zainstalować ponownie."
   },
   "compOnlineChart": {
     "total": "Wszyscy",
@@ -1594,7 +1602,10 @@
     "loginRequired": "Zaloguj się, aby zamówić usługę.",
     "successTitle": "Dziękujemy za zamówienie!",
     "successMessage": "Płatność została przyjęta. Skontaktujemy się z Tobą wkrótce w sprawie szczegółów realizacji.",
-    "backToServices": "Wróć do usług"
+    "backToServices": "Wróć do usług",
+    "emptyTitle": "Nie mamy teraz gotowych pakietów.",
+    "emptyHint": "Napisz, czego potrzebujesz, a odpowiemy z propozycją.",
+    "emptyCta": "Napisz do nas"
   },
   "projectStatus": {
     "concept": "Koncept",

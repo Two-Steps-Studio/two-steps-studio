@@ -2,6 +2,17 @@
 
 import Link from "@/components/locale-link";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2 } from "lucide-react";
@@ -31,9 +42,9 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const { t } = useLanguage();
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
-  const { status, progress, error, currentVersion, install, update, repair, cancel, launch, uninstall } = useGameDownload(gameId);
+  const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall } = useGameDownload(gameId);
 
-  const isBusy = status === "downloading" || status === "updating" || status === "repairing" || status === "verifying";
+  const isBusy = status === "checking" || status === "downloading" || status === "updating" || status === "repairing" || status === "verifying";
 
   if (!hasGames) {
     return (
@@ -54,8 +65,12 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       : status === "running" ? t.compGameInstall.running
       : status === "update-available" ? t.compGameInstall.update
       : status === "installed" ? t.compGameInstall.play
+      : status === "unavailable" ? t.compGameInstall.unavailableShort
+      : status === "error" ? t.compGameInstall.retry
       : t.compGameInstall.download;
-    const onClick = isBusy || status === "running" ? undefined
+    const blocked = isBusy || status === "running" || status === "unavailable";
+    const onClick = blocked ? undefined
+      : status === "error" ? retry
       : status === "update-available" ? update
       : status === "installed" ? launch
       : () => install(title);
@@ -64,14 +79,22 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       <div className="flex-1 space-y-1">
         <Button
           onClick={onClick}
-          disabled={isBusy || status === "running"}
+          disabled={blocked}
           className="w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
         >
           {isBusy && <Loader2 size={14} className="mr-2 animate-spin" />}
           {status === "installed" && <Play size={14} className="mr-2" />}
           {label}
         </Button>
-        {isBusy && <Progress value={progress?.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} className="h-1" />}
+        {isBusy && (
+          <>
+            <Progress value={progress?.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} className="h-1" />
+            <button type="button" onClick={cancel} className="text-xs text-[var(--text-muted)] underline underline-offset-2 hover:text-[var(--text)]">
+              {t.compGameInstall.cancel}
+            </button>
+          </>
+        )}
+        {error && !isBusy && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{error}</p>}
       </div>
     );
   }
@@ -86,7 +109,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           <Progress value={progress.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} />
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>{formatBytes(progress.bytesDone)} / {formatBytes(progress.bytesTotal)}</span>
-            <button onClick={cancel} className="text-red-400 hover:text-red-300">{t.compGameInstall.cancel}</button>
+            <button type="button" onClick={cancel} className="text-red-700 hover:underline dark:text-red-400">{t.compGameInstall.cancel}</button>
           </div>
         </div>
       )}
@@ -94,13 +117,14 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       {/* Used to appear with no transition, same jarring pop-in as any other
           teleporting state change. */}
       <AnimatePresence>
-        {error && status === "error" && (
+        {error && !isBusy && (
           <m.div
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
             transition={{ duration: shouldReduceMotion ? 0.01 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-start gap-2 text-red-400 text-sm bg-red-950/40 border border-red-500/30 rounded-xl p-3"
+            role="alert"
+            className="flex items-start gap-2 text-red-700 dark:text-red-400 text-sm bg-red-500/10 border border-red-500/30 rounded-xl p-3"
           >
             <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -108,7 +132,17 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
         )}
       </AnimatePresence>
 
-      {status === "not-installed" || status === "error" ? (
+      {status === "unavailable" ? (
+        <p className="text-sm text-[var(--text-muted)]">{t.compGameInstall.unavailable}</p>
+      ) : status === "error" ? (
+        <Button
+          onClick={retry}
+          className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"
+        >
+          <RefreshCw size={18} className="mr-2" />
+          {t.compGameInstall.retry}
+        </Button>
+      ) : status === "not-installed" ? (
         <Button
           onClick={() => install(title)}
           className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"
@@ -119,7 +153,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       ) : isBusy ? (
         <Button disabled className="w-full rounded-full font-medium">
           <Loader2 size={18} className="mr-2 animate-spin" />
-          {status === "updating" ? t.compGameInstall.updating : status === "repairing" ? t.compGameInstall.repairing : status === "verifying" ? t.compGameInstall.verifying : t.compGameInstall.downloading}
+          {status === "updating" ? t.compGameInstall.updating : status === "repairing" ? t.compGameInstall.repairing : status === "verifying" || status === "checking" ? t.compGameInstall.verifying : t.compGameInstall.downloading}
         </Button>
       ) : status === "running" ? (
         <Button disabled className="w-full rounded-full font-medium">
@@ -150,9 +184,23 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
             <Button onClick={repair} variant="outline" size="sm" className="flex-1 rounded-full text-xs">
               <ShieldCheck size={14} className="mr-1" /> {t.compGameInstall.verify}
             </Button>
-            <Button onClick={uninstall} variant="outline" size="sm" className="flex-1 rounded-full text-xs text-red-400 hover:text-red-300 border-red-500/30">
-              <Trash2 size={14} className="mr-1" /> {t.compGameInstall.uninstall}
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="flex-1 rounded-full text-xs text-red-700 dark:text-red-400 border-red-500/30">
+                  <Trash2 size={14} className="mr-1" /> {t.compGameInstall.uninstall}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t.compGameInstall.uninstallTitle.replace("{title}", title)}</AlertDialogTitle>
+                  <AlertDialogDescription>{t.compGameInstall.uninstallDesc}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t.compGameInstall.cancel}</AlertDialogCancel>
+                  <AlertDialogAction onClick={uninstall}>{t.compGameInstall.uninstall}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </>
       )}

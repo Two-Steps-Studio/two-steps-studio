@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
-import { exchangeCodeForToken, getDiscordUser, getDiscordAvatarUrl } from "@/lib/discord-oauth";
+import { desktopCallbackUrl, exchangeCodeForToken, getDiscordUser, getDiscordAvatarUrl } from "@/lib/discord-oauth";
 
 export async function GET(request: Request) {
   let supabase;
@@ -19,7 +19,8 @@ export async function GET(request: Request) {
   const state = searchParams.get("state");
 
   if (!code) {
-    return NextResponse.json({ error: "Missing authorization code" }, { status: 400 });
+    // Discord sends no code when the person presses Cancel there.
+    return NextResponse.redirect(new URL("/settings?error=discord_connection_failed", request.url));
   }
 
   // SECURITY: verify state against the httpOnly cookie set by /connect, not
@@ -31,6 +32,8 @@ export async function GET(request: Request) {
   const storedState = cookieStore.get("discord_oauth_state")?.value;
 
   if (!state || !storedState || state !== storedState) {
+    const appUrl = desktopCallbackUrl(searchParams);
+    if (appUrl) return NextResponse.redirect(appUrl);
     const res = NextResponse.redirect(new URL("/settings?error=invalid_state", request.url));
     res.cookies.delete("discord_oauth_state");
     return res;

@@ -147,7 +147,7 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-[var(--text)]">Nowe wydanie</CardTitle>
+            <CardTitle className="text-[var(--text)]"><h1>Nowe wydanie</h1></CardTitle>
             <CardDescription>Wybierz jeden plik .zip z buildem gry - pliki zostaną przesłane bezpośrednio do Storage.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

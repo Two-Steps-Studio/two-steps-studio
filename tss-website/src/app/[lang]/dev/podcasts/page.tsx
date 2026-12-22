@@ -21,10 +21,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
+import { intlLocale } from "@/lib/i18n";
 import type { Podcast } from "@/types/games-records";
 
 export default function PodcastsAdminPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [podcasts, setPodcasts] = useState<Podcast[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -251,7 +252,7 @@ export default function PodcastsAdminPage() {
                 {podcast.published_date && (
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Calendar size={12} />
-                    <span>{new Date(podcast.published_date).toLocaleDateString()}</span>
+                    <span>{new Date(podcast.published_date).toLocaleDateString(intlLocale(language))}</span>
                   </div>
                 )}
 

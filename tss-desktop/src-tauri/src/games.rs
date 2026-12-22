@@ -204,6 +204,47 @@ fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
     std::fs::rename(tmp, path).map_err(|e| e.to_string())
 }
 
+/// A file error in words a player can act on.
+pub(crate) fn io_error(e: std::io::Error) -> String {
+    use std::io::ErrorKind;
+    match e.kind() {
+        ErrorKind::StorageFull => "Brak miejsca na dysku".into(),
+        ErrorKind::PermissionDenied => {
+            "Brak uprawnień do zapisu w folderze gry. Wybierz inny folder albo zamknij grę".into()
+        }
+        _ => e.to_string(),
+    }
+}
+
+/// Runs `fut` until it ends or the player cancels. A stalled connection
+/// sends no chunks, so checking only between chunks would ignore Cancel.
+async fn or_cancel<T>(cancel: &AtomicBool, fut: impl std::future::Future<Output = T>) -> Option<T> {
+    tokio::pin!(fut);
+    loop {
+        if cancel.load(Ordering::Relaxed) {
+            return None;
+        }
+        if let Ok(done) = tokio::time::timeout(Duration::from_millis(250), &mut fut).await {
+            return Some(done);
+        }
+    }
+}
+
+/// Progress on the taskbar or dock icon, for a download left in the
+/// background. None clears it.
+fn show_taskbar_progress(app: &AppHandle, percent: Option<u64>) {
+    use tauri::window::{ProgressBarState, ProgressBarStatus};
+    if let Some(window) = app.get_webview_window(MAIN) {
+        let _ = window.set_progress_bar(ProgressBarState {
+            status: Some(match percent {
+                Some(_) => ProgressBarStatus::Normal,
+                None => ProgressBarStatus::None,
+            }),
+            progress: percent,
+        });
+    }
+}
+
 fn emit(app: &AppHandle, event: &str, payload: Value) {
     let _ = app.emit_to(MAIN, event, payload);
 }
@@ -264,6 +305,10 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
             payload.executable_path
         ));
     }
+    // Windows locks a running game's files, so the update would stop half way.
+    if state.running.lock().unwrap().contains_key(&payload.game_id) {
+        return Err("Zamknij grę przed aktualizacją lub naprawą".into());
+    }
     let host = storage_host();
     for f in &payload.files {
         safe_join(&payload.install_dir, &f.file.path)?;
@@ -293,6 +338,14 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
         let mode = payload.mode.clone();
         let version = payload.version.clone();
         let result = run_sync(&app, payload, &cancel).await;
+        // Before the events: the page may launch the game as soon as it
+        // hears "complete", and launch refuses while a sync is listed.
+        app.state::<GameState>()
+            .syncing
+            .lock()
+            .unwrap()
+            .remove(&game_id);
+        show_taskbar_progress(&app, None);
         match result {
             Ok(entry) => {
                 emit(
@@ -315,11 +368,6 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
                 json!({ "gameId": game_id, "error": error }),
             ),
         }
-        app.state::<GameState>()
-            .syncing
-            .lock()
-            .unwrap()
-            .remove(&game_id);
     });
     Ok(())
 }
@@ -356,6 +404,9 @@ impl Progress<'_> {
             return;
         }
         self.last = Instant::now();
+        if let Some(percent) = (self.bytes_done * 100).checked_div(self.bytes_total) {
+            show_taskbar_progress(self.app, Some(percent.min(100)));
+        }
         emit(
             self.app,
             "game-sync-progress",
@@ -376,7 +427,7 @@ async fn run_sync(
     let previous = read_library(app).get(&p.game_id).cloned();
     tokio::fs::create_dir_all(&p.install_dir)
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(io_error)?;
     let mut progress = Progress {
         app,
         game_id: &p.game_id,
@@ -392,8 +443,11 @@ async fn run_sync(
             return Err("cancelled".into());
         }
         let dest = safe_join(&p.install_dir, &f.file.path)?;
-        let up_to_date = p.mode != "install"
-            && sha256_of(&dest).await.as_deref() == Some(f.file.sha256.as_str());
+        // Installs check too: an install that was cancelled or cut off picks
+        // up where it stopped instead of downloading everything again.
+        let up_to_date = sha256_of(&dest)
+            .await
+            .is_some_and(|h| h.eq_ignore_ascii_case(&f.file.sha256));
         if up_to_date {
             progress.bytes_done += f.file.size;
         }
@@ -410,6 +464,9 @@ async fn run_sync(
         progress.emit("downloading", &f.file.path, i, true);
         download(&client, f, &dest, cancel, &mut progress, i).await?;
     }
+
+    #[cfg(unix)]
+    make_executable(&safe_join(&p.install_dir, &p.executable_path)?).await?;
 
     // Update: drop files the new release no longer has. Repair never deletes.
     if p.mode == "update" {
@@ -449,15 +506,39 @@ async fn run_sync(
     Ok(entry)
 }
 
-fn http_client() -> Result<reqwest::Client, String> {
+/// Downloads carry no file mode, so on Linux and macOS the game could not start.
+#[cfg(unix)]
+async fn make_executable(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut mode = tokio::fs::metadata(path)
+        .await
+        .map_err(io_error)?
+        .permissions();
+    mode.set_mode(mode.mode() | 0o755);
+    tokio::fs::set_permissions(path, mode)
+        .await
+        .map_err(io_error)
+}
+
+pub(crate) fn http_client() -> Result<reqwest::Client, String> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
         .user_agent(concat!("TSSDesktop/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
+        // No data for this long counts as a lost connection and is retried.
+        .read_timeout(Duration::from_secs(30))
         .build()
         .map_err(|e| e.to_string())
+}
+
+/// (message, worth retrying). Drops reqwest's text: it holds the whole signed URL.
+fn network_error(_: reqwest::Error) -> (String, bool) {
+    (
+        "Połączenie z serwerem zostało przerwane. Sprawdź internet i spróbuj ponownie".into(),
+        true,
+    )
 }
 
 const ATTEMPTS: u32 = 4;
@@ -473,20 +554,18 @@ async fn download(
     index: usize,
 ) -> Result<(), String> {
     if let Some(dir) = dest.parent() {
-        tokio::fs::create_dir_all(dir)
-            .await
-            .map_err(|e| e.to_string())?;
+        tokio::fs::create_dir_all(dir).await.map_err(io_error)?;
     }
     let tmp = PathBuf::from(format!("{}.tmp", dest.display()));
     let mut last_error = String::new();
     for attempt in 1..=ATTEMPTS {
         let mut got = 0u64;
         let result: Result<(), (String, bool)> = async {
-            let mut response = client
-                .get(&f.signed_url)
-                .send()
+            let cancelled = || ("cancelled".to_string(), false);
+            let mut response = or_cancel(cancel, client.get(&f.signed_url).send())
                 .await
-                .map_err(|e| (e.to_string(), true))?;
+                .ok_or_else(cancelled)?
+                .map_err(network_error)?;
             let status = response.status();
             if !status.is_success() {
                 let retry =
@@ -498,23 +577,24 @@ async fn download(
             }
             let mut out = tokio::fs::File::create(&tmp)
                 .await
-                .map_err(|e| (e.to_string(), false))?;
+                .map_err(|e| (io_error(e), false))?;
             let mut hasher = Sha256::new();
-            while let Some(chunk) = response.chunk().await.map_err(|e| (e.to_string(), true))? {
-                if cancel.load(Ordering::Relaxed) {
-                    return Err(("cancelled".into(), false));
-                }
+            while let Some(chunk) = or_cancel(cancel, response.chunk())
+                .await
+                .ok_or_else(cancelled)?
+                .map_err(network_error)?
+            {
                 hasher.update(&chunk);
                 out.write_all(&chunk)
                     .await
-                    .map_err(|e| (e.to_string(), false))?;
+                    .map_err(|e| (io_error(e), false))?;
                 got += chunk.len() as u64;
                 progress.bytes_done += chunk.len() as u64;
                 progress.emit("downloading", &f.file.path, index, false);
             }
-            out.flush().await.map_err(|e| (e.to_string(), false))?;
+            out.flush().await.map_err(|e| (io_error(e), false))?;
             drop(out);
-            if hex(&hasher.finalize()) != f.file.sha256 {
+            if !hex(&hasher.finalize()).eq_ignore_ascii_case(&f.file.sha256) {
                 // Could be a cut-off transfer, so it is retried.
                 return Err((
                     format!("Suma kontrolna pliku się nie zgadza: {}", f.file.path),
@@ -523,7 +603,7 @@ async fn download(
             }
             tokio::fs::rename(&tmp, dest)
                 .await
-                .map_err(|e| (e.to_string(), false))
+                .map_err(|e| (io_error(e), false))
         }
         .await;
         match result {
@@ -535,7 +615,10 @@ async fn download(
                 if !retry || attempt == ATTEMPTS || cancel.load(Ordering::Relaxed) {
                     break;
                 }
-                tokio::time::sleep(Duration::from_millis(500 << (attempt - 1))).await;
+                let pause = tokio::time::sleep(Duration::from_millis(500 << (attempt - 1)));
+                if or_cancel(cancel, pause).await.is_none() {
+                    break;
+                }
             }
         }
     }
@@ -718,6 +801,41 @@ mod tests {
         assert_eq!(safe_folder_name(".."), "Game");
         assert_eq!(safe_folder_name("a/../b"), "a_.._b");
         assert_eq!(safe_folder_name(""), "Game");
+    }
+
+    #[test]
+    fn cancel_stops_a_stalled_download() {
+        let cancel = AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(50));
+                cancel.store(true, Ordering::Relaxed);
+            });
+            let stalled = or_cancel(&cancel, std::future::pending::<()>());
+            assert_eq!(tauri::async_runtime::block_on(stalled), None);
+        });
+        let running = AtomicBool::new(false);
+        let done = tauri::async_runtime::block_on(or_cancel(&running, async { 7 }));
+        assert_eq!(done, Some(7));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_installed_game_can_be_started() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = std::env::temp_dir().join(format!("tss-exec-{}", std::process::id()));
+        std::fs::write(&path, "x").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        tauri::async_runtime::block_on(make_executable(&path)).unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(mode & 0o777, 0o755);
+    }
+
+    #[test]
+    fn a_full_disk_is_named() {
+        let full = std::io::Error::from(std::io::ErrorKind::StorageFull);
+        assert_eq!(io_error(full), "Brak miejsca na dysku");
     }
 
     #[test]

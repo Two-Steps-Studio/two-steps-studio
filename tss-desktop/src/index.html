@@ -1,4 +1,28 @@
 <!doctype html>
-<!-- Never shown: the main window opens the TSS site directly (site.rs).
-     Tauri needs a frontendDist folder to bundle. -->
-<html lang="pl"><head><meta charset="utf-8"><title>Two Steps Studio</title></head><body></body></html>
+<!-- The first thing the window shows. windows.rs checks whether the site
+     answers, then opens it here; until it does, it calls showStatus().
+     Colours match --bg/--text in tss-website/src/app/globals.css. -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Two Steps Studio</title>
+  <link rel="stylesheet" href="start.css">
+  <script src="start.js"></script>
+</head>
+<body>
+  <main data-status="loading">
+    <div class="loading">
+      <img src="logo.png" alt="" width="96" height="96">
+      <p role="status">Otwieram Two Steps Studio...</p>
+    </div>
+    <div class="problem">
+      <img src="offline.png" alt="" width="320" height="240">
+      <h1 id="title"></h1>
+      <p id="hint"></p>
+      <a id="open">Otwórz mimo to</a>
+      <small>Bez internetu działają strony, które były już otwarte w aplikacji.</small>
+    </div>
+  </main>
+</body>
+</html>

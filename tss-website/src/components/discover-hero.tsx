@@ -23,7 +23,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
         <h1 className="title-pop break-words text-4xl sm:text-5xl md:text-8xl">{t.title}</h1>
         <p className="text-base text-muted-foreground md:text-lg">{t.lead}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="in-data-[desktop=tauri]:hidden">
             <Link href={withLocale("/download", lang)}>
               <Download aria-hidden="true" />
               {t.ctaDownload}

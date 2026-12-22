@@ -1,0 +1,100 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The site as the desktop app shows it: <html data-desktop="tauri"> and a
+// stand-in for the app's game manager (tss-desktop/src-tauri/src/games.rs).
+
+async function asDesktopApp(page: Page, options: { release: boolean }) {
+  await page.addInitScript(() => {
+    const mark = () => (document.documentElement.dataset.desktop = "tauri");
+    if (document.documentElement) mark();
+    else new MutationObserver((_, o) => document.documentElement && (mark(), o.disconnect())).observe(document, { childList: true });
+    const listeners: Record<string, (e: { payload: unknown }) => void> = {};
+    const w = window as unknown as Record<string, unknown>;
+    w.calls = [];
+    w.emit = (event: string, payload: unknown) => listeners[event]?.({ payload });
+    let library: Record<string, unknown> = {};
+    w.finishInstall = (gameId: string) => {
+      library = { [gameId]: { gameId, version: "1.2.0", installDir: "/gry/Pixel Courier" } };
+      (w.emit as (e: string, p: unknown) => void)("game-sync-complete", { gameId });
+    };
+    w.__TAURI__ = {
+      core: {
+        invoke: async (cmd: string, args: { payload?: { mode: string; installDir: string } }) => {
+          (w.calls as unknown[]).push([cmd, args?.payload?.installDir]);
+          if (cmd === "game_get_library") return { success: true, library };
+          if (cmd === "game_choose_install_dir") return { canceled: false, path: "/gry/Pixel Courier" };
+          if (cmd === "game_get_status") return { status: "idle" };
+          return { success: true };
+        },
+      },
+      event: { listen: async (event: string, cb: (e: { payload: unknown }) => void) => ((listeners[event] = cb), () => {}) },
+    };
+  });
+  const json = (data: unknown) => ({ json: { success: true, data } });
+  await page.route("**/api/games/*/releases/current*", (r) => r.fulfill(json(options.release ? { id: "r1", version: "1.2.0" } : null)));
+  await page.route("**/api/games/*/releases/r1/manifest", (r) =>
+    r.fulfill(json({ version: "1.2.0", executable_path: "Game.exe", manifest: { files: [{ path: "Game.exe", size: 10, sha256: "a".repeat(64) }] } })));
+  await page.route("**/api/games/*/releases/r1/signed-urls", (r) =>
+    r.fulfill(json({ urls: [{ path: "Game.exe", signedUrl: "https://x.supabase.co/f" }], failed: [] })));
+}
+
+const emit = (page: Page, event: string, payload: object) =>
+  page.evaluate(([e, p]) => (window as unknown as { emit: (e: string, p: unknown) => void }).emit(e as string, p), [event, payload] as const);
+const calls = (page: Page) => page.evaluate(() => (window as unknown as { calls: [string, string?][] }).calls);
+
+test("a failed install says why and retries in the same folder", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await page.goto("/pl/games/pixel-courier");
+  await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
+  await expect.poll(async () => (await calls(page)).filter(([c]) => c === "game_sync_start").length).toBe(1);
+  await emit(page, "game-sync-error", { gameId: "7", error: "Brak miejsca na dysku" });
+  await expect(page.getByText("Brak miejsca na dysku")).toBeVisible();
+
+  await page.getByRole("button", { name: "Spróbuj ponownie" }).click();
+  await expect.poll(async () => (await calls(page)).filter(([c]) => c === "game_sync_start")).toEqual([
+    ["game_sync_start", "/gry/Pixel Courier"],
+    ["game_sync_start", "/gry/Pixel Courier"],
+  ]);
+  expect((await calls(page)).filter(([c]) => c === "game_choose_install_dir")).toHaveLength(1);
+});
+
+test("uninstalling asks first", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await page.goto("/pl/games/pixel-courier");
+  await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
+  await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
+  await page.evaluate(() => (window as unknown as { finishInstall: (id: string) => void }).finishInstall("7"));
+  await page.getByRole("button", { name: "Odinstaluj" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("Odinstalować Pixel Courier?");
+  expect((await calls(page)).some(([c]) => c === "game_uninstall")).toBe(false);
+  await page.getByRole("alertdialog").getByRole("button", { name: "Odinstaluj" }).click();
+  await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_uninstall")).toBe(true);
+});
+
+test("a game with no version for this system says so", async ({ page }) => {
+  await asDesktopApp(page, { release: false });
+  await page.goto("/pl/games/pixel-courier");
+  await expect(page.getByText("Ta gra nie ma jeszcze wersji na Twój system.")).toBeVisible();
+});
+
+test("the app does not offer its own download", async ({ page }) => {
+  await page.goto("/pl");
+  await expect(page.getByRole("link", { name: "Pobierz aplikację" })).toBeVisible();
+  await asDesktopApp(page, { release: true });
+  await page.goto("/pl");
+  await expect(page.getByRole("link", { name: "Pobierz aplikację" })).toBeHidden();
+});
+
+test("a Discord connection started in the app goes back to the app", async ({ request }) => {
+  const callback = "/api/integrations/discord/callback?code=c&state=desktop.abc";
+  const outside = await request.get(callback, { maxRedirects: 0 });
+  expect(outside.headers().location).toBe("tss://api/integrations/discord/callback?code=c&state=desktop.abc&app=1");
+  // Back in the app without a matching cookie: refused, not bounced again.
+  const inApp = await request.get(`${callback}&app=1`, { maxRedirects: 0 });
+  expect(inApp.headers().location).toContain("/settings?error=invalid_state");
+});
+
+test("a sign-in that did not finish is explained on the login page", async ({ page }) => {
+  await page.goto("/pl/login?error=oauth_failed");
+  await expect(page.getByText("Logowanie nie zostało dokończone. Spróbuj jeszcze raz.")).toBeVisible();
+});
