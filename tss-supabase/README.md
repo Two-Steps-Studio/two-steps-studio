@@ -96,7 +96,7 @@ Zostaje 14 ostatnich kopii. Nie przechodź dalej, dopóki choć jedna nie leży 
 
 Wcześniej:
 
-- Wydaj aplikację desktopową zbudowaną po scaleniu tej zmiany. Starsze wersje pobierają gry tylko ze starego adresu.
+- Wydaj aplikację desktopową 2.1.1. Wersje 2.1.0 i starsze pobierają gry tylko ze starego adresu.
 - Uprzedź ludzi, że będą musieli zalogować się jeszcze raz. Hasła zostają te same.
 
 Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:

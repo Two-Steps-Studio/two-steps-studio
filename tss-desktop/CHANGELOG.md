@@ -1,5 +1,9 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.1.1
+
+- Games also download from our own server, ready for the move of the database there.
+
 ## 2.1.0
 
 - The app opens with its own start screen. Without internet, or when the site is down, it says so and opens the site by itself once it is back.
