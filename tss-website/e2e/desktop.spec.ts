@@ -71,6 +71,13 @@ test("uninstalling asks first", async ({ page }) => {
   await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_uninstall")).toBe(true);
 });
 
+test("a signed-out player is sent to sign in, not to pick a folder", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await page.route("**/api/games/*/releases/current*", (r) => r.fulfill({ status: 401, json: { error: "Wymagane logowanie" } }));
+  await page.goto("/pl/games/pixel-courier");
+  await expect(page.getByRole("link", { name: "Zaloguj się, żeby zainstalować" })).toHaveAttribute("href", "/pl/login?next=%2Fpl%2Fgames%2Fpixel-courier");
+});
+
 test("a game with no version for this system says so", async ({ page }) => {
   await asDesktopApp(page, { release: false });
   await page.goto("/pl/games/pixel-courier");
@@ -91,7 +98,13 @@ test("a Discord connection started in the app goes back to the app", async ({ re
   expect(outside.headers().location).toBe("tss://api/integrations/discord/callback?code=c&state=desktop.abc&app=1");
   // Back in the app without a matching cookie: refused, not bounced again.
   const inApp = await request.get(`${callback}&app=1`, { maxRedirects: 0 });
-  expect(inApp.headers().location).toContain("/settings?error=invalid_state");
+  expect(inApp.headers().location).toBe("/settings?error=invalid_state");
+});
+
+// Built from request.url these sent people to https://0.0.0.0:3000 in Docker.
+test("a sign-in callback stays on the site's own address", async ({ request }) => {
+  const res = await request.get("/auth/callback?code=wrong", { maxRedirects: 0 });
+  expect(res.headers().location).toBe("/login?error=oauth_failed");
 });
 
 test("a sign-in that did not finish is explained on the login page", async ({ page }) => {

@@ -1,7 +1,7 @@
 # Desktop app (tss-desktop/) checks on every change to it: formatting,
 # clippy and the unit tests (src-tauri/src/site.rs: tss:// links and which
-# pages stay in the window). Linux only - the Rust code is the same on every
-# platform; desktop-release.yml builds the installers.
+# pages stay in the window). The `windows` job also builds the NSIS installer,
+# unsigned and only as a check; desktop-release.yml builds the real ones.
 name: Desktop CI
 
 on:
@@ -39,3 +39,41 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --lib --tests -- -D warnings
       - run: cargo test --lib
+
+  # Most players are on Windows, and paths, file locks and the installer
+  # work differently there.
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tss-desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tss-desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tss-desktop/src-tauri -> target
+
+      - run: cargo clippy --lib --tests -- -D warnings
+        working-directory: tss-desktop/src-tauri
+      - run: cargo test --lib
+        working-directory: tss-desktop/src-tauri
+
+      - run: npm ci
+      - run: npx tauri build --debug --bundles nsis
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer-debug
+          path: tss-desktop/src-tauri/target/debug/bundle/nsis/*.exe
+          retention-days: 3

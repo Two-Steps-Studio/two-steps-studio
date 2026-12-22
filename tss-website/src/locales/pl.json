@@ -1383,6 +1383,8 @@
     "verify": "Zweryfikuj",
     "uninstall": "Odinstaluj",
     "retry": "Spróbuj ponownie",
+    "login": "Zaloguj się, żeby zainstalować",
+    "loginShort": "Zaloguj się",
     "unavailable": "Ta gra nie ma jeszcze wersji na Twój system.",
     "unavailableShort": "Brak wersji",
     "uninstallTitle": "Odinstalować {title}?",

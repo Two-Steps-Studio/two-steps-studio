@@ -5,11 +5,15 @@
 - The app opens with its own start screen. Without internet, or when the site is down, it says so and opens the site by itself once it is back.
 - The tray menu has "Strona główna", which reopens the site after a page failed to load.
 - Games: an install that was cancelled or cut off continues where it stopped.
+- Games: a big file cut off half way continues from that point, and picking the game's own folder no longer puts a second copy inside it.
 - Games: Cancel works at once on a stalled connection, and a connection with no data for 30 seconds is retried.
 - Games: "Play" works right after an install finishes, and an update no longer starts while the game is running.
 - Games: clear messages for a full disk, missing permissions and a lost connection. Download progress shows on the taskbar.
 - Linux: installed games get permission to run.
 - Errors are written to desktop.log in the app's log folder.
+- Windows: games start in a plain folder path, so ones that load files from their own folder work.
+- Games: uninstalling a game that is still open says so instead of leaving its files behind.
+- The installer speaks Polish, English or German, following Windows.
 
 ## 2.0.0
 

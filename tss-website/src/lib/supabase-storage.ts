@@ -360,11 +360,13 @@ export async function createGameFileUploadUrl(storagePath: string) {
 
 /**
  * Create signed download URLs for a batch of game build files (player download/update/repair).
- * One round trip regardless of file count. 60 min expiry: generating a URL
- * costs nothing (no bytes moved), so it's fine to over-fetch for files that
- * end up unchanged in an update/repair diff.
+ * One round trip regardless of file count. Generating a URL costs nothing
+ * (no bytes moved), so it's fine to over-fetch for files that end up
+ * unchanged in an update/repair diff. 12 h expiry: the app gets every URL
+ * before the first file, so they must outlast the whole download - an hour
+ * cut off a big game on a slow connection.
  */
-export async function createGameFileDownloadUrls(storagePaths: string[], expiresInSeconds = 3600) {
+export async function createGameFileDownloadUrls(storagePaths: string[], expiresInSeconds = 12 * 60 * 60) {
   if (storagePaths.length === 0) return [];
 
   const client = createServiceClient();

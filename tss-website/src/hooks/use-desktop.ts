@@ -107,7 +107,7 @@ export function useGameLibrary() {
 export type GameDownloadStatus =
   | 'not-installed' | 'checking' | 'downloading' | 'verifying'
   | 'installed' | 'update-available' | 'updating' | 'repairing'
-  | 'running' | 'unavailable' | 'error';
+  | 'running' | 'unavailable' | 'needs-login' | 'error';
 
 /** The release platform this computer can run (game_releases.platform). */
 function currentPlatform(): string {
@@ -138,14 +138,17 @@ export function useGameDownload(gameId: number) {
   // The release request has been answered: without one, there is nothing to
   // install on this system.
   const [releaseChecked, setReleaseChecked] = useState(false);
+  // Releases are for signed-in players only.
+  const [needsLogin, setNeedsLogin] = useState(false);
   const modeRef = useRef<GameSyncMode>('install');
   // Where the last sync went, so a retry continues there (games.rs skips
   // the files that are already complete).
   const installDirRef = useRef<string | null>(null);
 
-  const fetchCurrentRelease = useCallback(async () => {
+  const fetchCurrentRelease = useCallback(async (): Promise<string | null> => {
     try {
       const res = await fetch(`/api/games/${gameId}/releases/current?platform=${encodeURIComponent(platform)}`);
+      setNeedsLogin(res.status === 401);
       const data = await res.json();
       if (data.success && data.data) {
         setCurrentReleaseId(data.data.id);
@@ -156,8 +159,10 @@ export function useGameDownload(gameId: number) {
       }
       // A failed request says nothing about whether a release exists.
       setReleaseChecked(res.ok || res.status === 404);
+      return data.success && data.data ? data.data.id : null;
     } catch (err) {
       console.error('Failed to fetch current release:', err);
+      return null;
     }
   }, [gameId, platform]);
 
@@ -225,7 +230,7 @@ export function useGameDownload(gameId: number) {
   }, hasGames);
 
   const runSync = useCallback(async (mode: GameSyncMode, installDirOverride?: string) => {
-    if (!hasGames || !currentReleaseId) return;
+    if (!hasGames) return;
     setError(null);
 
     const installDir = installDirOverride || libraryEntry?.installDir;
@@ -239,7 +244,11 @@ export function useGameDownload(gameId: number) {
     setActivePhase('checking');
 
     try {
-      const manifestRes = await fetch(`/api/games/${gameId}/releases/${currentReleaseId}/manifest`);
+      // Unknown when the page opened without internet, or signed out.
+      const releaseId = currentReleaseId ?? (await fetchCurrentRelease());
+      if (!releaseId) throw new Error('Nie udało się sprawdzić wersji gry. Sprawdź internet i czy jesteś zalogowany');
+
+      const manifestRes = await fetch(`/api/games/${gameId}/releases/${releaseId}/manifest`);
       const manifestData = await manifestRes.json();
       if (!manifestData.success) throw new Error(manifestData.error || 'Nie udało się pobrać manifestu');
 
@@ -251,7 +260,7 @@ export function useGameDownload(gameId: number) {
       // but re-signing everything is cheap (no bytes moved) and simpler —
       // the main process still skips files that already verify by hash.
       const paths = files.map((f) => f.path);
-      const urlsRes = await fetch(`/api/games/${gameId}/releases/${currentReleaseId}/signed-urls`, {
+      const urlsRes = await fetch(`/api/games/${gameId}/releases/${releaseId}/signed-urls`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paths }),
@@ -269,7 +278,7 @@ export function useGameDownload(gameId: number) {
 
       const result = await getGamesApi()!.syncStart({
         gameId: gameIdStr,
-        releaseId: currentReleaseId,
+        releaseId,
         version,
         platform,
         mode,
@@ -282,7 +291,7 @@ export function useGameDownload(gameId: number) {
       setError(err.message || 'Nieznany błąd');
       setActivePhase('error');
     }
-  }, [hasGames, currentReleaseId, libraryEntry, gameId, gameIdStr, platform]);
+  }, [hasGames, currentReleaseId, fetchCurrentRelease, libraryEntry, gameId, gameIdStr, platform]);
 
   const install = useCallback(async (suggestedFolderName: string) => {
     if (!hasGames) return;
@@ -328,7 +337,7 @@ export function useGameDownload(gameId: number) {
   } else if (pid) {
     status = 'running';
   } else if (!libraryEntry) {
-    status = releaseChecked && !currentReleaseId ? 'unavailable' : 'not-installed';
+    status = needsLogin ? 'needs-login' : releaseChecked && !currentReleaseId ? 'unavailable' : 'not-installed';
   } else if (currentVersion && libraryEntry.version !== currentVersion) {
     status = 'update-available';
   } else {

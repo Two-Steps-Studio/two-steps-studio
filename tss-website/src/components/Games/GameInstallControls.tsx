@@ -18,6 +18,8 @@ import { Progress } from "@/components/ui/progress";
 import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2 } from "lucide-react";
 import { useHasGamesApi, useGameDownload } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
+import { usePathname } from "next/navigation";
+import { loginHref } from "@/lib/safe-next";
 
 interface GameInstallControlsProps {
   gameId: number;
@@ -40,6 +42,7 @@ function formatBytes(bytes: number): string {
 
 export function GameInstallControls({ gameId, title, compact = false }: GameInstallControlsProps) {
   const { t } = useLanguage();
+  const pathname = usePathname();
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
   const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall } = useGameDownload(gameId);
@@ -55,6 +58,16 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           <Download size={compact ? 16 : 18} className="mr-2" />
           {compact ? t.compGameInstall.download : t.compGameInstall.downloadDesktopApp}
         </Link>
+      </Button>
+    );
+  }
+
+  if (status === "needs-login") {
+    return (
+      <Button asChild className={compact
+        ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
+        : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"}>
+        <Link href={loginHref(pathname)}>{compact ? t.compGameInstall.loginShort : t.compGameInstall.login}</Link>
       </Button>
     );
   }

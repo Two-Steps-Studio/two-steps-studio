@@ -119,7 +119,7 @@ No build step required - runs directly with Node.js.
 - **Auth**: Supabase Auth with middleware protection
 - **Database**: Supabase (PostgreSQL)
 - **Desktop**: `tss-desktop/` (Tauri) opens the live site; the site detects it by `<html data-desktop="tauri">` (`src/hooks/use-desktop.ts`) and reaches the game manager through `src/lib/desktop-games.ts`
-- **Hosting**: Docker image (`tss-website/Dockerfile`, Next `output: 'standalone'`) on our own EU VPS behind a Cloudflare Tunnel, next to the bot - root `docker-compose.yml`, steps in `tss-website/docs/deploy.md`. Vercel was removed on 2026-12-08.
+- **Hosting**: Docker image (`tss-website/Dockerfile`, Next `output: 'standalone'`) on our own server (TrueNAS) behind a Cloudflare Tunnel, next to the bot - root `docker-compose.yml`, steps in `tss-website/docs/deploy.md`. Vercel was removed on 2026-12-08.
 - **Analytics**: PostHog EU in cookieless mode (`src/components/Analytics.tsx`), proxied through `/ingest` rewrites in `next.config.ts`. Google Analytics and Vercel Analytics were removed on 2026-12-08.
 
 ### Theme System
