@@ -78,7 +78,13 @@ export async function PATCH(request: Request) {
   }
 
   const body = await request.json();
-  const { userId, money, bank, level, xp, vip_status, svip_status, mvip_status } = body;
+  const { userId, level, xp } = body;
+
+  // Coins, bank and VIP change only through /api/admin/economy: with a
+  // reason, in economy_adjustments, and undoable.
+  if (["money", "bank", "vip_status", "svip_status", "mvip_status", "pln_balance"].some((key) => key in body)) {
+    return NextResponse.json({ error: "Monety i VIP zmienia się w Ekonomii (z powodem)" }, { status: 400 });
+  }
 
   if (!userId) {
     return NextResponse.json({ error: "userId is required" }, { status: 400 });
@@ -91,14 +97,6 @@ export async function PATCH(request: Request) {
   const isNonNegativeInt = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && Number.isInteger(v) && v >= 0;
 
   const updateData: any = {};
-  if (money !== undefined) {
-    if (!isNonNegativeInt(money)) return NextResponse.json({ error: "money must be a non-negative integer" }, { status: 400 });
-    updateData.money = money;
-  }
-  if (bank !== undefined) {
-    if (!isNonNegativeInt(bank)) return NextResponse.json({ error: "bank must be a non-negative integer" }, { status: 400 });
-    updateData.bank = bank;
-  }
   if (level !== undefined) {
     if (!isNonNegativeInt(level) || level < 1 || level > 100) return NextResponse.json({ error: "level must be an integer from 1 to 100" }, { status: 400 });
     updateData.level = level;
@@ -106,18 +104,6 @@ export async function PATCH(request: Request) {
   if (xp !== undefined) {
     if (!isNonNegativeInt(xp) || xp > 100_000_000) return NextResponse.json({ error: "xp must be an integer from 0 to 100000000" }, { status: 400 });
     updateData.xp = xp;
-  }
-  if (vip_status !== undefined) {
-    if (typeof vip_status !== "boolean") return NextResponse.json({ error: "vip_status must be a boolean" }, { status: 400 });
-    updateData.vip_status = vip_status;
-  }
-  if (svip_status !== undefined) {
-    if (typeof svip_status !== "boolean") return NextResponse.json({ error: "svip_status must be a boolean" }, { status: 400 });
-    updateData.svip_status = svip_status;
-  }
-  if (mvip_status !== undefined) {
-    if (typeof mvip_status !== "boolean") return NextResponse.json({ error: "mvip_status must be a boolean" }, { status: 400 });
-    updateData.mvip_status = mvip_status;
   }
 
   if (Object.keys(updateData).length === 0) {

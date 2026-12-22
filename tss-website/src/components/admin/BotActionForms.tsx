@@ -16,7 +16,7 @@ function useQueue(onQueued: () => void) {
   const [error, setError] = useState<string | null>(null);
   const [queued, setQueued] = useState(false);
 
-  const send = async (type: BotCommandType, payload: Record<string, unknown>) => {
+  const send = async (type: BotCommandType, payload: Record<string, unknown>, runAt?: string) => {
     setError(null);
     setQueued(false);
     setSending(true);
@@ -24,7 +24,7 @@ function useQueue(onQueued: () => void) {
       const res = await fetch("/api/admin/bot-commands", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, payload }),
+        body: JSON.stringify({ type, payload, run_at: runAt }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -55,12 +55,15 @@ export function AnnouncementForm({ onQueued, channels }: { onQueued: () => void;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [color, setColor] = useState("#1bbdbd");
+  const [sendAt, setSendAt] = useState(""); // datetime-local, the admin's own time zone
   const q = useQueue(onQueued);
 
   const submit = async () => {
-    if (await q.send("announcement", { channel_id: channelId.trim(), title, description, color })) {
+    const runAt = sendAt ? new Date(sendAt).toISOString() : undefined;
+    if (await q.send("announcement", { channel_id: channelId.trim(), title, description, color }, runAt)) {
       setTitle("");
       setDescription("");
+      setSendAt("");
     }
   };
 
@@ -88,9 +91,13 @@ export function AnnouncementForm({ onQueued, channels }: { onQueued: () => void;
           Kolor paska
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded border border-[var(--border-color)] bg-transparent" />
         </label>
+        <label className="block space-y-1">
+          <span className="text-xs text-[var(--text-muted)]">Wyślij o (puste = od razu)</span>
+          <input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} className={field} />
+        </label>
         <Status error={q.error} queued={q.queued} />
         <Button onClick={submit} disabled={q.sending || !channelId.trim() || !description.trim()}>
-          {q.sending ? "Wysyłanie..." : "Wyślij ogłoszenie"}
+          {q.sending ? "Wysyłanie..." : sendAt ? "Zaplanuj ogłoszenie" : "Wyślij ogłoszenie"}
         </Button>
       </CardContent>
     </Card>

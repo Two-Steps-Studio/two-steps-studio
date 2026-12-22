@@ -26,6 +26,11 @@ export const ORDER = [
   "add-team-hub.sql",
   "add-discord-avatar-sync.sql",
   "harden-economy-rpcs.sql",
+  "add-member-sync.sql",
+  "add-studio-status.sql",
+  "add-guidon-links.sql",
+  "add-scheduled-announcements.sql",
+  "add-economy-adjustments.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");

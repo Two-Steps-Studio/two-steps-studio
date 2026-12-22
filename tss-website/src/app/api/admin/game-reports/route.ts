@@ -28,7 +28,8 @@ export async function GET(request: Request) {
 
   let query = db
     .from("game_reports")
-    .select("id, project_id, reporter_id, discord_id, kind, body, version, platform, screenshot_url, source, status, created_at")
+    // "*": guidon_task_id exists only after add-guidon-links.sql.
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(300);
   if (project && UUID_RE.test(project)) query = query.eq("project_id", project);

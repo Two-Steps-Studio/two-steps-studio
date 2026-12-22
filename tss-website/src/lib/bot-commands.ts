@@ -8,7 +8,10 @@ export const BOT_COMMAND_TYPES = [
 ] as const;
 export type BotCommandType = (typeof BOT_COMMAND_TYPES)[number];
 
-export const BOT_COMMAND_LABELS: Record<BotCommandType, string> = {
+// The panel queues these two itself (/admin/members), never through parseBotCommand.
+export const BOT_COMMAND_LABELS: Record<BotCommandType | "member_sync" | "role_mapping_sync", string> = {
+  member_sync: "Role członków",
+  role_mapping_sync: "Połączenie roli Discorda",
   giveaway_start: "Giveaway",
   ticket_panel: "Panel ticketów",
   announcement: "Ogłoszenie",
@@ -67,4 +70,20 @@ export function parseBotCommand(body: unknown): Parsed {
   if (winnerCount < 1 || winnerCount > 20) return { error: "Liczba zwycięzców musi być między 1 a 20" };
   if (minutes < 1 || minutes > 60 * 24 * 30) return { error: "Czas trwania musi być między 1 minutą a 30 dniami" };
   return { type, payload: { channel_id: channelId, prize, winner_count: winnerCount, minutes } };
+}
+
+const MAX_SCHEDULE_MS = 60 * 24 * 60 * 60 * 1000;
+
+/**
+ * When a queued announcement goes out: empty = right away, otherwise an ISO
+ * time from now up to 60 days ahead. The bot checks every minute, so a time
+ * a minute in the past (the form's own clock) still means "now".
+ */
+export function parseRunAt(value: unknown, now = Date.now()): { runAt: string | null } | { error: string } {
+  if (value == null || value === "") return { runAt: null };
+  const time = typeof value === "string" ? Date.parse(value) : NaN;
+  if (Number.isNaN(time)) return { error: "Nieprawidłowa data wysyłki" };
+  if (time < now - 60_000) return { error: "Data wysyłki jest w przeszłości" };
+  if (time > now + MAX_SCHEDULE_MS) return { error: "Wysyłkę można zaplanować najwyżej 60 dni naprzód" };
+  return { runAt: time <= now ? null : new Date(time).toISOString() };
 }

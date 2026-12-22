@@ -5,6 +5,7 @@ import { describeDbError } from "@/lib/db-error";
 import { logAdminAction, changedFields } from "@/lib/admin-audit";
 import { isMissingTable } from "@/lib/game-reports";
 import { parseTeamLinks, type AdminTeam, type TeamRole } from "@/lib/teams";
+import { queueMemberSync } from "@/lib/members-server";
 
 // /admin/teams (add-team-hub.sql): who is in which department or company,
 // and each team's Discord and Guidon links. ADMIN and up; the browser has no
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
   const row = { team_id: body.teamId, profile_id: profile.id, role: body.role };
   const { error: upsertError } = await db.from("team_members").upsert(row, { onConflict: "team_id,profile_id" });
   if (upsertError) return dbError(upsertError);
+  await queueMemberSync(db, [profile.id], actorOf(auth));
   await logAdminAction(db, { actorId: actorOf(auth), action: "team.member.set", target: body.teamId, detail: { profile: profile.id, role: body.role } });
   return NextResponse.json({ ok: true });
 }
@@ -89,6 +91,7 @@ export async function DELETE(request: Request) {
   const { data, error } = await db.from("team_members").delete().eq("team_id", teamId).eq("profile_id", profileId).select("profile_id");
   if (error) return dbError(error);
   if (!data?.length) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await queueMemberSync(db, [profileId], actorOf(auth));
   await logAdminAction(db, { actorId: actorOf(auth), action: "team.member.remove", target: teamId, detail: { profile: profileId } });
   return NextResponse.json({ ok: true });
 }

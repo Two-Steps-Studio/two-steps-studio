@@ -6,20 +6,26 @@ import { Command, Search } from "lucide-react";
 import { withLocale } from "@/lib/i18n";
 import { SEARCH_MAX_LENGTH } from "@/lib/search";
 import { useLanguage } from "@/hooks/use-translation";
-import { useRouter } from "@/lib/locale-navigation";
+import { usePathname, useRouter } from "@/lib/locale-navigation";
+import { matchPanels } from "@/lib/admin-panels";
 import type { QuickHit } from "@/app/api/search/route";
+
+// In /admin the same box also jumps to panels and people (Polish only, like the panel).
+type Hit = Omit<QuickHit, "kind"> & { kind: QuickHit["kind"] | "panel" | "person" };
 
 /**
  * Top bar search. Ctrl/⌘+K jumps here from anywhere; typing shows live
  * results (arrows + Enter open one), Enter alone opens /search?q=...
+ * In /admin it puts matching panels and people (/api/admin/users) first.
  */
 export function SearchBox() {
   const { t, language } = useLanguage();
   const router = useRouter();
+  const inAdmin = usePathname().startsWith("/admin");
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<QuickHit[] | null>(null);
+  const [hits, setHits] = useState<Hit[] | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
 
@@ -41,27 +47,38 @@ export function SearchBox() {
     if (q.length < 2) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}&lang=${language}`, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : { hits: [] }))
-        .then((data: { hits: QuickHit[] }) => {
-          setHits(data.hits);
-          setActive(-1);
-        })
-        .catch(() => {});
+      const json = (url: string) => fetch(url, { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      // People only for admins: the users route refuses anyone else.
+      const people: Promise<{ users?: { id: string; username: string | null }[] }> = inAdmin
+        ? json(`/api/admin/users?limit=5&search=${encodeURIComponent(q)}`)
+        : Promise.resolve({});
+      Promise.all([json(`/api/search?q=${encodeURIComponent(q)}&lang=${language}`), people]).then(([site, admin]) => {
+        if (ctrl.signal.aborted) return;
+        const personHits: Hit[] = (admin.users ?? []).map((u) => ({
+          kind: "person", title: u.username || u.id, detail: "Członkowie", href: `/admin/members?q=${encodeURIComponent(u.username || u.id)}`,
+        }));
+        setHits([...personHits, ...((site as { hits?: QuickHit[] }).hits ?? [])]);
+        setActive(-1);
+      });
     }, 200);
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [query, language]);
+  }, [query, language, inAdmin]);
 
-  const kindLabel: Record<QuickHit["kind"], string> = {
+  const kindLabel: Record<Hit["kind"], string> = {
+    panel: "Panel",
+    person: "Osoba",
     project: t.searchPage.projects,
     track: t.searchPage.tracks,
     podcast: t.searchPage.podcasts,
     journal: t.searchPage.journal,
   };
-  const shown = query.trim().length >= 2 ? hits : null;
+  const panels: Hit[] = inAdmin
+    ? matchPanels(query).map((p) => ({ kind: "panel", title: p.title, detail: p.description, href: p.href }))
+    : [];
+  const shown = query.trim().length >= 2 && (hits || panels.length) ? [...panels, ...(hits ?? [])] : null;
   const go = (href: string) => {
     setOpen(false);
     input.current?.blur();

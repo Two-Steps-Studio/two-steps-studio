@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_STALE_MS, botHealth } from "./admin-panels";
+import { BOT_STALE_MS, botHealth, matchPanels } from "./admin-panels";
 
 describe("botHealth", () => {
   const now = Date.parse("2026-12-09T12:00:00Z");
@@ -16,5 +16,16 @@ describe("botHealth", () => {
   it("is unknown without a heartbeat", () => {
     expect(botHealth(null, now)).toBe("unknown");
     expect(botHealth("not a date", now)).toBe("unknown");
+  });
+});
+
+describe("matchPanels", () => {
+  it("finds panels without Polish letters, titles first", () => {
+    expect(matchPanels("czlonk").map((p) => p.href)).toEqual(["/admin/members"]);
+    expect(matchPanels("ekonom")[0].href).toBe("/admin/economy");
+    expect(matchPanels("vip").map((p) => p.href)).toContain("/admin/economy");
+  });
+  it("waits for two letters", () => {
+    expect(matchPanels("e")).toEqual([]);
   });
 });
