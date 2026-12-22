@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
-import { generateState, getDiscordAuthUrl } from "@/lib/discord-oauth";
+import { desktopState, generateState, getDiscordAuthUrl } from "@/lib/discord-oauth";
 
 export async function GET(request: Request) {
   let supabase;
@@ -35,7 +35,8 @@ export async function GET(request: Request) {
   }
 
   // Generate state for OAuth flow
-  const state = generateState();
+  const inApp = new URL(request.url).searchParams.has("desktop");
+  const state = inApp ? desktopState(generateState()) : generateState();
   const authUrl = getDiscordAuthUrl(state);
 
   // The state has to round-trip through Discord's own redirect untouched to

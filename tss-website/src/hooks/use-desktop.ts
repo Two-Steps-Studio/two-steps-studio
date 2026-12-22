@@ -107,16 +107,23 @@ export function useGameLibrary() {
 export type GameDownloadStatus =
   | 'not-installed' | 'checking' | 'downloading' | 'verifying'
   | 'installed' | 'update-available' | 'updating' | 'repairing'
-  | 'running' | 'error';
+  | 'running' | 'unavailable' | 'error';
+
+/** The release platform this computer can run (game_releases.platform). */
+function currentPlatform(): string {
+  if (typeof navigator === 'undefined') return 'windows';
+  if (/Linux/.test(navigator.userAgent)) return 'linux';
+  return /Mac/.test(navigator.userAgent) ? 'macos' : 'windows';
+}
 
 /**
  * Orchestrates one game's full install/update/repair/launch/uninstall
  * lifecycle: fetches the manifest + signed URLs from the Next.js API
  * (same-origin, cookie session already attached), hands a flat file list
- * to the desktop app in one call, and tracks progress —
- * same state-machine shape as useAutoUpdater() above.
+ * to the desktop app in one call, and tracks progress.
  */
-export function useGameDownload(gameId: number, platform: string = 'windows') {
+export function useGameDownload(gameId: number) {
+  const platform = currentPlatform();
   const hasGames = useHasGamesApi();
   const { library, refresh: refreshLibrary } = useGameLibrary();
   const gameIdStr = String(gameId);
@@ -128,7 +135,13 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
   const [progress, setProgress] = useState<GameSyncProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pid, setPid] = useState<number | null>(null);
+  // The release request has been answered: without one, there is nothing to
+  // install on this system.
+  const [releaseChecked, setReleaseChecked] = useState(false);
   const modeRef = useRef<GameSyncMode>('install');
+  // Where the last sync went, so a retry continues there (games.rs skips
+  // the files that are already complete).
+  const installDirRef = useRef<string | null>(null);
 
   const fetchCurrentRelease = useCallback(async () => {
     try {
@@ -141,6 +154,8 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
         setCurrentReleaseId(null);
         setCurrentVersion(null);
       }
+      // A failed request says nothing about whether a release exists.
+      setReleaseChecked(res.ok || res.status === 404);
     } catch (err) {
       console.error('Failed to fetch current release:', err);
     }
@@ -186,6 +201,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
     if (!matchesThisGame(data)) return;
     setActivePhase(null);
     setProgress(null);
+    setError(null);
     refreshLibrary();
     fetchCurrentRelease();
   }, hasGames);
@@ -217,6 +233,10 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
       setError('Nie wybrano lokalizacji instalacji');
       return;
     }
+    modeRef.current = mode;
+    installDirRef.current = installDir;
+    // Busy from the click on, not only once the files start moving.
+    setActivePhase('checking');
 
     try {
       const manifestRes = await fetch(`/api/games/${gameId}/releases/${currentReleaseId}/manifest`);
@@ -240,11 +260,11 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
       if (!urlsData.success) throw new Error(urlsData.error || 'Nie udało się uzyskać adresów pobierania');
 
       const urlByPath = new Map<string, string>(urlsData.data.urls.map((u: { path: string; signedUrl: string }) => [u.path, u.signedUrl]));
-      const syncFiles: GameSyncFileEntry[] = files
-        .filter((f) => urlByPath.has(f.path))
-        .map((f) => ({ ...f, signedUrl: urlByPath.get(f.path)! }));
+      // Leaving a file out would "finish" a game that cannot start.
+      const missing = files.find((f) => !urlByPath.has(f.path));
+      if (missing) throw new Error(`Brak pliku gry na serwerze: ${missing.path}`);
+      const syncFiles: GameSyncFileEntry[] = files.map((f) => ({ ...f, signedUrl: urlByPath.get(f.path)! }));
 
-      modeRef.current = mode;
       setActivePhase(mode === 'update' ? 'updating' : mode === 'repair' ? 'repairing' : 'downloading');
 
       const result = await getGamesApi()!.syncStart({
@@ -273,6 +293,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   const update = useCallback(() => runSync('update'), [runSync]);
   const repair = useCallback(() => runSync('repair'), [runSync]);
+  const retry = useCallback(() => runSync(modeRef.current, installDirRef.current ?? undefined), [runSync]);
 
   const cancel = useCallback(async () => {
     if (!hasGames) return;
@@ -292,6 +313,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   const uninstall = useCallback(async () => {
     if (!hasGames) return;
+    setError(null);
     const result = await getGamesApi()!.uninstall(gameIdStr);
     if (!result.success) {
       setError(result.error || 'Nie udało się odinstalować gry');
@@ -306,7 +328,7 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
   } else if (pid) {
     status = 'running';
   } else if (!libraryEntry) {
-    status = 'not-installed';
+    status = releaseChecked && !currentReleaseId ? 'unavailable' : 'not-installed';
   } else if (currentVersion && libraryEntry.version !== currentVersion) {
     status = 'update-available';
   } else {
@@ -315,6 +337,6 @@ export function useGameDownload(gameId: number, platform: string = 'windows') {
 
   return {
     status, progress, error, libraryEntry, currentVersion,
-    install, update, repair, cancel, launch, uninstall,
+    install, update, repair, retry, cancel, launch, uninstall,
   };
 }

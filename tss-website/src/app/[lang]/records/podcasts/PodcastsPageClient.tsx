@@ -9,12 +9,13 @@ import { Mic2, Calendar, Search, Filter, Play } from "lucide-react";
 import Link from "@/components/locale-link";
 import type { Podcast } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
+import { intlLocale } from "@/lib/i18n";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 export default function PodcastsPageClient({ initialPodcasts }: { initialPodcasts: Podcast[] }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const podcasts = initialPodcasts;
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSeason, setSelectedSeason] = useState<number | "all">("all");
@@ -158,7 +159,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
                     <Calendar size={12} />
                     <span>
                       {podcast.published_date
-                        ? new Date(podcast.published_date).toLocaleDateString()
+                        ? new Date(podcast.published_date).toLocaleDateString(intlLocale(language))
                         : t.recordsPodcasts.recentlyFallback}
                     </span>
                   </div>

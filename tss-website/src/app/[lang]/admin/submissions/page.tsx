@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Inbox } from "lucide-react";
+import Link from "@/components/locale-link";
 import { SUBMISSION_STATUSES, type QueueEntry, type SubmissionStatus } from "@/lib/submissions";
 import { cn } from "@/lib/utils";
 
@@ -105,6 +106,11 @@ export default function SubmissionsQueuePage() {
               <a href={e.link} target="_blank" rel="noopener noreferrer nofollow" className="text-sm underline">
                 {e.link}
               </a>
+            )}
+            {e.source === "recruitment" && e.status === "accepted" && e.discord && (
+              <Link href={`/admin/members?q=${encodeURIComponent(e.discord)}`} className="text-sm font-semibold underline">
+                Przyjmij do studia w Członkach
+              </Link>
             )}
             <label className="flex items-center gap-2 text-sm">
               Status

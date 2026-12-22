@@ -8,7 +8,7 @@ import { ADMIN_ICONS } from "./admin-icons";
 import { cn } from "@/lib/utils";
 
 // Side menu on wide screens, a scrollable row of chips on phones.
-export default function AdminNav() {
+export default function AdminNav({ leadOnly = false }: { leadOnly?: boolean }) {
   const pathname = usePathname();
   const activeRef = useRef<HTMLAnchorElement>(null);
   // On phones the menu is a scrolling row: bring the current panel into view.
@@ -21,7 +21,7 @@ export default function AdminNav() {
   return (
     <nav aria-label="Panel admina" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
       <ul className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
-        {ADMIN_PANELS.map(({ href, icon, title }) => {
+        {ADMIN_PANELS.filter((p) => !leadOnly || p.lead).map(({ href, icon, title }) => {
           const Icon = ADMIN_ICONS[icon];
           const active = isActive(href);
           return (

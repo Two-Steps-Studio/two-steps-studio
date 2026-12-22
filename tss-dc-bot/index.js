@@ -36,6 +36,8 @@ const { logActivity } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
+const { runMemberSync, runRoleMappingSync, onMemberRolesChanged } = require('./memberSync');
+const { runStudioWatch } = require('./studioWatch');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
@@ -696,12 +698,13 @@ async function cleanupDiscordOnlineHistory() {
 // Limit 5/tick so a burst of queued commands can't hold up the stats loop.
 async function processBotCommands() {
     try {
-        const { data: pending, error } = await supabase
-            .from('bot_commands')
-            .select('*')
-            .eq('status', 'pending')
-            .order('created_at', { ascending: true })
-            .limit(5);
+        // run_at (add-scheduled-announcements.sql): a scheduled announcement
+        // waits until its time. Before that migration the column is missing
+        // (42703) - then everything pending is due, as before.
+        const due = () => supabase.from('bot_commands').select('*').eq('status', 'pending')
+            .order('created_at', { ascending: true }).limit(5);
+        let { data: pending, error } = await due().or(`run_at.is.null,run_at.lte.${new Date().toISOString()}`);
+        if (error?.code === '42703') ({ data: pending, error } = await due());
         if (error) {
             if (error.code !== 'PGRST205') console.error('[BOT COMMANDS] Fetch error:', error.message);
             return; // table not created yet (PGRST205) - silently no-op
@@ -713,6 +716,10 @@ async function processBotCommands() {
                     await createGiveawayFromQueue(client, supabase, cmd.payload);
                 } else if (cmd.type === 'ticket_panel') {
                     await createTicketPanelFromQueue(client, cmd.payload);
+                } else if (cmd.type === 'member_sync') {
+                    await runMemberSync(client, supabase, cmd.payload);
+                } else if (cmd.type === 'role_mapping_sync') {
+                    await runRoleMappingSync(client, supabase, cmd.payload, ensureMemberProfile);
                 } else if (!(await runPanelCommand(client, supabase, cmd))) {
                     throw new Error(`Nieznany typ polecenia: ${cmd.type}`);
                 }
@@ -773,6 +780,7 @@ async function updateDiscordStats() {
         await cleanupSitePresence();
         await cleanupDiscordOnlineHistory();
         await processBotCommands();
+        await runStudioWatch(client, supabase).catch(e => console.error('[STUDIO WATCH]', e.message));
 
         const guild = client.guilds.cache.first();
         if (!guild) return;
@@ -1761,8 +1769,16 @@ async function giveAutoRole(member) {
     await member.roles.add(autoRoleId).catch(e => console.error('[AUTOROLE] Błąd nadawania roli:', e.message));
 }
 
+// team_members / user_roles point at profiles, so a Discord-only member gets
+// one first (getProfile also refreshes the role names the panel compares).
+function ensureMemberProfile(member) {
+    const roles = member.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name);
+    return getProfile(member.id, member.user.username, roles, member.user.displayAvatarURL({ extension: 'png', size: 256 }));
+}
+
 client.on('guildMemberUpdate', async (oldMember, newMember) => {
     if (oldMember.pending && !newMember.pending) await giveAutoRole(newMember);
+    await onMemberRolesChanged(supabase, oldMember, newMember, ensureMemberProfile);
 });
 
 // ── Welcome ──────────────────────────────────────────────────

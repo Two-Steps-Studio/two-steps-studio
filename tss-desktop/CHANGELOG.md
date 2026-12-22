@@ -1,8 +1,16 @@
 # Two Steps Studio desktop app - changelog
 
-## 2.0.1
+## 2.1.0
 
-- The installer speaks Polish, English or German, following Windows.
+- The app opens with its own start screen. Without internet, or when the site is down, it says so and opens the site by itself once it is back.
+- The tray menu has "Strona główna", which reopens the site after a page failed to load.
+- Games: an install that was cancelled or cut off continues where it stopped.
+- Games: Cancel works at once on a stalled connection, and a connection with no data for 30 seconds is retried.
+- Games: "Play" works right after an install finishes, and an update no longer starts while the game is running.
+- Games: clear messages for a full disk, missing permissions and a lost connection. Download progress shows on the taskbar.
+- Linux: installed games get permission to run.
+- Errors are written to desktop.log in the app's log folder.
+- The Windows installer speaks Polish, English or German, following Windows.
 
 ## 2.0.0
 

@@ -1,0 +1,20 @@
+@font-face { font-family: Metropolis; font-weight: 500; src: url(Metropolis-500.woff2); }
+@font-face { font-family: Metropolis; font-weight: 800; src: url(Metropolis-800.woff2); }
+:root { color-scheme: light dark; --bg: #f7f4ee; --text: #1a1a1a; --muted: #5c5a55; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141416; --text: #f3f1ec; --muted: #a8a6a0; }
+  /* The art's black outline needs a light card in the dark theme. */
+  .problem img { background: #f7f4ee; border-radius: 28px; }
+}
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.5 Metropolis, system-ui, sans-serif; user-select: none; cursor: default; }
+main { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box; }
+main > div { display: none; flex-direction: column; align-items: center; gap: 12px; max-width: 420px; }
+[data-status="loading"] .loading, [data-status="problem"] .problem { display: flex; }
+h1 { margin: 8px 0 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
+p { margin: 0; }
+#hint, small { color: var(--muted); }
+#open { margin-top: 8px; padding: 12px 24px; border-radius: 12px; background: #1bbdbd; color: #1a1a1a; font-weight: 800; text-decoration: none; }
+#open:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.loading img { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .loading img { animation: none; } }

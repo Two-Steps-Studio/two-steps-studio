@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Music, Calendar, Play, ShoppingCart, Filter, Check, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
+import { intlLocale } from "@/lib/i18n";
 import type { Beat, BeatPackage, BeatTier } from "@/lib/beats";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
@@ -16,7 +17,7 @@ import { IslandEmpty } from "@/components/projects/IslandEmpty";
 const TIERS: BeatTier[] = ["free", "basic", "premium", "unlimited", "exclusive"];
 
 export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[] }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = useSearchParams();
 
   const TIER_CONFIG: Record<BeatTier, { label: string; color: string; bgColor: string; description: string; borderColor: string }> = {
@@ -255,7 +256,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                       </CardTitle>
                       <CardDescription className="flex items-center gap-2 text-[var(--text-muted)] text-sm mt-1">
                         <Calendar size={14} />
-                        {t.recordsBeats.addedLabel}{beat.upload_date ? new Date(beat.upload_date).toLocaleDateString() : t.recordsBeats.recentlyFallback}
+                        {t.recordsBeats.addedLabel}{beat.upload_date ? new Date(beat.upload_date).toLocaleDateString(intlLocale(language)) : t.recordsBeats.recentlyFallback}
                         {beat.bpm && <span className="mx-2">•</span>}
                         {beat.bpm && <span className="text-[var(--text-muted)]">{beat.bpm} {t.recordsBeats.bpmUnit}</span>}
                         {beat.key && <span className="mx-2">•</span>}

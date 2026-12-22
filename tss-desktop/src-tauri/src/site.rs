@@ -55,6 +55,16 @@ pub(crate) fn is_site_page(site: &Url, url: &Url) -> bool {
     url.origin() == site.origin()
 }
 
+/// The bundled start page: tauri://localhost, or http(s)://tauri.localhost
+/// on Windows.
+pub(crate) fn is_start_page(url: &Url) -> bool {
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => url.host_str() == Some("tauri.localhost"),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,6 +104,23 @@ mod tests {
             }
         }
         assert!(deep_link_target(&site(), "https://twostepsstudio.gg/x").is_none());
+    }
+
+    #[test]
+    fn the_start_page_is_only_the_bundled_one() {
+        for ok in [
+            "tauri://localhost/index.html",
+            "http://tauri.localhost/index.html",
+        ] {
+            assert!(is_start_page(&Url::parse(ok).unwrap()), "{ok}");
+        }
+        for bad in [
+            "http://localhost/",
+            "https://tauri.localhost.evil.com/",
+            "tauri://evil/",
+        ] {
+            assert!(!is_start_page(&Url::parse(bad).unwrap()), "{bad}");
+        }
     }
 
     #[test]

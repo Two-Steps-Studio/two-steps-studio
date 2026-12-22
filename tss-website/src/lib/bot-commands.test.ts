@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBotCommand } from "./bot-commands";
+import { parseBotCommand, parseRunAt } from "./bot-commands";
 
 const CH = "123456789012345678";
 const USER = "987654321098765432";
@@ -39,5 +39,20 @@ describe("parseBotCommand", () => {
     expect(parseBotCommand({ type: "giveaway_start", payload: { channel_id: CH, prize: "Gra", minutes: 10 } }))
       .toEqual({ type: "giveaway_start", payload: { channel_id: CH, prize: "Gra", winner_count: 1, minutes: 10 } });
     expect(parseBotCommand({ type: "giveaway_start", payload: { channel_id: CH, prize: "Gra", minutes: 0 } })).toHaveProperty("error");
+  });
+});
+
+describe("parseRunAt", () => {
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  it("sends right away when empty or just past", () => {
+    expect(parseRunAt("", now)).toEqual({ runAt: null });
+    expect(parseRunAt(undefined, now)).toEqual({ runAt: null });
+    expect(parseRunAt("2026-12-21T11:59:30Z", now)).toEqual({ runAt: null });
+  });
+  it("schedules up to 60 days ahead", () => {
+    expect(parseRunAt("2026-12-24T18:00:00+01:00", now)).toEqual({ runAt: "2026-12-24T17:00:00.000Z" });
+    expect(parseRunAt("2027-03-01T12:00:00Z", now)).toHaveProperty("error");
+    expect(parseRunAt("2026-12-20T12:00:00Z", now)).toHaveProperty("error");
+    expect(parseRunAt("jutro", now)).toHaveProperty("error");
   });
 });

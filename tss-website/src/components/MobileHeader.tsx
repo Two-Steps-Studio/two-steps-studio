@@ -114,17 +114,17 @@ export function MobileHeader() {
               width={64}
               height={64}
               priority
-              className="w-12 h-12 min-[360px]:w-16 min-[360px]:h-16 shrink-0 object-contain transition-opacity duration-300"
+              className="w-12 h-12 min-[400px]:w-16 min-[400px]:h-16 shrink-0 object-contain transition-opacity duration-300"
             />
           </Link>
         </div>
 
         {/* Prawa strona: Akcje */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-2">
           {/* Tryb + powiadomienia trzymane razem, ciaśniej niż reszta */}
           <div className="flex items-center gap-0.5">
             {/* The top bar's search box is desktop-only; on a phone the search page has its own field. */}
-            <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5">
+            <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5">
               <Link href="/search" aria-label={t.nav.searchPlaceholder}>
                 <Search size={20} />
               </Link>
@@ -133,7 +133,9 @@ export function MobileHeader() {
               variant="ghost"
               size="icon"
               aria-label={t.nav.darkMode}
-              className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5"
+              // Team members have one more icon, which leaves no room for this
+              // one on 320 px phones; the theme is in Settings too.
+              className={(teamMember ? "max-[359px]:hidden " : "") + "rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5"}
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
               <AnimatePresence mode="wait">
@@ -150,7 +152,7 @@ export function MobileHeader() {
             </Button>
 
             {teamMember && (
-              <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
                 <Link href="/team" aria-label={t.nav.team}>
                   <Briefcase size={20} className="text-[var(--text)]" />
                 </Link>
@@ -158,7 +160,7 @@ export function MobileHeader() {
             )}
 
             {user && (
-              <Button asChild variant="ghost" size="icon" className="rounded-xl w-10 h-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
                 <Link href="/notifications" aria-label={t.nav.notifications}>
                   <Bell size={20} className="text-[var(--text)]" />
                   {unread > 0 && (
@@ -172,11 +174,11 @@ export function MobileHeader() {
           </div>
 
           {!loading && user ? (
-            <Button asChild variant="ghost" className="rounded-xl h-10 pl-2.5 pr-1.5 gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+            <Button asChild variant="ghost" className="rounded-xl h-10 px-1.5 gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
               <Link href="/profile" aria-label={t.nav.profile}>
                 {displayName && (
-                  // Too wide for 320 px phones next to the three icon buttons.
-                  <span className="hidden min-[360px]:inline text-xs font-bold text-[var(--text)] max-w-[84px] truncate">{displayName}</span>
+                  // Only where it fits next to the logo and up to four icon buttons.
+                  <span className="hidden min-[440px]:inline text-xs font-bold text-[var(--text)] max-w-[84px] truncate">{displayName}</span>
                 )}
                 <Avatar className="w-8 h-8 border border-[var(--border-color)]">
                   {avatarUrl ? (
