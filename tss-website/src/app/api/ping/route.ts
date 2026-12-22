@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
+import { presenceWrites } from "@/lib/presence-writes";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,8 @@ export async function GET() {
     sessionId = crypto.randomUUID();
   }
 
-  // presence-ping.tsx calls this every 60s from every page - it's the only
+  // presence-ping.tsx calls this every 60s from every page (presenceWrites
+  // decides which of those pings reach the database) - it's the only
   // write path for "online now" stats. This used to be a no-op ("Don't use
   // Supabase in API routes"), so online-user counts on the homepage/sidebar
   // never reflected real traffic despite the ping firing the whole time.
@@ -28,15 +30,26 @@ export async function GET() {
     const { data: claims } = await supabase.auth.getClaims();
     const userId = claims?.claims?.sub ?? null;
 
-    const service = createServiceClient();
-    const now = new Date().toISOString();
-    await Promise.all([
-      service.from("site_sessions").upsert(
-        { session_id: sessionId, user_id: userId, last_seen: now },
-        { onConflict: "session_id" }
-      ),
-      service.from("site_presence").insert({ session_id: sessionId, user_id: userId, seen_at: now }),
-    ]);
+    const at = Date.now();
+    const due = presenceWrites(sessionId, userId, at);
+    if (due.session || due.presence) {
+      const service = createServiceClient();
+      const now = new Date(at).toISOString();
+      const [session, presence] = await Promise.all([
+        due.session
+          ? service.from("site_sessions").upsert(
+              { session_id: sessionId, user_id: userId, last_seen: now },
+              { onConflict: "session_id" }
+            )
+          : null,
+        due.presence
+          ? service.from("site_presence").insert({ session_id: sessionId, user_id: userId, seen_at: now })
+          : null,
+      ]);
+      due.done({ session: !!session && !session.error, presence: !!presence && !presence.error });
+      const error = session?.error ?? presence?.error;
+      if (error) console.error("[ping] presence write failed:", error.message);
+    }
   } catch (err) {
     console.error("[ping] presence write failed:", err);
   }

@@ -38,13 +38,15 @@ const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
 const { runMemberSync, runRoleMappingSync, onMemberRolesChanged } = require('./memberSync');
 const { runStudioWatch } = require('./studioWatch');
+const { dbFetch } = require('./dbFetch');
+const { changedOnly } = require('./changedOnly');
 const { checkAutoMod } = require('./automod');
 const { handleServerInfo, handleUserInfo, handleLock, handleUnlock, handleSlowmode } = require('./utility');
 const { loadTags, handleTagAdd, handleTagRemove, handleTagList, checkTag } = require('./tags');
 const { handleEkipa, handleEkipaButton } = require('./ekipa');
 const { handleBugReport, handleBugAutocomplete } = require('./gameReports');
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { global: { fetch: dbFetch } });
 
 const COIN = '<:CoinTSS:1548220404693213195>';
 // Set from /admin/bot (bot_settings); this id stays the default.
@@ -746,6 +748,7 @@ async function processBotCommands() {
 // upsert, since a renamed/deleted channel needs to actually disappear
 // from the picker, not just never update.
 let lastGuildOptionsSync = 0;
+let savedGuildOptions = '';
 async function syncGuildOptions(guild) {
     if (Date.now() - lastGuildOptionsSync < 10 * 60 * 1000) return;
     lastGuildOptionsSync = Date.now();
@@ -762,11 +765,16 @@ async function syncGuildOptions(guild) {
             .filter(r => r.name !== '@everyone')
             .map(r => ({ id: r.id, name: r.name, position: r.position || 0 }));
 
-        await supabase.from('guild_channels').delete().neq('id', '0');
-        if (channels.length) await supabase.from('guild_channels').insert(channels);
+        const snapshot = JSON.stringify([channels, roles]);
+        if (snapshot === savedGuildOptions) return;
 
-        await supabase.from('guild_roles').delete().neq('id', '0');
-        if (roles.length) await supabase.from('guild_roles').insert(roles);
+        const results = [await supabase.from('guild_channels').delete().neq('id', '0')];
+        if (channels.length) results.push(await supabase.from('guild_channels').insert(channels));
+
+        results.push(await supabase.from('guild_roles').delete().neq('id', '0'));
+        if (roles.length) results.push(await supabase.from('guild_roles').insert(roles));
+        // Only a complete write counts, so a failed one is repeated next time.
+        if (results.every(({ error }) => !error)) savedGuildOptions = snapshot;
     } catch (e) {
         // Table not created yet (PGRST205) or any other issue - silently
         // skip, same as processBotCommands' no-op for a missing table.
@@ -774,7 +782,18 @@ async function syncGuildOptions(guild) {
     }
 }
 
+const HISTORY_INTERVAL_MS = 5 * 60 * 1000;
+const presence = changedOnly();
+let lastOnlineHistory = 0;
+let lastProfileSweep = 0;
+let siteAccounts = 0;
+let statsRunning = false;
+
 async function updateDiscordStats() {
+    // A slow database can make one run outlast the 60 s interval; a second
+    // run on top would only add to its load.
+    if (statsRunning) return;
+    statsRunning = true;
     try {
         await ensureFreshSettings(supabase);
         await cleanupSitePresence();
@@ -809,10 +828,17 @@ async function updateDiscordStats() {
         const online   = members.filter(m => m.presence?.status === 'online' || m.presence?.status === 'dnd').size;
         const channels = guild.channels.cache.size;
 
-        // Pobierz liczbę kont na stronie z bazy profiles
-        const { count: siteAccounts } = await supabase
-            .from('profiles')
-            .select('*', { count: 'exact', head: true });
+        // Reading all profiles (account count here, avatars below) every
+        // 10 minutes is enough: neither changes by the minute.
+        const profileSweepDue = Date.now() - lastProfileSweep > MEMBER_FETCH_INTERVAL_MS;
+        if (profileSweepDue) {
+            lastProfileSweep = Date.now();
+            // Pobierz liczbę kont na stronie z bazy profiles
+            const { count, error } = await supabase
+                .from('profiles')
+                .select('id', { count: 'exact', head: true });
+            if (!error) siteAccounts = count || 0;
+        }
 
         const currentDay = new Date().getDate();
         if (currentDay !== lastDay) {
@@ -832,7 +858,7 @@ async function updateDiscordStats() {
             online_users:    online    || 0,
             active_channels: channels  || 0,
             member_count:    humans    || 0,
-            site_accounts:   siteAccounts || 0,
+            site_accounts:   siteAccounts,
             messages_today:  messagesTodayCount || 0,
             recorded_at:     new Date().toISOString(),
         }, { onConflict: 'guild_id' });
@@ -844,26 +870,31 @@ async function updateDiscordStats() {
         // website session activity - the chart's numbers looked
         // disconnected from the "Online" tile above it, which already
         // combines Discord + website.
-        const { error: historyError } = await supabase.from('discord_online_history').insert({
-            online_count: online || 0,
-        });
-        if (historyError) console.error('[STATS] Online history insert error:', historyError.message);
+        // The chart has 15-minute buckets, so a reading every 5 is plenty.
+        if (Date.now() - lastOnlineHistory >= HISTORY_INTERVAL_MS) {
+            lastOnlineHistory = Date.now();
+            const { error: historyError } = await supabase.from('discord_online_history').insert({
+                online_count: online || 0,
+            });
+            if (historyError) console.error('[STATS] Online history insert error:', historyError.message);
+        }
 
         // Per-user presence, for "who's online right now" badges on the
         // website (e.g. the /dashboard leaderboards) - discord_stats only
         // ever had a single aggregate count, nowhere to read an individual
-        // member's status from. One batched upsert (not one call per
-        // member) to avoid hammering the DB every 60s on a larger server.
-        const presenceRows = members
+        // member's status from. One batched upsert, only of the members
+        // whose status changed since the last one.
+        const changedPresence = presence.pick(members
             .filter(m => !m.user.bot)
-            .map(m => ({
-                user_id: m.id,
-                status: m.presence?.status || 'offline',
-                updated_at: new Date().toISOString(),
-            }));
-        if (presenceRows.length > 0) {
-            const { error: presenceError } = await supabase.from('discord_presence').upsert(presenceRows, { onConflict: 'user_id' });
+            .map(m => [m.id, m.presence?.status || 'offline']));
+        if (changedPresence.length > 0) {
+            const updatedAt = new Date().toISOString();
+            const { error: presenceError } = await supabase.from('discord_presence').upsert(
+                changedPresence.map(([user_id, status]) => ({ user_id, status, updated_at: updatedAt })),
+                { onConflict: 'user_id' },
+            );
             if (presenceError) console.error('[STATS] Presence upsert error:', presenceError.message);
+            else presence.saved(changedPresence);
         }
 
         // Bulk-backfill avatar_url for every existing profile, not just
@@ -872,7 +903,7 @@ async function updateDiscordStats() {
         // as getProfile: fill empty ones, replace only with
         // discord_avatar_sync on.
         const memberIds = members.filter(m => !m.user.bot).map(m => m.id);
-        if (memberIds.length > 0) {
+        if (profileSweepDue && memberIds.length > 0) {
             const { data: existingProfiles, error: fetchError } = await supabase
                 .from('profiles')
                 .select('id, avatar_url, discord_avatar_sync')
@@ -895,6 +926,8 @@ async function updateDiscordStats() {
         await updateStatsChannelName(guild, humans);
     } catch (e) {
         console.error('[STATS] Błąd:', e.message);
+    } finally {
+        statsRunning = false;
     }
 }
 

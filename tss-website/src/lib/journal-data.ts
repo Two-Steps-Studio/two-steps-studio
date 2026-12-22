@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { connection } from "next/server";
-import { createClient, createPublicClient } from "@/lib/supabase-server";
+import { createClient, createPublicClient, readAsVisitor } from "@/lib/supabase-server";
 import { sharedCache } from "@/lib/shared-cache";
 import { JOURNAL_COLUMNS, type JournalEntry, type JournalKind } from "@/lib/journal";
 import { describeDbError } from "@/lib/db-error";
@@ -59,17 +59,19 @@ export async function searchJournal(term: string, limit = 12): Promise<JournalEn
 
 export const getJournalEntry = cache(async (slug: string): Promise<JournalEntry | null> => {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return null;
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data, error } = await supabase
-      .from("news")
-      .select(JOURNAL_COLUMNS)
-      .eq("slug", slug)
-      .not("published_at", "is", null)
-      .lte("published_at", nowIso())
-      .maybeSingle();
-    if (error) throw error;
-    return (data as unknown as JournalEntry) ?? null;
+    return await readAsVisitor(`journal:${slug}`, async (db) => {
+      const { data, error } = await db
+        .from("news")
+        .select(JOURNAL_COLUMNS)
+        .eq("slug", slug)
+        .not("published_at", "is", null)
+        .lte("published_at", nowIso())
+        .maybeSingle();
+      if (error) throw error;
+      return (data as unknown as JournalEntry) ?? null;
+    });
   } catch (error) {
     console.error(`[journal] get ${slug} failed:`, describeDbError(error));
     // A failed query is not "no such page": a 404 here during a database

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getProfileId } from "@/lib/profile-id";
 import { supabase } from "@/lib/supabase";
+import { sharedCache } from "@/lib/shared-cache";
 
 /**
  * Whether the signed-in person is in any team (add-team-hub.sql) or is an
@@ -15,20 +16,20 @@ export function useIsTeamMember(user: User | null): boolean {
 
   useEffect(() => {
     if (!user || !supabase) return;
+    const client = supabase;
+    const profileId = getProfileId(user);
     let cancelled = false;
-    const show = (visible: boolean) => {
+    // Both headers use this hook at once, so they share one check. The admin
+    // check costs several queries and only runs for people without a team.
+    sharedCache(`team-member:${profileId}`, 5 * 60_000, async () => {
+      const { data } = await client.from("team_members").select("team_id").eq("profile_id", profileId).limit(1);
+      if (data?.length) return true;
+      // ADMIN/OWNER get the way in without being in a team.
+      const res = await fetch("/api/admin/auth");
+      return res.ok && (await res.json())?.isAdmin === true;
+    }).then((visible) => {
       if (visible && !cancelled) setMember(true);
-    };
-    supabase
-      .from("team_members")
-      .select("team_id")
-      .eq("profile_id", getProfileId(user))
-      .limit(1)
-      .then(({ data }) => show((data ?? []).length > 0), () => {});
-    // ADMIN/OWNER get the way in without being in a team.
-    fetch("/api/admin/auth")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => show(body?.isAdmin === true), () => {});
+    }, () => {});
     return () => {
       cancelled = true;
     };
