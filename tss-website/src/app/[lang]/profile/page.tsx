@@ -82,15 +82,10 @@ export default function ProfilePage() {
             setLoading(false);
             return;
         }
-        let channel: any = null;
         // onAuthStateChange (INITIAL_SESSION) and the getSession() fallback
         // below can both observe an active session on mount and call
-        // fetchData concurrently — without this guard, the second call
-        // would create a second realtime channel for the same topic while
-        // the first is still subscribing, and Supabase rejects adding a
-        // postgres_changes listener to a channel that's already past
-        // subscribe(). No await happens between the check and the set, so
-        // this is safe even though both callers are async.
+        // fetchData concurrently. No await happens between the check and the
+        // set, so this is safe even though both callers are async.
         let fetchStarted = false;
 
         const fetchData = async (currentUser: any) => {
@@ -148,46 +143,9 @@ export default function ProfilePage() {
                     if (error) console.error("[Profile] referral payout failed:", error.message);
                 });
             }
-
-            // Subscribe AFTER setting initial state.
-            //
-            // The channel topic includes a random suffix so it can never
-            // collide with a previous mount's channel. This matters because
-            // supabase.channel(topic) dedupes by topic string across the
-            // whole app (shared client singleton) — if a channel for that
-            // exact topic already exists, .channel() hands back that SAME
-            // object instead of making a new one, and .on() throws on a
-            // channel that already had .subscribe() called.
-            //
-            // A same-named channel from a previous mount can still be
-            // *registered* when this runs: supabase.removeChannel() is
-            // async (it awaits a real unsubscribe round-trip to the
-            // server before deregistering the topic), so a fixed topic
-            // like `profile-${discordId}` was never actually safe — even
-            // assigning `channel` the instant it's created (a prior fix
-            // here) only closes the window where cleanup skips calling
-            // removeChannel at all; it can't make that async call finish
-            // before React Strict Mode's synchronous remount tries to
-            // reuse the same topic a moment later. A unique-per-mount
-            // topic sidesteps the whole race: there is never a second
-            // subscriber for the same topic to collide with.
-            const freshChannel = client.channel(`profile-${discordId}-${Math.random().toString(36).slice(2)}`);
-            channel = freshChannel;
-            freshChannel.on("postgres_changes", {
-                event: "UPDATE",  // Only UPDATE, not INSERT/DELETE for profile
-                schema: "public",
-                table: "profiles",
-                filter: `id=eq.${discordId}`
-            }, (payload) => {
-                // Update only if new profile has different data
-                setProfile((prev: any) => {
-                    if (!prev) return payload.new;
-                    return { ...prev, ...payload.new };
-                });
-            }).subscribe();
         };
 
-        // Set up realtime subscription FIRST, then check current session.
+        // Listen for auth changes FIRST, then check current session.
         // This handles BOTH cases: refresh (where onAuthStateChange may not
         // emit if session state hasn't changed) and initial load.
         const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
@@ -240,9 +198,23 @@ export default function ProfilePage() {
 
         return () => {
             subscription.unsubscribe();
-            if (channel) client.removeChannel(channel);
         };
     }, [router]);
+
+    // XP and coins grow on Discord meanwhile: read the row again when the
+    // person comes back to this tab. (Was a Realtime subscription; Realtime
+    // is switched off to spare the database's memory.)
+    const profileId = profile?.id;
+    useEffect(() => {
+        const client = supabase;
+        if (!client || !profileId) return;
+        const refresh = async () => {
+            const { data } = await client.from("profiles").select("*").eq("id", profileId).maybeSingle();
+            if (data) setProfile((prev: any) => ({ ...prev, ...data }));
+        };
+        window.addEventListener("focus", refresh);
+        return () => window.removeEventListener("focus", refresh);
+    }, [profileId]);
 
     useEffect(() => {
         // Frames render straight from the shop_items.id (AvatarFrame picks

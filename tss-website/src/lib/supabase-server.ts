@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { sharedCache } from '@/lib/shared-cache'
 import { supabaseFetch } from '@/lib/supabase-fetch'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -16,6 +17,7 @@ export async function createClient() {
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     global: { fetch: supabaseFetch },
+    db: { retry: false },
     cookies: {
       getAll() {
         return cookieStore.getAll()
@@ -42,6 +44,7 @@ export function createServiceClient() {
 
   return createSupabaseClient(supabaseUrl, supabaseServiceRoleKey, {
     global: { fetch: supabaseFetch },
+    db: { retry: false },
     auth: {
       autoRefreshToken: false,
       persistSession: false
@@ -58,6 +61,19 @@ export function createPublicClient() {
 
   return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
     global: { fetch: supabaseFetch },
+    db: { retry: false },
     auth: { autoRefreshToken: false, persistSession: false },
   })
+}
+
+/**
+ * A read whose result RLS decides. Every guest sees the same rows, so guests
+ * (most visits, all crawlers) share one result per key for a minute; someone
+ * signed in always reads through their own session. `load` must throw on a
+ * query error, or the failure is what gets shared.
+ */
+export async function readAsVisitor<T>(key: string, load: (db: SupabaseClient) => Promise<T>): Promise<T> {
+  const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'))
+  if (signedIn) return load(await createClient())
+  return sharedCache(`guest:${key}`, 60_000, () => load(createPublicClient()))
 }

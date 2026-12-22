@@ -15,7 +15,8 @@ export const isSupabaseConfigured = !!supabaseUrl && !!supabaseAnonKey;
 // Turbopack fetch issues come back, that env var and any real fix belong in
 // next.config.ts, not here.
 export const supabase = supabaseUrl && supabaseAnonKey
-  ? createBrowserClient(supabaseUrl, supabaseAnonKey)
+  // No automatic retries, see supabase-fetch.ts.
+  ? createBrowserClient(supabaseUrl, supabaseAnonKey, { db: { retry: false } })
   : null;
 
 /**

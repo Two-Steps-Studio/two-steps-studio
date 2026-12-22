@@ -1,4 +1,4 @@
--- Historical Discord online-count snapshots, appended every 60s by
+-- Historical Discord online-count snapshots, appended every 5 minutes by
 -- updateDiscordStats() alongside the existing discord_stats upsert (which
 -- only ever keeps the single latest row - no history). Lets the website's
 -- 24h activity chart include Discord online numbers instead of only ever

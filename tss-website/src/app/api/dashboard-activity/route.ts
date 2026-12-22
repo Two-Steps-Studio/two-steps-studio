@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase-server";
 import { serverError } from "@/lib/api-response";
+import { sharedCache } from "@/lib/shared-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -9,29 +10,21 @@ export const dynamic = "force-dynamic";
 // since activity_log has RLS with no anon policy, same as every other new
 // table this session (deny-by-default, verified live more than once that
 // the anon-key client silently returns nothing rather than erroring).
+async function loadActivity() {
+  const { data, error } = await createServiceClient()
+    .from("activity_log")
+    .select("type, username, detail, created_at")
+    .order("created_at", { ascending: false })
+    .limit(15);
+  if (error) throw error;
+  return { events: data ?? [] };
+}
+
+// Polled every minute by each open dashboard (a TV shows it all day).
 export async function GET() {
-  let supabase;
   try {
-    supabase = createServiceClient();
-  } catch {
-    return NextResponse.json({ error: "Baza danych niedostępna" }, { status: 503 });
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("activity_log")
-      .select("type, username, detail, created_at")
-      .order("created_at", { ascending: false })
-      .limit(15);
-
-    if (error) {
-      console.error("[dashboard-activity] error:", error.message);
-      return serverError("[dashboard-activity]", error);
-    }
-
-    return NextResponse.json({ events: data || [] });
-  } catch (err) {
-    console.error("[dashboard-activity] unexpected error:", err);
-    return NextResponse.json({ error: "Wewnętrzny błąd serwera" }, { status: 500 });
+    return NextResponse.json(await sharedCache("api:dashboard-activity", 60_000, loadActivity));
+  } catch (error) {
+    return serverError("[dashboard-activity]", error);
   }
 }

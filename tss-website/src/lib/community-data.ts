@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase-server";
+import { createClient, readAsVisitor } from "@/lib/supabase-server";
 import { getProfileId } from "@/lib/profile-id";
 import {
   COMMENT_COLUMNS,
@@ -82,31 +82,35 @@ export type FeedFilter =
   | { kind: "author"; profileId: string }
   | { kind: "project"; projectId: string };
 
+async function readPosts(supabase: SupabaseClient, filter: FeedFilter, viewerId: string | null, before?: string): Promise<Post[]> {
+  let query = supabase.from("posts").select(POST_COLUMNS).is("hidden_at", null);
+  if (filter.kind === "author") query = query.eq("author_id", filter.profileId);
+  if (filter.kind === "project") query = query.eq("project_id", filter.projectId);
+  if (filter.kind === "following") {
+    const { data: follows } = await supabase
+      .from("follows")
+      .select("profile_id, project_id")
+      .eq("follower_id", filter.viewerId);
+    const people = (follows ?? []).flatMap((f) => (f.profile_id ? [f.profile_id] : []));
+    const projects = (follows ?? []).flatMap((f) => (f.project_id ? [f.project_id] : []));
+    if (people.length === 0 && projects.length === 0) return [];
+    const parts = [
+      people.length ? `author_id.in.(${people.join(",")})` : null,
+      projects.length ? `project_id.in.(${projects.join(",")})` : null,
+    ].filter(Boolean);
+    query = query.or(parts.join(","));
+  }
+  if (before) query = query.lt("created_at", before);
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(PAGE);
+  if (error) throw error;
+  return hydrate(supabase, (data ?? []) as PostRow[], viewerId);
+}
+
 /** Newest first, PAGE at a time; `before` is the created_at of the last post shown. */
 export async function listPosts(filter: FeedFilter, before?: string): Promise<Post[]> {
-  const supabase = await createClient();
+  const viewerId = await getViewerId();
   try {
-    let query = supabase.from("posts").select(POST_COLUMNS).is("hidden_at", null);
-    if (filter.kind === "author") query = query.eq("author_id", filter.profileId);
-    if (filter.kind === "project") query = query.eq("project_id", filter.projectId);
-    if (filter.kind === "following") {
-      const { data: follows } = await supabase
-        .from("follows")
-        .select("profile_id, project_id")
-        .eq("follower_id", filter.viewerId);
-      const people = (follows ?? []).flatMap((f) => (f.profile_id ? [f.profile_id] : []));
-      const projects = (follows ?? []).flatMap((f) => (f.project_id ? [f.project_id] : []));
-      if (people.length === 0 && projects.length === 0) return [];
-      const parts = [
-        people.length ? `author_id.in.(${people.join(",")})` : null,
-        projects.length ? `project_id.in.(${projects.join(",")})` : null,
-      ].filter(Boolean);
-      query = query.or(parts.join(","));
-    }
-    if (before) query = query.lt("created_at", before);
-    const { data, error } = await query.order("created_at", { ascending: false }).limit(PAGE);
-    if (error) throw error;
-    return hydrate(supabase, (data ?? []) as PostRow[], await getViewerId());
+    return await readAsVisitor(`posts:${JSON.stringify(filter)}:${before ?? ""}`, (db) => readPosts(db, filter, viewerId, before));
   } catch (error) {
     console.error("[community] list posts failed:", describeDbError(error));
     return [];
@@ -154,18 +158,20 @@ export type FollowTarget = { profileId: string } | { projectId: string };
 
 /** Follower count and whether the visitor follows the target. */
 export async function getFollowState(target: FollowTarget): Promise<{ count: number; following: boolean }> {
-  const supabase = await createClient();
+  const column = "profileId" in target ? "profile_id" : "project_id";
+  const value = "profileId" in target ? target.profileId : target.projectId;
+  const viewerId = await getViewerId();
   try {
-    const column = "profileId" in target ? "profile_id" : "project_id";
-    const value = "profileId" in target ? target.profileId : target.projectId;
-    const viewerId = await getViewerId();
-    const [{ count }, mine] = await Promise.all([
-      supabase.from("follows").select("id", { count: "exact", head: true }).eq(column, value),
-      viewerId
-        ? supabase.from("follows").select("id").eq(column, value).eq("follower_id", viewerId).maybeSingle()
-        : Promise.resolve({ data: null }),
-    ]);
-    return { count: count ?? 0, following: !!mine.data };
+    return await readAsVisitor(`follows:${column}:${value}`, async (db) => {
+      const [{ count, error }, mine] = await Promise.all([
+        db.from("follows").select("id", { count: "exact", head: true }).eq(column, value),
+        viewerId
+          ? db.from("follows").select("id").eq(column, value).eq("follower_id", viewerId).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      if (error) throw error;
+      return { count: count ?? 0, following: !!mine.data };
+    });
   } catch (error) {
     console.error("[community] follow state failed:", describeDbError(error));
     return { count: 0, following: false };

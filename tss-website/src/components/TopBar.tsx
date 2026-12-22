@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LanguageSelect } from "./LanguageSelect";
 import { SearchBox } from "./SearchBox";
 import { supabase } from "@/lib/supabase";
+import { loadHeaderProfile } from "@/lib/header-profile";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { useMounted } from "@/hooks/use-mounted";
 
@@ -68,19 +69,7 @@ export function TopBar({ className }: { className?: string }) {
       // set through the app's own upload (which writes to profiles.avatar_url
       // keyed by the Discord id) never showed here.
       const discordId = (user.user_metadata as any)?.provider_id || user.id;
-      // NOTE: `pln_balance` was previously selected here but that column
-      // does not exist on the live `profiles` table (CLAUDE.md documents a
-      // migration adding it that was never actually applied) -- selecting a
-      // nonexistent column fails the *entire* query, so this never once
-      // reached the real row and always fell through to metadata-only,
-      // which is why the profile's real (custom-uploaded) avatar never
-      // showed here even though MobileHeader's equivalent, narrower query
-      // (no pln_balance) worked fine.
-      const { data } = await supabase
-          .from("profiles")
-          .select("avatar_url,username")
-          .eq("id", discordId)
-          .maybeSingle();
+      const data = await loadHeaderProfile(discordId);
       // Use data if available, otherwise use fallbacks. A profile row with
       // no avatar_url (never uploaded a custom one) is still truthy, so only
       // overwrite the metadata-seeded avatar when the row actually has one --
@@ -125,10 +114,6 @@ export function TopBar({ className }: { className?: string }) {
       window.removeEventListener("profile:updated", handler as any);
     };
   }, []);
-
-  // Realtime subscription removed - profile data is synced via regular queries
-  // See: https://supabase.com/docs/guides/realtime#react-client
-  // The profile is already loaded on mount and refetched when user changes
 
   return (
       <header className={cn(

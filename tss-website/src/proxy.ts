@@ -3,6 +3,7 @@ import { getProfileId } from "@/lib/profile-id";
 import { loginHref } from "@/lib/safe-next";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseFetch } from "@/lib/supabase-fetch";
+import { sharedCache } from "@/lib/shared-cache";
 import { SITE_MARKDOWN, wantsMarkdown } from "@/lib/agent-markdown";
 import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
@@ -166,7 +167,7 @@ export async function proxy(request: NextRequest) {
   const localized = (path: string) => (locale ? withLocale(path, locale) : path);
 
   // Only create Supabase client if credentials exist
-  let user = null;
+  let authId: string | null = null;
   let signedIn = false;
   let supabase = null;
   let response = NextResponse.next({
@@ -178,7 +179,7 @@ export async function proxy(request: NextRequest) {
   // PERF: supabase.auth.getUser() performs a network round-trip to Supabase
   // to validate the JWT (unlike getSession(), which reads locally), costing
   // ~100ms on every request for a signed-in user. Only a handful of path
-  // prefixes below actually consult `user`, so for everything else — most
+  // prefixes below actually consult the session, so for everything else — most
   // notably /api/*, where each route already calls requireAuth() and would
   // repeat the very same lookup — skip the client entirely and return early.
   const AUTH_AWARE_PREFIXES = [
@@ -205,7 +206,7 @@ export async function proxy(request: NextRequest) {
   // the request itself - every one of those visits paid the full round trip
   // for a check that could never have found a session. Skip creating the
   // client / calling the API entirely when there's no Supabase auth cookie
-  // present; every branch below already treats a missing `user` correctly.
+  // present; every branch below already treats a missing session correctly.
   const hasAuthCookie = request.cookies.getAll().some(
     (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token")
   );
@@ -216,6 +217,7 @@ export async function proxy(request: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
       {
         global: { fetch: supabaseFetch },
+        db: { retry: false },
         cookies: {
           getAll() {
             return request.cookies.getAll();
@@ -239,14 +241,10 @@ export async function proxy(request: NextRequest) {
 
     // getClaims() verifies the access token locally against the project's
     // ES256 signing key (refreshing it first if it expired), so a signed-in
-    // navigation no longer waits for a round trip to Supabase Auth. Only
-    // the /games and /records checks below need the full user (identities
-    // give the Discord id), so only they still call getUser().
+    // navigation no longer waits for a round trip to Supabase Auth.
     const { data: claimsData } = await supabase.auth.getClaims();
-    signedIn = !!claimsData?.claims?.sub;
-    if (signedIn && (pathname.startsWith("/games") || pathname.startsWith("/records"))) {
-      user = (await supabase.auth.getUser()).data.user;
-    }
+    authId = claimsData?.claims?.sub ?? null;
+    signedIn = !!authId;
   }
 
   // Protected routes
@@ -255,50 +253,32 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith(route)
   );
 
-  // profiles.id is the Discord snowflake (see getProfileId), not
-  // the Supabase Auth UUID — user.id never matched the real row for a
-  // Discord-linked account, so `profile` below was always null and every
-  // logged-in Discord user got redirected away from /games and /records
-  // via the `!profile` branch, regardless of their actual setting.
-  const discordId = user ? getProfileId(user) : null;
-
-  // Games routes - check if Games category is visible
-  const isGamesRoute = pathname.startsWith("/games");
-  if (isGamesRoute && user && supabase) {
+  // Islands a person switched off in Settings. Every island link in view is
+  // prefetched through here, so the answer is kept for a minute per person;
+  // it costs a Supabase Auth call (identities give the Discord id that
+  // profiles.id holds, see getProfileId) and a query.
+  const island = pathname.startsWith("/games") ? "games" : pathname.startsWith("/records") ? "records" : null;
+  if (island && authId && supabase) {
+    const client = supabase;
     try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("games_visible")
-        .eq("id", discordId)
-        .single();
-
+      const profile = await sharedCache(`island-visibility:${authId}`, 60_000, async () => {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError) throw authError;
+        const { data, error } = await client
+          .from("profiles")
+          .select("games_visible, records_visible")
+          .eq("id", getProfileId(auth.user))
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      });
       // Default to visible: no profile row yet (or a failed read) must not
       // lock a signed-in person out of a whole island.
-      if (profile?.games_visible === false) {
-        return NextResponse.redirect(new URL(localized("/?category-disabled=games"), request.url));
+      if (profile?.[`${island}_visible`] === false) {
+        return NextResponse.redirect(new URL(localized(`/?category-disabled=${island}`), request.url));
       }
     } catch (error) {
-      console.error("Games visibility check failed:", error);
-    }
-  }
-
-  // Records routes - check if Records category is visible
-  const isRecordsRoute = pathname.startsWith("/records");
-  if (isRecordsRoute && user && supabase) {
-    try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("records_visible")
-        .eq("id", discordId)
-        .single();
-
-      // Default to visible: no profile row yet (or a failed read) must not
-      // lock a signed-in person out of a whole island.
-      if (profile?.records_visible === false) {
-        return NextResponse.redirect(new URL(localized("/?category-disabled=records"), request.url));
-      }
-    } catch (error) {
-      console.error("Records visibility check failed:", error);
+      console.error("Island visibility check failed:", error);
     }
   }
 
