@@ -36,6 +36,10 @@ export default function LoginPage() {
     if (searchParams.get("confirmed") === "1") {
       toast.success(t.auth.emailConfirmedSuccess);
     }
+    // auth/callback could not finish a Discord or Google sign-in.
+    if (searchParams.get("error") === "oauth_failed") {
+      toast.error(t.auth.loginError, { description: t.loginExtra.oauthFailed });
+    }
   }, [searchParams, t]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

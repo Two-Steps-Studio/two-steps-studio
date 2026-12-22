@@ -129,7 +129,7 @@ export default function AdminRecruitmentPage() {
           <p className="text-[var(--text-muted)]">Zgłoszenia z /recruitment.</p>
         </div>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {STATUS_FILTERS.map((f) => (
             <Button
               key={f}

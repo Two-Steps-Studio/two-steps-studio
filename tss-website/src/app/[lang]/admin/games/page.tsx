@@ -68,7 +68,7 @@ export default function AdminGamesPage() {
       <div className="max-w-5xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-[var(--text)] mb-2 flex items-center gap-3">
-            <Gamepad2 className="w-8 h-8" />
+            <Gamepad2 className="w-8 h-8 shrink-0" />
             {t.adminGames.title}
           </h1>
           <p className="text-[var(--text-muted)]">{t.adminGames.subtitle}</p>
@@ -106,7 +106,7 @@ export default function AdminGamesPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="bg-[var(--surface-hover)] border-[var(--border-color)] text-[var(--text)]">
-                        {game.status}
+                        {t.devGamesAdmin.statuses[game.status as keyof typeof t.devGamesAdmin.statuses] ?? game.status}
                       </Badge>
                       <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
                     </div>

@@ -8,6 +8,8 @@ import { useRouter } from "@/lib/locale-navigation";
 import { useLanguage } from "@/hooks/use-translation";
 import { Palette, Code, Music, Rocket } from "lucide-react";
 import { toast } from "sonner";
+import Link from "@/components/locale-link";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 interface Service {
   id: string;
@@ -97,6 +99,13 @@ export default function DevServicesPage() {
         </p>
       </div>
 
+      {services.length === 0 && (
+        <IslandEmpty island="dev" title={t.servicesPage.emptyTitle} hint={t.servicesPage.emptyHint}>
+          <Button asChild size="lg" className="mt-2">
+            <Link href="/collaborate">{t.servicesPage.emptyCta}</Link>
+          </Button>
+        </IslandEmpty>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {services.map((service) => (
           <Card

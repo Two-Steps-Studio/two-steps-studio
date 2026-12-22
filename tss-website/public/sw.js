@@ -83,8 +83,10 @@ function offlinePage(request) {
   const text = pl
     ? 'Strona jest chwilowo niedostępna. Sprawdź połączenie i odśwież za chwilę.'
     : 'The site is unavailable right now. Check your connection and refresh in a moment.';
+  const again = pl ? 'Spróbuj ponownie' : 'Try again';
+  // The link matters in the desktop app, which has no reload button.
   return new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Steps Studio</title><body style="background:#0b0b10;color:#eee;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><p>${text}</p>`,
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Steps Studio</title><body style="background:#0b0b10;color:#eee;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><main style="text-align:center;padding:24px"><p>${text}</p><a href="" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#1bbdbd;color:#1a1a1a;font-weight:700;text-decoration:none">${again}</a></main>`,
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
   );
 }

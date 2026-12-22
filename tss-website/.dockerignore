@@ -9,3 +9,5 @@ playwright-report
 test-results
 *.tsbuildinfo
 .git
+# Affinity sources of the painted art; the site serves the PNG/WebP copies.
+public/art/color/*.af

@@ -122,3 +122,25 @@ export function generateState(): string {
                      Math.random().toString(36).substring(2, 15);
   return `${timestamp}-${randomPart}`;
 }
+
+const DESKTOP_STATE_PREFIX = "desktop.";
+
+/** The state for a connection started in the desktop app's window. */
+export function desktopState(state: string): string {
+  return DESKTOP_STATE_PREFIX + state;
+}
+
+/**
+ * Where to send a callback that landed outside the window it started in, or
+ * null. The desktop app opens Discord in the system browser, so Discord
+ * comes back there - without the state cookie, which only the app's window
+ * has. tss:// hands the same code and state to the app, where the usual
+ * cookie check runs. `app=1` marks that second visit: a mismatch there is a
+ * real one and must not bounce again.
+ */
+export function desktopCallbackUrl(params: URLSearchParams): string | null {
+  const state = params.get("state");
+  const code = params.get("code");
+  if (!code || !state?.startsWith(DESKTOP_STATE_PREFIX) || params.has("app")) return null;
+  return `tss://api/integrations/discord/callback?${new URLSearchParams({ code, state, app: "1" })}`;
+}

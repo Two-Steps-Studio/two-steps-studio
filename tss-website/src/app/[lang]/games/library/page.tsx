@@ -5,7 +5,7 @@ import Link from "@/components/locale-link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Library, ArrowLeft } from "lucide-react";
+import { Library } from "lucide-react";
 import { useHasGamesApi, useGameLibrary } from "@/hooks/use-desktop";
 import { GameInstallControls } from "@/components/Games/GameInstallControls";
 import type { Game } from "@/types/games-records";
@@ -53,18 +53,8 @@ export default function GameLibraryPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 md:mt-6 max-w-5xl">
-      <Link href="/games" className="inline-flex items-center gap-2 text-[var(--color-games)] hover:text-[var(--color-games)]/80 mb-6">
-        <ArrowLeft size={18} /> <span>{t.gamesLibrary.backToGames}</span>
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-[var(--text)] flex items-center gap-3">
-          <Library className="w-8 h-8 text-[var(--color-games)]" />
-          {t.gamesLibrary.libraryTitle}
-        </h1>
-        <p className="text-[var(--text-muted)] mt-2">{t.gamesLibrary.librarySubtitle}</p>
-      </div>
+    <div className="container mx-auto max-w-7xl">
+      <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
 
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -82,16 +72,11 @@ export default function GameLibraryPage() {
           ))}
         </div>
       ) : gameIds.length === 0 ? (
-        <Card className="bg-[var(--card-bg)] border-[var(--border-color)] rounded-2xl">
-          <CardContent className="p-12 text-center">
-            <Library className="w-16 h-16 mx-auto mb-6 text-[var(--text-muted)]" />
-            <h2 className="text-2xl font-bold mb-2 text-[var(--text)]">{t.gamesLibrary.emptyTitle}</h2>
-            <p className="text-[var(--text-muted)] mb-6">{t.gamesLibrary.emptyDesc}</p>
-            <Link href="/games" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-[var(--text)] rounded-full font-medium transition-colors">
-              {t.gamesLibrary.browseGames}
-            </Link>
-          </CardContent>
-        </Card>
+        <IslandEmpty island="games" title={t.gamesLibrary.emptyTitle} hint={t.gamesLibrary.emptyDesc}>
+          <Button asChild size="lg" className="mt-2">
+            <Link href="/games">{t.gamesLibrary.browseGames}</Link>
+          </Button>
+        </IslandEmpty>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {gameIds.map((gameId) => {

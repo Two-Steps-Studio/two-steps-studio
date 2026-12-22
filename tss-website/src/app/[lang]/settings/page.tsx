@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
+import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/hooks/use-mounted";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +75,21 @@ export default function SettingsPage() {
   const [loadingUsername, setLoadingUsername] = useState(false);
   const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [loadingIntegrations, setLoadingIntegrations] = useState(false);
+  const isDesktopApp = useIsDesktopApp();
+
+  // Discord's callback route comes back here with the outcome in the URL.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const error = url.searchParams.get("error");
+    if (url.searchParams.get("success") === "discord_connected") toast.success(t.settings.discordConnected);
+    else if (error === "discord_already_connected") toast.error(t.settings.discordTaken);
+    else if (error) toast.error(t.settings.startConnectError);
+    else return;
+    // Once: a refresh should not repeat it.
+    url.searchParams.delete("success");
+    url.searchParams.delete("error");
+    window.history.replaceState(window.history.state, "", url);
+  }, [t]);
 
   // Component-level (not nested in the mount effect) so syncDiscord below
   // can actually call it -- it used to be declared only inside that
@@ -248,11 +264,9 @@ export default function SettingsPage() {
   const connectDiscord = async () => {
     setLoadingIntegrations(true);
     try {
-      const response = await fetch("/api/integrations/discord/connect");
+      const response = await fetch(`/api/integrations/discord/connect${isDesktopApp ? "?desktop=1" : ""}`);
       if (response.ok) {
         const data = await response.json();
-        // Store state for verification
-        localStorage.setItem("discord_oauth_state", data.state);
         // Redirect to Discord OAuth
         window.location.href = data.authUrl;
       } else {

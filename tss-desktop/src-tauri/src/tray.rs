@@ -1,11 +1,12 @@
-// The tray icon: left click shows or hides the window; the menu also
-// checks for updates and quits (the window's X only hides it).
+// The tray icon: left click shows or hides the window; the menu also opens
+// the home page (the window has no reload button), checks for updates and
+// quits (the window's X only hides it).
 use tauri::menu::{MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::App;
 
 use crate::updater;
-use crate::windows::{log_error, toggle_main_window};
+use crate::windows::{log_error, open_home, toggle_main_window};
 
 pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
     let Some(icon) = app.default_window_icon().cloned() else {
@@ -16,10 +17,12 @@ pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
         return Ok(());
     };
     let show = MenuItemBuilder::with_id("show", "Pokaż / ukryj").build(app)?;
+    let home = MenuItemBuilder::with_id("home", "Strona główna").build(app)?;
     let update = MenuItemBuilder::with_id("update", updater::IDLE_LABEL).build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Zamknij").build(app)?;
     let menu = MenuBuilder::new(app)
         .item(&show)
+        .item(&home)
         .item(&update)
         .separator()
         .item(&quit)
@@ -35,6 +38,7 @@ pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| match event.id().as_ref() {
             "show" => toggle_main_window(app),
+            "home" => open_home(app),
             "update" => updater::check(app, &update, false),
             "quit" => app.exit(0),
             _ => {}

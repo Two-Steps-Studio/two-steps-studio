@@ -1,10 +1,13 @@
 // The main window: the TSS site, with links that leave it opened in the
 // system browser. It gets zero Tauri API access (capabilities/default.json).
+use std::io::Write;
+use std::time::Duration;
 use tauri::webview::NewWindowResponse;
+
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use url::Url;
 
-use crate::site::{is_site_page, site_url};
+use crate::site::{is_site_page, is_start_page, site_url};
 
 pub(crate) const MAIN: &str = "main";
 
@@ -27,7 +30,9 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     let nav_app = app.clone();
     let popup_site = site.clone();
     let popup_app = app.clone();
-    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(site.clone()))
+    // The bundled start page (src/index.html) shows at once; open_site
+    // then replaces it with the site.
+    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
         .title("Two Steps Studio")
         .inner_size(1280.0, 800.0)
         .min_inner_size(400.0, 600.0)
@@ -37,7 +42,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         // Google refuses sign-in inside an embedded window, and a payment
         // page belongs in the browser the person trusts.
         .on_navigation(move |url| {
-            if is_site_page(&nav_site, url) {
+            if is_site_page(&nav_site, url) || is_start_page(url) {
                 return true;
             }
             open_outside(&nav_app, url);
@@ -62,6 +67,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
             let _ = hide.hide();
         }
     });
+    open_site(app);
     Ok(())
 }
 
@@ -98,6 +104,75 @@ pub(crate) fn toggle_main_window(app: &AppHandle) {
     }
 }
 
-pub(crate) fn log_error(_app: &AppHandle, message: &str) {
+/// The start page, then the site again: the way back from a page that
+/// failed to load, as the window has no address bar or reload button.
+pub(crate) fn open_home(app: &AppHandle) {
+    let start = if cfg!(windows) {
+        "http://tauri.localhost/index.html"
+    } else {
+        "tauri://localhost/index.html"
+    };
+    navigate(app, Url::parse(start).expect("a valid URL"));
+    open_site(app);
+}
+
+/// Opens the site once it answers. Until then the start page says what is
+/// wrong, instead of the browser's own error page. Stops as soon as the
+/// window shows anything else, such as a tss:// link.
+fn open_site(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let site = site_url();
+        loop {
+            let problem = site_problem(&site).await;
+            let Some(window) = app.get_webview_window(MAIN) else {
+                return;
+            };
+            if !window.url().is_ok_and(|url| is_start_page(&url)) {
+                return;
+            }
+            let Some(kind) = problem else {
+                let _ = window.navigate(site);
+                return;
+            };
+            let _ = window.eval(format!("window.showStatus?.('{kind}', '{site}')"));
+            tokio::time::sleep(Duration::from_secs(3)).await;
+        }
+    });
+}
+
+/// None when the site answers, else "offline" or "down" (src/start.js).
+async fn site_problem(site: &Url) -> Option<&'static str> {
+    let health = site.join("api/health").ok()?;
+    // No HTTP client: let the window try on its own.
+    let client = crate::games::http_client().ok()?;
+    let request = client.get(health).timeout(Duration::from_secs(8)).send();
+    match request.await {
+        Err(_) => Some("offline"),
+        Ok(response) if response.status().is_server_error() => Some("down"),
+        Ok(_) => None,
+    }
+}
+
+/// Errors go to desktop.log in the app's log folder: a release build on
+/// Windows has no console.
+pub(crate) fn log_error(app: &AppHandle, message: &str) {
     eprintln!("[tss-desktop] {message}");
+    let Ok(dir) = app.path().app_log_dir() else {
+        return;
+    };
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("desktop.log");
+    // Start over at 1 MB rather than grow forever.
+    let keep = std::fs::metadata(&path).is_ok_and(|m| m.len() < 1_000_000);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .append(keep)
+        .truncate(!keep)
+        .open(path)
+    {
+        let time = crate::games::iso_time(std::time::SystemTime::now());
+        let _ = writeln!(file, "{time} {message}");
+    }
 }

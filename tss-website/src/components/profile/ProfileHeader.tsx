@@ -83,7 +83,7 @@ export function ProfileHeader({
             </span>
           )}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 md:pt-4">
           {/* nickColor is a validated #hex from the shop item. */}
           <h1 className="truncate text-3xl tracking-tight md:text-5xl" style={nickColor ? { color: nickColor } : undefined}>
             {name}

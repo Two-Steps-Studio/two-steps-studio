@@ -428,14 +428,14 @@ export default function ProfilePage() {
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
                                 <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.wallet}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-ocean-ink">{(profile?.money ?? 0).toLocaleString()}</span>
+                                    <span className="text-xl font-black text-ocean-ink">{(profile?.money ?? 0).toLocaleString(intlLocale(language))}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
                                 <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.bank}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-ocean-ink">{profile?.bank || 0}</span>
+                                    <span className="text-xl font-black text-ocean-ink">{(profile?.bank ?? 0).toLocaleString(intlLocale(language))}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} className="opacity-80" />
                                 </div>
                             </div>
@@ -528,7 +528,7 @@ export default function ProfilePage() {
                                         <div className="flex-1 min-w-0">
                                             <div className={cn("font-bold truncate text-sm", u.id === discordId ? "text-ocean-ink" : "")}>{u.username || u.discord_name || u.email?.split("@")[0] || (u.discord_id ? u.discord_id.slice(0, 14) : t.profile.unknown)}</div>
                                             <div className="text-xs opacity-50">
-                                                {topTab === "level" ? `${t.profile.levelLabel} ${u.level}` : `${(u.money / 1000).toFixed(1)}K ${t.profile.coinsShort}`}
+                                                {topTab === "level" ? `${t.profile.levelLabel} ${u.level ?? 1}` : `${(u.money / 1000).toFixed(1)}K ${t.profile.coinsShort}`}
                                             </div>
                                         </div>
                                     </div>
