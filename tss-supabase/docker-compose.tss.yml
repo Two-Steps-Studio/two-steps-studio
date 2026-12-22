@@ -1,0 +1,55 @@
+# Two Steps Studio changes on top of the official self-hosted Supabase
+# docker-compose.yml (setup.sh copies this file next to it and adds it to
+# COMPOSE_FILE). Keep it small: everything else comes from upstream, so
+# upstream's update.sh keeps working.
+
+services:
+  # Not used by the site or the bot: no Edge Functions, no image
+  # transformations, no direct Postgres clients. Leaving them out saves RAM.
+  functions: !reset null
+  imgproxy: !reset null
+  supavisor: !reset null
+  # realtime (about 230 MB) can join them once PR 173 is merged and deployed:
+  # after it neither the site nor the bot listens for database changes.
+
+  # Postgres has no published port: use `docker exec supabase-db psql`.
+  db:
+    shm_size: 256m
+    volumes:
+      - ./pg_hba.tss.conf:/etc/postgresql/pg_hba.tss.conf:ro
+    # Upstream's command plus hba_file. Compose replaces the whole list, so
+    # compare it with upstream's after an update.
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.tss.conf
+
+  auth:
+    environment:
+      # Login attempts are limited per visitor. Cloudflare sets this header
+      # itself, so a visitor can't fake it; our own server's calls lack it.
+      GOTRUE_RATE_LIMIT_HEADER: CF-Connecting-IP
+      GOTRUE_EXTERNAL_DISCORD_ENABLED: ${DISCORD_ENABLED:-false}
+      GOTRUE_EXTERNAL_DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_DISCORD_SECRET: ${DISCORD_SECRET:-}
+      GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_ENABLED:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+
+  storage:
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+      # Cloudflare's Free plan refuses request bodies over 100 MB anyway.
+      FILE_SIZE_LIMIT: 104857600
+
+volumes:
+  deno-cache: !reset null

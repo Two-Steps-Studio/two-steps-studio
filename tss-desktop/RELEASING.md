@@ -11,7 +11,7 @@ Generate the key once, on your own computer: `cd tss-desktop && npx tauri signer
 The release workflow needs three repository secrets under Settings -> Secrets and variables -> Actions:
 - `TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file.
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password.
-- `NEXT_PUBLIC_SUPABASE_URL`: the site's Supabase URL. Games are downloaded only from that host.
+- `NEXT_PUBLIC_SUPABASE_URL`: the site's Supabase URL. Games are downloaded only from that host and from `api.twostepsstudio.gg` (our self-hosted Supabase).
 
 
 ## A release

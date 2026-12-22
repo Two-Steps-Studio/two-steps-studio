@@ -18,6 +18,11 @@ a Cloudflare Tunnel, so the server needs no open HTTP ports.
 6. PostHog (EU) → project settings → enable cookieless server hash mode.
    Put the project key in `NEXT_PUBLIC_POSTHOG_KEY`.
 
+## Database
+
+Supabase, either their platform or our own copy on the NAS. Installing it,
+moving the data, backups and the way back: `tss-supabase/README.md`.
+
 ## Deploy / update
 
 ```bash

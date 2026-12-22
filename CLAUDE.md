@@ -74,6 +74,7 @@ tss/
 │   └── fishing/
 │
 ├── tss-desktop/         # Tauri 2 desktop app (src-tauri/)
+├── tss-supabase/        # self-hosted Supabase on the NAS: install, move, backups (README.md)
 └── do-pomalowania/      # line-art templates to paint, not shipped
 ```
 

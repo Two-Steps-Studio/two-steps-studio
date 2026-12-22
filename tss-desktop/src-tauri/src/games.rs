@@ -111,10 +111,10 @@ pub(crate) fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
     Ok(joined)
 }
 
-/// Downloads come only over https from the TSS storage host: the Supabase
-/// project baked in at build time (TSS_STORAGE_HOST, set by
-/// desktop-release.yml), or any *.supabase.co in a build without it.
-pub(crate) fn is_allowed_download(url: &str, storage_host: Option<&str>) -> bool {
+/// Downloads come only over https from the TSS storage hosts baked in at build
+/// time (TSS_STORAGE_HOST, comma-separated, set by desktop-release.yml), or
+/// any *.supabase.co in a build without it.
+pub(crate) fn is_allowed_download(url: &str, storage_hosts: Option<&str>) -> bool {
     let Ok(url) = Url::parse(url) else {
         return false;
     };
@@ -122,8 +122,8 @@ pub(crate) fn is_allowed_download(url: &str, storage_host: Option<&str>) -> bool
         return false;
     };
     url.scheme() == "https"
-        && match storage_host {
-            Some(allowed) => host == allowed,
+        && match storage_hosts {
+            Some(allowed) => allowed.split(',').any(|a| a == host),
             None => host.ends_with(".supabase.co"),
         }
 }
@@ -884,6 +884,10 @@ mod tests {
         assert!(is_allowed_download(url, None));
         assert!(is_allowed_download(url, Some("abc.supabase.co")));
         assert!(!is_allowed_download(url, Some("xyz.supabase.co")));
+        let both = Some("abc.supabase.co,api.twostepsstudio.gg");
+        assert!(is_allowed_download(url, both));
+        assert!(is_allowed_download("https://api.twostepsstudio.gg/x", both));
+        assert!(!is_allowed_download("https://twostepsstudio.gg/x", both));
         assert!(!is_allowed_download("http://abc.supabase.co/x", None));
         assert!(!is_allowed_download("https://evil.com/x", None));
         assert!(!is_allowed_download(

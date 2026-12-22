@@ -72,6 +72,10 @@ jobs:
           # *.supabase.co project, so a release refuses to build.
           host=$(node -e 'try { console.log(new URL(process.env.SUPABASE_URL).host) } catch { }')
           [ -n "$host" ] || { echo "::error::Secret NEXT_PUBLIC_SUPABASE_URL is not set"; exit 1; }
+          # Our own Supabase (tss-supabase/) next to the current one, so installed
+          # apps keep downloading before, during and after the move.
+          own=api.twostepsstudio.gg
+          [ "$host" = "$own" ] || host="$host,$own"
           echo "TSS_STORAGE_HOST=$host" >> "$GITHUB_ENV"
 
       - name: Release notes from CHANGELOG.md
