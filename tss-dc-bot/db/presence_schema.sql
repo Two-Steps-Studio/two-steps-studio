@@ -1,4 +1,4 @@
--- Per-user Discord presence, refreshed every 60s by updateDiscordStats()
+-- Per-user Discord presence, checked every 60s (changes only) by updateDiscordStats()
 -- alongside the aggregate discord_stats row. Lets the website show a
 -- "who's online" indicator per user (e.g. /dashboard leaderboards)
 -- instead of only ever having a single guild-wide count.

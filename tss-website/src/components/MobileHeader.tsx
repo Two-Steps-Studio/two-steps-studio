@@ -11,7 +11,7 @@ import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { useIsTeamMember } from "@/hooks/use-is-team-member";
-import { supabase } from "@/lib/supabase";
+import { loadHeaderProfile } from "@/lib/header-profile";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { m, AnimatePresence } from "framer-motion";
@@ -39,7 +39,6 @@ export function MobileHeader() {
     if (!user) return;
 
     const loadProfile = async () => {
-      if (!supabase) return;
       const emailName = (user.email ?? "").split("@")[0] || "";
       setDisplayName(user.user_metadata?.full_name || emailName);
       // Auth metadata only ever holds an OAuth-provided picture. The app's
@@ -55,46 +54,23 @@ export function MobileHeader() {
       // not the Supabase Auth UUID (user.id) — querying by user.id matched
       // a different, empty row instead of the real profile.
       const discordId = (user.user_metadata as any)?.provider_id || user.id;
-      const { data } = await supabase
-        .from("profiles")
-        .select("avatar_url,username")
-        .eq("id", discordId)
-        .maybeSingle();
+      const data = await loadHeaderProfile(discordId);
       if (data?.avatar_url) setAvatarUrl(data.avatar_url);
       if (data?.username) setDisplayName(data.username);
     };
     loadProfile();
   }, [user]);
 
+  // Sent by the profile form after a save (TopBar listens too).
   useEffect(() => {
-    // Local binding: the cleanup closure below needs the non-null client too.
-    const client = supabase;
-    if (!user || !client) return;
-    const discordId = (user.user_metadata as any)?.provider_id || user.id;
-
-    // Unique-per-mount topic: supabase.channel(topic) dedupes by topic
-    // string across the whole app, and supabase.removeChannel() is async
-    // (it awaits a real unsubscribe round-trip before deregistering the
-    // topic) — so a fixed topic risks a remount reusing a still-registered
-    // channel from the previous mount and throwing on .on() after
-    // .subscribe(). See src/app/profile/page.tsx for the same fix with the
-    // full explanation.
-    const channel = client
-      .channel(`profile_changes:${discordId}:${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "profiles", filter: `id=eq.${discordId}` },
-        (payload: any) => {
-          const row = payload.new || payload.old || {};
-          if (row.avatar_url) setAvatarUrl(row.avatar_url);
-          if (row.username) setDisplayName(row.username);
-        }
-      )
-      .subscribe();
-    return () => {
-      client.removeChannel(channel);
+    const onUpdate = (e: Event) => {
+      const d = (e as CustomEvent<{ avatar_url?: string; username?: string }>).detail ?? {};
+      if (d.avatar_url) setAvatarUrl(d.avatar_url);
+      if (d.username) setDisplayName(d.username);
     };
-  }, [user]);
+    window.addEventListener("profile:updated", onUpdate);
+    return () => window.removeEventListener("profile:updated", onUpdate);
+  }, []);
 
   return (
     <header className="lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">

@@ -23,7 +23,7 @@ cd /mnt/Main/tss/two-steps-studio && git pull
 free -h; docker compose version; df -h /mnt/Main
 ```
 
-Potrzeba: około 2 GB wolnego RAM (kolumna `available`), Docker Compose 2.24 lub nowszy i 10 GB na dysku. Sam Supabase bierze bez ruchu około 1,1 GB.
+Potrzeba: około 2 GB wolnego RAM (kolumna `available`), Docker Compose 2.24 lub nowszy i 10 GB na dysku. Sam Supabase bierze bez ruchu około 1 GB.
 
 ## 2. Zainstaluj
 
@@ -61,7 +61,7 @@ Maile (reset hasła, zmiana adresu) idą przez Resend, klucz jest brany z `tss-w
 Cloudflare > Zero Trust > Networks > Tunnels > `guidon-nas` > Public hostname > Add:
 
 - Subdomain `api`, domain `twostepsstudio.gg`
-- **Path**: `^/(auth|rest|storage|realtime)/v1/`
+- **Path**: `^/(auth|rest|storage)/v1/`
 - Service: `HTTP`, `192.168.1.106:8100`
 
 Path jest ważny: bez niego panel bazy byłby widoczny z internetu. Sprawdź oba adresy:

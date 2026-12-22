@@ -12,6 +12,7 @@ if (!supabaseUrl || !supabaseServiceKey) {
 export const supabaseAdmin = supabaseUrl && supabaseServiceKey
   ? createClient(supabaseUrl, supabaseServiceKey, {
       global: { fetch: supabaseFetch },
+      db: { retry: false },
       auth: {
         autoRefreshToken: false,
         persistSession: false

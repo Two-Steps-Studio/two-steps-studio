@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { connection } from "next/server";
-import { createClient, createPublicClient } from "@/lib/supabase-server";
+import { createClient, createPublicClient, readAsVisitor } from "@/lib/supabase-server";
 import { sharedCache } from "@/lib/shared-cache";
 import {
   PROJECT_CARD_COLUMNS,
@@ -89,15 +89,13 @@ export async function searchProjects(term: string, limit = 12): Promise<Project[
 /** cache(): generateMetadata and the page share one query per request. */
 export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   if (!isProjectSlug(slug)) return null;
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data, error } = await supabase
-      .from("projects")
-      .select(PROJECT_PAGE_COLUMNS)
-      .eq("slug", slug)
-      .maybeSingle();
-    if (error) throw error;
-    return (data as unknown as Project) ?? null;
+    return await readAsVisitor(`project:${slug}`, async (db) => {
+      const { data, error } = await db.from("projects").select(PROJECT_PAGE_COLUMNS).eq("slug", slug).maybeSingle();
+      if (error) throw error;
+      return (data as unknown as Project) ?? null;
+    });
   } catch (error) {
     console.error(`[projects] get ${slug} failed:`, describeDbError(error));
     // A failed query is not "no such page": a 404 here during a database
@@ -112,10 +110,11 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | nu
  * (the column is missing), null when the project has none.
  */
 export const getProjectGithubRepo = cache(async (id: string): Promise<string | null | undefined> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("projects").select("github_repo").eq("id", id).maybeSingle();
-  if (error) return undefined;
-  return (data?.github_repo as string | null | undefined) ?? null;
+  return readAsVisitor(`project-repo:${id}`, async (db) => {
+    const { data, error } = await db.from("projects").select("github_repo").eq("id", id).maybeSingle();
+    if (error) return undefined;
+    return (data?.github_repo as string | null | undefined) ?? null;
+  });
 });
 
 /** Whether projects.github_repo exists yet, for the new-project form. */
@@ -134,29 +133,31 @@ export interface ProjectAuthor {
 }
 
 export async function getProjectAuthors(projectId: string): Promise<ProjectAuthor[]> {
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data: members, error } = await supabase
-      .from("project_members")
-      .select("profile_id, role")
-      .eq("project_id", projectId)
-      .eq("status", "active")
-      .order("created_at", { ascending: true });
-    if (error) throw error;
-    if (!members?.length) return [];
-    // Two queries: public_profiles is a view, so there is no FK to embed.
-    const { data: profiles } = await supabase
-      .from("public_profiles")
-      .select("id, handle, username, avatar_url")
-      .in("id", members.map((m) => m.profile_id));
-    const byId = new Map((profiles ?? []).map((p) => [p.id as string, p]));
-    return members.map((m) => ({
-      id: m.profile_id,
-      handle: byId.get(m.profile_id)?.handle ?? null,
-      username: byId.get(m.profile_id)?.username ?? null,
-      avatar_url: byId.get(m.profile_id)?.avatar_url ?? null,
-      role: m.role,
-    }));
+    return await readAsVisitor(`project-authors:${projectId}`, async (db) => {
+      const { data: members, error } = await db
+        .from("project_members")
+        .select("profile_id, role")
+        .eq("project_id", projectId)
+        .eq("status", "active")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      if (!members?.length) return [];
+      // Two queries: public_profiles is a view, so there is no FK to embed.
+      const { data: profiles } = await db
+        .from("public_profiles")
+        .select("id, handle, username, avatar_url")
+        .in("id", members.map((m) => m.profile_id));
+      const byId = new Map((profiles ?? []).map((p) => [p.id as string, p]));
+      return members.map((m) => ({
+        id: m.profile_id,
+        handle: byId.get(m.profile_id)?.handle ?? null,
+        username: byId.get(m.profile_id)?.username ?? null,
+        avatar_url: byId.get(m.profile_id)?.avatar_url ?? null,
+        role: m.role,
+      }));
+    });
   } catch (error) {
     console.error(`[projects] authors ${projectId} failed:`, describeDbError(error));
     return [];
@@ -165,19 +166,21 @@ export async function getProjectAuthors(projectId: string): Promise<ProjectAutho
 
 /** The published game behind a Games project, with screenshots and requirements. */
 export async function getProjectGame(projectId: string): Promise<GameWithDetails | null> {
-  const supabase = await createClient();
+  await connection();
   try {
-    const { data, error } = await supabase
-      .from("games")
-      .select("*, game_screenshots(*), game_requirements(*)")
-      .eq("project_id", projectId)
-      .eq("visibility", "public")
-      .eq("status", "published")
-      .order("id", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    return (data as GameWithDetails) ?? null;
+    return await readAsVisitor(`project-game:${projectId}`, async (db) => {
+      const { data, error } = await db
+        .from("games")
+        .select("*, game_screenshots(*), game_requirements(*)")
+        .eq("project_id", projectId)
+        .eq("visibility", "public")
+        .eq("status", "published")
+        .order("id", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as GameWithDetails) ?? null;
+    });
   } catch (error) {
     console.error(`[projects] game for ${projectId} failed:`, describeDbError(error));
     return null;
@@ -301,40 +304,44 @@ export async function searchPodcasts(term: string, limit = 8): Promise<ProjectPo
 export async function getProjectRecords(
   projectId: string
 ): Promise<{ tracks: ProjectTrack[]; podcasts: ProjectPodcast[] }> {
-  const supabase = await createClient();
+  await connection();
   try {
-    const [tracks, series] = await Promise.all([
-      supabase
-        .from("music_tracks")
-        .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
-        .eq("project_id", projectId)
-        .eq("visibility", "public")
-        .order("release_date", { ascending: false, nullsFirst: false })
-        .limit(50),
-      supabase
-        .from("podcast_series")
-        .select("id")
-        .eq("project_id", projectId)
-        .eq("visibility", "public")
-        .limit(10),
-    ]);
-    // Series belong to the project, but only episodes have a page: list the
-    // newest episodes of those series (linking a series id to the episode
-    // route opened an unrelated episode or a 404).
-    const seriesIds = (series.data ?? []).map((s) => s.id);
-    const episodes = seriesIds.length
-      ? await supabase
-          .from("podcasts")
-          .select("id, title, description")
-          .in("series_id", seriesIds)
+    return await readAsVisitor(`project-records:${projectId}`, async (db) => {
+      const [tracks, series] = await Promise.all([
+        db
+          .from("music_tracks")
+          .select("id, title, artist, duration_seconds, cover_image_url, spotify_url")
+          .eq("project_id", projectId)
           .eq("visibility", "public")
-          .order("published_date", { ascending: false, nullsFirst: false })
-          .limit(20)
-      : { data: [] };
-    return {
-      tracks: (tracks.data ?? []) as ProjectTrack[],
-      podcasts: (episodes.data ?? []) as ProjectPodcast[],
-    };
+          .order("release_date", { ascending: false, nullsFirst: false })
+          .limit(50),
+        db
+          .from("podcast_series")
+          .select("id")
+          .eq("project_id", projectId)
+          .eq("visibility", "public")
+          .limit(10),
+      ]);
+      // One missing half still shows the other; only a full failure is one.
+      if (tracks.error && series.error) throw tracks.error;
+      // Series belong to the project, but only episodes have a page: list the
+      // newest episodes of those series (linking a series id to the episode
+      // route opened an unrelated episode or a 404).
+      const seriesIds = (series.data ?? []).map((s) => s.id);
+      const episodes = seriesIds.length
+        ? await db
+            .from("podcasts")
+            .select("id, title, description")
+            .in("series_id", seriesIds)
+            .eq("visibility", "public")
+            .order("published_date", { ascending: false, nullsFirst: false })
+            .limit(20)
+        : { data: [] };
+      return {
+        tracks: (tracks.data ?? []) as ProjectTrack[],
+        podcasts: (episodes.data ?? []) as ProjectPodcast[],
+      };
+    });
   } catch (error) {
     console.error(`[projects] records for ${projectId} failed:`, describeDbError(error));
     return { tracks: [], podcasts: [] };

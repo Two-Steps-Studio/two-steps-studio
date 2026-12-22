@@ -5,12 +5,12 @@
 
 services:
   # Not used by the site or the bot: no Edge Functions, no image
-  # transformations, no direct Postgres clients. Leaving them out saves RAM.
+  # transformations, no direct Postgres clients, no listening for database
+  # changes (since PR 173). Leaving them out saves RAM.
   functions: !reset null
   imgproxy: !reset null
   supavisor: !reset null
-  # realtime (about 230 MB) can join them once PR 173 is merged and deployed:
-  # after it neither the site nor the bot listens for database changes.
+  realtime: !reset null
 
   # Postgres has no published port: use `docker exec supabase-db psql`.
   db:
