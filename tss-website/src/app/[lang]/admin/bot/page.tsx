@@ -195,7 +195,7 @@ export default function AdminBotPage() {
               {savedAt && Date.now() - savedAt < 4000 && <Badge variant="outline">Zapisano</Badge>}
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              Bot odczytuje te wartości co ok. minutę — zmiana zadziała bez restartu.
+              Bot odczytuje te wartości co ok. minutę, więc zmiana zadziała bez restartu.
             </p>
           </CardContent>
         </Card>
@@ -483,7 +483,7 @@ function LogsTab() {
                 <Icon size={16} style={{ color: meta.color }} className="shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
                   <span className="font-medium">{a.username}</span>
-                  {a.detail && <span className="text-[var(--text-muted)]"> — {a.detail}</span>}
+                  {a.detail && <span className="text-[var(--text-muted)]">: {a.detail}</span>}
                 </div>
                 <span className="text-xs text-[var(--text-muted)] shrink-0">{formatLogTime(a.created_at)}</span>
               </div>
@@ -584,7 +584,7 @@ function EngagementTab() {
     <div className="space-y-4">
       {migrationMissing && (
         <div className="rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3 text-sm text-yellow-600 dark:text-yellow-400">
-          Tabela <code>bot_commands</code> nie istnieje jeszcze w bazie — wklej <code>tss-dc-bot/db/bot_commands_schema.sql</code> do Supabase SQL Editor, żeby tworzenie giveawayów działało.
+          Tabela <code>bot_commands</code> nie istnieje jeszcze w bazie. Wklej <code>tss-dc-bot/db/bot_commands_schema.sql</code> w Supabase SQL Editor, a potem <code>src/db/rebuild-all.sql</code>, żeby działały ogłoszenia, giveawaye i moderacja z panelu.
         </div>
       )}
 
@@ -765,7 +765,7 @@ function NewGiveawayForm({ onQueued, channels }: { onQueued: () => void; channel
             {sending ? "Wysyłanie..." : "Uruchom giveaway"}
           </Button>
           {queuedAt && Date.now() - queuedAt < 4000 && (
-            <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki — bot odbierze w ciągu ~60s.</span>
+            <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki, bot odbierze w ciągu minuty.</span>
           )}
         </div>
       </CardContent>
@@ -819,7 +819,7 @@ function NewTicketPanelForm({ onQueued, channels }: { onQueued: () => void; chan
             {sending ? "Wysyłanie..." : "Wyślij panel"}
           </Button>
           {queuedAt && Date.now() - queuedAt < 4000 && (
-            <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki — bot odbierze w ciągu ~60s.</span>
+            <span className="text-xs text-[var(--text-muted)]">Dodano do kolejki, bot odbierze w ciągu minuty.</span>
           )}
         </div>
       </CardContent>
