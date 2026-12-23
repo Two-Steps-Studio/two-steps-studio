@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Briefcase, X } from "lucide-react";
+import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AdminTeam, TeamRole } from "@/lib/teams";
@@ -44,7 +45,13 @@ function TeamCard({ team, reload }: { team: AdminTeam; reload: () => void }) {
 
   return (
     <li className="glass flex flex-col gap-4 rounded-[var(--radius-card)] p-4">
-      <h2 className="text-2xl">{team.name} <span className="text-sm text-muted-foreground">{team.kind === "company" ? "firma" : "dział"}</span></h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-2xl">{team.name} <span className="text-sm text-muted-foreground">{team.kind === "company" ? "firma" : "dział"}</span></h2>
+        <span className="flex gap-4 text-sm">
+          <Link href={`/team/${team.slug}`} className="underline">Hub</Link>
+          {team.guidon_url && <Link href={`/admin/tasks?team=${team.id}`} className="underline">Zadania</Link>}
+        </span>
+      </div>
       <ul className="flex flex-wrap gap-2">
         {team.members.length === 0 && <li className="text-sm text-muted-foreground">Nikogo jeszcze nie ma.</li>}
         {team.members.map((m) => (
