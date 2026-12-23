@@ -69,11 +69,24 @@ export type AdminOverview = {
 
 const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/g, "l");
 
-/** Panels whose title or description matches a Ctrl+K query, title matches first. */
-export function matchPanels(query: string, limit = 4) {
+// Things to do, not places: Ctrl+K in /admin offers them next to panels.
+export const ADMIN_ACTIONS: { title: string; keywords: string; href: string }[] = [
+  { title: "Nowe ogłoszenie na Discordzie", keywords: "ogloszenie wiadomosc kanal zaplanuj", href: "/admin/bot?tab=engagement" },
+  { title: "Ostrzeż, wycisz albo zbanuj", keywords: "moderacja warn timeout ban kara", href: "/admin/bot?tab=engagement" },
+  { title: "Nowy event", keywords: "event turniej zapisy", href: "/admin/events" },
+  { title: "Korekta monet, PLN albo VIP", keywords: "ekonomia monety kasa pln vip korekta nagroda", href: "/admin/economy" },
+  { title: "Nowe zadanie w Guidonie", keywords: "zadanie task guidon tablica", href: "/admin/tasks" },
+  { title: "Dziennik zmian", keywords: "historia kto zmienil audit log", href: "/admin/bot?tab=audit" },
+];
+
+/** Ctrl+K in /admin: panels (title matches first), then actions. */
+export function matchPanels(query: string, limit = 5) {
   const q = fold(query.trim());
   if (q.length < 2) return [];
   const byTitle = ADMIN_PANELS.filter((p) => fold(p.title).includes(q));
   const byText = ADMIN_PANELS.filter((p) => !byTitle.includes(p) && fold(p.description).includes(q));
-  return [...byTitle, ...byText].slice(0, limit);
+  const actions = ADMIN_ACTIONS.filter((a) => fold(`${a.title} ${a.keywords}`).includes(q))
+    .map((a) => ({ kind: "action" as const, title: a.title, description: ADMIN_PANELS.find((p) => p.href === a.href.split("?")[0])?.title ?? "", href: a.href }));
+  const panels = [...byTitle, ...byText].map((p) => ({ kind: "panel" as const, title: p.title, description: p.description, href: p.href }));
+  return [...panels, ...actions].slice(0, limit);
 }

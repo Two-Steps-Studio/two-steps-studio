@@ -11,7 +11,7 @@ import { matchPanels } from "@/lib/admin-panels";
 import type { QuickHit } from "@/app/api/search/route";
 
 // In /admin the same box also jumps to panels and people (Polish only, like the panel).
-type Hit = Omit<QuickHit, "kind"> & { kind: QuickHit["kind"] | "panel" | "person" };
+type Hit = Omit<QuickHit, "kind"> & { kind: QuickHit["kind"] | "panel" | "action" | "person" };
 
 /**
  * Top bar search. Ctrl/⌘+K jumps here from anywhere; typing shows live
@@ -69,6 +69,7 @@ export function SearchBox() {
 
   const kindLabel: Record<Hit["kind"], string> = {
     panel: "Panel",
+    action: "Akcja",
     person: "Osoba",
     project: t.searchPage.projects,
     track: t.searchPage.tracks,
@@ -76,7 +77,7 @@ export function SearchBox() {
     journal: t.searchPage.journal,
   };
   const panels: Hit[] = inAdmin
-    ? matchPanels(query).map((p) => ({ kind: "panel", title: p.title, detail: p.description, href: p.href }))
+    ? matchPanels(query).map((p) => ({ kind: p.kind, title: p.title, detail: p.description, href: p.href }))
     : [];
   const shown = query.trim().length >= 2 && (hits || panels.length) ? [...panels, ...(hits ?? [])] : null;
   const go = (href: string) => {
