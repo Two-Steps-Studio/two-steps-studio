@@ -38,6 +38,7 @@ const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
 const { runMemberSync, runRoleMappingSync, onMemberRolesChanged } = require('./memberSync');
 const { runStudioWatch } = require('./studioWatch');
+const { runMeetingReminders } = require('./meetingReminders');
 const { dbFetch } = require('./dbFetch');
 const { changedOnly } = require('./changedOnly');
 const { checkAutoMod } = require('./automod');
@@ -800,6 +801,7 @@ async function updateDiscordStats() {
         await cleanupDiscordOnlineHistory();
         await processBotCommands();
         await runStudioWatch(client, supabase).catch(e => console.error('[STUDIO WATCH]', e.message));
+        await runMeetingReminders(client, supabase).catch(e => console.error('[MEETINGS]', e.message));
 
         const guild = client.guilds.cache.first();
         if (!guild) return;
