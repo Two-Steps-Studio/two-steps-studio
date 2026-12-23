@@ -1,4 +1,4 @@
-import type { GuidonColumn, GuidonTask } from "@/lib/guidon";
+import { openTasksByColumn, type GuidonColumn, type GuidonTask } from "@/lib/guidon";
 
 // Server-only. GUIDON_URL (e.g. https://guidon.twostepsstudio.gg) and
 // GUIDON_API_KEY: a Guidon API key of a studio account with the scopes
@@ -47,4 +47,18 @@ export async function guidonCreateTask(projectId: string, task: { title: string;
 
 export async function guidonSetStatus(taskId: string, status: string) {
   await call(`/tasks/${taskId}/status`, { method: "PATCH", body: { status } });
+}
+
+// The team hub shows a board on every visit: one read per board a minute.
+const BOARD_TTL_MS = 60_000;
+const boards = new Map<string, { at: number; value: ReturnType<typeof openTasksByColumn> }>();
+
+/** A board's open tasks by column, cached for a minute. Throws like guidonTasks. */
+export async function guidonOpenBoard(projectId: string) {
+  const hit = boards.get(projectId);
+  if (hit && Date.now() - hit.at < BOARD_TTL_MS) return hit.value;
+  const [columns, tasks] = await Promise.all([guidonColumns(projectId), guidonTasks(projectId)]);
+  const value = openTasksByColumn(columns, tasks);
+  boards.set(projectId, { at: Date.now(), value });
+  return value;
 }

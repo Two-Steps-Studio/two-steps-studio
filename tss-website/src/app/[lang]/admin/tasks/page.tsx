@@ -24,7 +24,8 @@ const select = "h-9 rounded-md border border-[var(--border-color)] bg-[var(--car
 export default function AdminTasksPage() {
   const [data, setData] = useState<Data | null>(null);
   const [state, setState] = useState<"loading" | "forbidden" | "ready">("loading");
-  const [team, setTeam] = useState("");
+  // ?team= from the team hub's "Manage in the panel" link.
+  const [team, setTeam] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("team") ?? ""));
   const [title, setTitle] = useState("");
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
 
