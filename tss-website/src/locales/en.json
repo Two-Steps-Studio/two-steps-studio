@@ -2181,6 +2181,8 @@
     "tasksError": "Guidon is not answering right now.",
     "tasksManage": "Manage in the panel",
     "tasksMore": "and {n} more",
-    "due": "due {date}"
+    "due": "due {date}",
+    "addToCalendar": "Add to calendar",
+    "nextMeeting": "Next: {when}, {title}"
   }
 }

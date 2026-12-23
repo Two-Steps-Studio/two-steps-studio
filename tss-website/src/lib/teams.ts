@@ -98,3 +98,34 @@ export function parseTeamLinks(raw: Record<string, unknown>): TeamLinks | null {
   if (guidon && !/^https:\/\//.test(guidon)) return null;
   return { description: description || null, discord_url: discord || null, guidon_url: guidon || null };
 }
+
+const icsTime = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+// RFC 5545 text: escape \ ; , and newlines, fold lines over 75 octets.
+const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const fold = (line: string) => {
+  const out: string[] = [];
+  let rest = line;
+  while (new TextEncoder().encode(rest).length > 75) {
+    let cut = 75;
+    while (new TextEncoder().encode(rest.slice(0, cut)).length > 75) cut--;
+    out.push(rest.slice(0, cut));
+    rest = ` ${rest.slice(cut)}`;
+  }
+  return [...out, rest].join("\r\n");
+};
+
+/** One meeting as an .ics file, so it lands in the member's own calendar (with a reminder). */
+export function meetingIcs(m: TeamMeeting, team: string, url: string | null, now = Date.now()): string {
+  const start = Date.parse(m.starts_at);
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Two Steps Studio//Team hub//PL", "BEGIN:VEVENT",
+    `UID:${m.id}@twostepsstudio.gg`, `DTSTAMP:${icsTime(now)}`,
+    `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(start + m.duration_min * 60_000)}`,
+    `SUMMARY:${icsText(`${team}: ${m.title}`)}`,
+    ...(m.agenda ? [`DESCRIPTION:${icsText(m.agenda)}`] : []),
+    ...(url ? [`LOCATION:${icsText(url)}`, `URL:${icsText(url)}`] : []),
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(m.title)}`, "TRIGGER:-PT15M", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR",
+  ];
+  return lines.map(fold).join("\r\n") + "\r\n";
+}

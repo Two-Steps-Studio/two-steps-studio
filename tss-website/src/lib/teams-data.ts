@@ -22,7 +22,7 @@ async function teamClient(staff: boolean) {
   return staff ? createServiceClient() : await createClient();
 }
 
-export type MyTeam = Team & { role: TeamAccess };
+export type MyTeam = Team & { role: TeamAccess; nextMeeting: Pick<TeamMeeting, "title" | "starts_at"> | null };
 
 export async function listMyTeams(): Promise<MyTeam[]> {
   const viewerId = await getViewerId();
@@ -37,10 +37,21 @@ export async function listMyTeams(): Promise<MyTeam[]> {
     if (teams.error) throw teams.error;
     if (roles.error) throw roles.error;
     const roleOf = new Map((roles.data ?? []).map((r) => [r.team_id as string, r.role as TeamRole]));
-    return ((teams.data ?? []) as Team[]).flatMap((t) => {
+    const mine = ((teams.data ?? []) as Team[]).flatMap((t) => {
       const role: TeamAccess | undefined = roleOf.get(t.id) ?? (staff ? "staff" : undefined);
       return role ? [{ ...t, role }] : [];
     });
+    // The next meeting of each team, in one read (a meeting still running counts for its first hour).
+    const { data: soon } = mine.length
+      ? await supabase.from("team_meetings").select("team_id, title, starts_at")
+        .in("team_id", mine.map((t) => t.id)).gte("starts_at", new Date(Date.now() - 3600_000).toISOString())
+        .order("starts_at").limit(50)
+      : { data: [] };
+    const next = new Map<string, MyTeam["nextMeeting"]>();
+    for (const m of (soon ?? []) as { team_id: string; title: string; starts_at: string }[]) {
+      if (!next.has(m.team_id)) next.set(m.team_id, { title: m.title, starts_at: m.starts_at });
+    }
+    return mine.map((t) => ({ ...t, nextMeeting: next.get(t.id) ?? null }));
   } catch (error) {
     console.error("[teams] list failed:", describeDbError(error));
     return [];

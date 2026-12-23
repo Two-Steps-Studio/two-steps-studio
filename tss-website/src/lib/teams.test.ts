@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageMeeting, parseMeeting, parseTeamLinks, splitMeetings, type TeamMeeting } from "./teams";
+import { canManageMeeting, meetingIcs, parseMeeting, parseTeamLinks, splitMeetings, type TeamMeeting } from "./teams";
 
 const NOW = Date.parse("2026-12-10T10:00:00Z");
 const meeting = (over: Partial<TeamMeeting>): TeamMeeting => ({
@@ -51,5 +51,21 @@ describe("parseTeamLinks", () => {
     expect(parseTeamLinks({ discord_url: "https://evil.example/x" })).toBeNull();
     expect(parseTeamLinks({ guidon_url: "http://useguidon.com" })).toBeNull();
     expect(parseTeamLinks({ guidon_url: "javascript:alert(1)" })).toBeNull();
+  });
+});
+
+describe("meetingIcs", () => {
+  const m = { id: "m1", title: "Plan, sprint; 0.4", agenda: "Menu\nDźwięki", starts_at: "2026-12-24T09:00:00Z", duration_min: 60, created_by: null };
+  const ics = meetingIcs(m, "Games", "https://discord.com/channels/1/2", Date.parse("2026-12-23T12:00:00Z"));
+  it("has the times in UTC and an alarm 15 minutes before", () => {
+    expect(ics).toContain("DTSTART:20261224T090000Z\r\n");
+    expect(ics).toContain("DTEND:20261224T100000Z\r\n");
+    expect(ics).toContain("TRIGGER:-PT15M");
+  });
+  it("escapes text and folds long lines", () => {
+    expect(ics).toContain("SUMMARY:Games: Plan\\, sprint\\; 0.4");
+    expect(ics).toContain("DESCRIPTION:Menu\\nDźwięki");
+    const long = meetingIcs({ ...m, agenda: "ż".repeat(100) }, "Games", null);
+    expect(long.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
   });
 });
