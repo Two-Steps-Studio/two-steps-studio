@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, Headphones, ListChecks } from "lucide-react";
 import { MeetingForm } from "@/components/team/MeetingForm";
 import { MeetingCard } from "@/components/team/MeetingCard";
+import { TeamTasks } from "@/components/team/TeamTasks";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { ISLAND_CLASSES } from "@/lib/navigation";
@@ -72,6 +73,8 @@ export default async function TeamPage({ params }: Props) {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="flex flex-col gap-8">
+        <TeamTasks teamId={team.id} guidonUrl={team.guidon_url} canManage={staff || role === "lead"} lang={lang} />
         <section className="flex flex-col gap-4" aria-labelledby="meetings">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="meetings" className="flex items-center gap-2 text-2xl">
@@ -93,6 +96,7 @@ export default async function TeamPage({ params }: Props) {
             </>
           )}
         </section>
+        </div>
 
         <section className="flex flex-col gap-3" aria-labelledby="people">
           <h2 id="people" className="text-2xl">{t.people}</h2>

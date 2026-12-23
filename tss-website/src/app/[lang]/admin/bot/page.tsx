@@ -42,7 +42,11 @@ const TABS = [
 ] as const;
 
 export default function AdminBotPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("settings");
+  // ?tab= opens a tab directly (e.g. /admin/bot?tab=audit from Ctrl+K).
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(() => {
+    const id = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return TABS.find((t) => t.id === id)?.id ?? "settings";
+  });
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -555,7 +559,7 @@ function EngagementTab() {
   const cancelCommand = (id: number) =>
     fetch(`/api/admin/bot-commands?id=${id}`, { method: "DELETE" }).finally(loadCommands);
 
-  // Bot picks commands up on its 60s stats loop - poll a bit faster while
+  // Bot picks commands up on its 60s stats loop - poll every 15 s while
   // anything is still pending so the status badge updates without a manual
   // refresh, then stop once nothing's waiting.
   useEffect(() => {
@@ -564,7 +568,7 @@ function EngagementTab() {
     const t = setInterval(() => {
       loadCommands();
       loadEngagement();
-    }, 5000);
+    }, 15_000);
     return () => clearInterval(t);
   }, [commands]);
 

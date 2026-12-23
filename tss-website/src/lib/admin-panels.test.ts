@@ -28,4 +28,9 @@ describe("matchPanels", () => {
   it("waits for two letters", () => {
     expect(matchPanels("e")).toEqual([]);
   });
+  it("offers actions after panels", () => {
+    const hits = matchPanels("ogłoszenie");
+    expect(hits.at(-1)).toMatchObject({ kind: "action", href: "/admin/bot?tab=engagement", description: "Bot Discord" });
+    expect(matchPanels("event").map((h) => h.kind)).toEqual(["panel", "action"]);
+  });
 });

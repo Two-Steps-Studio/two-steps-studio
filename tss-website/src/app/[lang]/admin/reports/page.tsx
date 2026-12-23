@@ -26,6 +26,7 @@ export default function GameReportsPage() {
   const [state, setState] = useState<"loading" | "forbidden" | "missing" | "error" | "ready">("loading");
   const [game, setGame] = useState("");
   const [status, setStatusFilter] = useState<GameReportStatus | "">("new");
+  const [kind, setKind] = useState<AdminGameReport["kind"] | "">("");
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -51,13 +52,15 @@ export default function GameReportsPage() {
       body: JSON.stringify({ id: report.id, status: next }),
     });
     if (!res.ok) return setState("error");
-    setReports((list) => list.map((r) => (r.id === report.id ? { ...r, status: next } : r)));
+    // A report that leaves the filtered status leaves the list.
+    setReports((list) => list.flatMap((r) => (r.id !== report.id ? [r] : status && status !== next ? [] : [{ ...r, status: next }])));
   };
 
   if (state === "loading") return null;
   if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla moderatorów.</p>;
 
   const gameTitle = new Map(games.map((g) => [g.id, g.title_pl]));
+  const shown = kind ? reports.filter((r) => r.kind === kind) : reports;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-8">
@@ -83,6 +86,14 @@ export default function GameReportsPage() {
                 ))}
               </select>
             </label>
+            <label className="flex items-center gap-2 text-sm">
+              Rodzaj
+              <select value={kind} onChange={(e) => setKind(e.target.value as AdminGameReport["kind"] | "")} className={select}>
+                <option value="">Wszystkie</option>
+                <option value="bug">Błędy</option>
+                <option value="feedback">Opinie</option>
+              </select>
+            </label>
             <div className="flex flex-wrap gap-2">
               {(["", ...GAME_REPORT_STATUSES] as const).map((s) => (
                 <button
@@ -101,9 +112,9 @@ export default function GameReportsPage() {
             </div>
           </div>
           {state === "error" && <p role="alert" className="text-destructive">Coś poszło nie tak. Odśwież stronę.</p>}
-          {reports.length === 0 && <p className="glass rounded-[var(--radius-card)] p-6">Brak zgłoszeń.</p>}
+          {shown.length === 0 && <p className="glass rounded-[var(--radius-card)] p-6">Brak zgłoszeń.</p>}
           <ul className="flex flex-col gap-4">
-            {reports.map((r) => (
+            {shown.map((r) => (
               <li key={r.id} className="glass flex flex-col gap-3 rounded-[var(--radius-card)] p-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="rounded-full bg-[var(--surface-hover)] px-2.5 py-0.5 font-semibold">{KIND_LABEL[r.kind]}</span>
@@ -129,21 +140,20 @@ export default function GameReportsPage() {
                     Zrzut ekranu
                   </a>
                 )}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
                   <GuidonButton report={r} />
+                  <span className="text-muted-foreground">{STATUS_LABEL[r.status]}, zmień na:</span>
+                  {GAME_REPORT_STATUSES.filter((st) => st !== r.status).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => changeStatus(r, st)}
+                      className="rounded-full border border-[var(--border-color)] px-3 py-1 hover:border-[var(--text)]"
+                    >
+                      {STATUS_LABEL[st]}
+                    </button>
+                  ))}
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  Status
-                  <select
-                    value={r.status}
-                    onChange={(e) => changeStatus(r, e.target.value as GameReportStatus)}
-                    className={select}
-                  >
-                    {GAME_REPORT_STATUSES.map((s) => (
-                      <option key={s} value={s}>{STATUS_LABEL[s]}</option>
-                    ))}
-                  </select>
-                </label>
               </li>
             ))}
           </ul>

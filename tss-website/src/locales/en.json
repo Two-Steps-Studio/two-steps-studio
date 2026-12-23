@@ -2175,6 +2175,12 @@
       "signedOut": "Sign in again.",
       "denied": "You are not in this team.",
       "error": "Something went wrong, try again."
-    }
+    },
+    "tasks": "Tasks",
+    "tasksEmpty": "Nothing open on the board.",
+    "tasksError": "Guidon is not answering right now.",
+    "tasksManage": "Manage in the panel",
+    "tasksMore": "and {n} more",
+    "due": "due {date}"
   }
 }
