@@ -2182,6 +2182,7 @@
     "tasksManage": "Zarządzaj w panelu",
     "tasksMore": "i jeszcze {n}",
     "due": "termin {date}",
-    "addToCalendar": "Do kalendarza"
+    "addToCalendar": "Do kalendarza",
+    "nextMeeting": "Następne: {when}, {title}"
   }
 }

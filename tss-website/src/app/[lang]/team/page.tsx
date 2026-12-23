@@ -5,7 +5,7 @@ import { getViewerId } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { ISLAND_CLASSES } from "@/lib/navigation";
 import { listMyTeams } from "@/lib/teams-data";
-import type { TeamKind } from "@/lib/teams";
+import { formatMeetingTime, type TeamKind } from "@/lib/teams";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +54,11 @@ export default async function TeamsPage({ params }: Props) {
                     <span className="flex flex-col">
                       <span className="text-lg font-semibold">{team.name}</span>
                       <span className="text-sm text-muted-foreground">{t.roles[team.role]}</span>
+                      {team.nextMeeting && (
+                        <span className="text-sm">
+                          {t.nextMeeting.replace("{when}", formatMeetingTime(team.nextMeeting.starts_at, lang)).replace("{title}", team.nextMeeting.title)}
+                        </span>
+                      )}
                     </span>
                   </Link>
                 </li>
