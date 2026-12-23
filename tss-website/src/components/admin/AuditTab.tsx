@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { AUDIT_KINDS, type AuditKind } from "@/lib/admin-audit";
 import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
 
 type Entry = {
@@ -69,21 +71,46 @@ function details(e: Entry): string[] {
   return [title, prize, reason && `powód: ${reason}`, minutes && `${minutes} min`].filter(Boolean) as string[];
 }
 
+const select = "h-9 rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2 text-sm";
+
 export default function AuditTab() {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [missing, setMissing] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [kind, setKind] = useState<AuditKind | "">("");
+  const [who, setWho] = useState("");
+  const [filter, setFilter] = useState({ kind: "", who: "" });
 
   useEffect(() => {
-    fetch("/api/admin/audit")
+    const params = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
+    fetch(`/api/admin/audit${params.size ? `?${params}` : ""}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
         setEntries(data.entries || []);
         setMissing(!!data.missing);
+        setFailed(false);
       })
       .catch(() => setFailed(true));
-  }, []);
+  }, [filter]);
+
+  const filters = (
+    <form
+      className="mb-3 flex flex-wrap items-center gap-2"
+      onSubmit={(e) => { e.preventDefault(); setFilter({ kind, who: who.trim() }); }}
+    >
+      <select
+        value={kind}
+        aria-label="Rodzaj zmian"
+        className={select}
+        onChange={(e) => { const k = e.target.value as AuditKind | ""; setKind(k); setFilter({ kind: k, who: who.trim() }); }}
+      >
+        <option value="">Wszystkie zmiany</option>
+        {Object.entries(AUDIT_KINDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+      </select>
+      <Input value={who} onChange={(e) => setWho(e.target.value)} placeholder="Osoba: nick albo @nazwa (Enter)" aria-label="Osoba" className="h-9 w-64" />
+    </form>
+  );
 
   if (failed) return <p className="text-sm text-red-600">Nie udało się wczytać dziennika.</p>;
   if (!entries) {
@@ -102,9 +129,15 @@ export default function AuditTab() {
   }
 
   return (
+    <>
+    {filters}
     <Card>
       <CardContent className="divide-y divide-[var(--border-color)] p-0">
-        {entries.length === 0 && <p className="p-4 text-sm text-[var(--text-muted)]">Jeszcze nikt nic nie zmienił.</p>}
+        {entries.length === 0 && (
+          <p className="p-4 text-sm text-[var(--text-muted)]">
+            {filter.kind || filter.who ? "Nic nie pasuje do filtra." : "Jeszcze nikt nic nie zmienił."}
+          </p>
+        )}
         {entries.map((e) => (
           <div key={e.id} className="flex flex-col gap-1 p-4 text-sm sm:flex-row sm:gap-4">
             <time dateTime={e.created_at} className="shrink-0 text-xs text-[var(--text-muted)] sm:w-32">
@@ -120,5 +153,6 @@ export default function AuditTab() {
         ))}
       </CardContent>
     </Card>
+    </>
   );
 }

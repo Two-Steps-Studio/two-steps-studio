@@ -26,3 +26,20 @@ export function changedFields(before: Record<string, unknown>, after: Record<str
   }
   return diff;
 }
+
+// The filter on the audit tab: each kind is a set of action prefixes.
+export const AUDIT_KINDS = {
+  people: { label: "Ludzie", prefixes: ["member.", "role_mapping.", "team."] },
+  economy: { label: "Ekonomia", prefixes: ["economy.", "user.update"] },
+  bot: { label: "Bot i moderacja", prefixes: ["bot."] },
+  tasks: { label: "Zadania", prefixes: ["guidon."] },
+  events: { label: "Eventy", prefixes: ["event."] },
+  releases: { label: "Wydania", prefixes: ["release."] },
+} as const;
+export type AuditKind = keyof typeof AUDIT_KINDS;
+
+export const isAuditKind = (v: string | null): v is AuditKind => !!v && Object.hasOwn(AUDIT_KINDS, v);
+
+/** PostgREST or() filter matching any of the kind's prefixes. */
+export const auditKindFilter = (kind: AuditKind) =>
+  AUDIT_KINDS[kind].prefixes.map((p) => `action.like.${p}*`).join(",");

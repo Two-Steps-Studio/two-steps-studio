@@ -42,7 +42,11 @@ const TABS = [
 ] as const;
 
 export default function AdminBotPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("settings");
+  // ?tab= opens a tab directly (e.g. /admin/bot?tab=audit from Ctrl+K).
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(() => {
+    const id = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return TABS.find((t) => t.id === id)?.id ?? "settings";
+  });
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
