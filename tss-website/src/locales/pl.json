@@ -2181,6 +2181,7 @@
     "tasksError": "Guidon teraz nie odpowiada.",
     "tasksManage": "Zarządzaj w panelu",
     "tasksMore": "i jeszcze {n}",
-    "due": "termin {date}"
+    "due": "termin {date}",
+    "addToCalendar": "Do kalendarza"
   }
 }

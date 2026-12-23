@@ -39,6 +39,7 @@ export default async function TeamPage({ params }: Props) {
       discordUrl={isPast ? null : team.discord_url}
       canCancel={!isPast && canManageMeeting(m, viewerId, staff ? "staff" : role)}
       author={members.find((p) => p.profile_id === m.created_by)?.username ?? null}
+      calendarFor={isPast ? null : team.name}
     />
   );
 

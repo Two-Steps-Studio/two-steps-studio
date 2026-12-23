@@ -1,19 +1,29 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Headphones } from "lucide-react";
+import { CalendarPlus, Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/use-translation";
 import { cancelMeeting } from "@/lib/teams-actions";
-import { formatMeetingTime, type TeamMeeting } from "@/lib/teams";
+import { formatMeetingTime, meetingIcs, type TeamMeeting } from "@/lib/teams";
 
-/** One meeting: when, how long, the agenda, and join / cancel. */
-export function MeetingCard({ meeting, lang, discordUrl, canCancel, author }: {
+/** Saves the meeting as an .ics file: the member's calendar then reminds them. */
+function downloadIcs(meeting: TeamMeeting, team: string, url: string | null) {
+  const href = URL.createObjectURL(new Blob([meetingIcs(meeting, team, url)], { type: "text/calendar" }));
+  const a = Object.assign(document.createElement("a"), { href, download: `${team}-${meeting.starts_at.slice(0, 10)}.ics` });
+  a.click();
+  URL.revokeObjectURL(href);
+}
+
+/** One meeting: when, how long, the agenda, and join / add to calendar / cancel. */
+export function MeetingCard({ meeting, lang, discordUrl, canCancel, author, calendarFor }: {
   meeting: TeamMeeting;
   lang: string;
   discordUrl: string | null;
   canCancel: boolean;
   author: string | null;
+  /** The team's name for an upcoming meeting; null hides "add to calendar". */
+  calendarFor: string | null;
 }) {
   const { t } = useTranslation();
   const tr = t.team;
@@ -30,13 +40,18 @@ export function MeetingCard({ meeting, lang, discordUrl, canCancel, author }: {
       </div>
       {meeting.agenda && <p className="whitespace-pre-line text-sm text-muted-foreground">{meeting.agenda}</p>}
       {author && <p className="text-xs text-muted-foreground">{author}</p>}
-      {(discordUrl || canCancel) && (
+      {(discordUrl || canCancel || calendarFor) && (
         <div className="flex flex-wrap items-center gap-2">
           {discordUrl && (
             <Button asChild size="sm">
               <a href={discordUrl} target="_blank" rel="noopener noreferrer">
                 <Headphones className="size-4" aria-hidden /> {tr.join}
               </a>
+            </Button>
+          )}
+          {calendarFor && (
+            <Button size="sm" variant="outline" onClick={() => downloadIcs(meeting, calendarFor, discordUrl)}>
+              <CalendarPlus className="size-4" aria-hidden /> {tr.addToCalendar}
             </Button>
           )}
           {canCancel && (
