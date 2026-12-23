@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { Download } from "lucide-react";
 import { getAudioPlugins } from "@/lib/audio-plugins-server";
 import type { AudioPlugin, PluginOs } from "@/lib/audio-plugins";
+import { PLUGIN_INFO } from "@/lib/plugin-info";
 import { formatBytes } from "@/lib/desktop-release";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
@@ -58,12 +60,23 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
 
 function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
   const t = messages[lang].recordsPlugins;
+  const info = PLUGIN_INFO[plugin.slug];
   const date = formatDate(plugin.releasedAt, lang);
   const shown = plugin.notes.slice(0, NOTES_SHOWN);
   const rest = plugin.notes.slice(NOTES_SHOWN);
 
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border-2 border-[var(--text)] bg-[var(--card-bg)] p-6 shadow-[4px_4px_0_var(--accent)]">
+      {info && (
+        <Image
+          src={info.image}
+          width={info.width}
+          height={info.height}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          alt={`${t.windowAlt} ${plugin.name}`}
+          className="h-auto w-full rounded-xl border-2 border-[var(--text)]"
+        />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="break-words text-2xl font-bold">{plugin.name}</h2>
@@ -74,6 +87,8 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
         </div>
         <span className={cn("rounded-full border-2 border-current px-3 py-1 text-sm font-semibold", theme.ink)}>{t.free}</span>
       </div>
+
+      {info && <p>{info.about[lang]}</p>}
 
       {shown.length > 0 && (
         <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -116,6 +131,7 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
           );
         })}
       </section>
+      {plugin.downloads.some((d) => d.os === "windows") && <p className="text-sm text-[var(--text-muted)]">{t.installWindows}</p>}
     </article>
   );
 }

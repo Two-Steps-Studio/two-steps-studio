@@ -765,6 +765,8 @@
     "error": "Nie udało się wczytać wtyczek. Spróbuj za chwilę.",
     "moreNotes": "Pełna lista zmian",
     "filesLabel": "Pliki do pobrania",
+    "windowAlt": "Okno wtyczki",
+    "installWindows": "Rozpakuj zip i skopiuj folder .vst3 do C:\\Program Files\\Common Files\\VST3, a potem przeskanuj wtyczki w swoim DAW.",
     "os": {
       "windows": "Windows",
       "macos": "macOS",
