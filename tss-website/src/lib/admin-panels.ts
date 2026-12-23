@@ -1,4 +1,5 @@
 import type { StudioOverview } from "@/lib/studio-status";
+import type { SetupItem } from "@/lib/setup-check";
 
 // The admin panels, in one list shared by the /admin home and the side menu
 // every admin page carries. The catalog editors live under /dev (their own
@@ -56,7 +57,9 @@ export function botHealth(recordedAt: string | null | undefined, now = Date.now(
 
 export type AdminOverview = {
   studio: StudioOverview;
+  setup: SetupItem[];
   submissionsNew: number;
+  gameReportsNew: number;
   recruitmentPending: number;
   reportsOpen: number;
   ticketsOpen: number;

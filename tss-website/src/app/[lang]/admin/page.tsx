@@ -84,11 +84,30 @@ export default function AdminPage() {
         <p className="text-[var(--text-muted)]">Co czeka na Ciebie i czy wszystko w studiu działa.</p>
       </header>
 
+      {data.setup?.length > 0 && (
+        <section aria-labelledby="setup" className="glass flex flex-col gap-3 rounded-[var(--radius-card)] border-l-4 border-l-[var(--color-dev)] p-5">
+          <h2 id="setup" className="text-lg font-semibold">Do ustawienia</h2>
+          <ul className="flex flex-col gap-3 text-sm">
+            {data.setup.map((item) => (
+              <li key={item.key} className="flex flex-col gap-0.5">
+                <span className="font-semibold">
+                  {item.href ? <Link href={item.href} className="hover:underline">{item.what}</Link> : item.what}
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  {item.fix.split("`").map((part, i) => (i % 2 ? <code key={i} className="rounded bg-[var(--card-bg)] px-1 text-[var(--text)]">{part}</code> : part))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="queue" className="flex flex-col gap-3">
         <h2 id="queue" className="text-lg font-semibold">Do zrobienia</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <Stat href="/admin/submissions" label="Nowe zgłoszenia współpracy" value={data.submissionsNew} warn />
           <Stat href="/admin/submissions" label="Rekrutacje do przejrzenia" value={data.recruitmentPending} warn />
+          <Stat href="/admin/reports" label="Nowe zgłoszenia z gier" value={data.gameReportsNew} warn />
           <Stat href="/admin/moderation" label="Zgłoszenia do moderacji" value={data.reportsOpen} warn />
           <Stat href="/admin/bot" label="Otwarte tickety na Discordzie" value={data.ticketsOpen} />
         </div>
