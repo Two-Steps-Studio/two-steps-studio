@@ -8,7 +8,7 @@ export const PLUGIN_INFO: Record<string, { image: string; width: number; height:
   cineview: {
     image: "/plugins/cineview.webp",
     width: 1800,
-    height: 1160,
+    height: 1218,
     about: {
       pl: "Sprawdź, jak Twój miks zabrzmi w kinie, klubie, na hali, w samochodzie, z telewizora, telefonu, laptopa i słuchawek dousznych. Bez wychodzenia ze studia.",
       en: "Hear your mix the way it will sound in a cinema, a club, an arena, a car, on a TV, a phone, a laptop and on earbuds. Without leaving the studio.",
