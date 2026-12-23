@@ -31,7 +31,7 @@ export default function AdminNav({ leadOnly = false }: { leadOnly?: boolean }) {
   const panels = ADMIN_PANELS.filter((p) => !leadOnly || p.lead);
   return (
     <nav aria-label="Panel admina" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-      <ul className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
+      <ul className="relative flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
         {panels.map(({ href, icon, title, group, badge }, i) => {
           const Icon = ADMIN_ICONS[icon];
           const active = isActive(href);
