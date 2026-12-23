@@ -43,7 +43,7 @@ function Stat({ href, label, value, warn }: { href: string; label: string; value
       href={href}
       className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]"
     >
-      <span className={cn("text-3xl font-bold tabular-nums", value > 0 && warn ? "text-red-600" : "text-[var(--text)]")}>
+      <span className={cn("text-3xl font-bold tabular-nums", value === 0 ? "text-[var(--text-muted)]" : warn ? "text-red-600" : "text-[var(--text)]")}>
         {value}
       </span>
       <span className="text-sm text-[var(--text-muted)]">{label}</span>

@@ -45,7 +45,7 @@ export function DiscordIdPicker({
           onChange={(e) => onChange(e.target.value)}
           className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
         >
-          <option value="">— wybierz —</option>
+          <option value="">Wybierz</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>{prefix}{o.name}</option>
           ))}
@@ -53,7 +53,7 @@ export function DiscordIdPicker({
       )}
       {!manualMode && value && !valueMatchesOption && (
         <p className="text-xs text-amber-500">
-          Obecnie ustawione ID: {value} (nie widnieje na liście — kanał/rola mógł zostać usunięty lub zmieniony)
+          Obecnie ustawione ID: {value} (nie ma go na liście: kanał albo rola mógł zostać usunięty lub zmieniony)
         </p>
       )}
       {options.length > 0 && (
