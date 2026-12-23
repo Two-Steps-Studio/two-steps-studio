@@ -555,7 +555,7 @@ function EngagementTab() {
   const cancelCommand = (id: number) =>
     fetch(`/api/admin/bot-commands?id=${id}`, { method: "DELETE" }).finally(loadCommands);
 
-  // Bot picks commands up on its 60s stats loop - poll a bit faster while
+  // Bot picks commands up on its 60s stats loop - poll every 15 s while
   // anything is still pending so the status badge updates without a manual
   // refresh, then stop once nothing's waiting.
   useEffect(() => {
@@ -564,7 +564,7 @@ function EngagementTab() {
     const t = setInterval(() => {
       loadCommands();
       loadEngagement();
-    }, 5000);
+    }, 15_000);
     return () => clearInterval(t);
   }, [commands]);
 

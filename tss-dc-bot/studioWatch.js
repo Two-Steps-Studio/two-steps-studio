@@ -108,17 +108,21 @@ async function runStudioWatch(client, supabase) {
         probeDatabase(supabase).then(r => ({ key: 'database', label: 'Baza danych', ...r })),
     ]);
 
+    const rows = [];
     for (const c of checks) {
         const { state, alert } = nextState(states[c.key], c.ok, now);
         states[c.key] = state;
         if (alert === 'down') await notify(client, `🔴 ${c.label} nie działa (${c.detail}). Sprawdzam dalej co 5 minut.`);
         if (alert === 'up') await notify(client, `🟢 ${c.label} znowu działa.`);
-        const { error } = await supabase.from('studio_status').upsert({
-            key: c.key, ok: state.ok, detail: c.detail, since: state.since, checked_at: now,
-        }, { onConflict: 'key' });
-        if (error && error.code !== 'PGRST205' && error.code !== '42P01' && c.key !== 'database') {
-            console.error('[STUDIO WATCH] studio_status:', error.message);
-        }
+        rows.push({ key: c.key, ok: state.ok, detail: c.detail, since: state.since, checked_at: now });
+    }
+    // One write for all services (tss-supabase-load: the database is small).
+    // With the database down there is nowhere to write, and no digest to read.
+    const dbUp = checks.find(c => c.key === 'database')?.ok;
+    if (!dbUp) return;
+    const { error } = await supabase.from('studio_status').upsert(rows, { onConflict: 'key' });
+    if (error && error.code !== 'PGRST205' && error.code !== '42P01') {
+        console.error('[STUDIO WATCH] studio_status:', error.message);
     }
 
     // First run only sets the mark: a restart does not resend old items.
