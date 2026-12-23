@@ -7,26 +7,40 @@ export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
   | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy";
 
-// lead: also open to a team lead who is not staff, scoped to their teams
-// (src/lib/team-access-server.ts).
-export const ADMIN_PANELS: { href: string; icon: AdminPanelIcon; title: string; description: string; lead?: true }[] = [
-  { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa." },
-  { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce." },
-  { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda." },
-  { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności." },
-  { href: "/admin/members", icon: "members", title: "Członkowie", description: "Ludzie studia, działy i role, zsynchronizowane z Discordem." },
-  { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie.", lead: true },
-  { href: "/admin/teams", icon: "teams", title: "Zespoły", description: "Kto jest w którym dziale i firmie, linki do Discorda i Guidona." },
-  { href: "/admin/events", icon: "events", title: "Eventy", description: "Eventy społeczności z ogłoszeniem i przypomnieniem na Discordzie." },
-  { href: "/admin/economy", icon: "economy", title: "Ekonomia", description: "Korekty monet, PLN i VIP z powodem, historią i cofaniem." },
-  { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety." },
-  { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych." },
-  { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania." },
-  { href: "/admin/releases", icon: "apps", title: "Wydania aplikacji", description: "Aplikacja desktopowa i wtyczki audio: budowanie i publikacja." },
-  { href: "/dev/games", icon: "games", title: "Katalog gier", description: "Gry, opisy, zrzuty i wymagania." },
-  { href: "/dev/music", icon: "music", title: "Muzyka", description: "Utwory, pliki audio, okładki, albumy." },
-  { href: "/dev/podcasts", icon: "podcasts", title: "Podcasty", description: "Serie i odcinki podcastów." },
+export type AdminPanelGroup = "Kolejki" | "Ludzie" | "Praca" | "Discord" | "Treści";
+
+// In menu order, grouped. lead: also open to a team lead who is not staff,
+// scoped to their teams (src/lib/team-access-server.ts). badge: the key of
+// AdminBadges that counts what waits there.
+export const ADMIN_PANELS: {
+  href: string; icon: AdminPanelIcon; title: string; description: string; group: AdminPanelGroup;
+  lead?: true; badge?: keyof AdminBadges;
+}[] = [
+  { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa.", group: "Kolejki" },
+  { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce.", group: "Kolejki", badge: "submissions" },
+  { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda.", group: "Kolejki", badge: "gameReports" },
+  { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności.", group: "Kolejki", badge: "moderation" },
+  { href: "/admin/members", icon: "members", title: "Członkowie", description: "Ludzie studia, działy i role, zsynchronizowane z Discordem.", group: "Ludzie" },
+  { href: "/admin/teams", icon: "teams", title: "Zespoły", description: "Kto jest w którym dziale i firmie, linki do Discorda i Guidona.", group: "Ludzie" },
+  { href: "/admin/economy", icon: "economy", title: "Ekonomia", description: "Korekty monet, PLN i VIP z powodem, historią i cofaniem.", group: "Ludzie" },
+  { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie.", group: "Praca", lead: true },
+  { href: "/admin/events", icon: "events", title: "Eventy", description: "Eventy społeczności z ogłoszeniem i przypomnieniem na Discordzie.", group: "Praca" },
+  { href: "/admin/releases", icon: "apps", title: "Wydania aplikacji", description: "Aplikacja desktopowa i wtyczki audio: budowanie i publikacja.", group: "Praca" },
+  { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania.", group: "Praca" },
+  { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety.", group: "Discord", badge: "tickets" },
+  { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych.", group: "Discord" },
+  { href: "/dev/games", icon: "games", title: "Katalog gier", description: "Gry, opisy, zrzuty i wymagania.", group: "Treści" },
+  { href: "/dev/music", icon: "music", title: "Muzyka", description: "Utwory, pliki audio, okładki, albumy.", group: "Treści" },
+  { href: "/dev/podcasts", icon: "podcasts", title: "Podcasty", description: "Serie i odcinki podcastów.", group: "Treści" },
 ];
+
+/** What waits in each queue, for the numbers in the menu (/api/admin/badges). */
+export interface AdminBadges {
+  submissions: number;
+  gameReports: number;
+  moderation: number;
+  tickets: number;
+}
 
 // The bot upserts discord_stats every 60s, so that row's recorded_at is its
 // heartbeat. Three missed ticks means it is down (or lost the database).
