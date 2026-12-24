@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Our Supabase address: *.supabase.co on their platform, our own domain when
+// self-hosted (tss-supabase/). Read at build time, like the browser bundle's.
+// supabase.co stays allowed for links saved before the move.
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+const supabaseConnect = supabase ? ` ${supabase.origin} ${supabase.origin.replace(/^http/, "ws")}` : "";
+
 const nextConfig: NextConfig = {
   turbopack: {},
   // Self-contained Node server (`.next/standalone`): the Docker image
@@ -23,6 +29,7 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: '*.supabase.co',
       },
+      ...(supabase?.protocol === 'https:' ? [{ protocol: 'https' as const, hostname: supabase.hostname }] : []),
     ],
   },
   async headers() {
@@ -99,7 +106,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
-              "connect-src 'self' https://api.supabase.co https://*.supabase.co wss://*.supabase.co",
+              `connect-src 'self' https://api.supabase.co https://*.supabase.co wss://*.supabase.co${supabaseConnect}`,
               "frame-src 'self'",
               "object-src 'none'",
               "base-uri 'self'",

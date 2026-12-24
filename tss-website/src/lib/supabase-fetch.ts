@@ -11,6 +11,20 @@
 const LIMITED_PATHS = ["/rest/v1/", "/auth/v1/"];
 export const SUPABASE_TIMEOUT_MS = 8_000;
 
+// Self-hosted Supabase stands next to the website, so the server calls it
+// over the home network (SUPABASE_INTERNAL_URL) instead of going out through
+// Cloudflare and back. Only the request is redirected: the clients keep the
+// public address, which names the session cookie and appears in file links.
+export function internalUrl(
+  url: string,
+  publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  internal = process.env.SUPABASE_INTERNAL_URL,
+): string {
+  if (!publicUrl || !internal) return url;
+  const from = new URL(publicUrl).origin;
+  return url.startsWith(`${from}/`) ? new URL(internal).origin + url.slice(from.length) : url;
+}
+
 // After this many unanswered database calls in a row, reads fail at once for
 // a while: pages stay quick and the database gets room to recover. Writes
 // are always tried.
@@ -20,7 +34,9 @@ let failures = 0;
 let pausedUntil = 0;
 
 export const supabaseFetch: typeof fetch = async (input, init) => {
-  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const original = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const url = internalUrl(original);
+  if (url !== original) input = input instanceof Request ? new Request(url, input) : url;
   if (!LIMITED_PATHS.some((path) => url.includes(path))) return fetch(input, init);
 
   const timeout = AbortSignal.timeout(SUPABASE_TIMEOUT_MS);

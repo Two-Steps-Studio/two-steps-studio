@@ -1,0 +1,146 @@
+# Baza TSS na TrueNAS
+
+Własny Supabase (oficjalny zestaw Docker, `self-hosted/v0.8.7`) obok strony na NAS-ie. Kod strony i bota działa bez zmian, zmienia się tylko adres i klucze.
+
+Obecna baza na supabase.com zostaje nietknięta do kroku 6. Kroki 1-5 można robić na spokojnie, strona cały czas działa po staremu.
+
+| Co | Gdzie |
+| --- | --- |
+| Supabase, dane i hasła | `/mnt/Main/tss/supabase` |
+| Kopie zapasowe | `/mnt/Main/tss/supabase-backups` |
+| Adres publiczny | `https://api.twostepsstudio.gg` (tunel `guidon-nas`) |
+| Panel (Studio) | `http://192.168.1.106:8100`, tylko w sieci domowej |
+
+Wszystkie komendy: TrueNAS > System > Shell, w folderze repo:
+
+```bash
+cd /mnt/Main/tss/two-steps-studio && git pull
+```
+
+## 1. Sprawdź NAS
+
+```bash
+free -h; docker compose version; df -h /mnt/Main
+```
+
+Potrzeba: około 2 GB wolnego RAM (kolumna `available`), Docker Compose 2.24 lub nowszy i 10 GB na dysku. Sam Supabase bierze bez ruchu około 1 GB.
+
+## 2. Zainstaluj
+
+```bash
+sudo sh tss-supabase/setup.sh
+```
+
+Skrypt generuje hasła i uruchamia bazę. Jeśli zgłosi `dataset refuses chown`, utwórz w TrueNAS dataset z presetem **Generic** i dopisuj jego ścieżkę do każdej komendy z tej instrukcji, np. `sudo STACK_DIR=/mnt/Main/baza/supabase sh tss-supabase/setup.sh`.
+
+Skopiuj plik `/mnt/Main/tss/supabase/.env` do menedżera haseł. Bez niego nie da się odtworzyć logowania.
+
+## 3. Logowanie przez Discorda i Google
+
+1. Supabase.com > Authentication > Sign In / Providers: otwórz Discord i Google, skopiuj Client ID i Secret.
+2. `sudo nano /mnt/Main/tss/supabase/.env` i uzupełnij linie, które już tam są:
+
+   ```
+   DISCORD_ENABLED=true
+   DISCORD_CLIENT_ID=...
+   DISCORD_SECRET=...
+   GOOGLE_ENABLED=true
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_SECRET=...
+   ```
+
+3. **Dodaj** (nie podmieniaj) adres powrotu `https://api.twostepsstudio.gg/auth/v1/callback`:
+   - [Discord Developer Portal](https://discord.com/developers/applications) > aplikacja > OAuth2 > Redirects
+   - [Google Cloud Console](https://console.cloud.google.com/apis/credentials) > klient OAuth > Authorized redirect URIs
+4. `sudo sh tss-supabase/setup.sh` (wczytuje zmiany, danych nie rusza).
+
+Maile (reset hasła, zmiana adresu) idą przez Resend, klucz jest brany z `tss-website/.env.production`.
+
+## 4. Adres publiczny
+
+Cloudflare > Zero Trust > Networks > Tunnels > `guidon-nas` > Public hostname > Add:
+
+- Subdomain `api`, domain `twostepsstudio.gg`
+- **Path**: `^/(auth|rest|storage)/v1/`
+- Service: `HTTP`, `192.168.1.106:8100`
+
+Path jest ważny: bez niego panel bazy byłby widoczny z internetu. Sprawdź oba adresy:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://api.twostepsstudio.gg/auth/v1/health   # ma być 401 (działa, chce klucza)
+curl -s -o /dev/null -w '%{http_code}\n' https://api.twostepsstudio.gg/                 # ma być 404
+```
+
+Jeśli w Cloudflare jest włączony Bot Fight Mode (Security > Bots), wyłącz go: blokowałby bota Discord.
+
+## 5. Kopia próbna i kopie zapasowe
+
+```bash
+sudo sh tss-supabase/migrate.sh copy
+```
+
+Za pierwszym razem skrypt utworzy `/mnt/Main/tss/supabase/migrate.env` i napisze, co w nim uzupełnić. Potem ta sama komenda kopiuje konta z hasłami, tabele, uprawnienia i pliki, poprawia zapisane linki i porównuje obie bazy. Na końcu ma być `OK: identical`. Różnica kilku wierszy przy działającej stronie jest normalna.
+
+Stara baza musi w tym czasie działać. Jeśli nie odpowiada, zrestartuj projekt w panelu Supabase.
+
+Kopie zapasowe:
+
+1. Sprawdź ręcznie: `sudo sh tss-supabase/backup.sh run`. Ma być `OK ... opened and read: N accounts`. Skrypt za każdym razem uruchamia świeżą kopię i czyta z niej konta.
+2. TrueNAS > System > Advanced > Cron Jobs > Add: komenda `sh /mnt/Main/tss/two-steps-studio/tss-supabase/backup.sh run`, użytkownik `root`, codziennie o 4:00.
+3. TrueNAS > Data Protection > Cloud Sync Tasks > Add: folder `/mnt/Main/tss/supabase-backups`, kierunek **Push**, tryb **Sync**, codziennie o 5:00, **Remote Encryption** włączone. Hasło szyfrowania zapisz w menedżerze haseł, nie na NAS-ie.
+4. Opcjonalnie alarm na Discordzie, gdy kopia się nie uda: dopisz `BACKUP_ALERT_WEBHOOK=<adres webhooka>` do `/mnt/Main/tss/supabase/.env`.
+
+Zostaje 14 ostatnich kopii. Nie przechodź dalej, dopóki choć jedna nie leży poza NAS-em.
+
+## 6. Przełączenie (około 30 minut przerwy)
+
+Wcześniej:
+
+- Wydaj aplikację desktopową 2.1.1. Wersje 2.1.0 i starsze pobierają gry tylko ze starego adresu.
+- Uprzedź ludzi, że będą musieli zalogować się jeszcze raz. Hasła zostają te same.
+
+Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:
+
+```bash
+docker compose --env-file tss-website/.env.production stop tss-website
+sudo sh tss-supabase/migrate.sh freeze   # stara baza przestaje przyjmować zapisy
+sudo sh tss-supabase/migrate.sh reset    # czyści kopię próbną
+sudo sh tss-supabase/migrate.sh copy     # teraz musi być OK: identical
+sudo sh tss-supabase/backup.sh run
+sudo sh tss-supabase/migrate.sh live     # nowy adres i klucze w .env.production
+docker compose --env-file tss-website/.env.production up -d --build tss-website
+```
+
+`live` wypisze dwie linie do `.env` bota. Wklej je i uruchom bota.
+
+Jeśli `copy` nie skończy się `OK: identical`, nie rób `live`: wpisz `sudo sh tss-supabase/migrate.sh unfreeze`, uruchom stronę i bota jak wcześniej. Nic się nie zmieniło.
+
+Sprawdź: logowanie hasłem, Discordem i Google, awatar na profilu, zapis w ustawieniach, reset hasła mailem, komendę bota, pobranie gry w aplikacji.
+
+Na koniec w Supabase SQL Editor nowego panelu (`http://192.168.1.106:8100`) wklej `tss-website/src/db/rebuild-all.sql`, jeśli nie był uruchomiony na starej bazie. Można go uruchamiać wielokrotnie.
+
+## 7. Powrót na starą bazę
+
+```bash
+sudo sh tss-supabase/migrate.sh back
+docker compose --env-file tss-website/.env.production up -d --build tss-website
+```
+
+W `.env` bota przywróć stare dwie linie. Trwa to kilka minut.
+
+**Zmiany zapisane na NAS-ie po przełączeniu nie wracają na starą bazę.** Powrót ma więc sens w pierwszych godzinach. Później, przy awarii, odtwarza się kopię:
+
+```bash
+sudo sh tss-supabase/backup.sh restore /mnt/Main/tss/supabase-backups/<data>
+```
+
+Na nowej maszynie najpierw `setup.sh`, potem `restore`.
+
+Starego projektu nie kasuj przez co najmniej miesiąc. Supabase sam go uśpi po około tygodniu bez ruchu, można go wtedy wznowić z panelu.
+
+## Utrzymanie
+
+- Aktualizacja Supabase, mniej więcej co miesiąc: `backup.sh run`, potem w `/mnt/Main/tss/supabase` komenda `sudo sh update.sh`, na koniec `setup.sh`.
+- Aplikacja desktopowa: sekret `NEXT_PUBLIC_SUPABASE_URL` na GitHubie zmień na nowy adres dopiero, gdy stary projekt jest usunięty.
+- Limit pliku to 100 MB (tyle przepuszcza darmowy Cloudflare).
+- Gdy w domu nie ma prądu lub internetu, nie działa ani strona, ani bot, ani logowanie w aplikacji.
