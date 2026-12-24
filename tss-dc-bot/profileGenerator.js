@@ -2,14 +2,16 @@ const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const path = require('path');
 const fs = require('fs');
 
-// Register Space Grotesk font. registerFromPath() doesn't throw on
-// failure (e.g. missing system fontconfig -- see Dockerfile), it just
-// silently leaves the family unregistered, so every fillText() call on the
-// card draws nothing with no error anywhere. Verify and log loudly instead
-// of failing silent.
-GlobalFonts.registerFromPath(path.join(__dirname, 'SpaceGrotesk-Bold.ttf'), 'Space Grotesk');
-if (!GlobalFonts.has('Space Grotesk')) {
-    console.error('[PROFILE] "Space Grotesk" failed to register - profile card text will not render. Likely missing fontconfig in the runtime image.');
+// Metropolis, the font of the website. One family name per file: canvas 1.x
+// draws every weight of a shared family with the file registered last.
+// registerFromPath() doesn't throw on failure (a broken file, or missing
+// system fontconfig -- see Dockerfile), it just leaves the family out and the
+// card gets some other font or no text at all, so check and log it.
+const FONTS = { 'Metropolis Bold': 'Metropolis-700.woff2', 'Metropolis Regular': 'Metropolis-400.woff2' };
+for (const [family, file] of Object.entries(FONTS)) {
+    if (!GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', file), family)) {
+        console.error(`[PROFILE] ${file} failed to register - card text will be wrong or missing.`);
+    }
 }
 
 const BACKGROUND_DIR = path.join(__dirname, 'assets', 'discord', 'backgrounds');
@@ -247,13 +249,13 @@ async function createProfileCard(userData) {
     ctx.textAlign = 'left';
     const maxNicknameWidth = 680;
     let fontSize = 85;
-    ctx.font = `bold ${fontSize}px "Space Grotesk"`;
+    ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
     let displayName = userData.username;
     let nickWidth = ctx.measureText(displayName).width;
 
     while (nickWidth > maxNicknameWidth && fontSize > 40) {
         fontSize -= 5;
-        ctx.font = `bold ${fontSize}px "Space Grotesk"`;
+        ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
         nickWidth = ctx.measureText(displayName).width;
     }
     // The shrink loop above bottoms out at fontSize 40 with no fallback -
@@ -268,7 +270,7 @@ async function createProfileCard(userData) {
     ctx.fillText(displayName, 265, 170);
 
     // Roles Label
-    ctx.font = 'bold 35px "Space Grotesk"';
+    ctx.font = 'bold 35px "Metropolis Bold"';
     ctx.fillText('ROLES:', 265, 245);
 
     // Draw Role Badges
@@ -281,7 +283,7 @@ async function createProfileCard(userData) {
         // Slice(0, 5) zapobiega wyjściu rang poza box
         sortedRoles.slice(0, 5).forEach(roleName => {
             const style = ROLE_STYLES[roleName];
-            ctx.font = 'bold 22px "Space Grotesk"';
+            ctx.font = 'bold 22px "Metropolis Bold"';
             const textWidth = ctx.measureText(style.label).width;
             const badgeWidth = textWidth + 30;
 
@@ -298,13 +300,13 @@ async function createProfileCard(userData) {
 
     // LEVEL Section
     ctx.textAlign = 'left';
-    ctx.font = 'bold 35px "Space Grotesk"';
+    ctx.font = 'bold 35px "Metropolis Bold"';
     ctx.fillStyle = '#03b8ffff';
     ctx.fillText(`LEVEL ${userData.level}`, 35, 385);
 
     // XP Text
     ctx.textAlign = 'right';
-    ctx.font = 'bold 25px "Space Grotesk"';
+    ctx.font = 'bold 25px "Metropolis Bold"';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText(`${userData.xp} XP`, 485, 385);
 
@@ -332,13 +334,13 @@ async function createProfileCard(userData) {
 
 // Nagłówek MONEY
     ctx.textAlign = 'right';
-    ctx.font = 'bold 70px "Space Grotesk"';
+    ctx.font = 'bold 70px "Metropolis Bold"';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('MONEY', 940, moneyY);
 
 // BANK: wartość [coin]
     ctx.textAlign = 'left';
-    ctx.font = 'bold 35px "Space Grotesk"';
+    ctx.font = 'bold 35px "Metropolis Bold"';
     ctx.fillStyle = '#FFFFFF';
 
     ctx.fillText('BANK:', moneyX, moneyY + 50);
@@ -419,12 +421,12 @@ async function createWelcomeCard(userData) {
     ctx.fillStyle = '#FFFFFF';
     const maxNameWidth = 900;
     let fontSize = 48;
-    ctx.font = `bold ${fontSize}px "Space Grotesk"`;
+    ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
     let displayName = `WITAJ, ${userData.username}!`;
     let nameWidth = ctx.measureText(displayName).width;
     while (nameWidth > maxNameWidth && fontSize > 28) {
         fontSize -= 2;
-        ctx.font = `bold ${fontSize}px "Space Grotesk"`;
+        ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
         nameWidth = ctx.measureText(displayName).width;
     }
     while (nameWidth > maxNameWidth && displayName.length > 1) {
@@ -434,7 +436,7 @@ async function createWelcomeCard(userData) {
     if (!displayName.endsWith('!')) displayName += '…';
     ctx.fillText(displayName, avatarX, 280);
 
-    ctx.font = '28px "Space Grotesk"';
+    ctx.font = '28px "Metropolis Regular"';
     ctx.fillStyle = '#cccccc';
     ctx.fillText(`Jesteś członkiem #${userData.memberCount}`, avatarX, 330);
 
