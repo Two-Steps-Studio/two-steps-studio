@@ -14,8 +14,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -43,6 +48,7 @@ jobs:
   # Most players are on Windows, and paths, file locks and the installer
   # work differently there.
   windows:
+    timeout-minutes: 60
     runs-on: windows-latest
     defaults:
       run:

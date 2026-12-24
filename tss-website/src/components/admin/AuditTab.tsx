@@ -46,6 +46,12 @@ const MEMBER_LABELS: Record<string, string> = {
   "release.desktop.build": "zaczął(ęła) budować aplikację desktopową",
   "release.desktop.publish": "opublikował(a) aplikację desktopową",
   "release.plugins.publish": "opublikował(a) wtyczkę",
+  "pipeline.run": "uruchomił(a) pipeline",
+  "pipeline.rerun": "ponowił(a) nieudane zadania pipeline'u",
+  "pipeline.cancel": "zatrzymał(a) pipeline",
+  "pipeline.enable": "włączył(a) pipeline",
+  "pipeline.disable": "wyłączył(a) pipeline",
+  "pipeline.propose": "zaproponował(a) zmianę pipeline'u",
 };
 
 function describe(e: Entry): string {

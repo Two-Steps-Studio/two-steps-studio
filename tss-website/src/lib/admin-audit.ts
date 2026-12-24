@@ -35,6 +35,7 @@ export const AUDIT_KINDS = {
   tasks: { label: "Zadania", prefixes: ["guidon."] },
   events: { label: "Eventy", prefixes: ["event."] },
   releases: { label: "Wydania", prefixes: ["release."] },
+  pipelines: { label: "Pipeline'y", prefixes: ["pipeline."] },
 } as const;
 export type AuditKind = keyof typeof AUDIT_KINDS;
 

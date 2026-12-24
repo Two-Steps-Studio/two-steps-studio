@@ -1,4 +1,5 @@
 import { DESKTOP_REPO, DESKTOP_TAG_PREFIX, desktopReleaseFromGitHub } from "@/lib/desktop-release";
+import { githubApi } from "@/lib/github-api";
 import { isGithubRepo } from "@/lib/github-devlog";
 import type { DraftRelease, ReleaseRepo, ReleasesOverview, WorkflowRun } from "@/lib/releases";
 
@@ -19,17 +20,7 @@ export function repoOf(which: ReleaseRepo): string | null {
   return isGithubRepo(repo) ? repo : null;
 }
 
-async function gh<T>(path: string, init?: { method: string; body?: unknown }, accept = "application/vnd.github+json"): Promise<T> {
-  const res = await fetch(`https://api.github.com${path}`, {
-    method: init?.method ?? "GET",
-    headers: { Accept: accept, Authorization: `Bearer ${token()}`, "User-Agent": "twostepsstudio.gg", "X-GitHub-Api-Version": "2022-11-28" },
-    body: init?.body ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`GitHub ${path}: HTTP ${res.status}`);
-  return (res.status === 204 ? null : accept.includes("raw") ? await res.text() : await res.json()) as T;
-}
+const gh = <T>(path: string, init?: { method: string; body?: unknown }, accept?: string) => githubApi<T>(token(), path, init, accept);
 
 type Release = { id: number; name: string | null; tag_name: string; draft: boolean; created_at: string; html_url: string; assets: unknown[] };
 const asDraft = (r: Release): DraftRelease => ({ id: r.id, name: r.name || r.tag_name, tag: r.tag_name, createdAt: r.created_at, url: r.html_url, assets: r.assets.length });
