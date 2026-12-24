@@ -766,6 +766,7 @@
     "moreNotes": "Full changelog",
     "filesLabel": "Downloads",
     "windowAlt": "Plugin window",
+    "setupWindows": "Run the installer, then rescan plugins in your DAW. The zip is for copying the .vst3 folder to C:\\Program Files\\Common Files\\VST3 yourself.",
     "installWindows": "Unzip and copy the .vst3 folder to C:\\Program Files\\Common Files\\VST3, then rescan plugins in your DAW.",
     "os": {
       "windows": "Windows",
