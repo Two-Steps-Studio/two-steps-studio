@@ -26,7 +26,7 @@ jobs:
       run:
         working-directory: tss-desktop/src-tauri
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Tauri system libraries
         run: |
@@ -54,9 +54,9 @@ jobs:
       run:
         working-directory: tss-desktop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -78,7 +78,7 @@ jobs:
       - run: npm ci
       - run: npx tauri build --debug --bundles nsis
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-installer-debug
           path: tss-desktop/src-tauri/target/debug/bundle/nsis/*.exe
