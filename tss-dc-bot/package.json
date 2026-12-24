@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.97",
-    "@supabase/supabase-js": "^2.99.3",
+    "@supabase/supabase-js": "^2.120.1",
     "discord.js": "^14.25.1",
     "dotenv": "^16.6.1"
   }
