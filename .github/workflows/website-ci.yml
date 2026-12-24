@@ -153,13 +153,17 @@ jobs:
             [ -n "${!name}" ] || missing+=("$name")
           done
           if [ ${#missing[@]} -eq 3 ]; then
-            echo "::notice::Image not published: set the repository variables from tss-website/docs/deploy.md to turn it on."
+            echo "off=true" >> "$GITHUB_OUTPUT"
           elif [ ${#missing[@]} -gt 0 ]; then
             echo "::error::Repository variables not set: ${missing[*]}"
             exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
+      # /admin/pipelines shows this step's name.
+      - name: "Not set up: add the repository variables from tss-website/docs/deploy.md"
+        if: steps.config.outputs.off
+        run: echo "::notice::Image not published."
 
       - uses: actions/checkout@v7
         if: steps.config.outputs.ready

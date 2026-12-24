@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffLines, isRunnable, needsFix, reviewWorkflow, runState, TEMPLATES, WORKFLOW_PATH, type Pipeline, type PipelineRun } from "./pipelines";
+import { diffLines, isRunnable, needsFix, reviewWorkflow, runState, runStats, setupNote, TEMPLATES, WORKFLOW_PATH, type Pipeline, type PipelineRun } from "./pipelines";
 
 const keys = (text: string) => reviewWorkflow(text).map((f) => f.key);
 const run = (status: string, conclusion: string | null): PipelineRun => ({ id: 1, status, conclusion, branch: "main", event: "push", startedAt: "", seconds: 1, url: "" });
@@ -63,7 +63,7 @@ it("knows which workflows can be started by hand", () => {
 it("reads the state of a run", () => {
   expect([run("queued", null), run("completed", "success"), run("completed", "timed_out"), run("completed", "skipped"), undefined].map(runState))
     .toEqual(["running", "ok", "failed", "other", "none"]);
-  const p: Pipeline = { id: 1, name: "", path: "", enabled: true, runnable: true, runs: [run("completed", "failure")], problems: 0, tips: 0 };
+  const p: Pipeline = { id: 1, name: "", path: "", enabled: true, runnable: true, runs: [run("completed", "failure")], problems: 0, tips: 0, stats: runStats([]), setup: null };
   expect(needsFix(p)).toBe(true);
   expect(needsFix({ ...p, enabled: false })).toBe(false);
 });
@@ -76,4 +76,22 @@ it("only takes files from .github/workflows", () => {
 it("shows changed lines with their surroundings", () => {
   expect(diffLines("a\nb\nc\nd\ne", "a\nb\nc\nX\ne", 1).map((l) => `${l.kind} ${l.text}`)).toEqual(["same c", "del d", "add X", "same e"]);
   expect(diffLines("a", "a")).toEqual([]);
+});
+
+describe("runStats", () => {
+  it("counts finished runs only and takes the middle time of the good ones", () => {
+    const runs = [
+      { ...run("completed", "success"), seconds: 60 }, { ...run("completed", "success"), seconds: 600 }, { ...run("completed", "success"), seconds: 90 },
+      { ...run("completed", "failure"), seconds: 5 }, run("completed", "cancelled"), run("in_progress", null),
+    ];
+    expect(runStats(runs)).toEqual({ finished: 4, failed: 1, seconds: 90 });
+    expect(runStats([])).toEqual({ finished: 0, failed: 0, seconds: null });
+  });
+});
+
+describe("setupNote", () => {
+  it("finds the step that says what is missing", () => {
+    expect(setupNote(["Set up job", "Not set up: add the secrets X"])).toBe("add the secrets X");
+    expect(setupNote(["Set up job", "Build"])).toBeNull();
+  });
 });

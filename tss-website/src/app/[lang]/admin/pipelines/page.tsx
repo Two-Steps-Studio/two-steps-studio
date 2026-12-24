@@ -17,9 +17,15 @@ import { needsFix, runState, type Pipeline, type PipelineRepo } from "@/lib/pipe
 type Data = { configured: boolean; canChange: boolean; repos: PipelineRepo[]; error?: string };
 type Pending = { repo: string; pipeline: Pipeline; action: PipelineAction; run?: number };
 
-const FILTERS = { all: "Wszystkie", fix: "Do naprawy", improve: "Do ulepszenia" } as const;
+const FILTERS = { all: "Wszystkie", fix: "Do naprawy", setup: "Do ustawienia", improve: "Do ulepszenia" } as const;
 type Filter = keyof typeof FILTERS;
-const matches = (filter: Filter, p: Pipeline) => filter === "all" || (filter === "fix" ? needsFix(p) : p.tips > 0);
+const MATCHES: Record<Filter, (p: Pipeline) => boolean> = {
+  all: () => true,
+  fix: needsFix,
+  setup: (p) => p.enabled && p.setup !== null,
+  improve: (p) => p.tips > 0,
+};
+const matches = (filter: Filter, p: Pipeline) => MATCHES[filter](p);
 const DONE: Record<PipelineAction, string> = { run: "Uruchomiony", rerun: "Ponowione", cancel: "Zatrzymany", enable: "Włączony", disable: "Wyłączony" };
 
 export default function AdminPipelinesPage() {
