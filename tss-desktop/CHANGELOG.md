@@ -3,6 +3,7 @@
 ## 2.1.1
 
 - Games also download from our own server, ready for the move of the database there.
+- Updates come from twostepsstudio.gg, so they keep working wherever the installers are stored.
 
 ## 2.1.0
 
