@@ -1,7 +1,7 @@
 import { DESKTOP_REPO } from "@/lib/desktop-release";
 import { githubApi, GithubError } from "@/lib/github-api";
 import { isGithubRepo } from "@/lib/github-devlog";
-import { isRunnable, reviewWorkflow, WORKFLOW_PATH, type FailedJob, type Pipeline, type PipelineRepo, type PipelineRun } from "@/lib/pipelines";
+import { isRunnable, reviewWorkflow, runState, runStats, setupNote, WORKFLOW_PATH, type FailedJob, type Pipeline, type PipelineRepo, type PipelineRun } from "@/lib/pipelines";
 
 // Server-only. GITHUB_PIPELINES_TOKEN: fine-grained, owned by the studio's
 // organization, with Actions, Contents, Pull requests and Workflows: read and
@@ -53,6 +53,29 @@ async function reviewFile(repo: string, path: string, sha: string) {
   return review;
 }
 
+type Job = { name: string; conclusion: string | null; html_url: string; steps?: { name: string; conclusion: string | null }[] };
+const readJobs = async (repo: string, runId: number) =>
+  (await gh<{ jobs: Job[] }>(`/repos/${repo}/actions/runs/${runId}/jobs?per_page=100`)).jobs;
+
+// A successful run doesn't change, so its jobs are read once.
+const setups = new Map<number, string | null>();
+
+async function readSetup(repo: string, run: PipelineRun | undefined): Promise<string | null> {
+  if (!run || runState(run) !== "ok") return null;
+  const known = setups.get(run.id);
+  if (known !== undefined) return known;
+  try {
+    const jobs = await readJobs(repo, run.id);
+    const note = setupNote(jobs.flatMap((j) => (j.steps ?? []).filter((s) => s.conclusion === "success").map((s) => s.name)));
+    if (setups.size > 500) setups.clear();
+    setups.set(run.id, note);
+    return note;
+  } catch (error) { // the list is worth showing without it
+    console.error("[pipelines]", error);
+    return null;
+  }
+}
+
 async function readRepo(r: Repo): Promise<PipelineRepo> {
   const base = { repo: r.full_name, isPrivate: r.private, branch: r.default_branch, url: r.html_url };
   try {
@@ -69,12 +92,11 @@ async function readRepo(r: Repo): Promise<PipelineRepo> {
     const pipelines = await Promise.all(files.filter((f) => WORKFLOW_PATH.test(f.path)).map(async (file): Promise<Pipeline | null> => {
       const w = workflows.find((x) => x.path === file.path);
       if (!w) return null;
-      const runs = workflow_runs.filter((run) => run.workflow_id === w.id);
-      const main = runs.filter((run) => run.head_branch === r.default_branch && run.event !== "pull_request");
-      return {
-        id: w.id, name: w.name, path: w.path, enabled: w.state === "active", runs: (main.length ? main : runs).slice(0, 5).map(asRun),
-        ...(await reviewFile(r.full_name, file.path, file.sha)),
-      };
+      const runs = workflow_runs.filter((run) => run.workflow_id === w.id).map(asRun);
+      const main = runs.filter((run) => run.branch === r.default_branch && run.event !== "pull_request");
+      const latest = (main.length ? main : runs).slice(0, 5);
+      const [review, setup] = await Promise.all([reviewFile(r.full_name, file.path, file.sha), readSetup(r.full_name, latest[0])]);
+      return { id: w.id, name: w.name, path: w.path, enabled: w.state === "active", runs: latest, stats: runStats(runs), setup, ...review };
     }));
     return { ...base, readable: true, pipelines: pipelines.filter((p): p is Pipeline => !!p) };
   } catch (error) {
@@ -105,10 +127,7 @@ export async function readWorkflow(repo: PipelineRepo, path: string): Promise<{ 
 
 /** The jobs that failed in a run and the step each one stopped at. */
 export async function failedJobs(repo: PipelineRepo, runId: number): Promise<FailedJob[]> {
-  const { jobs } = await gh<{ jobs: { name: string; conclusion: string | null; html_url: string; steps?: { name: string; conclusion: string | null }[] }[] }>(
-    `/repos/${repo.repo}/actions/runs/${runId}/jobs?per_page=100`,
-  );
-  return jobs.filter((j) => j.conclusion === "failure" || j.conclusion === "timed_out")
+  return (await readJobs(repo.repo, runId)).filter((j) => j.conclusion === "failure" || j.conclusion === "timed_out")
     .map((j) => ({ name: j.name, step: j.steps?.find((s) => s.conclusion === "failure")?.name ?? null, url: j.html_url }));
 }
 

@@ -80,9 +80,11 @@ jobs:
         run: |
           if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
             echo "licensed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Game not built: add the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD (two-steps-studio/docs/unity-pipeline.md)."
           fi
+      # /admin/pipelines shows this step's name.
+      - name: "Not set up: add the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD (two-steps-studio/docs/unity-pipeline.md)"
+        if: steps.license.outputs.licensed != 'true'
+        run: echo "::notice::Game not built."
 
   build:
     needs: check

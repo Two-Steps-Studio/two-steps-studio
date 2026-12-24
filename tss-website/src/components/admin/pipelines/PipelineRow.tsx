@@ -27,6 +27,12 @@ export function PipelineRow({ repo, pipeline: p, canChange, busy, onAction, onOp
   const run = p.runs[0];
   const state = runState(run);
 
+  const { stats } = p;
+  const usual = p.setup ? "" : [
+    stats.seconds !== null && `zwykle ${duration(stats.seconds)}`,
+    stats.failed > 0 && `nie udało się ${stats.failed} z ${stats.finished} ostatnich`,
+  ].filter(Boolean).join(", ");
+
   const why = async () => {
     const res = await fetch(`/api/admin/pipelines?repo=${encodeURIComponent(repo)}&run=${run.id}`).catch(() => null);
     setFailed({ run: run.id, jobs: res?.ok ? (await res.json()).jobs : null });
@@ -38,14 +44,16 @@ export function PipelineRow({ repo, pipeline: p, canChange, busy, onAction, onOp
         <div className="min-w-0 flex-1 basis-56">
           <h3 className="font-semibold">{p.name}</h3>
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span className={cn("size-2 rounded-full", p.enabled ? STATE[state].dot : "bg-muted-foreground")} aria-hidden />
-            <span className={cn(state === "failed" && p.enabled && "font-semibold text-destructive")}>{p.enabled ? STATE[state].label : "wyłączony"}</span>
+            <span className={cn("size-2 rounded-full", p.enabled ? STATE[state].dot : "bg-muted-foreground", p.enabled && p.setup && "bg-status-development")} aria-hidden />
+            <span className={cn(state === "failed" && p.enabled && "font-semibold text-destructive")}>{!p.enabled ? "wyłączony" : p.setup ? "czeka na ustawienie" : STATE[state].label}</span>
             {run && (
               <a href={run.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">
                 {date(run.startedAt)}{run.status === "completed" && `, ${duration(run.seconds)}`} <ExternalLink className="size-3" aria-hidden />
               </a>
             )}
+            {usual && <span>{usual}</span>}
           </p>
+          {p.enabled && p.setup && <p className="text-sm">Przechodzi, ale niczego nie buduje: <span lang="en">{p.setup}</span></p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {state === "failed" && <Button size="sm" variant="ghost" onClick={why}>Co padło?</Button>}

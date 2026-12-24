@@ -24,7 +24,13 @@ export interface Pipeline {
   runs: PipelineRun[];
   problems: number;
   tips: number;
+  /** Over the latest runs on every branch. */
+  stats: RunStats;
+  /** What to set before it does its work: it passes, but builds nothing. */
+  setup: string | null;
 }
+
+export interface RunStats { finished: number; failed: number; /** Median of the successful runs. */ seconds: number | null }
 
 export interface PipelineRepo {
   repo: string; // owner/name
@@ -47,6 +53,22 @@ export function runState(run: PipelineRun | undefined): RunState {
   if (run.status !== "completed") return "running";
   if (run.conclusion === "success") return "ok";
   return ["failure", "timed_out", "startup_failure"].includes(run.conclusion ?? "") ? "failed" : "other";
+}
+
+/** How often it fails and how long it takes; stopped and skipped runs don't count. */
+export function runStats(runs: PipelineRun[]): RunStats {
+  const states = runs.map(runState);
+  const times = runs.filter((_, i) => states[i] === "ok").map((r) => r.seconds).sort((a, b) => a - b);
+  const failed = states.filter((s) => s === "failed").length;
+  return { finished: times.length + failed, failed, seconds: times.length ? times[Math.floor(times.length / 2)] : null };
+}
+
+/**
+ * A pipeline without its secrets or variables skips its work and passes, so
+ * main stays green. It says so in a step named "Not set up: <what to do>".
+ */
+export function setupNote(stepNames: string[]): string | null {
+  return stepNames.find((name) => name.startsWith("Not set up: "))?.slice("Not set up: ".length) ?? null;
 }
 
 /** Needs a person: it fails, or GitHub would refuse the file. */
