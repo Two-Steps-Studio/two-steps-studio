@@ -766,6 +766,7 @@
     "moreNotes": "Pełna lista zmian",
     "filesLabel": "Pliki do pobrania",
     "windowAlt": "Okno wtyczki",
+    "setupWindows": "Uruchom instalator, a potem przeskanuj wtyczki w swoim DAW. Zip jest dla osób, które wolą skopiować folder .vst3 same do C:\\Program Files\\Common Files\\VST3.",
     "installWindows": "Rozpakuj zip i skopiuj folder .vst3 do C:\\Program Files\\Common Files\\VST3, a potem przeskanuj wtyczki w swoim DAW.",
     "os": {
       "windows": "Windows",

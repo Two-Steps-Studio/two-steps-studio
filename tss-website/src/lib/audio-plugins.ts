@@ -54,6 +54,11 @@ export function pluginOs(filename: string): PluginOs {
   return OS_WORDS.find(([, list]) => list.some((w) => words.includes(w)))?.[0] ?? "other";
 }
 
+/** An installer, as opposed to a zip to unpack by hand: "CineView-1.3.0-win64-setup.exe". */
+export function isInstaller(filename: string): boolean {
+  return /\.(exe|msi|pkg|dmg)$/i.test(filename);
+}
+
 interface GitHubAsset {
   id?: unknown;
   name?: unknown;

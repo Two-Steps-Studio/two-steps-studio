@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Download } from "lucide-react";
 import { getAudioPlugins } from "@/lib/audio-plugins-server";
-import type { AudioPlugin, PluginOs } from "@/lib/audio-plugins";
+import { isInstaller, type AudioPlugin, type PluginOs } from "@/lib/audio-plugins";
 import { PLUGIN_INFO } from "@/lib/plugin-info";
 import { formatBytes } from "@/lib/desktop-release";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n";
@@ -64,6 +64,8 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
   const date = formatDate(plugin.releasedAt, lang);
   const shown = plugin.notes.slice(0, NOTES_SHOWN);
   const rest = plugin.notes.slice(NOTES_SHOWN);
+  const windowsFiles = plugin.downloads.filter((d) => d.os === "windows");
+  const hasSetup = windowsFiles.some((d) => isInstaller(d.filename));
 
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border-2 border-[var(--text)] bg-[var(--card-bg)] p-6 shadow-[4px_4px_0_var(--accent)]">
@@ -110,7 +112,10 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
 
       <section aria-label={t.filesLabel} className="mt-auto flex flex-col gap-3">
         {OS_ORDER.map((os) => {
-          const files = plugin.downloads.filter((d) => d.os === os);
+          // Installers first: most people should take that one.
+          const files = plugin.downloads
+            .filter((d) => d.os === os)
+            .sort((a, b) => Number(isInstaller(b.filename)) - Number(isInstaller(a.filename)));
           if (files.length === 0) return null;
           return (
             <div key={os} className="flex flex-col gap-2">
@@ -131,7 +136,9 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
           );
         })}
       </section>
-      {plugin.downloads.some((d) => d.os === "windows") && <p className="text-sm text-[var(--text-muted)]">{t.installWindows}</p>}
+      {windowsFiles.length > 0 && (
+        <p className="text-sm text-[var(--text-muted)]">{hasSetup ? t.setupWindows : t.installWindows}</p>
+      )}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadableIds, parsePluginTag, pluginOs, pluginsFromGitHub } from "./audio-plugins";
+import { downloadableIds, isInstaller, parsePluginTag, pluginOs, pluginsFromGitHub } from "./audio-plugins";
 
 const release = (over: Record<string, unknown> = {}) => ({
   tag_name: "warm-tape-v1.2.0",
@@ -37,6 +37,13 @@ describe("pluginOs", () => {
     expect(pluginOs("plug-linux.tar.gz")).toBe("linux");
     expect(pluginOs("WinterTape.zip")).toBe("other");
     expect(pluginOs("manual.pdf")).toBe("other");
+  });
+});
+
+describe("isInstaller", () => {
+  it("tells installers from zips", () => {
+    expect(isInstaller("CineView-1.3.0-win64-setup.exe")).toBe(true);
+    expect(isInstaller("CineView-1.3.0-win64.zip")).toBe(false);
   });
 });
 
