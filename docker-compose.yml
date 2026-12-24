@@ -7,6 +7,9 @@ include:
 
 services:
   tss-website:
+    # Built by GitHub after every merge; scripts/nas-update.sh pulls it.
+    # `up --build` still builds it here instead.
+    image: ghcr.io/two-steps-studio/tss-website:${TSS_WEBSITE_TAG:-latest}
     build:
       context: tss-website
       # NEXT_PUBLIC_* are inlined into the browser bundle at build time.

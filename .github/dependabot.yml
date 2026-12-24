@@ -1,0 +1,19 @@
+# One pull request a month per folder with the minor and patch updates
+# together; a major version comes on its own. CI has to pass on each.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/tss-website, /tss-dc-bot, /tss-desktop]
+    schedule: { interval: monthly }
+    groups:
+      npm: { update-types: [minor, patch] }
+  - package-ecosystem: cargo
+    directory: /tss-desktop/src-tauri
+    schedule: { interval: monthly }
+    groups:
+      cargo: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim
+FROM node:22-bookworm-slim
 
 # @napi-rs/canvas renders images fine without this (drawImage doesn't need
 # it), but text rendering (fillText/measureText) goes through fontconfig on

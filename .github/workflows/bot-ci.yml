@@ -1,0 +1,38 @@
+# Discord bot (tss-dc-bot/): loads every module and checks the slash commands
+# (test/load.test.js), then builds the image and runs the same test in it.
+# The server deploys main by itself (scripts/auto-update.sh), so a broken bot
+# has to be stopped here, on the pull request.
+name: Bot CI
+
+on:
+  pull_request:
+    paths: ["tss-dc-bot/**", ".github/workflows/bot-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["tss-dc-bot/**", ".github/workflows/bot-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tss-dc-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tss-dc-bot/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: docker build -t tss-dc-bot .
+      - run: docker run --rm tss-dc-bot npm test

@@ -30,7 +30,32 @@ git pull
 docker compose --env-file tss-website/.env.production --profile tunnel up -d --build
 ```
 
-`NEXT_PUBLIC_*` values are baked into the browser bundle at build time, so
+### Automatic updates
+
+After every merge to `main` that touches the site, and once all tests pass,
+`.github/workflows/website-ci.yml` publishes
+`ghcr.io/two-steps-studio/tss-website`. The server checks for a new image
+itself, so nothing outside gets access to it.
+
+1. GitHub → repository Settings → Secrets and variables → Actions →
+   *Variables*: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `NEXT_PUBLIC_APP_URL` and optionally `NEXT_PUBLIC_POSTHOG_KEY`, with the
+   values from `.env.production`. They are public anyway (browser bundle).
+2. After the first published image: GitHub → organization → Packages →
+   `tss-website` → Package settings → visibility *Public* (the code is public
+   too). Otherwise the server needs `docker login ghcr.io`.
+3. TrueNAS → System → Advanced Settings → Cron Jobs → Add, user `root`,
+   every 5 minutes:
+   `/mnt/Main/tss/two-steps-studio/scripts/nas-update.sh`
+
+`scripts/nas-update.sh` does nothing without a new image. If the new one is
+not healthy within 3 minutes, it puts the previous one back and skips the bad
+image. Changes to `docker-compose.yml` or the script itself still need a
+`git pull` on the server.
+
+### Building on the server
+
+The command above. `NEXT_PUBLIC_*` values are baked into the browser bundle at build time, so
 changing one needs `--build`. Server-only secrets (Stripe, service role)
 are read at start, so `docker compose restart tss-website` is enough.
 
@@ -42,4 +67,6 @@ are read at start, so `docker compose restart tss-website` is enough.
 
 ## Rollback
 
-`git checkout <previous commit>` and run the deploy command again.
+A single version: remove the cron job, then
+`TSS_WEBSITE_TAG=sha-<commit> docker compose --env-file tss-website/.env.production up -d --no-build tss-website`.
+Without published images: `git checkout <previous commit>` and run the deploy command again.
