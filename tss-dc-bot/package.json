@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node --test --test-force-exit test/load.test.js"
+    "test": "node --test --test-force-exit test/load.test.js test/looks.test.js"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

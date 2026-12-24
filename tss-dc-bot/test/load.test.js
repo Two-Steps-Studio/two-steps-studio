@@ -26,7 +26,8 @@ test('the bot loads, logs in and has valid slash commands', (t) => {
 });
 
 test('profile and welcome cards render in our font', async () => {
-    const { createProfileCard, createWelcomeCard } = require('../profileGenerator');
+    const { createProfileCard } = require('../profileGenerator');
+    const { createWelcomeCard } = require('../cards');
     assert.ok(GlobalFonts.has('Metropolis Bold'));
     assert.ok(GlobalFonts.has('Metropolis Regular'));
 

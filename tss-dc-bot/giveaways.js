@@ -2,20 +2,21 @@
 // interval (not setTimeout) so a bot restart doesn't lose track of an
 // in-progress giveaway - same lesson as the AFK fishing session limitation
 // flagged earlier this session, applied here from the start.
-const { EmbedBuilder, MessageFlags } = require('discord.js');
+const { MessageFlags } = require('discord.js');
+
+const { embed, time } = require('./theme');
 
 const GIVEAWAY_EMOJI = '🎉';
 
-function buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag, ended = false }) {
-    return new EmbedBuilder()
-        .setColor(ended ? '#95a5a6' : '#f1c40f')
-        .setTitle(`🎉 Rozdanie: ${prize}`)
-        .setDescription(
-            ended
-                ? 'Rozdanie zakończone.'
-                : `Zareaguj ${GIVEAWAY_EMOJI} żeby wziąć udział!\nZwycięzcy: **${winnerCount}**\nKoniec: <t:${Math.floor(endsAt.getTime() / 1000)}:R>`
-        )
-        .setFooter({ text: `Organizator: ${hostTag}` });
+function buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag, winners = null }) {
+    // `winners` is set once the giveaway is over.
+    const lines = winners
+        ? [winners.length ? `Wygrane: ${winners.map(w => `<@${w.id}>`).join(', ')}` : 'Skończyło się bez zgłoszeń.']
+        : [`Kliknij ${GIVEAWAY_EMOJI} pod wiadomością, żeby wziąć udział.`, `Koniec: ${time(endsAt, 'R')}`, `Liczba nagród: **${winnerCount}**`];
+    return embed(winners ? 'muted' : 'reward')
+        .setAuthor({ name: winners ? 'Rozdanie zakończone' : 'Rozdanie' })
+        .setTitle(prize)
+        .setDescription([...lines, `Organizuje: ${hostTag}`].join('\n'));
 }
 
 // ── /giveaway start ────────────────────────────────────────────
@@ -25,10 +26,10 @@ async function handleGiveawayStart(interaction, supabase) {
     const winnerCount = interaction.options.getInteger('zwyciezcy') ?? 1;
     const endsAt = new Date(Date.now() + minutes * 60000);
 
-    const embed = buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag: interaction.user.tag });
+    const post = buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag: `<@${interaction.user.id}>` });
     // editReply() already returns the Message in discord.js v14 (no
     // fetchReply option needed, unlike the older v13 reply() pattern).
-    const message = await interaction.editReply({ embeds: [embed] });
+    const message = await interaction.editReply({ embeds: [post] });
     await message.react(GIVEAWAY_EMOJI).catch(() => {});
 
     const { error } = await supabase.from('giveaways').insert({
@@ -68,8 +69,8 @@ async function createGiveawayFromQueue(client, supabase, { channel_id, prize, wi
     const endsAt = new Date(Date.now() + minutes * 60000);
     const hostTag = requested_by ? `<@${requested_by}>` : 'Panel admina';
 
-    const embed = buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag });
-    const message = await channel.send({ embeds: [embed] });
+    const post = buildGiveawayEmbed({ prize, winnerCount, endsAt, hostTag });
+    const message = await channel.send({ embeds: [post] });
     await message.react(GIVEAWAY_EMOJI).catch(() => {});
 
     const { error } = await supabase.from('giveaways').insert({
@@ -102,7 +103,7 @@ async function handleGiveawayEnd(interaction, supabase, client) {
     const claimed = await endGiveaway(giveaway, client, supabase);
     await interaction.editReply(claimed
         ? '✅ Rozdanie zakończone.'
-        : '⚠️ To rozdanie właśnie zostało zakończone (np. przez harmonogram) - nic nie robię.');
+        : 'To rozdanie właśnie się skończyło.');
 }
 
 // ── Shared ending logic (manual /giveaway end or the scheduler) ────────
@@ -170,12 +171,12 @@ async function endGiveaway(giveaway, client, supabase) {
             const winners = shuffle(entrants).slice(0, giveaway.winner_count);
 
             const resultText = winners.length > 0
-                ? `🎉 Gratulacje ${winners.map(w => `<@${w.id}>`).join(', ')}! Wygrywacie **${giveaway.prize}**!`
-                : `😢 Nikt nie wziął udziału w rozdaniu **${giveaway.prize}**.`;
+                ? `🎉 Gratulacje, ${winners.map(w => `<@${w.id}>`).join(', ')}. Nagroda: **${giveaway.prize}**.`
+                : `Rozdanie **${giveaway.prize}** skończyło się bez zgłoszeń.`;
 
             await channel.send(resultText).catch(() => {});
             await message.edit({
-                embeds: [buildGiveawayEmbed({ prize: giveaway.prize, winnerCount: giveaway.winner_count, endsAt: new Date(giveaway.ends_at), hostTag: '—', ended: true })],
+                embeds: [buildGiveawayEmbed({ prize: giveaway.prize, winnerCount: giveaway.winner_count, endsAt: new Date(giveaway.ends_at), hostTag: `<@${giveaway.created_by}>`, winners })],
             }).catch(() => {});
         }
     } catch (e) {

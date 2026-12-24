@@ -1,10 +1,10 @@
 // fishing/afk_fishing.js – AFK wędkowanie przy jeziorze
 // Mniej opłacalne niż ręczne (~40% mniej kasy, ~30% mniej XP)
 
-const { EmbedBuilder } = require('discord.js');
 const { FISH, RARITY_STYLES, TRASH_CHANCE, MAX_LOCATION_LEGENDARY_BOOST, getUnlockedFish } = require('./fish.config');
 const { getGearStats } = require('./gear.config');
 const { fetchGearRow, rowToGearObj } = require('./wedka');
+const { COIN, num, coins, time, embed } = require('../theme');
 
 // ── Stałe AFK ────────────────────────────────────────────────
 // Obniżone z 0.60 - AFK wymaga zera uwagi i może iść całymi godzinami bez
@@ -112,7 +112,7 @@ async function afkCatch(userId, supabase, gearStats) {
         // 'brak_kasy' branch existed in the reason text below but was
         // unreachable, so a user who ran out of bait mid-session never
         // got any notification their AFK session had ended.
-        await sendAfkSummary(userId, session, session.interaction, session.COIN, 'brak_kasy');
+        await sendAfkSummary(userId, session, session.interaction, 'brak_kasy');
         return;
     }
 
@@ -181,13 +181,13 @@ function stopSession(userId, supabase) {
 }
 
 // ── /afk start – start ───────────────────────────────────
-async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1548220404693213195>') {
+async function handleAfkFishing(interaction, supabase, profile) {
     const userId = interaction.user.id;
 
     // Sprawdź czy już ma aktywną sesję
     if (activeSessions.has(userId)) {
         return interaction.reply({
-            content: '🪑 Już siedzisz przy jeziorze! Użyj `/afk stop` żeby zakończyć sesję wcześniej.',
+            content: 'Już siedzisz przy jeziorze. Sesję skończysz wcześniej przez `/afk stop`.',
             flags: 1 << 6,
         });
     }
@@ -218,7 +218,7 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
         activeSessions.delete(userId); // release the reservation - session isn't starting
         const maxOption = SESSION_OPTIONS.find(o => o.minutes === maxAllowed);
         return interaction.editReply({
-            content: `🧰 Twoja skrzynka na sprzęt jest za mała na **${option.label}** sesję. Maksimum dla Twojego poziomu: **${maxOption?.label || maxAllowed + ' min'}**. Ulepsz skrzynkę w \`/gear\`, żeby zostawać dłużej.`,
+            content: `❌ Twoja skrzynka na sprzęt jest za mała na tak długą sesję (${option.label}). Teraz możesz łowić najwyżej **${maxOption?.label || maxAllowed + ' min'}**. Większą skrzynkę kupisz w \`/gear\`.`,
         });
     }
 
@@ -229,7 +229,7 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
     if (baitCost > 0 && (profile.money || 0) < baitCost) {
         activeSessions.delete(userId); // release the reservation -- no session actually starting
         return interaction.editReply({
-            content: `❌ Nie stać Cię nawet na jedną przynętę! Potrzebujesz **${baitCost} ${COIN}**.`,
+            content: `❌ Za mało monet na przynętę. Potrzebujesz ${coins(baitCost)}.`,
         });
     }
 
@@ -237,31 +237,23 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
 
     // Embed potwierdzenia
     const bonusLines = [];
-    if (gearStats.valueBonus > 0)        bonusLines.push(`🪢 Wartość +${Math.round(gearStats.valueBonus * 100)}%`);
-    if (gearStats.rarityBonus > 0)       bonusLines.push(`🪝 Rzadkość +${Math.round(gearStats.rarityBonus * 100)}%`);
-    if (gearStats.baitDiscount > 0)      bonusLines.push(`🪱 Przynęta -${gearStats.baitDiscount}$`);
+    if (gearStats.valueBonus > 0)        bonusLines.push(`wartość +${Math.round(gearStats.valueBonus * 100)}%`);
+    if (gearStats.rarityBonus > 0)       bonusLines.push(`rzadkość +${Math.round(gearStats.rarityBonus * 100)}%`);
+    if (gearStats.baitDiscount > 0)      bonusLines.push(`przynęta -${gearStats.baitDiscount}`);
 
-    const startEmbed = new EmbedBuilder()
-        .setColor(0x2ecc71)
-        .setTitle('🪑 Siadasz przy jeziorze...')
+    const startEmbed = embed()
+        .setTitle('Łowisz AFK')
         .setDescription(
-            `Rozkładasz sprzęt i zarzucasz wędkę. Bot będzie automatycznie łowić co minutę przez **${option.label}**.\n\n` +
-            `⚠️ **AFK łowienie jest mniej opłacalne** niż ręczne:\n` +
-            `• Wartość ryb: **-${Math.round((1 - AFK_VALUE_PENALTY) * 100)}%**\n` +
-            `• Zdobywane XP: **-${Math.round((1 - AFK_XP_PENALTY) * 100)}%**\n\n` +
-            `Użyj \`/afk stop\` żeby zakończyć wcześniej i zobaczyć podsumowanie.`
+            `Bot zarzuca wędkę co minutę. Koniec ${time(endTime, 'R')} (${time(endTime, 't')}).\n` +
+            `Ryby są warte ${Math.round((1 - AFK_VALUE_PENALTY) * 100)}% mniej niż z \`/fish\`, a XP jest o ${Math.round((1 - AFK_XP_PENALTY) * 100)}% mniej.\n` +
+            'Skończysz wcześniej przez `/afk stop`.'
         )
         .addFields(
-            { name: '⏱️ Czas sesji',        value: option.label,                      inline: true },
-            { name: '🪱 Koszt przynęty',     value: `${baitCost} ${COIN}/połów`,       inline: true },
-            { name: '🎣 Max połowów',        value: `~${catches}`,                     inline: true },
+            { name: 'Czas',     value: `**${option.label}**`,          inline: true },
+            { name: 'Przynęta', value: `${coins(baitCost)} za rzut`,   inline: true },
+            { name: 'Rzuty',    value: `do **${num(catches)}**`,       inline: true },
         );
-
-    if (bonusLines.length) {
-        startEmbed.addFields({ name: '🎁 Bonusy ze sprzętu', value: bonusLines.join('\n'), inline: false });
-    }
-
-    startEmbed.setFooter({ text: `Sesja kończy się o ${new Date(endTime).toLocaleTimeString('pl-PL')}` });
+    if (bonusLines.length) startEmbed.setFooter({ text: `Sprzęt: ${bonusLines.join(', ')}` });
 
     await interaction.editReply({ embeds: [startEmbed] });
 
@@ -276,7 +268,6 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
         endTime,
         interaction,   // zapisujemy żeby wysłać followUp po zakończeniu
         channel:      interaction.channel, // used by sendAfkSummary when interaction has expired (>15min) or this session was resumed by reconcileAfkFishingSessions() after a restart, where there's no live interaction at all
-        COIN,
         interval:  null,
         endTimeout: null,
     };
@@ -293,7 +284,7 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
     // Automatyczne zakończenie
     sessionData.endTimeout = setTimeout(async () => {
         stopSession(userId, supabase);
-        await sendAfkSummary(userId, sessionData, interaction, COIN, 'czas');
+        await sendAfkSummary(userId, sessionData, interaction, 'czas');
     }, durationMs);
 
     activeSessions.set(userId, sessionData);
@@ -328,24 +319,24 @@ async function handleAfkFishing(interaction, supabase, profile, COIN = '<:CoinTS
 }
 
 // ── /afk stop – wcześniejsze zakończenie ─────────────────────
-async function handleAfkStop(interaction, supabase, COIN = '<:CoinTSS:1548220404693213195>') {
+async function handleAfkStop(interaction, supabase) {
     const userId = interaction.user.id;
     const session = activeSessions.get(userId);
 
     if (!session) {
         return await interaction.reply({
-            content: '❌ Nie masz aktywnej sesji AFK. Użyj `/afk start` żeby zacząć.',
+            content: '❌ Nie masz aktywnej sesji AFK. Zaczniesz ją przez `/afk start`.',
             flags: 1 << 6,
         });
     }
 
     stopSession(userId, supabase);
     await interaction.deferReply();
-    await sendAfkSummary(userId, session, interaction, COIN, 'manual');
+    await sendAfkSummary(userId, session, interaction, 'manual');
 }
 
 // ── Podsumowanie sesji ────────────────────────────────────────
-async function sendAfkSummary(userId, session, interaction, COIN, reason) {
+async function sendAfkSummary(userId, session, interaction, reason) {
     const duration = Math.round((Date.now() - session.startTime) / 60000);
     const catches  = session.catches.filter(c => !c.isTrash);
     const trash    = session.catches.filter(c => c.isTrash);
@@ -357,45 +348,39 @@ async function sendAfkSummary(userId, session, interaction, COIN, reason) {
     }
 
     const rarityLines = Object.entries(rarityCount)
-        .map(([r, n]) => `${RARITY_STYLES[r]?.emoji || '•'} ${RARITY_STYLES[r]?.label || r}: **${n}**`)
-        .join('\n') || '—';
+        .map(([r, n]) => `${RARITY_STYLES[r]?.emoji || '•'} ${RARITY_STYLES[r]?.label || r} **${n}**`)
+        .join('  ');
 
     // Top 3 połowy wg wartości
     const top3 = [...catches]
         .sort((a, b) => b.value - a.value)
         .slice(0, 3)
-        .map(c => `${c.fish.emoji} ${c.fish.name} – ${c.weight}kg – ${c.value} ${COIN}`)
-        .join('\n') || '—';
+        .map(c => `${c.fish.emoji} **${c.fish.name}**, ${num(c.weight)} kg, ${num(c.value)} ${COIN}`)
+        .join('\n');
 
     const reasonText = {
-        czas:      '⏰ Sesja dobiegła końca',
-        manual:    '🛑 Sesja zakończona ręcznie',
-        brak_kasy: '💸 Skończyły się pieniądze na przynętę',
-    }[reason] || 'Koniec sesji';
+        czas:      'Czas minął.',
+        manual:    'Sesja zakończona przez Ciebie.',
+        brak_kasy: 'Skończyły się monety na przynętę.',
+    }[reason] || 'Koniec sesji.';
 
-    const embed = new EmbedBuilder()
-        .setColor(0xf1c40f)
-        .setTitle(`🎣 Podsumowanie AFK – ${reasonText}`)
+    const summary = embed('reward')
+        .setTitle('Podsumowanie wędkowania AFK')
+        .setDescription(`${reasonText}\nCzas przy jeziorze: **${duration} min**`)
         .addFields(
-            { name: '⏱️ Czas przy jeziorze',  value: `${duration} min`,                                    inline: true },
-            { name: '🐟 Złapanych ryb',        value: `${catches.length}`,                                  inline: true },
-            { name: '🗑️ Śmieci',              value: `${trash.length}`,                                    inline: true },
-            { name: '💰 Zarobiono netto',      value: `${session.totalEarned >= 0 ? '+' : ''}${session.totalEarned} ${COIN}`, inline: true },
-            { name: '✨ XP zdobyte',           value: `+${session.totalXp} XP`,                             inline: true },
-            { name: '🪱 Wydano na przynęty',   value: `${session.totalSpent} ${COIN}`,                      inline: true },
-            { name: '📊 Rzadkości',            value: rarityLines,                                          inline: false },
-            { name: '🏆 Najlepsze połowy',     value: top3,                                                 inline: false },
-        )
-        .setFooter({ text: `AFK łowienie daje ~${Math.round(AFK_VALUE_PENALTY * 100)}% wartości i ~${Math.round(AFK_XP_PENALTY * 100)}% XP relative do ręcznego łowienia` });
-
-    if (session.stoppedReason === 'brak_kasy') {
-        embed.setDescription('💸 Sesja została przerwana – skończyły Ci się pieniądze na przynętę!');
-    }
+            { name: 'Zysk',     value: `**${session.totalEarned >= 0 ? '+' : ''}${num(session.totalEarned)}** ${COIN}`, inline: true },
+            { name: 'XP',       value: `**+${num(session.totalXp)}**`,                                              inline: true },
+            { name: 'Przynęty', value: coins(session.totalSpent),                                                 inline: true },
+            { name: 'Ryby',     value: `**${catches.length}**`,                                                   inline: true },
+            { name: 'Śmieci',   value: `**${trash.length}**`,                                                     inline: true },
+        );
+    if (rarityLines) summary.addFields({ name: 'Rzadkości', value: rarityLines });
+    if (top3) summary.addFields({ name: 'Najlepsze połowy', value: top3 });
 
     try {
         if (reason === 'manual') {
             // /afk stop's own interaction is still fresh - reply directly.
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ embeds: [summary] });
         } else {
             // 'czas' and 'brak_kasy' fire from a setInterval/setTimeout, up
             // to 4 hours after /afk start - Discord interaction tokens are
@@ -406,7 +391,7 @@ async function sendAfkSummary(userId, session, interaction, COIN, reason) {
             // covers both a live session (interaction.channel, captured at
             // /afk start) and one resumed by reconcileAfkFishingSessions()
             // after a restart, where there's no interaction at all.
-            await (session.channel || session.interaction?.channel)?.send({ content: `<@${userId}>`, embeds: [embed] });
+            await (session.channel || session.interaction?.channel)?.send({ content: `<@${userId}>`, embeds: [summary] });
         }
     } catch (e) {
         console.error('[AFK] Błąd wysyłania podsumowania:', e.message);
@@ -421,7 +406,7 @@ async function sendAfkSummary(userId, session, interaction, COIN, reason) {
 // are identical to normal operation) from last_catch_at up to either now
 // or the session's end_time, whichever comes first - a restart mid-session
 // no longer drops the rest of it silently.
-async function reconcileAfkFishingSessions(client, supabase, COIN = '<:CoinTSS:1548220404693213195>') {
+async function reconcileAfkFishingSessions(client, supabase) {
     try {
         const { data: sessions, error } = await supabase.from('afk_fishing_sessions').select('*');
         if (error) {
@@ -448,7 +433,7 @@ async function reconcileAfkFishingSessions(client, supabase, COIN = '<:CoinTSS:1
             const sessionData = {
                 catches: [], totalEarned: 0, totalXp: 0, totalSpent: 0,
                 stoppedReason: null, startTime, endTime,
-                interaction: null, channel, COIN,
+                interaction: null, channel,
                 interval: null, endTimeout: null,
             };
             activeSessions.set(userId, sessionData);
@@ -473,7 +458,7 @@ async function reconcileAfkFishingSessions(client, supabase, COIN = '<:CoinTSS:1
 
             if (now >= endTime) {
                 stopSession(userId, supabase);
-                await sendAfkSummary(userId, sessionData, null, COIN, 'czas');
+                await sendAfkSummary(userId, sessionData, null, 'czas');
             } else {
                 const remainingMs = endTime - now;
                 sessionData.interval = setInterval(async () => {
@@ -485,7 +470,7 @@ async function reconcileAfkFishingSessions(client, supabase, COIN = '<:CoinTSS:1
                 }, AFK_INTERVAL_MS);
                 sessionData.endTimeout = setTimeout(async () => {
                     stopSession(userId, supabase);
-                    await sendAfkSummary(userId, sessionData, null, COIN, 'czas');
+                    await sendAfkSummary(userId, sessionData, null, 'czas');
                 }, remainingMs);
                 activeSessions.set(userId, sessionData);
                 await supabase.from('afk_fishing_sessions')

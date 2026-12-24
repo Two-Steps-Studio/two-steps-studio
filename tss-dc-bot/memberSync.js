@@ -130,7 +130,7 @@ async function runMemberSync(client, supabase, payload) {
         problems.push(...await syncMember(guild, supabase, mappings, id));
         if (payload.welcome_team) {
             const user = await client.users.fetch(id).catch(() => null);
-            await user?.send(`Witaj w dziale **${String(payload.welcome_team).slice(0, 60)}** w Two Steps Studio! Twój zespół znajdziesz na https://twostepsstudio.gg/team`).catch(() => null);
+            await user?.send(`Witaj w dziale **${String(payload.welcome_team).slice(0, 60)}** w Two Steps Studio. Twój zespół znajdziesz na https://twostepsstudio.gg/team`).catch(() => null);
         }
     }
     if (problems.length) throw new Error([...new Set(problems)].join('; ').slice(0, 900));

@@ -3,7 +3,7 @@
 // validates the payload (tss-website/src/lib/bot-commands.ts) and checks the
 // admin role; here we only check what the bot alone can: the channel kind
 // and that the target sits below the bot and is not the server owner.
-const { EmbedBuilder } = require('discord.js');
+const { embed } = require('./theme');
 const { sendModLog, logModAction } = require('./moderation');
 
 const MAX_TIMEOUT_MINUTES = 28 * 24 * 60;
@@ -18,17 +18,16 @@ async function sendAnnouncement(client, { channel_id, title, description, color 
     const channel = await client.channels.fetch(channel_id).catch(() => null);
     if (!channel || !channel.isTextBased?.()) throw new Error(`Nie znaleziono kanału tekstowego o ID ${channel_id}.`);
 
-    const embed = new EmbedBuilder().setDescription(String(description).slice(0, 4000));
-    if (title) embed.setTitle(String(title).slice(0, 256));
-    if (/^#[0-9a-f]{6}$/i.test(color || '')) embed.setColor(color);
+    const post = embed().setDescription(String(description).slice(0, 4000));
+    if (title) post.setTitle(String(title).slice(0, 256));
+    if (/^#[0-9a-f]{6}$/i.test(color || '')) post.setColor(color);
 
     // No pings from the panel: @everyone / roles / users in the text stay plain text.
-    await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+    await channel.send({ embeds: [post], allowedMentions: { parse: [] } });
 }
 
 function modEmbed({ color, title, user, moderatorId, reason, extra }) {
-    const embed = new EmbedBuilder()
-        .setColor(color)
+    const log = embed(color)
         .setTitle(title)
         .addFields(
             { name: 'Użytkownik', value: user, inline: true },
@@ -36,8 +35,8 @@ function modEmbed({ color, title, user, moderatorId, reason, extra }) {
             { name: 'Powód', value: reason, inline: false },
         )
         .setTimestamp();
-    if (extra) embed.addFields(extra);
-    return embed;
+    if (extra) log.addFields(extra);
+    return log;
 }
 
 async function memberOrNull(guild, userId) {
@@ -58,7 +57,7 @@ async function runModeration(client, supabase, type, { user_id: userId, reason, 
     if (type === 'mod_warn') {
         const { error } = await supabase.from('mod_warnings').insert({ user_id: userId, moderator_id: requestedBy, reason });
         if (error) throw new Error(`Nie zapisano ostrzeżenia: ${error.message}`);
-        await sendModLog(guild, modEmbed({ ...base, color: '#f39c12', title: '⚠️ Ostrzeżenie' }));
+        await sendModLog(guild, modEmbed({ ...base, color: 'warning', title: '⚠️ Ostrzeżenie' }));
         return;
     }
 
@@ -67,7 +66,7 @@ async function runModeration(client, supabase, type, { user_id: userId, reason, 
         if (!member.moderatable) throw new Error('Nie mogę wyciszyć tego użytkownika (ranga równa lub wyższa od bota).');
         const mins = Math.min(Math.max(Number(minutes) || 0, 1), MAX_TIMEOUT_MINUTES);
         await member.timeout(mins * 60000, reason);
-        await sendModLog(guild, modEmbed({ ...base, color: '#e67e22', title: '🔇 Wyciszenie', extra: { name: 'Czas', value: `${mins} min`, inline: true } }));
+        await sendModLog(guild, modEmbed({ ...base, color: 'warning', title: '🔇 Wyciszenie', extra: { name: 'Czas', value: `${mins} min`, inline: true } }));
         await logModAction(supabase, { type: 'timeout', userId, moderatorId: requestedBy, reason, durationMinutes: mins });
         return;
     }
@@ -75,7 +74,7 @@ async function runModeration(client, supabase, type, { user_id: userId, reason, 
     if (type === 'mod_ban') {
         if (member && !member.bannable) throw new Error('Nie mogę zbanować tego użytkownika (ranga równa lub wyższa od bota).');
         await guild.members.ban(userId, { reason });
-        await sendModLog(guild, modEmbed({ ...base, color: '#992d22', title: '🔨 Ban' }));
+        await sendModLog(guild, modEmbed({ ...base, color: 'danger', title: '🔨 Ban' }));
         await logModAction(supabase, { type: 'ban', userId, moderatorId: requestedBy, reason });
         return;
     }
@@ -84,7 +83,7 @@ async function runModeration(client, supabase, type, { user_id: userId, reason, 
         const ban = await guild.bans.fetch(userId).catch(() => null);
         if (!ban) throw new Error('Ten użytkownik nie ma bana.');
         await guild.members.unban(userId, reason);
-        await sendModLog(guild, modEmbed({ ...base, color: '#27ae60', title: '♻️ Odbanowanie' }));
+        await sendModLog(guild, modEmbed({ ...base, color: 'brand', title: '♻️ Odbanowanie' }));
         await logModAction(supabase, { type: 'unban', userId, moderatorId: requestedBy, reason });
         return;
     }

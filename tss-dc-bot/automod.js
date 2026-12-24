@@ -1,5 +1,6 @@
 // automod.js – spam / invite-link / mass-mention / blocked-word filtering
-const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { PermissionFlagsBits } = require('discord.js');
+const { embed } = require('./theme');
 const { getSetting } = require('./settings');
 
 const SPAM_WINDOW_MS = 5000;
@@ -87,8 +88,7 @@ async function checkAutoMod(message, sendModLog) {
     await notifyAndMaybeCleanup(message, `wiadomość usunięta - ${violation}.`);
 
     if (sendModLog && message.guild) {
-        const embed = new EmbedBuilder()
-            .setColor('#c0392b')
+        const log = embed('danger')
             .setTitle('🛡️ Auto-moderacja')
             .addFields(
                 { name: 'Użytkownik', value: `${message.author.tag} (${message.author.id})`, inline: true },
@@ -97,7 +97,7 @@ async function checkAutoMod(message, sendModLog) {
                 { name: 'Treść', value: (message.content || '*brak*').slice(0, 512), inline: false },
             )
             .setTimestamp();
-        await sendModLog(message.guild, embed);
+        await sendModLog(message.guild, log);
     }
 
     return true;

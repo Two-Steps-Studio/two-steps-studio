@@ -1,21 +1,14 @@
-const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
+// profileGenerator.js – the /profile card and the list of its backgrounds.
 const path = require('path');
 const fs = require('fs');
-
-// Metropolis, the font of the website. One family name per file: canvas 1.x
-// draws every weight of a shared family with the file registered last.
-// registerFromPath() doesn't throw on failure (a broken file, or missing
-// system fontconfig -- see Dockerfile), it just leaves the family out and the
-// card gets some other font or no text at all, so check and log it.
-const FONTS = { 'Metropolis Bold': 'Metropolis-700.woff2', 'Metropolis Regular': 'Metropolis-400.woff2' };
-for (const [family, file] of Object.entries(FONTS)) {
-    if (!GlobalFonts.registerFromPath(path.join(__dirname, 'assets', 'fonts', file), family)) {
-        console.error(`[PROFILE] ${file} failed to register - card text will be wrong or missing.`);
-    }
-}
+const { num } = require('./theme');
+const {
+    createCanvas, loadStatic, loadArt, loadCoin, loadAvatar,
+    panel, drawAvatar, text, fitText, standing,
+    display, bold, INK, PAPER, MUTED, TEAL, GOLD,
+} = require('./cardKit');
 
 const BACKGROUND_DIR = path.join(__dirname, 'assets', 'discord', 'backgrounds');
-const ASSETS_DIR = path.join(__dirname, 'assets', 'discord');
 let availableBackgrounds = [];
 
 // Załaduj dostępne tła
@@ -39,21 +32,6 @@ setInterval(() => {
     console.log('[BACKGROUNDS] Odświeżanie listy tła...');
     loadAvailableBackgrounds();
 }, 30 * 60 * 1000);
-
-// Static assets (coin icon, background images) are the same file every
-// time they're drawn - createProfileCard()/createWelcomeCard() used to
-// loadImage() (disk read + PNG decode) them fresh on every single card,
-// even though /profile is one of the most-used commands. Cache the
-// decoded Image the first time each path is loaded instead. Per-user
-// avatars are NOT cached here - those genuinely differ per call and are
-// loaded separately.
-const staticImageCache = new Map(); // path -> loaded Image
-async function loadImageCached(imgPath) {
-    if (staticImageCache.has(imgPath)) return staticImageCache.get(imgPath);
-    const img = await loadImage(imgPath);
-    staticImageCache.set(imgPath, img);
-    return img;
-}
 
 // Załaduj tła przy uruchomieniu
 loadAvailableBackgrounds();
@@ -134,318 +112,208 @@ const ROLE_STYLES = {
 
 const ROLE_ORDER = Object.keys(ROLE_STYLES);
 
+// The sprite on the card wears the clothes of the member's department.
+const SPRITES = [
+    { sprite: 'records', role: /Records|Wykonawca|Producent|Dzwiękowiec/ },
+    { sprite: 'dev', role: /Programista/ },
+    { sprite: 'games', role: /Games|Artysta|Animator|Tester|Projektantant/ },
+];
+const spriteFor = (roles) =>
+    SPRITES.find(({ role }) => roles.some((name) => ROLE_STYLES[name] && role.test(name)))?.sprite ?? 'base';
+
+const RARITY_COLOR = { common: '#d9d4ca', rare: '#7cc4f5', epic: '#ad83f8', legendary: GOLD }; // website: src/lib/achievements.ts
+
+const xpForLevel = (level) => Math.pow(level * 10, 2);
+
+/** File of a background, or the studio one when it is unknown or was never chosen. */
+function backgroundFile(name) {
+    const known = availableBackgrounds.includes(name) ? name : 'Two Steps Studio';
+    return ['.png', '.jpg', '.jpeg', '.gif']
+        .map((ext) => path.join(BACKGROUND_DIR, known + ext))
+        .find((file) => fs.existsSync(file));
+}
+
+function readableOn(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? INK : '#ffffff';
+}
+
+function drawRoles(ctx, roles, x, y, maxX) {
+    const known = roles
+        .filter((name) => ROLE_STYLES[name])
+        .sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
+    for (const name of known) {
+        const { label, color } = ROLE_STYLES[name];
+        ctx.font = bold(19);
+        const width = ctx.measureText(label).width + 28;
+        if (x + width > maxX) return;
+        panel(ctx, x, y, width, 36, 18, { fill: color, line: 3 });
+        text(ctx, label, x + width / 2, y + 25, { font: bold(19), color: readableOn(color), align: 'center' });
+        x += width + 10;
+    }
+}
+
+// One medal per kind of achievement: a coloured disc (rarity) with a drawn
+// icon and the reached threshold under it.
+const ICONS = {
+    level(ctx) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 ? 7 : 16;
+            const a = -Math.PI / 2 + (i * Math.PI) / 5;
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+    },
+    messages(ctx) {
+        ctx.beginPath();
+        ctx.roundRect(-15, -13, 30, 21, 8);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-9, 5);
+        ctx.lineTo(-9, 16);
+        ctx.lineTo(3, 6);
+        ctx.fill();
+    },
+    voice_minutes(ctx) {
+        ctx.beginPath();
+        ctx.roundRect(-6, -16, 12, 20, 6);
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = INK;
+        ctx.beginPath();
+        ctx.arc(0, -2, 11, 0.15, Math.PI - 0.15);
+        ctx.moveTo(0, 9);
+        ctx.lineTo(0, 16);
+        ctx.stroke();
+    },
+};
+const MEDAL_LABEL = {
+    level: (value) => `poz. ${value}`,
+    messages: (value) => (value >= 1000 ? `${value / 1000} tys.` : String(value)),
+    voice_minutes: (value) => `${Math.round(value / 60)} h`,
+};
+
+function drawMedals(ctx, badges, right, cy) {
+    badges.filter(({ type }) => ICONS[type]).slice(0, 3).reverse().forEach(({ type, value, rarity }, i) => {
+        const cx = right - 32 - i * 82;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.fillStyle = RARITY_COLOR[rarity] || RARITY_COLOR.common;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = INK;
+        ICONS[type](ctx);
+        ctx.restore();
+        text(ctx, MEDAL_LABEL[type](value), cx, cy + 53, { font: bold(16), color: MUTED, align: 'center' });
+    });
+}
+
+function drawProgress(ctx, x, y, width, height, share) {
+    panel(ctx, x, y, width, height, height / 2, { fill: '#e6e1d7', line: 4 });
+    if (share <= 0) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, width - 4, height - 4, height / 2 - 2);
+    ctx.clip();
+    ctx.fillStyle = TEAL;
+    ctx.fillRect(x, y, Math.max(12, width * share), height);
+    ctx.fillStyle = INK;
+    if (share < 1) ctx.fillRect(x + Math.max(12, width * share), y, 4, height);
+    ctx.restore();
+}
+
 /**
  * Creates a profile card image buffer.
  * @param {Object} userData
  * @param {string} userData.username
  * @param {number} userData.level
- * @param {string} [userData.avatarURL]
+ * @param {number} userData.xp
+ * @param {number} [userData.money]
+ * @param {number} [userData.bank]
+ * @param {string[]} [userData.roles]
+ * @param {{ type: string, value: number, rarity: string }[]} [userData.badges]
+ * @param {string} [userData.avatarURL] Discord address only, see loadAvatar()
  * @param {string} [userData.background]
  */
-async function createProfileCard(userData) {
+async function createProfileCard({ username, level, xp, money = 0, bank = 0, roles = [], badges = [], avatarURL, background }) {
+    const [backdrop, sprite, coin, avatar] = await Promise.all([
+        loadStatic(backgroundFile(background)),
+        loadArt(`${spriteFor(roles)}-happy`),
+        loadCoin(),
+        loadAvatar(avatarURL),
+    ]);
     const canvas = createCanvas(1000, 500);
     const ctx = canvas.getContext('2d');
+    ctx.drawImage(backdrop, 0, 0, canvas.width, canvas.height);
 
-    // Załaduj monetę (coin)
-    let coinImage = null;
-    try {
-        coinImage = await loadImageCached(path.join(ASSETS_DIR, 'Coin TSS.png'));
-    } catch (e) {
-        console.warn('[PROFILE] Coin image not found:', e.message);
+    // Everything readable sits on paper, so any background works behind it.
+    standing(ctx, sprite, 870, 153, 128);
+    panel(ctx, 24, 150, 952, 326, 28);
+    drawAvatar(ctx, avatar, username, 152, 168, 92);
+
+    const medalsLeft = 948 - badges.length * 82;
+    fitText(ctx, username, 272, 214, { face: display, size: 50, min: 30, maxWidth: medalsLeft - 290 });
+    drawRoles(ctx, roles, 272, 238, medalsLeft - 10);
+    drawMedals(ctx, badges, 948, 200);
+
+    // Level and progress to the next one
+    const from = xpForLevel(level);
+    const to = xpForLevel(level + 1);
+    const share = Math.min(Math.max((xp - from) / (to - from), 0), 1);
+    text(ctx, `Poziom ${level}`, 56, 345, { font: display(38) });
+    text(ctx, `${num(xp)} XP`, 540, 343, { font: bold(24), align: 'right' });
+    drawProgress(ctx, 56, 364, 484, 40, share);
+    text(ctx, `Do poziomu ${level + 1} brakuje ${num(Math.max(0, to - xp))} XP`, 56, 438, { font: bold(20), color: MUTED });
+
+    // Money
+    for (const [label, amount, y] of [['Portfel', money, 300], ['Bank', bank, 380]]) {
+        panel(ctx, 580, y, 364, 66, 20, { fill: '#ffffff', line: 4 });
+        ctx.drawImage(coin, 596, y + 14, 38, 38);
+        text(ctx, label, 648, y + 41, { font: bold(22), color: MUTED });
+        fitText(ctx, num(amount), 924, y + 44, { face: display, size: 30, min: 18, maxWidth: 180, align: 'right' });
     }
-
-    // Helper do rysowania monety obok tekstu
-    function drawCoin(x, y, size = 36) {
-        if (coinImage) {
-            ctx.drawImage(coinImage, x, y - size * 0.75, size, size);
-        }
-    }
-
-    // Załaduj tło
-    // There is no 'default.png' among assets/discord/backgrounds/ — fall
-    // back to the studio brand background instead of a file that never
-    // existed (every user without a chosen background was silently getting
-    // loadImage's fallback flat fill, not an actual background image).
-    let backgroundPath = path.join(BACKGROUND_DIR, 'Two Steps Studio.png');
-    if (userData.background && availableBackgrounds.includes(userData.background)) {
-        const ext = ['.png', '.jpg', '.jpeg', '.gif'].find(e =>
-            fs.existsSync(path.join(BACKGROUND_DIR, userData.background + e))
-        );
-        if (ext) backgroundPath = path.join(BACKGROUND_DIR, userData.background + ext);
-    }
-
-    try {
-        const backgroundImage = await loadImageCached(backgroundPath);
-        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-    } catch (e) {
-        console.warn('[PROFILE] Nie znaleziono tła, użyto domyślnego koloru');
-        ctx.fillStyle = '#22FF00';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function drawRoundedRect(x, y, w, h, r, fillStyle) {
-        ctx.fillStyle = fillStyle;
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-        ctx.fill();
-    }
-
-    // 2. Main Containers
-    drawRoundedRect(250, 190, 730, 85, 20, '#0A0A0A80');  // Roles box (czarne przezroczyste)
-    drawRoundedRect(20, 310, 960, 170, 25, '#0A0A0A80');  // Bottom Section (czarne przezroczyste)
-
-    // 3. Avatar Section
-    const avatarX = 135;
-    const avatarY = 145;
-    const avatarSize = 230;
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(avatarX, avatarY, (avatarSize / 2) + 8, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (userData.avatarURL) {
-        try {
-            const avatar = await loadImage(userData.avatarURL);
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(avatar, avatarX - avatarSize / 2, avatarY - avatarSize / 2, avatarSize, avatarSize);
-            ctx.restore();
-        } catch (e) {
-            ctx.fillStyle = '#9FEFFF';
-            ctx.beginPath();
-            ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    } else {
-        ctx.fillStyle = '#9FEFFF';
-        ctx.beginPath();
-        ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    // 4. Badges (Top right) - 5 odznak w jednej linii poziomo, lekko mniejsze
-    const badgeRadius = 35; // lekko zmniejszone z 38
-    const startX = 625; // pozycja startowa
-    const gapX = 80; // odległość pozioma między odznakami
-    const startY = 55;
-
-    // rysowanie tylko 5 odznak w jednej linii
-    ctx.fillStyle = '#FFFFFF';
-    const maxBadges = 5;
-
-    for (let c = 0; c < maxBadges; c++) {
-        ctx.beginPath();
-        ctx.arc(startX + c * gapX, startY, badgeRadius, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    // 5. Texts
-    ctx.fillStyle = '#FFFFFF'; // Zmieniono kolor tekstu na biały dla lepszej widoczności
-
-    // Nickname - skalowanie dla długich nazw
-    ctx.textAlign = 'left';
-    const maxNicknameWidth = 680;
-    let fontSize = 85;
-    ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
-    let displayName = userData.username;
-    let nickWidth = ctx.measureText(displayName).width;
-
-    while (nickWidth > maxNicknameWidth && fontSize > 40) {
-        fontSize -= 5;
-        ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
-        nickWidth = ctx.measureText(displayName).width;
-    }
-    // The shrink loop above bottoms out at fontSize 40 with no fallback -
-    // a name still wider than maxNicknameWidth at the minimum size used to
-    // just keep drawing past the card's right edge, unreadable/invisible.
-    // Truncate with an ellipsis once shrinking alone can't fit it.
-    while (nickWidth > maxNicknameWidth && displayName.length > 1) {
-        displayName = displayName.slice(0, -1);
-        nickWidth = ctx.measureText(displayName + '…').width;
-    }
-    if (displayName !== userData.username) displayName += '…';
-    ctx.fillText(displayName, 265, 170);
-
-    // Roles Label
-    ctx.font = 'bold 35px "Metropolis Bold"';
-    ctx.fillText('ROLES:', 265, 245);
-
-    // Draw Role Badges
-    if (userData.roles && userData.roles.length > 0) {
-        const sortedRoles = userData.roles
-            .filter(r => ROLE_STYLES[r])
-            .sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
-
-        let currentX = 410;
-        // Slice(0, 5) zapobiega wyjściu rang poza box
-        sortedRoles.slice(0, 5).forEach(roleName => {
-            const style = ROLE_STYLES[roleName];
-            ctx.font = 'bold 22px "Metropolis Bold"';
-            const textWidth = ctx.measureText(style.label).width;
-            const badgeWidth = textWidth + 30;
-
-            drawRoundedRect(currentX, 215, badgeWidth, 40, 15, style.color);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.textAlign = 'center';
-            ctx.fillText(style.label, currentX + badgeWidth / 2, 243);
-
-            currentX += badgeWidth + 10;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.textAlign = 'left';
-        });
-    }
-
-    // LEVEL Section
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 35px "Metropolis Bold"';
-    ctx.fillStyle = '#03b8ffff';
-    ctx.fillText(`LEVEL ${userData.level}`, 35, 385);
-
-    // XP Text
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 25px "Metropolis Bold"';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(`${userData.xp} XP`, 485, 385);
-
-    // Progress Bar Background
-    drawRoundedRect(35, 415, 450, 45, 22, '#0F340080');
-
-    // Calculate Progress
-    const currentLevelStartXP = Math.pow(userData.level / 0.1, 2);
-    const nextLevelStartXP = Math.pow((userData.level + 1) / 0.1, 2);
-    const neededXP = nextLevelStartXP - currentLevelStartXP;
-    const currentProgressXP = userData.xp - currentLevelStartXP;
-    const progressPercent = Math.min(Math.max(currentProgressXP / neededXP, 0), 1);
-
-    if (progressPercent > 0) {
-        const barWidth = Math.max(8, 450 * progressPercent);
-        const dynamicRadius = Math.min(22, barWidth / 2);
-
-        drawRoundedRect(35, 415, barWidth, 45, 22, '#22FF00');
-    }
-
-// ── MONEY Section (na dole karty) ────────────────────────
-    const coinSize = 38;
-    const moneyX  = 580;
-    const moneyY  = 370;  // Pod sekcją LEVEL
-
-// Nagłówek MONEY
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 70px "Metropolis Bold"';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('MONEY', 940, moneyY);
-
-// BANK: wartość [coin]
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 35px "Metropolis Bold"';
-    ctx.fillStyle = '#FFFFFF';
-
-    ctx.fillText('BANK:', moneyX, moneyY + 50);
-    const bankValue = userData.bank || 0;
-    const bankText  = `${bankValue}`;
-    const bankLabelWidth = ctx.measureText('BANK: ').width;
-    ctx.fillText(bankText, moneyX + bankLabelWidth, moneyY + 50);
-    const bankTextWidth = ctx.measureText(bankText).width;
-    drawCoin(moneyX + bankLabelWidth + bankTextWidth + 5, moneyY + 50, coinSize);
-
-// WALLET: wartość [coin]
-    ctx.fillText('WALLET:', moneyX, moneyY + 87);
-
-    const walletValue = userData.money || 0;
-    const walletText  = `${walletValue}`;
-    const walletLabelWidth = ctx.measureText('WALLET: ').width;
-    ctx.fillText(walletText, moneyX + walletLabelWidth, moneyY + 87);
-    const walletTextWidth = ctx.measureText(walletText).width;
-    drawCoin(moneyX + walletLabelWidth + walletTextWidth + 5, moneyY + 87, coinSize);
 
     return canvas.toBuffer('image/png');
 }
 
-/**
- * Creates a welcome card image buffer for a new member.
- * @param {Object} userData
- * @param {string} userData.username
- * @param {string} [userData.avatarURL]
- * @param {number} userData.memberCount
- */
-async function createWelcomeCard(userData) {
-    const canvas = createCanvas(1000, 400);
+/** Names shown to people: the files are in English. */
+const BACKGROUND_NAMES = {
+    'Two Steps Studio': 'Studio', 'Two Steps Games': 'Games', 'Two Steps Records': 'Records',
+    'Two Steps DEV': 'DEV', 'Two Steps E-Sport': 'E-Sport',
+    Blue: 'Niebieskie', Brown: 'Brązowe', Cow: 'Krowa', Flowers: 'Kwiaty', Green: 'Zielone',
+    'Light Blue': 'Błękitne', 'Light Green': 'Jasnozielone', Orange: 'Pomarańczowe', Panther: 'Pantera',
+    Pink: 'Różowe', Purple: 'Fioletowe', Red: 'Czerwone', Triangles: 'Trójkąty', Yellow: 'Żółte', Zebra: 'Zebra',
+};
+const backgroundLabel = (name) => BACKGROUND_NAMES[name] || name;
+
+/** All backgrounds as one picture, in the order of `names`. */
+async function createBackgroundsCard(names = availableBackgrounds) {
+    const columns = 4;
+    const [tileW, tileH, gap] = [225, 112, 20];
+    const rows = Math.ceil(names.length / columns);
+    const canvas = createCanvas(1000, rows * (tileH + 52) + gap);
     const ctx = canvas.getContext('2d');
-
-    try {
-        const backgroundImage = await loadImageCached(path.join(BACKGROUND_DIR, 'Two Steps Studio.png'));
-        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-    } catch (e) {
-        console.warn('[WELCOME] Nie znaleziono tła, użyto domyślnego koloru');
-        ctx.fillStyle = '#1bbdbd';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    // Dark overlay so white text stays readable over any background.
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const avatarX = canvas.width / 2;
-    const avatarY = 130;
-    const avatarSize = 180;
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(avatarX, avatarY, avatarSize / 2 + 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (userData.avatarURL) {
-        try {
-            const avatar = await loadImage(userData.avatarURL);
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(avatar, avatarX - avatarSize / 2, avatarY - avatarSize / 2, avatarSize, avatarSize);
-            ctx.restore();
-        } catch (e) {
-            ctx.fillStyle = '#9FEFFF';
-            ctx.beginPath();
-            ctx.arc(avatarX, avatarY, avatarSize / 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
+    for (const [i, name] of names.entries()) {
+        const x = gap + (i % columns) * (tileW + gap);
+        const y = gap + Math.floor(i / columns) * (tileH + 52);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, tileW, tileH, 16);
+        ctx.clip();
+        ctx.drawImage(await loadStatic(backgroundFile(name)), x, y, tileW, tileH);
+        ctx.restore();
+        panel(ctx, x, y, tileW, tileH, 16, { fill: 'transparent', line: 4 });
+        text(ctx, backgroundLabel(name), x + tileW / 2, y + tileH + 27, { font: bold(20), align: 'center' });
     }
-
-    // Username - same shrink-then-ellipsis approach as the profile card
-    // (profileGenerator's createProfileCard) so a long Discord name can't
-    // run off the canvas edge.
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFFFFF';
-    const maxNameWidth = 900;
-    let fontSize = 48;
-    ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
-    let displayName = `WITAJ, ${userData.username}!`;
-    let nameWidth = ctx.measureText(displayName).width;
-    while (nameWidth > maxNameWidth && fontSize > 28) {
-        fontSize -= 2;
-        ctx.font = `bold ${fontSize}px "Metropolis Bold"`;
-        nameWidth = ctx.measureText(displayName).width;
-    }
-    while (nameWidth > maxNameWidth && displayName.length > 1) {
-        displayName = displayName.slice(0, -1);
-        nameWidth = ctx.measureText(displayName + '…').width;
-    }
-    if (!displayName.endsWith('!')) displayName += '…';
-    ctx.fillText(displayName, avatarX, 280);
-
-    ctx.font = '28px "Metropolis Regular"';
-    ctx.fillStyle = '#cccccc';
-    ctx.fillText(`Jesteś członkiem #${userData.memberCount}`, avatarX, 330);
-
     return canvas.toBuffer('image/png');
 }
 
-// Eksportuj funkcję do odświeżania listy tła
-function refreshBackgrounds() {
-    return loadAvailableBackgrounds();
-}
-
-module.exports = { createProfileCard, createWelcomeCard, availableBackgrounds, refreshBackgrounds };
+module.exports = { createProfileCard, createBackgroundsCard, backgroundLabel, getBackgrounds: () => availableBackgrounds };

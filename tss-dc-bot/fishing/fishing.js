@@ -1,8 +1,9 @@
 // fishing/fishing.js – logika łowienia zintegrowana z Supabase
-const { EmbedBuilder } = require('discord.js');
 const { FISH, RARITY_STYLES, FISHING_COOLDOWN, TRASH_CHANCE, MAX_LOCATION_LEGENDARY_BOOST, getUnlockedFish } = require('./fish.config');
 const { getGearStats } = require('./gear.config');
 const { fetchGearRow, rowToGearObj } = require('./wedka');
+const { COIN, num, coins, plural, time, embed } = require('../theme');
+const { sendRanking } = require('../rankings');
 
 const cooldowns = new Map();
 // Belt-and-braces guard alongside the cooldowns placeholder below: that
@@ -78,7 +79,7 @@ function getLevelFromXP(xp) {
 
 // ── /fish ────────────────────────────────────────────────────
 
-async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1548220404693213195>') {
+async function handleFishing(interaction, supabase, profile) {
     const userId = interaction.user.id;
 
     // 1. Cooldown z pamięci – przed defer, żeby nie blokować
@@ -86,7 +87,7 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
         const remaining = Math.ceil((cooldowns.get(userId) - Date.now()) / 1000);
         if (remaining > 0) {
             return interaction.reply({
-                content: `⏳ Poczekaj jeszcze **${remaining}s** zanim znowu zarzucisz wędkę!`,
+                content: `⏳ Następny rzut ${time(cooldowns.get(userId), 'R')}.`,
                 flags: 1 << 6,
             });
         }
@@ -94,7 +95,7 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
 
     if (inFlight.has(userId)) {
         return interaction.reply({
-            content: '⏳ Poprzednie zarzucenie wędki jeszcze się przetwarza, poczekaj chwilę...',
+            content: '⏳ Poprzedni rzut jeszcze trwa, poczekaj chwilę.',
             flags: 1 << 6,
         });
     }
@@ -123,7 +124,7 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
         if ((profile.money || 0) < BAIT_COST && BAIT_COST > 0) {
             cooldowns.delete(userId); // release the reservation -- no catch happened
             return interaction.editReply({
-                content: `❌ Nie stać Cię na przynętę! Potrzebujesz **${BAIT_COST} ${COIN}**.`,
+                content: `❌ Za mało monet na przynętę. Potrzebujesz ${coins(BAIT_COST)}.`,
             });
         }
 
@@ -131,7 +132,7 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
         cooldowns.set(userId, Date.now() + effectiveCooldown * 1000);
         setTimeout(() => cooldowns.delete(userId), effectiveCooldown * 1000);
 
-        await interaction.editReply({ content: '🎣 Zarzucasz wędkę...' });
+        await interaction.editReply({ content: '🎣 Wędka w wodzie...' });
         await new Promise(r => setTimeout(r, 2000));
 
         // 6. Losuj i oblicz
@@ -171,44 +172,32 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
         // 8. Embed z wynikiem
         const netGain = value - BAIT_COST;
 
-        const embed = new EmbedBuilder()
+        // Active gear bonuses go to the footer
+        const bonusLines = [];
+        if (valueBonus > 0)        bonusLines.push(`wartość +${Math.round(valueBonus * 100)}%`);
+        if (cooldownReduction > 0) bonusLines.push(`czekanie -${cooldownReduction} s`);
+        if (rarityBonus > 0)       bonusLines.push(`rzadkość +${Math.round(rarityBonus * 100)}%`);
+        if (baitDiscount > 0)      bonusLines.push(`przynęta -${baitDiscount}`);
+        if (xpBonus > 0)           bonusLines.push(`XP +${Math.round(xpBonus * 100)}%`);
+
+        const result = embed()
             .setColor(style.color)
-            .setTitle(isTrash
-                ? `${fish.emoji} Wyciągnąłeś... śmieci`
-                : `${fish.emoji} Złapałeś ${fish.name}!`)
-            .addFields(
-                { name: '📦 Rzadkość', value: `${style.emoji} ${style.label}`, inline: true },
-                { name: '⚖️ Waga',     value: `${weight} kg`,                  inline: true },
-                {
-                    name:  '💰 Zysk',
-                    value: isTrash
-                        ? `Strata przynęty (-${BAIT_COST} ${COIN})`
-                        : `${netGain >= 0 ? '+' : ''}${netGain} ${COIN}`,
-                    inline: true,
-                },
-            );
+            .setAuthor({ name: interaction.member?.displayName ?? interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+            .setTitle(`${fish.emoji} ${fish.name}`)
+            .setDescription(isTrash
+                ? `Tym razem śmieci. ${netGain >= 0 ? '+' : ''}${num(netGain)} ${COIN}`
+                : `${style.emoji} **${style.label}**, ${num(weight)} kg`);
 
         if (!isTrash) {
-            embed.addFields(
-                { name: '✨ XP',      value: `+${xpGain} XP`,     inline: true },
-                { name: '💵 Gotówka', value: `${newMoney} ${COIN}`, inline: true },
+            result.addFields(
+                { name: 'Zysk',    value: `**${netGain >= 0 ? '+' : ''}${num(netGain)}** ${COIN}`, inline: true },
+                { name: 'XP',      value: `**+${num(xpGain)}**`, inline: true },
+                { name: 'Portfel', value: coins(newMoney), inline: true },
             );
         }
+        if (bonusLines.length) result.setFooter({ text: `Sprzęt: ${bonusLines.join(', ')}` });
 
-        // Aktywne bonusy w footerze
-        const bonusLines = [];
-        if (valueBonus > 0)        bonusLines.push(`🪢 Wartość +${Math.round(valueBonus * 100)}%`);
-        if (cooldownReduction > 0) bonusLines.push(`🎡 Cooldown -${cooldownReduction}s`);
-        if (rarityBonus > 0)       bonusLines.push(`🪝 Rzadkość +${Math.round(rarityBonus * 100)}%`);
-        if (baitDiscount > 0)      bonusLines.push(`🪱 Przynęta -${baitDiscount}$`);
-        if (xpBonus > 0)           bonusLines.push(`🫙 XP +${Math.round(xpBonus * 100)}%`);
-
-        embed.setFooter({
-            text: `Cooldown: ${effectiveCooldown}s | Przynęta: ${BAIT_COST}$` +
-                (bonusLines.length ? ` | ${bonusLines.join(' · ')}` : ''),
-        });
-
-        await interaction.editReply({ content: null, embeds: [embed] });
+        await interaction.editReply({ content: null, embeds: [result] });
     } finally {
         inFlight.delete(userId);
     }
@@ -216,7 +205,7 @@ async function handleFishing(interaction, supabase, profile, COIN = '<:CoinTSS:1
 
 // ── /catches ─────────────────────────────────────────────────
 
-async function handleFishInventory(interaction, supabase, COIN = '<:CoinTSS:1548220404693213195>') {
+async function handleFishInventory(interaction, supabase) {
     const userId = interaction.user.id;
 
     const { data: catches } = await supabase
@@ -227,12 +216,12 @@ async function handleFishInventory(interaction, supabase, COIN = '<:CoinTSS:1548
         .limit(10);
 
     if (!catches || catches.length === 0) {
-        return interaction.editReply('🎣 Nie masz jeszcze żadnych ryb! Użyj `/fish` żeby zacząć.');
+        return interaction.editReply('Nie masz jeszcze żadnych ryb. Zacznij od `/fish`.');
     }
 
     const list = catches.map(c => {
         const s = RARITY_STYLES[c.rarity] || RARITY_STYLES.common;
-        return `${s.emoji} **${c.fish_name}** – ${c.weight}kg – ${c.value} ${COIN}`;
+        return `${s.emoji} **${c.fish_name}**, ${num(c.weight)} kg, ${num(c.value)} ${COIN}`;
     }).join('\n');
 
     const { data: stats } = await supabase
@@ -244,44 +233,35 @@ async function handleFishInventory(interaction, supabase, COIN = '<:CoinTSS:1548
     const totalEarned = stats?.reduce((s, c) => s + (c.value || 0), 0) || 0;
     const biggest     = stats?.reduce((max, c) => c.weight > (max?.weight || 0) ? c : max, null);
 
-    const embed = new EmbedBuilder()
-        .setColor(0x3498db)
-        .setTitle(`🎣 Ostatnie połowy – ${interaction.user.username}`)
-        .setDescription(list)
-        .addFields(
-            { name: '🐟 Złapano',           value: `${totalCaught}`,                                              inline: true },
-            { name: '💰 Zarobiono łącznie', value: `${totalEarned} ${COIN}`,                                      inline: true },
-            { name: '🏆 Rekord',            value: biggest ? `${biggest.fish_name} (${biggest.weight}kg)` : '—',  inline: true },
-        );
-
-    return interaction.editReply({ embeds: [embed] });
+    return interaction.editReply({ embeds: [
+        embed()
+            .setAuthor({ name: interaction.member?.displayName ?? interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+            .setTitle('Ostatnie połowy')
+            .setDescription(list)
+            .addFields(
+                { name: 'Złapane', value: `**${plural(totalCaught, 'ryba', 'ryby', 'ryb')}**`, inline: true },
+                { name: 'Zarobione', value: coins(totalEarned), inline: true },
+                { name: 'Największa', value: biggest ? `**${biggest.fish_name}**, ${num(biggest.weight)} kg` : 'Brak', inline: true },
+            ),
+    ] });
 }
 
 // ── /top_fish ────────────────────────────────────────────────
 
-async function handleFishTop(interaction, supabase, COIN = '<:CoinTSS:1548220404693213195>') {
+async function handleFishTop(interaction, supabase) {
     // Aggregated in Postgres (fishing_top_anglers RPC, db/fishing_top_anglers.sql)
     // instead of pulling every row in fishing_catches and grouping in JS -
     // that table is append-only with no pruning, so this scales with total
     // catches ever made instead of a fixed top-10 response.
     const { data: rows, error } = await supabase.rpc('fishing_top_anglers', { p_limit: 10 });
 
-    if (error) console.error('[FISHING] top_fish rpc error:', error.message);
+    if (error) throw new Error(error.message);
 
-    if (!rows || rows.length === 0) {
-        return interaction.editReply('Brak danych.');
-    }
-
-    const list = rows
-        .map((r, i) => `**${i + 1}.** <@${r.user_id}> – ${r.catch_count} ryb, ${r.total_value} ${COIN}`)
-        .join('\n');
-
-    const embed = new EmbedBuilder()
-        .setColor(0xf1c40f)
-        .setTitle('🏆 Top Wędkarze')
-        .setDescription(list);
-
-    return interaction.editReply({ embeds: [embed] });
+    return sendRanking(interaction, {
+        title: 'Najlepsi wędkarze',
+        showCoin: true,
+        rows: rows.map(r => ({ userId: r.user_id, value: num(r.total_value), detail: plural(Number(r.catch_count), 'ryba', 'ryby', 'ryb') })),
+    });
 }
 
 module.exports = { handleFishing, handleFishInventory, handleFishTop };
