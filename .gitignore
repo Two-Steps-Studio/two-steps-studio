@@ -267,3 +267,6 @@ playwright-report/
 
 # WebP copies of the painted art, made by scripts/art/art-manifest.mjs
 tss-website/public/art/web/
+
+# scripts/nas-update.sh
+.nas-update.*

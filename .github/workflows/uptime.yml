@@ -1,0 +1,41 @@
+# Asks our public addresses every 30 minutes whether they work. The first
+# failure opens an issue (GitHub mails everyone watching the repo), recovery
+# closes it, so an outage is one mail and not one per check.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        url:
+          - https://twostepsstudio.gg/api/health
+          - https://useguidon.com/api/health
+          - https://zeano.shop/
+    env:
+      URL: ${{ matrix.url }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          title="Nie działa: $URL"
+          open=$(gh issue list --state open --limit 200 --json number,title | jq -r --arg t "$title" '.[] | select(.title == $t) | .number' | head -1)
+          if curl -fsS -o /dev/null --max-time 20 --retry 4 --retry-delay 30 --retry-all-errors "$URL" 2> error.txt; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Znowu działa."; fi
+          elif [ -z "$open" ]; then
+            printf 'Pięć prób w kilka minut się nie udało.\n\n```\n%s\n```\n' "$(tail -1 error.txt)" | gh issue create --title "$title" --body-file -
+          fi
