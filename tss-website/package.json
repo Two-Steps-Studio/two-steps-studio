@@ -71,7 +71,7 @@
     "@types/node": "^22.15.30",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.4",
+    "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "playwright": "^1.62.1",
     "prettier": "^3.10.3",
