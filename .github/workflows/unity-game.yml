@@ -1,0 +1,166 @@
+# One pipeline for every Unity game of the studio. A game calls it from its
+# own .github/workflows/game.yml (docs/unity-pipeline.md).
+#   check   no Unity needed: merge conflicts, missing .meta files, packages
+#           that exist only on somebody's computer
+#   build   Windows x64 build in the run's artifacts; a tag v<version> also
+#           gets a draft release. Skipped until the game's repository has the
+#           Unity license secrets.
+name: Unity game
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Name of the exe and the zip
+        type: string
+        required: true
+      without_package_defines:
+        description: Scripting defines to drop together with a package missing on GitHub
+        type: string
+        default: ""
+    secrets:
+      UNITY_LICENSE: { required: false }
+      UNITY_EMAIL: { required: false }
+      UNITY_PASSWORD: { required: false }
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      licensed: ${{ steps.license.outputs.licensed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project files
+        shell: python
+        run: |
+          import json, os, re, subprocess, sys
+
+          files = [f for f in subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=True).stdout.split("\0") if f]
+          errors = []
+
+          text = (".cs", ".unity", ".prefab", ".asset", ".mat", ".meta", ".json", ".asmdef", ".inputactions", ".shader", ".anim", ".controller")
+          marker = re.compile(rb"^(<{7}|>{7}) ", re.M)
+          for f in files:
+              if f.endswith(text) and os.path.isfile(f) and marker.search(open(f, "rb").read()):
+                  errors.append((f, "unresolved merge conflict"))
+
+          # Unity gives a file without .meta a new id on every computer, and
+          # whatever pointed at it loses it. Names Unity itself ignores, and
+          # the inside of macOS bundles, have none.
+          def ignored(path):
+              parts = path.split("/")
+              return any(p.startswith(".") or p.endswith("~") or p.lower() == "cvs" for p in parts) or path.endswith(".tmp") \
+                  or any(p.endswith((".bundle", ".framework", ".androidlib")) for p in parts[:-1])
+
+          tracked = set(files)
+          assets = [f for f in files if f.startswith("Assets/") and not f.endswith(".meta") and not ignored(f)]
+          folders = {"/".join(p[:i]) for p in (a.split("/") for a in assets) for i in range(2, len(p))}
+          for path in sorted(folders | set(assets)):
+              if path + ".meta" not in tracked:
+                  errors.append((path, "has no .meta file in the repository"))
+
+          for name, version in json.load(open("Packages/manifest.json"))["dependencies"].items():
+              if version.startswith("file:") and not os.path.exists(os.path.join("Packages", version[5:])):
+                  print(f"::warning file=Packages/manifest.json::{name} points to a folder outside the repository ({version[5:]}). Builds on GitHub leave it out.")
+
+          for path, problem in errors[:50]:
+              print(f"::error file={path}::{path}: {problem}")
+          print(f"{len(files)} files, {len(errors)} problems")
+          sys.exit(bool(errors))
+      - name: Unity license
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "licensed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Game not built: add the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD (two-steps-studio/docs/unity-pipeline.md)."
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.licensed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      NAME: ${{ inputs.name }}
+    steps:
+      # The Unity image alone is about 6 GB compressed.
+      - uses: jlumbroso/free-disk-space@v2
+        with:
+          large-packages: false
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Leave out packages that are not in the repository
+        env:
+          DEFINES: ${{ inputs.without_package_defines }}
+        shell: python
+        run: |
+          import json, os, re
+          manifest = json.load(open("Packages/manifest.json"))
+          missing = [n for n, v in manifest["dependencies"].items() if v.startswith("file:") and not os.path.exists(os.path.join("Packages", v[5:]))]
+          if missing:
+              for path in ("Packages/manifest.json", "Packages/packages-lock.json"):
+                  if os.path.exists(path):
+                      data = json.load(open(path))
+                      for name in missing:
+                          data["dependencies"].pop(name, None)
+                      json.dump(data, open(path, "w"), indent=2)
+              path = "ProjectSettings/ProjectSettings.asset"
+              settings = open(path, encoding="utf-8").read()
+              for define in os.environ["DEFINES"].split():
+                  settings = re.sub(rf"\b{re.escape(define)}\b;?", "", settings)
+              open(path, "w", encoding="utf-8").write(settings)
+              print("left out:", *missing)
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+            Library-
+
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildName: ${{ inputs.name }}
+          versioning: None
+          allowDirtyBuild: true
+          # The only generation published for Unity 6000.7.
+          containerRegistryImageVersion: "4"
+
+      - name: Pack
+        run: |
+          cd build/StandaloneWindows64
+          rm -rf ./*_DoNotShip ./*_BackUpThisFolder_ButDontShipItWithYourGame
+          zip -qr "$GITHUB_WORKSPACE/$NAME-win64.zip" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.name }}-win64
+          path: ${{ inputs.name }}-win64.zip
+          compression-level: 0
+          retention-days: 14
+
+      - name: Draft release of a tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "$NAME-win64.zip" --draft --title "$NAME ${TAG#v}" --generate-notes
