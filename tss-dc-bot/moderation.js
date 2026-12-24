@@ -1,5 +1,5 @@
 // moderation.js – kick/ban/timeout/warn + mod-log helper
-const { EmbedBuilder } = require('discord.js');
+const { embed, time } = require('./theme');
 const { getSetting } = require('./settings');
 
 // member.kickable/bannable/moderatable are computed against the BOT's own
@@ -17,7 +17,7 @@ function canModerate(interaction, target) {
 // ── Mod-log: posts to MOD_LOG_CHANNEL_ID if set, otherwise falls back to
 //    a channel matched by name (same convention as the welcome channel in
 //    index.js) ───────────────────────────────────────────────────────────
-async function sendModLog(guild, embed) {
+async function sendModLog(guild, log) {
     try {
         const channelId = getSetting('MOD_LOG_CHANNEL_ID');
         const ch = channelId
@@ -26,7 +26,7 @@ async function sendModLog(guild, embed) {
                 c.isTextBased?.() && (c.name.includes('mod-log') || c.name.includes('modlog') || c.name.includes('logi'))
             );
         if (ch?.isTextBased?.()) {
-            await ch.send({ embeds: [embed] });
+            await ch.send({ embeds: [log] });
         }
     } catch (e) {
         console.error('[MODLOG] Błąd wysyłania logu:', e.message);
@@ -73,8 +73,7 @@ async function handleKick(interaction, supabase) {
         return interaction.editReply('❌ Wystąpił błąd podczas wyrzucania użytkownika.');
     }
 
-    const embed = new EmbedBuilder()
-        .setColor('#e74c3c')
+    const log = embed('danger')
         .setTitle('👢 Użytkownik wyrzucony')
         .addFields(
             { name: 'Użytkownik', value: `${target.tag} (${target.id})`, inline: true },
@@ -83,8 +82,8 @@ async function handleKick(interaction, supabase) {
         )
         .setTimestamp();
 
-    await interaction.editReply({ embeds: [embed] });
-    await sendModLog(interaction.guild, embed);
+    await interaction.editReply({ embeds: [log] });
+    await sendModLog(interaction.guild, log);
     await logModAction(supabase, { type: 'kick', userId: target.id, moderatorId: interaction.user.id, reason });
 }
 
@@ -109,8 +108,7 @@ async function handleBan(interaction, supabase) {
         return interaction.editReply('❌ Wystąpił błąd podczas banowania użytkownika.');
     }
 
-    const embed = new EmbedBuilder()
-        .setColor('#992d22')
+    const log = embed('danger')
         .setTitle('🔨 Użytkownik zbanowany')
         .addFields(
             { name: 'Użytkownik', value: `${target.tag} (${target.id})`, inline: true },
@@ -119,8 +117,8 @@ async function handleBan(interaction, supabase) {
         )
         .setTimestamp();
 
-    await interaction.editReply({ embeds: [embed] });
-    await sendModLog(interaction.guild, embed);
+    await interaction.editReply({ embeds: [log] });
+    await sendModLog(interaction.guild, log);
     await logModAction(supabase, { type: 'ban', userId: target.id, moderatorId: interaction.user.id, reason });
 }
 
@@ -148,8 +146,7 @@ async function handleTimeout(interaction, supabase) {
         return interaction.editReply('❌ Wystąpił błąd podczas wyciszania użytkownika.');
     }
 
-    const embed = new EmbedBuilder()
-        .setColor('#e67e22')
+    const log = embed('warning')
         .setTitle('🔇 Użytkownik wyciszony')
         .addFields(
             { name: 'Użytkownik', value: `${target.tag} (${target.id})`, inline: true },
@@ -159,8 +156,8 @@ async function handleTimeout(interaction, supabase) {
         )
         .setTimestamp();
 
-    await interaction.editReply({ embeds: [embed] });
-    await sendModLog(interaction.guild, embed);
+    await interaction.editReply({ embeds: [log] });
+    await sendModLog(interaction.guild, log);
     await logModAction(supabase, { type: 'timeout', userId: target.id, moderatorId: interaction.user.id, reason, durationMinutes: minutes });
 }
 
@@ -184,8 +181,7 @@ async function handleWarn(interaction, supabase) {
         .select('*', { count: 'exact', head: true })
         .eq('user_id', target.id);
 
-    const embed = new EmbedBuilder()
-        .setColor('#f39c12')
+    const log = embed('warning')
         .setTitle('⚠️ Ostrzeżenie')
         .addFields(
             { name: 'Użytkownik', value: `${target.tag} (${target.id})`, inline: true },
@@ -195,14 +191,14 @@ async function handleWarn(interaction, supabase) {
         )
         .setTimestamp();
 
-    await interaction.editReply({ embeds: [embed] });
-    await sendModLog(interaction.guild, embed);
+    await interaction.editReply({ embeds: [log] });
+    await sendModLog(interaction.guild, log);
 
     // Best-effort DM - many users have DMs closed to non-friends, that's
     // not an error worth surfacing to the moderator.
     try {
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);
-        await member?.send(`⚠️ Otrzymałeś ostrzeżenie na **${interaction.guild.name}**.\nPowód: ${reason}`);
+        await member?.send(`⚠️ Masz ostrzeżenie na serwerze **${interaction.guild.name}**.\nPowód: ${reason}`);
     } catch { /* DMs closed, ignore */ }
 }
 
@@ -226,16 +222,15 @@ async function handleWarnings(interaction, supabase) {
         return interaction.editReply(`✅ **${target.tag}** nie ma żadnych ostrzeżeń.`);
     }
 
-    const embed = new EmbedBuilder()
-        .setColor('#f39c12')
+    const log = embed('warning')
         .setTitle(`⚠️ Ostrzeżenia: ${target.tag}`)
         .setDescription(
             data.map((w, i) =>
-                `**${i + 1}.** ${w.reason}\n*Przez <@${w.moderator_id}> • ${new Date(w.created_at).toLocaleDateString('pl-PL')}*`
+                `**${i + 1}.** ${w.reason}\nOd <@${w.moderator_id}>, ${time(w.created_at, 'd')}`
             ).join('\n\n')
         );
 
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [log] });
 }
 
 module.exports = { sendModLog, logModAction, handleKick, handleBan, handleTimeout, handleWarn, handleWarnings };

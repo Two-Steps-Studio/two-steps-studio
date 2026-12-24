@@ -1,6 +1,8 @@
 // tickets.js – button-panel support ticket system
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits } = require('discord.js');
+const path = require('path');
+const { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits } = require('discord.js');
 const { getSetting } = require('./settings');
+const { embed } = require('./theme');
 
 // ── /ticket_panel (admin) – posts the "open a ticket" button ──
 // Category for new tickets, set in /admin/bot; unset or not a category = none.
@@ -9,16 +11,26 @@ function ticketCategoryId(guild) {
     return id && guild.channels.cache.get(id)?.type === ChannelType.GuildCategory ? id : null;
 }
 
+const SPRITE = path.join(__dirname, 'assets', 'art', 'base-happy.png');
+
+function ticketPanel() {
+    return {
+        embeds: [
+            embed()
+                .setTitle('Potrzebujesz pomocy?')
+                .setDescription('Otwórz zgłoszenie. Powstanie prywatny kanał, który widzisz tylko Ty i administracja.')
+                .setThumbnail('attachment://duszek.png'),
+        ],
+        files: [new AttachmentBuilder(SPRITE, { name: 'duszek.png' })],
+        components: [new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('ticket_open').setLabel('Otwórz zgłoszenie').setStyle(ButtonStyle.Primary).setEmoji('🎫'),
+        )],
+    };
+}
+
 async function handleTicketPanel(interaction) {
-    const embed = new EmbedBuilder()
-        .setColor('#1bbdbd')
-        .setTitle('🎫 Wsparcie')
-        .setDescription('Kliknij przycisk poniżej, żeby otworzyć prywatne zgłoszenie do administracji.');
-    const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('ticket_open').setLabel('Otwórz zgłoszenie').setStyle(ButtonStyle.Primary).setEmoji('🎫')
-    );
-    await interaction.channel.send({ embeds: [embed], components: [row] });
-    await interaction.editReply('✅ Panel zgłoszeń utworzony na tym kanale.');
+    await interaction.channel.send(ticketPanel());
+    await interaction.editReply('✅ Panel zgłoszeń jest na tym kanale.');
 }
 
 // ── Post a ticket panel from the website's admin command queue - same
@@ -31,14 +43,7 @@ async function createTicketPanelFromQueue(client, { channel_id }) {
         throw new Error(`Nie znaleziono kanału tekstowego o ID ${channel_id}.`);
     }
 
-    const embed = new EmbedBuilder()
-        .setColor('#1bbdbd')
-        .setTitle('🎫 Wsparcie')
-        .setDescription('Kliknij przycisk poniżej, żeby otworzyć prywatne zgłoszenie do administracji.');
-    const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('ticket_open').setLabel('Otwórz zgłoszenie').setStyle(ButtonStyle.Primary).setEmoji('🎫')
-    );
-    await channel.send({ embeds: [embed], components: [row] });
+    await channel.send(ticketPanel());
 }
 
 // ── Button: ticket_open ──────────────────────────────────────
@@ -109,10 +114,9 @@ async function handleTicketOpen(interaction, supabase) {
     await channel.send({
         content: `${interaction.user}${staffRoleId ? ` <@&${staffRoleId}>` : ''}`,
         embeds: [
-            new EmbedBuilder()
-                .setColor('#1bbdbd')
-                .setTitle('🎫 Nowe zgłoszenie')
-                .setDescription('Opisz swój problem - administracja wkrótce odpowie.'),
+            embed()
+                .setTitle('Nowe zgłoszenie')
+                .setDescription('Napisz, co się dzieje. Możesz dodać zrzut ekranu. Administracja odpowie na tym kanale.'),
         ],
         components: [closeRow],
     });
@@ -122,7 +126,7 @@ async function handleTicketOpen(interaction, supabase) {
 
 // ── Button: ticket_close ─────────────────────────────────────
 async function handleTicketClose(interaction, supabase) {
-    await interaction.reply('🔒 Zamykanie zgłoszenia za 5 sekund...');
+    await interaction.reply('🔒 Zgłoszenie zamknięte. Ten kanał zniknie za 5 sekund.');
     await supabase
         .from('tickets')
         .update({ status: 'closed', closed_at: new Date().toISOString() })

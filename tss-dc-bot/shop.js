@@ -1,11 +1,11 @@
 const {
-    EmbedBuilder,
     ActionRowBuilder,
     StringSelectMenuBuilder,
     ButtonBuilder,
     ButtonStyle,
 } = require('discord.js');
 const { logActivity } = require('./activityLog');
+const { num, coins, embed } = require('./theme');
 
 // Reserved synchronously (before any await) for the duration of a purchase -
 // closes the window where two quick clicks on the same shop button could
@@ -19,7 +19,7 @@ const SHOP_ITEMS = [
         name: 'VIP',
         label: '〔 🐨 ︱ VIP 〕',
         price: 1500,
-        description: 'VIP — +10% z wiadomości, voice, /work, /daily, /weekly',
+        description: '+10% za wiadomości, rozmowy, /work, /daily i /weekly',
         type: 'role',
         // Discord snowflakes exceed Number.MAX_SAFE_INTEGER — as bare number
         // literals these silently lost precision, so every role grant below
@@ -31,7 +31,7 @@ const SHOP_ITEMS = [
         name: 'SVIP',
         label: '〔 🐄 ︱ SVIP 〕',
         price: 3000,
-        description: 'SVIP — +20% z wiadomości, voice, /work, /daily, /weekly',
+        description: '+20% za wiadomości, rozmowy, /work, /daily i /weekly',
         type: 'role',
         roleId: '1448017195790635099',
         effect: { type: 'vip_status', column: 'svip_status' },
@@ -40,7 +40,7 @@ const SHOP_ITEMS = [
         name: 'MVIP',
         label: '〔 🦣 ︱ MVIP 〕',
         price: 6000,
-        description: 'MVIP — +35% z wiadomości, voice, /work, /daily, /weekly',
+        description: '+35% za wiadomości, rozmowy, /work, /daily i /weekly',
         type: 'role',
         roleId: '1448017207501000908',
         effect: { type: 'vip_status', column: 'mvip_status' },
@@ -49,7 +49,7 @@ const SHOP_ITEMS = [
         name: 'X2',
         label: '〔 ✖️ ︱ X2 〕',
         price: 6000,
-        description: 'X2 — podwaja zarobki z wiadomości/voice/pracy na 3 dni',
+        description: 'Dwa razy większe zarobki przez 3 dni',
         type: 'role',
         roleId: '1362307366372114582',
         effect: { type: 'multiplier', value: 2, days: 3 },
@@ -58,7 +58,7 @@ const SHOP_ITEMS = [
         name: 'X3',
         label: '〔 ✖️ ︱ X3 〕',
         price: 10000,
-        description: 'X3 — potraja zarobki z wiadomości/voice/pracy na 5 dni',
+        description: 'Trzy razy większe zarobki przez 5 dni',
         type: 'role',
         roleId: '1362307473804886168',
         effect: { type: 'multiplier', value: 3, days: 5 },
@@ -66,9 +66,6 @@ const SHOP_ITEMS = [
 ];
 
 const ITEMS_PER_PAGE = 10;
-// Matches the coin emoji used everywhere else in the bot (index.js,
-// fishing/*, wedka.js) — this file was the only one on a different id.
-const COIN = '<:CoinTSS:1548220404693213195>';
 
 // ── Kosmetyki z tej samej tabeli co sklep na stronie (frame/nick_color/
 //    background w shop_items) — pobierane na żywo, żeby oba miejsca
@@ -108,22 +105,12 @@ function buildShopEmbed(allItems, page, money) {
     const start = page * ITEMS_PER_PAGE;
     const pageItems = allItems.slice(start, start + ITEMS_PER_PAGE);
 
-    const embed = new EmbedBuilder()
-        .setTitle('🛒 Sklep serwera')
-        .setColor('#1bbdbd')
-        .setDescription(
-            `Masz **${money} ${COIN}** w swoim portfelu.\nKup przedmiot za pomocą komendy \`/shop\`.\n\u200b`
-        )
-        .setFooter({ text: `Strona ${page + 1}/${totalPages}` });
-
-    for (const item of pageItems) {
-        embed.addFields({
-            name: `${item.price.toLocaleString('pl-PL')}$ - ${item.label}`,
-            value: item.description,
-        });
-    }
-
-    return embed;
+    const list = embed()
+        .setTitle('Sklep')
+        .setDescription(`W portfelu masz ${coins(money)}. Wybierz przedmiot z menu, żeby go kupić.`)
+        .addFields(pageItems.map(item => ({ name: item.label, value: `${coins(item.price)} · ${item.description}` })));
+    if (totalPages > 1) list.setFooter({ text: `Strona ${page + 1} z ${totalPages}` });
+    return list;
 }
 
 // ── Budowanie komponentów (przyciski + dropdown) ─────────────
@@ -134,32 +121,31 @@ function buildShopComponents(allItems, page, money) {
 
     const select = new StringSelectMenuBuilder()
         .setCustomId(`shop_buy_${page}`)
-        .setPlaceholder('Kup przedmiot')
+        .setPlaceholder('Co kupujesz?')
         .addOptions(
             pageItems.map(item => ({
-                label: `${item.label} — ${item.price.toLocaleString('pl-PL')}$`,
+                label: `${item.label} (${num(item.price)} monet)`.slice(0, 100),
                 value: item.name,
                 description: item.description.slice(0, 100),
-                emoji: money >= item.price ? '✅' : '❌',
+                emoji: money >= item.price ? '🟢' : '🔒',
             }))
         );
 
     const prevBtn = new ButtonBuilder()
         .setCustomId(`shop_page_${page - 1}`)
-        .setLabel('◀ Poprzednia Strona')
+        .setLabel('Poprzednia')
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(page === 0);
 
     const nextBtn = new ButtonBuilder()
         .setCustomId(`shop_page_${page + 1}`)
-        .setLabel('▶ Następna Strona')
-        .setStyle(ButtonStyle.Primary)
+        .setLabel('Następna')
+        .setStyle(ButtonStyle.Secondary)
         .setDisabled(page >= totalPages - 1);
 
-    return [
-        new ActionRowBuilder().addComponents(prevBtn, nextBtn),
-        new ActionRowBuilder().addComponents(select),
-    ];
+    const rows = [new ActionRowBuilder().addComponents(select)];
+    if (totalPages > 1) rows.push(new ActionRowBuilder().addComponents(prevBtn, nextBtn));
+    return rows;
 }
 
 // ── Handler komendy /shop ─────────────────────────────────────
@@ -168,11 +154,10 @@ function buildShopComponents(allItems, page, money) {
 async function handleShop(interaction, supabase, profile) {
     const money = profile?.money || 0;
     const allItems = await getAllShopItems(supabase);
-    const embed = buildShopEmbed(allItems, 0, money);
     const components = buildShopComponents(allItems, 0, money);
 
     // interaction jest już zdeferowane przez index.js
-    await interaction.editReply({ embeds: [embed], components });
+    await interaction.editReply({ embeds: [buildShopEmbed(allItems, 0, money)], components });
 }
 
 // ── Handler interakcji sklepu (przyciski + dropdown) ─────────
@@ -204,10 +189,9 @@ async function handleShopInteraction(interaction, supabase) {
 
         const money = profile?.money || 0;
         const allItems = await getAllShopItems(supabase);
-        const embed = buildShopEmbed(allItems, page, money);
         const components = buildShopComponents(allItems, page, money);
 
-        return interaction.update({ embeds: [embed], components });
+        return interaction.update({ embeds: [buildShopEmbed(allItems, page, money)], components });
     }
 
     // Zakup
@@ -240,7 +224,7 @@ async function processShopPurchase(interaction, supabase, userId) {
         const money = profile.money || 0;
         if (money < item.price) {
             return interaction.reply({
-                content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${item.price.toLocaleString('pl-PL')} ${COIN}**, masz **${money} ${COIN}**.`,
+                content: `❌ Za mało monet. Potrzebujesz ${coins(item.price)}, a masz ${coins(money)}.`,
                 flags: 1 << 6,
             });
         }
@@ -262,7 +246,7 @@ async function processShopPurchase(interaction, supabase, userId) {
                 }
                 if (msg.includes('Insufficient balance')) {
                     return interaction.reply({
-                        content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${item.price.toLocaleString('pl-PL')} ${COIN}**, masz **${money} ${COIN}**.`,
+                        content: `❌ Za mało monet. Potrzebujesz ${coins(item.price)}, a masz ${coins(money)}.`,
                         flags: 1 << 6,
                     });
                 }
@@ -273,7 +257,7 @@ async function processShopPurchase(interaction, supabase, userId) {
             const newMoney = purchaseData?.[0]?.new_money ?? (money - item.price);
             logActivity(supabase, 'purchase', interaction.user.username, item.label);
             return interaction.reply({
-                content: `✅ Kupiłeś **${item.label}** za **${item.price.toLocaleString('pl-PL')} ${COIN}**! Ustaw to na stronie w Profilu → Ustawienia. Pozostało: **${newMoney} ${COIN}**.`,
+                content: `✅ Kupione: **${item.label}** za ${coins(item.price)}. Włączysz to na stronie: Profil, potem Ustawienia. Zostało ${coins(newMoney)}.`,
                 flags: 1 << 6,
             });
         }
@@ -307,7 +291,7 @@ async function processShopPurchase(interaction, supabase, userId) {
         });
         if (purchaseError || !purchaseData?.length) {
             return interaction.reply({
-                content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${item.price.toLocaleString('pl-PL')} ${COIN}**, masz **${money} ${COIN}**.`,
+                content: `❌ Za mało monet. Potrzebujesz ${coins(item.price)}, a masz ${coins(money)}.`,
                 flags: 1 << 6,
             });
         }
@@ -325,7 +309,7 @@ async function processShopPurchase(interaction, supabase, userId) {
 
         if (!roleGranted) {
             return interaction.reply({
-                content: `⚠️ Pobrano **${item.price.toLocaleString('pl-PL')} ${COIN}**, ale nie udało się nadać roli **${item.label}**. Napisz do administracji, żeby to poprawić.`,
+                content: `⚠️ Pobrano ${coins(item.price)}, ale nie udało się nadać roli **${item.label}**. Napisz do administracji, żeby to poprawić.`,
                 flags: 1 << 6,
             });
         }
@@ -378,14 +362,14 @@ async function processShopPurchase(interaction, supabase, userId) {
                 await member.roles.remove(item.roleId).catch((e) => console.error('[SHOP] Rollback role removal failed:', e));
             }
             return interaction.reply({
-                content: `❌ Wystąpił błąd podczas aktywacji **${item.label}**. Zwrócono **${item.price.toLocaleString('pl-PL')} ${COIN}**. Spróbuj ponownie.`,
+                content: `❌ Wystąpił błąd podczas aktywacji **${item.label}**. Zwrócono ${coins(item.price)}. Spróbuj ponownie.`,
                 flags: 1 << 6,
             });
         }
 
         logActivity(supabase, 'purchase', interaction.user.username, item.label);
         return interaction.reply({
-            content: `✅ Kupiłeś **${item.label}** za **${item.price.toLocaleString('pl-PL')} ${COIN}**! Pozostało: **${newMoney} ${COIN}**.`,
+            content: `✅ Kupione: **${item.label}** za ${coins(item.price)}. Zostało ${coins(newMoney)}.`,
             flags: 1 << 6,
         });
 }

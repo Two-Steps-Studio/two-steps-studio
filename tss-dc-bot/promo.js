@@ -4,7 +4,7 @@
 // redemptions of a limited-use code can't both slip through, and relies
 // on a UNIQUE constraint to make double-redemption by the same user
 // race-proof too).
-const { EmbedBuilder } = require('discord.js');
+const { coins, num, embed } = require('./theme');
 
 // ── /promo create (admin) ──────────────────────────────────────
 async function handlePromoCreate(interaction, supabase) {
@@ -15,7 +15,7 @@ async function handlePromoCreate(interaction, supabase) {
     const days = interaction.options.getInteger('wygasa_za_dni') ?? null;
 
     if (money <= 0 && xp <= 0) {
-        return interaction.editReply('❌ Kod musi dawać coiny, XP, albo oba.');
+        return interaction.editReply('❌ Kod musi dawać monety, XP albo jedno i drugie.');
     }
 
     const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
@@ -38,8 +38,8 @@ async function handlePromoCreate(interaction, supabase) {
     }
 
     const parts = [];
-    if (money > 0) parts.push(`${money} coinów`);
-    if (xp > 0) parts.push(`${xp} XP`);
+    if (money > 0) parts.push(`${num(money)} monet`);
+    if (xp > 0) parts.push(`${num(xp)} XP`);
     await interaction.editReply(
         `✅ Kod **${code}** utworzony: ${parts.join(' + ')}` +
         (maxUses ? `, limit ${maxUses} użyć` : ', bez limitu użyć') +
@@ -68,14 +68,10 @@ async function handleRedeemCode(interaction, supabase, profile) {
     }
 
     const parts = [];
-    if (result.reward_money > 0) parts.push(`**${result.reward_money}** coinów`);
-    if (result.reward_xp > 0) parts.push(`**${result.reward_xp}** XP`);
+    if (result.reward_money > 0) parts.push(coins(result.reward_money));
+    if (result.reward_xp > 0) parts.push(`**${num(result.reward_xp)}** XP`);
 
-    const embed = new EmbedBuilder()
-        .setColor('#1bbdbd')
-        .setTitle('🎁 Kod odebrany!')
-        .setDescription(`Otrzymujesz: ${parts.join(' + ')}`);
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [embed('reward').setTitle('Kod odebrany').setDescription(`+${parts.join(' i ')}`)] });
 }
 
 module.exports = { handlePromoCreate, handleRedeemCode };

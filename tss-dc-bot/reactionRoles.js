@@ -1,5 +1,4 @@
 // reactionRoles.js – react on a message to self-assign a role
-const { EmbedBuilder } = require('discord.js');
 
 // Custom emoji come back as <:name:id> (static) or <a:name:id> (animated) -
 // dropping the `a:` here for animated ones meant this key never matched what

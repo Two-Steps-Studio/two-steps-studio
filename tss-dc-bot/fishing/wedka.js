@@ -1,6 +1,5 @@
 // wedka.js – UI sprzętu wędkarskiego + helpery DB
 const {
-    EmbedBuilder,
     ActionRowBuilder,
     StringSelectMenuBuilder,
     ButtonBuilder,
@@ -17,7 +16,7 @@ const {
     emptyGearObj,
 } = require('./gear.config');
 
-const COIN = '<:CoinTSS:1548220404693213195>';
+const { num, coins, bar, embed } = require('../theme');
 
 // ── Helpery DB ────────────────────────────────────────────────
 
@@ -41,45 +40,35 @@ function rowToGearObj(row) {
 function buildGearEmbed(gearObj, money) {
     const stats = getGearStats(gearObj);
 
-    const embed = new EmbedBuilder()
-        .setTitle('🎣 Twój Sprzęt Wędkarski')
-        .setColor('#1bbdbd')
-        .setDescription(
-            `Portfel: **${money.toLocaleString('pl-PL')} ${COIN}**\n` +
-            `Wybierz część sprzętu z menu poniżej, żeby ją ulepszyć.\n\u200b`
-        );
-
-    for (const key of ALL_GEAR_KEYS) {
-        const part    = GEAR[key];
-        const lvl     = getGearLevel(gearObj, key);
-        const maxLvl  = part.levels.length - 1;
-        const current = part.levels[lvl];
-        const next    = getNextUpgrade(gearObj, key);
-
-        embed.addFields({
+    const fields = ALL_GEAR_KEYS.map((key) => {
+        const part = GEAR[key];
+        const lvl  = getGearLevel(gearObj, key);
+        const max  = part.levels.length - 1;
+        const next = getNextUpgrade(gearObj, key);
+        return {
             name: `${part.emoji} ${part.name}`,
-            value:
-                `**${current.label}** (poz. ${lvl}/${maxLvl})\n` +
-                (next
-                    ? `Następny: **${next.label}** za **${next.price.toLocaleString('pl-PL')} ${COIN}**`
-                    : '✅ Maksymalny poziom!'),
-            inline: false,
-        });
-    }
-
-    embed.addFields({
-        name: '\u200b',
-        value:
-            `📊 **Aktywne bonusy:**\n` +
-            `🪢 Wartość ryb: **+${Math.round(stats.valueBonus * 100)}%**\n` +
-            `🎡 Cooldown: **-${stats.cooldownReduction}s**\n` +
-            `🪝 Rzadkość: **+${Math.round(stats.rarityBonus * 100)}%**\n` +
-            `🪱 Przynęta: **-${stats.baitDiscount} ${COIN}**\n` +
-            `🎣 Szansa: **+${Math.round(stats.catchChance * 100)}%** | ✨ XP: **+${Math.round(stats.xpBonus * 100)}%**\n` +
-            `🚤 Lokacje: **+${stats.locationSlots}** | 🧰 Sloty: **+${stats.gearSlots}**`,
+            value: `${part.levels[lvl].label}\n${bar(lvl, max, max)} ${lvl}/${max}\n${next ? `Dalej: ${coins(next.price)}` : 'Najwyższy poziom'}`,
+            inline: true,
+        };
     });
 
-    return embed;
+    return embed()
+        .setTitle('Twój sprzęt wędkarski')
+        .setDescription(`W portfelu masz ${coins(money)}. Wybierz część z menu, żeby ją ulepszyć.`)
+        .addFields(fields)
+        .addFields({
+            name: 'Co to daje',
+            value: [
+                `Wartość ryb **+${Math.round(stats.valueBonus * 100)}%**`,
+                `Rzadkie ryby **+${Math.round(stats.rarityBonus * 100)}%**`,
+                `Mniej śmieci **${Math.round(stats.catchChance * 100)}%**`,
+                `XP **+${Math.round(stats.xpBonus * 100)}%**`,
+                `Czekanie **-${stats.cooldownReduction} s**`,
+                `Przynęta **-${stats.baitDiscount}**`,
+                `Łowiska **+${stats.locationSlots}**`,
+                `Skrzynka **${stats.gearSlots}**`,
+            ].join(' · '),
+        });
 }
 
 // ── Komponenty (select + przycisk odświeżenia) ────────────────
@@ -87,12 +76,12 @@ function buildGearEmbed(gearObj, money) {
 function buildGearComponents(gearObj, money) {
     const options = ALL_GEAR_KEYS.map(key => {
         const part = GEAR[key];
-        const lvl  = getGearLevel(gearObj, key);
         const next = getNextUpgrade(gearObj, key);
         return {
-            label: `${part.name} (poz. ${lvl}/${part.levels.length - 1})`,
+            label: part.name,
+            description: next ? `${next.label}, ${num(next.price)} monet` : 'Najwyższy poziom',
             value: key,
-            emoji: next ? (money >= next.price ? '💰' : '❌') : '✅',
+            emoji: next ? (money >= next.price ? '🟢' : '🔒') : '⭐',
         };
     });
 
@@ -100,7 +89,7 @@ function buildGearComponents(gearObj, money) {
         new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
                 .setCustomId('gear_upgrade_select')
-                .setPlaceholder('Wybierz sprzęt do ulepszenia...')
+                .setPlaceholder('Co ulepszasz?')
                 .addOptions(options)
         ),
         new ActionRowBuilder().addComponents(
@@ -152,11 +141,10 @@ async function handleGearInteraction(interaction, supabase) {
         const next = getNextUpgrade(gearObj, key);
 
         if (!next) {
-            return await interaction.reply({ content: '✅ Ten sprzęt jest już na maksymalnym poziomie!', flags: MessageFlags.Ephemeral });
+            return await interaction.reply({ content: 'Ten sprzęt ma już najwyższy poziom.', flags: MessageFlags.Ephemeral });
         }
         if (money < next.price) {
-            const brakuje = (next.price - money).toLocaleString('pl-PL');
-            return await interaction.reply({ content: `❌ Brakuje Ci **${brakuje} ${COIN}**!`, flags: MessageFlags.Ephemeral });
+            return await interaction.reply({ content: `❌ Brakuje Ci ${coins(next.price - money)}.`, flags: MessageFlags.Ephemeral });
         }
 
         const newLevel  = next.level;
@@ -175,7 +163,7 @@ async function handleGearInteraction(interaction, supabase) {
             // compare-and-swap already rolled back this call's money
             // deduction, nothing was lost.
             const msg = upgradeError.message?.includes('INSUFFICIENT_FUNDS')
-                ? `❌ Brakuje Ci **${(next.price - money).toLocaleString('pl-PL')} ${COIN}**!`
+                ? `❌ Brakuje Ci ${coins(next.price - money)}.`
                 : upgradeError.message?.includes('STALE_GEAR_LEVEL')
                 ? '⚠️ Ten sprzęt już został ulepszony (np. w innym kliknięciu). Odśwież i spróbuj ponownie.'
                 : '❌ Wystąpił błąd podczas ulepszania sprzętu.';

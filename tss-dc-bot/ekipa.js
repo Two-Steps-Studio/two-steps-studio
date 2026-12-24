@@ -1,6 +1,7 @@
 // ekipa.js – /ekipa: looking-for-group posts with join/leave/close buttons
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
 const { createTempVoiceChannel } = require('./voiceChannels');
+const { bar, embed } = require('./theme');
 
 const EXPIRY_MS = 6 * 60 * 60 * 1000;
 
@@ -47,18 +48,18 @@ function isFull(squad) {
 }
 
 function buildEmbed(squad, state = 'open') {
-    const title = { open: '🎮 Szukam ekipy', full: '✅ Komplet', closed: '🔒 Zamknięte' }[state];
-    const embed = new EmbedBuilder()
-        .setColor('#1bbdbd')
-        .setTitle(`${title}: ${squad.game}`)
+    const title = { open: 'Szukam ekipy', full: 'Mamy komplet', closed: 'Ogłoszenie zamknięte' }[state];
+    const post = embed({ open: 'brand', full: 'reward', closed: 'muted' }[state])
+        .setAuthor({ name: title })
+        .setTitle(squad.game)
         .addFields(
             { name: 'Kiedy', value: squad.when ? formatWhen(squad.when) : 'Do ustalenia', inline: true },
-            { name: 'Miejsca', value: `${squad.members.length}/${squad.size}`, inline: true },
+            { name: 'Miejsca', value: `${bar(squad.members.length, squad.size, squad.size)} ${squad.members.length}/${squad.size}`, inline: true },
             { name: 'Skład', value: squad.members.map((id, i) => `${i + 1}. <@${id}>`).join('\n') },
         );
-    if (squad.description) embed.setDescription(squad.description);
-    if (state === 'open') embed.setFooter({ text: 'Ogłoszenie wygasa po 6 godzinach' });
-    return embed;
+    if (squad.description) post.setDescription(squad.description);
+    if (state === 'open') post.setFooter({ text: 'Ogłoszenie wygasa po 6 godzinach' });
+    return post;
 }
 
 function buildRow(disabled = false) {
@@ -137,7 +138,7 @@ async function handleEkipaButton(interaction) {
     }
     const mentions = squad.members.map(id => `<@${id}>`).join(' ');
     await interaction.followUp({
-        content: `🎮 Ekipa do **${squad.game}** ma komplet! ${mentions}${voice ? `\n🔊 Wasz kanał: ${voice}` : ''}`,
+        content: `Ekipa do **${squad.game}** ma komplet. ${mentions}${voice ? `\nWasz kanał głosowy: ${voice}` : ''}`,
         allowedMentions: { users: squad.members },
     });
 }

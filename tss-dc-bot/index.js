@@ -6,24 +6,25 @@ const {
     REST,
     Routes,
     SlashCommandBuilder,
-    EmbedBuilder,
     Collection,
-    ButtonBuilder,
-    ButtonStyle,
-    ActionRowBuilder,
-    StringSelectMenuBuilder,
     PermissionFlagsBits,
     Partials,
     ChannelType,
     MessageFlags,
 } = require('discord.js');
 const { createClient } = require('@supabase/supabase-js');
-const { createProfileCard, createWelcomeCard, availableBackgrounds, refreshBackgrounds } = require('./profileGenerator');
+const { createProfileCard } = require('./profileGenerator');
+const { createWelcomeCard, createLevelUpCard } = require('./cards');
+const { num, coins, time, embed } = require('./theme');
+const { getBadges } = require('./badges');
+const { handleBackgrounds, handleBackgroundSelect, handleSettings, backgroundChoices } = require('./backgrounds');
+const { handleTopMoney, handleTopLevel } = require('./rankings');
+const { handleHelp } = require('./help');
 const { handleFishing, handleFishInventory, handleFishTop } = require('./fishing/fishing');
 const { handleShop, handleShopInteraction } = require('./shop');
 const { handleWedka, handleGearInteraction } = require('./fishing/wedka');
 const { handleAfkFishing, handleAfkStop, reconcileAfkFishingSessions } = require('./fishing/afk_fishing');
-const { handleEventCreate, handleEventList, handleEventJoin, handleEventDelete } = require('./events/events');
+const { handleEventCreate, handleEventList, handleEventJoin, handleEventSelect, handleEventDelete } = require('./events/events');
 const { handleServices } = require('./services');
 const { sendModLog, handleKick, handleBan, handleTimeout, handleWarn, handleWarnings } = require('./moderation');
 const { handleReactionRoleAdd, handleReactionRoleRemove, handleReactionAdd, handleReactionRemove } = require('./reactionRoles');
@@ -49,7 +50,6 @@ const { handleBugReport, handleBugAutocomplete } = require('./gameReports');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { global: { fetch: dbFetch } });
 
-const COIN = '<:CoinTSS:1548220404693213195>';
 // Set from /admin/bot (bot_settings); this id stays the default.
 const commandsChannelId = () => getSetting('BOT_COMMANDS_CHANNEL_ID') || '1360920823258550353';
 
@@ -159,6 +159,9 @@ const VOICE_MONEY_REWARD = 2;
 // ── Slash Commands Definition ────────────────────────────────
 const commands = [
     new SlashCommandBuilder()
+        .setName('pomoc')
+        .setDescription('Co potrafi bot: wszystkie komendy w jednym miejscu'),
+    new SlashCommandBuilder()
         .setName('profile')
         .setDescription('Wyświetl kartę profilową Two Steps Studio')
         .addUserOption(option =>
@@ -178,7 +181,7 @@ const commands = [
         ),
     new SlashCommandBuilder()
         .setName('backgrounds')
-        .setDescription('Pokaż wszystkie dostępne tła'),
+        .setDescription('Zobacz wszystkie tła karty i wybierz swoje'),
     new SlashCommandBuilder()
         .setName('balance')
         .setDescription('Sprawdź stan swojego konta i banku'),
@@ -220,7 +223,7 @@ const commands = [
         .setDescription('Kup ozdoby, rangi i dodatki'),
     new SlashCommandBuilder()
         .setName('fish')
-        .setDescription('Zarzuć wędkę i złap coś cennego!'),
+        .setDescription('Zarzuć wędkę i zobacz, co złapiesz'),
     new SlashCommandBuilder()
         .setName('catches')
         .setDescription('Zobacz swoje ostatnie połowy i statystyki'),
@@ -970,18 +973,22 @@ async function safeReply(interaction, options) {
     }
 }
 
+const rewardReply = (title, earnings, cooldownMs) => ({ embeds: [
+    embed('reward').setTitle(title).setDescription(`+${coins(earnings)}\nNastępna ${time(Date.now() + cooldownMs, 'R')}`),
+] });
+
 // ── Interactions ─────────────────────────────────────────────
 // Moderation/tickets/reaction-roles/giveaways are meant to work on any
 // channel (a ticket, by design, opens in a brand-new channel that can
 // never be the commands channel - the "Zamknij zgłoszenie" button inside it
 // would otherwise always hit the single-channel block below).
-const CHANNEL_UNRESTRICTED_COMMANDS = new Set(['kick', 'ban', 'timeout', 'warn', 'warnings', 'reactionrole', 'giveaway', 'ticket_panel', 'lock', 'unlock', 'slowmode', 'serverinfo', 'userinfo']);
+const CHANNEL_UNRESTRICTED_COMMANDS = new Set(['kick', 'ban', 'timeout', 'warn', 'warnings', 'reactionrole', 'giveaway', 'ticket_panel', 'lock', 'unlock', 'slowmode', 'serverinfo', 'userinfo', 'pomoc']);
 const CHANNEL_UNRESTRICTED_CUSTOM_IDS = new Set(['ticket_open', 'ticket_close']);
 const SELF_REPLY_COMMANDS = new Set(['fish', 'afk', 'event_create', 'event_join', 'ekipa']);
 // Replies only the caller should see: own balance changes/settings, a
 // redeemed code, and admin set-up commands whose answer would leak (a new
 // promo code) or just clutter the channel.
-const PRIVATE_COMMANDS = new Set(['settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel', 'bug']);
+const PRIVATE_COMMANDS = new Set(['pomoc', 'settings', 'deposit', 'withdraw', 'kod', 'promo', 'tag', 'reactionrole', 'ticket_panel', 'bug']);
 
 client.on('interactionCreate', async interaction => {
     // Temp voice channel panel: lives in that channel's own chat, so it skips
@@ -999,7 +1006,7 @@ client.on('interactionCreate', async interaction => {
         if (interaction.isChatInputCommand() || interaction.isButton() || interaction.isStringSelectMenu()) {
             if (interaction.replied || interaction.deferred) return;
             return interaction.reply({
-                content: `❌ Komend i funkcji bota można używać wyłącznie na kanale <#${allowedChannelId}>!`,
+                content: `❌ Komendy bota działają na kanale <#${allowedChannelId}>.`,
                 flags: 1 << 6,
             });
         }
@@ -1023,6 +1030,14 @@ client.on('interactionCreate', async interaction => {
             await handleShopInteraction(interaction, supabase);
             return;
         }
+        if (interaction.customId === 'bg_set') {
+            await handleBackgroundSelect(interaction, supabase).catch(e => console.error('[BACKGROUND] Menu error:', e.message));
+            return;
+        }
+        if (interaction.customId === 'event_join') {
+            await handleEventSelect(interaction, supabase).catch(e => console.error('[EVENT] Menu error:', e.message));
+            return;
+        }
         if (interaction.customId === 'gear_upgrade_select' || interaction.customId === 'gear_refresh') {
             await handleGearInteraction(interaction, supabase);
             return;
@@ -1044,12 +1059,7 @@ client.on('interactionCreate', async interaction => {
     // Autocomplete
     if (interaction.isAutocomplete()) {
         if (interaction.commandName === 'settings') {
-            const focused = interaction.options.getFocused();
-            const choices = availableBackgrounds
-                .filter(bg => bg.toLowerCase().includes(focused.toLowerCase()))
-                .slice(0, 25)
-                .map(bg => ({ name: bg, value: bg }));
-            return interaction.respond(choices);
+            return interaction.respond(backgroundChoices(interaction.options.getFocused()));
         }
         if (interaction.commandName === 'bug') {
             return handleBugAutocomplete(interaction, supabase);
@@ -1074,6 +1084,10 @@ client.on('interactionCreate', async interaction => {
 
     await handleCommandWithErrors(interaction, async () => {
     switch (interaction.commandName) {
+
+        case 'pomoc':
+            await handleHelp(interaction, allowedChannelId);
+            break;
 
         case 'profile': {
             // Pobierz opcjonalnego użytkownika (domyślnie autor komendy)
@@ -1117,85 +1131,36 @@ client.on('interactionCreate', async interaction => {
                     bank:      targetProfile.bank ?? 0,
                     background: targetProfile.background || 'default',
                     roles:     targetRoles,
+                    badges:    await getBadges(supabase, targetProfile, calculatedLevel),
                     avatarURL: targetUser.displayAvatarURL({ extension: 'png', size: 256 }),
                 });
-                const attachment = new AttachmentBuilder(buffer, { name: 'profile.png' });
+                const attachment = new AttachmentBuilder(buffer, { name: 'profile.png', description: `Karta profilu: ${targetUser.username}, poziom ${calculatedLevel}, ${num(xp)} XP` });
                 await interaction.editReply({ files: [attachment] });
             } catch (error) {
                 console.error('[CC] Error:', error);
-                await interaction.editReply('❌ Wystąpił błąd podczas generowania profilu.');
+                await interaction.editReply('❌ Nie udało się narysować karty. Spróbuj ponownie.');
             }
             break;
         }
 
-        case 'settings': {
-            const backgroundName = interaction.options.getString('tlo');
-
-            if (!backgroundName) {
-                // Jeśli nie podano żadnych ustawień, pokaż obecne
-                return await interaction.editReply({
-                    content: `📋 Twoje ustawienia:\n• Tło profilu: \`${profile.background || 'default'}\`\n\nUżyj \`/settings tlo:bg_nazwa\` aby zmienić tło.`,
-                });
-            }
-
-            if (!availableBackgrounds.includes(backgroundName)) {
-                return await interaction.editReply({
-                    content: `❌ Tło "${backgroundName}" nie istnieje. Dostępne tła: \`${availableBackgrounds.join(', ')}\``,
-                });
-            }
-
-            try {
-                const { error: bgError } = await supabase
-                    .from('profiles')
-                    .update({ background: backgroundName })
-                    .eq('id', interaction.user.id);
-                if (bgError) throw new Error(bgError.message);
-
-                await interaction.editReply({
-                    content: `✅ Ustawiono tło profilu na: **${backgroundName}**`,
-                });
-            } catch (err) {
-                console.error('[BACKGROUND] Błąd zapisu:', err.message);
-                await interaction.editReply({
-                    content: '❌ Wystąpił błąd podczas ustawiania tła.',
-                });
-            }
+        case 'settings':
+            await handleSettings(interaction, supabase, profile);
             break;
-        }
 
-        case 'backgrounds': {
-            // Odśwież listę tła przed wyświetleniem
-            const backgrounds = refreshBackgrounds();
-
-            // Formatowanie listy tła w postaci kolumn
-            const itemsPerRow = 4;
-            const rows = [];
-
-            for (let i = 0; i < backgrounds.length; i += itemsPerRow) {
-                const row = backgrounds.slice(i, i + itemsPerRow);
-                rows.push(row.join(' | '));
-            }
-
-            const embed = new EmbedBuilder()
-                .setTitle('🖼️ Dostępne tła')
-                .setDescription(`Możesz zmienić tło komendą \`/settings tlo:<nazwa>\`\n\n${rows.join('\n')}`)
-                .setColor('#22FF00')
-                .setFooter({ text: `Dostępnych tła: ${backgrounds.length}` });
-
-            await interaction.editReply({ embeds: [embed] });
+        case 'backgrounds':
+            await handleBackgrounds(interaction);
             break;
-        }
 
         case 'balance': {
-            const embed = new EmbedBuilder()
-                .setTitle(`💰 Portfel: ${interaction.user.username}`)
-                .setColor('#1bbdbd')
-                .addFields(
-                    { name: '💵 Gotówka', value: `${profile.money ?? 0} ${COIN}`, inline: true },
-                    { name: '🏦 Bank',    value: `${profile.bank  ?? 0} ${COIN}`, inline: true },
-                )
-                .setTimestamp();
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ embeds: [
+                embed()
+                    .setAuthor({ name: interaction.member?.displayName ?? interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+                    .addFields(
+                        { name: 'Portfel', value: coins(profile.money), inline: true },
+                        { name: 'Bank',    value: coins(profile.bank), inline: true },
+                        { name: 'Razem',   value: coins((profile.money ?? 0) + (profile.bank ?? 0)), inline: true },
+                    ),
+            ] });
             break;
         }
 
@@ -1208,7 +1173,7 @@ client.on('interactionCreate', async interaction => {
                 return await interaction.editReply({ content: '❌ Nie masz monet do wpłaty.' });
             }
             if (currentMoney < amount) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.` });
+                return await interaction.editReply({ content: `❌ Masz tylko ${coins(currentMoney)} w portfelu.` });
             }
 
             const { data: depositData, error: depositError } = await supabase.rpc('deposit_to_bank', {
@@ -1216,12 +1181,12 @@ client.on('interactionCreate', async interaction => {
                 p_amount: amount,
             });
             if (depositError || !depositData?.length) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentMoney}** ${COIN} w portfelu.` });
+                return await interaction.editReply({ content: `❌ Masz tylko ${coins(currentMoney)} w portfelu.` });
             }
             const { money: newMoney, bank: newBank } = depositData[0];
 
             await interaction.editReply({
-                content: `✅ Wpłaciłeś **${amount}** ${COIN} do banku!\n💵 Portfel: **${newMoney}** ${COIN}\n🏦 Bank: **${newBank}** ${COIN}`,
+                content: `✅ Wpłacono ${coins(amount)} do banku.\nPortfel: ${coins(newMoney)}\nBank: ${coins(newBank)}`,
             });
             break;
         }
@@ -1235,7 +1200,7 @@ client.on('interactionCreate', async interaction => {
                 return await interaction.editReply({ content: '❌ Nie masz monet w banku do wypłaty.' });
             }
             if (currentBank < amount) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.` });
+                return await interaction.editReply({ content: `❌ Masz tylko ${coins(currentBank)} w banku.` });
             }
 
             const { data: withdrawData, error: withdrawError } = await supabase.rpc('withdraw_from_bank', {
@@ -1243,12 +1208,12 @@ client.on('interactionCreate', async interaction => {
                 p_amount: amount,
             });
             if (withdrawError || !withdrawData?.length) {
-                return await interaction.editReply({ content: `❌ Masz tylko **${currentBank}** ${COIN} w banku.` });
+                return await interaction.editReply({ content: `❌ Masz tylko ${coins(currentBank)} w banku.` });
             }
             const { money: newMoney, bank: newBank } = withdrawData[0];
 
             await interaction.editReply({
-                content: `✅ Wypłaciłeś **${amount}** ${COIN} z banku!\n💵 Portfel: **${newMoney}** ${COIN}\n🏦 Bank: **${newBank}** ${COIN}`,
+                content: `✅ Wypłacono ${coins(amount)} z banku.\nPortfel: ${coins(newMoney)}\nBank: ${coins(newBank)}`,
             });
             break;
         }
@@ -1264,7 +1229,7 @@ client.on('interactionCreate', async interaction => {
             const currentMoney = profile.money ?? 0;
             if (amount <= 0 || currentMoney < amount) {
                 return await interaction.editReply({
-                    content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${amount}** ${COIN}, a masz **${currentMoney}** ${COIN}.`,
+                    content: `❌ Za mało monet. Potrzebujesz ${coins(amount)}, a masz ${coins(currentMoney)}.`,
                 });
             }
 
@@ -1290,7 +1255,7 @@ client.on('interactionCreate', async interaction => {
             if (payError) {
                 if (payError.message?.includes('INSUFFICIENT_FUNDS')) {
                     return await interaction.editReply({
-                        content: `❌ Nie masz wystarczająco monet! Potrzebujesz **${amount}** ${COIN}, a masz **${currentMoney}** ${COIN}.`,
+                        content: `❌ Za mało monet. Potrzebujesz ${coins(amount)}, a masz ${coins(currentMoney)}.`,
                     });
                 }
                 if (payError.message?.includes('RECIPIENT_NOT_FOUND')) {
@@ -1298,58 +1263,30 @@ client.on('interactionCreate', async interaction => {
                 }
                 throw payError;
             }
-            const { sender_money: newSenderMoney, recipient_money: newTargetMoney } = payData[0];
+            const { sender_money: newSenderMoney } = payData[0];
 
-            const embed = new EmbedBuilder()
-                .setTitle('💸 Przelew monet')
-                .setColor('#1bbdbd')
-                .addFields(
-                    { name: '📤 Nadawca', value: `${interaction.user.username}`, inline: true },
-                    { name: '📥 Odbiorca', value: `${targetUser.username}`, inline: true },
-                    { name: '💰 Kwota', value: `**${amount}** ${COIN}`, inline: true },
-                )
-                .addFields(
-                    { name: '💵 Portfel nadawcy', value: `**${newSenderMoney}** ${COIN}`, inline: true },
-                    { name: '💵 Portfel odbiorcy', value: `**${newTargetMoney}** ${COIN}`, inline: true },
-                )
-                .setTimestamp();
-
-            await interaction.editReply({ embeds: [embed] });
-            break;
-        }
-
-        case 'top_money': {
-            const { data: top } = await supabase
-                .from('profiles').select('*')
-                .order('money', { ascending: false }).limit(10);
-            const list = top?.map((p, i) =>
-                `**#${i + 1}** ${p.username} - **${p.money || 0} ${COIN}**`
-            ).join('\n') || 'Brak danych.';
             await interaction.editReply({ embeds: [
-                    new EmbedBuilder().setTitle('💰 Najbogatsi w Studiu').setColor('#22FF00').setDescription(list),
-                ]});
+                embed()
+                    .setTitle('Przelew')
+                    .setDescription(`<@${interaction.user.id}> → <@${targetUser.id}>\n${coins(amount)}`)
+                    .setFooter({ text: `Zostało w portfelu: ${num(newSenderMoney)}` }),
+            ] });
             break;
         }
 
-        case 'top_level': {
-            const { data: top } = await supabase
-                .from('profiles').select('*')
-                .order('xp', { ascending: false }).limit(10);
-            const list = top?.map((p, i) =>
-                `**#${i + 1}** ${p.username} - Lvl ${p.level || 0} (${p.xp || 0} XP) 🏆`
-            ).join('\n') || 'Brak danych.';
-            await interaction.editReply({ embeds: [
-                    new EmbedBuilder().setTitle('🏆 Top Level w Studiu').setColor('#ffcB2f').setDescription(list),
-                ]});
+        case 'top_money':
+            await handleTopMoney(interaction, supabase);
             break;
-        }
+
+        case 'top_level':
+            await handleTopLevel(interaction, supabase);
+            break;
 
         case 'work': {
             const lastWork = profile.last_work ? new Date(profile.last_work) : 0;
             const diff     = Date.now() - lastWork;
             if (diff < 3600000) {
-                const minsLeft = Math.ceil((3600000 - diff) / 60000);
-                return await interaction.editReply(`⏳ Jesteś zmęczony! Odpocznij jeszcze **${minsLeft} min**.`);
+                return await interaction.editReply(`⏳ Pora na odpoczynek. Następna praca ${time(lastWork.getTime() + 3600000, 'R')}.`);
             }
             const earnings = Math.round((Math.floor(Math.random() * 80) + 20) * getEarningsMultiplier(profile));
             const { data: workData, error: workError } = await supabase.rpc('apply_work_reward', {
@@ -1367,9 +1304,9 @@ client.on('interactionCreate', async interaction => {
             // one cooldown. If the guard rejected the write, 0 rows come
             // back and we must not claim the user got paid.
             if (!workData || workData.length === 0) {
-                return await interaction.editReply('⏳ Jesteś zmęczony! Odpocznij chwilę i spróbuj ponownie.');
+                return await interaction.editReply('⏳ Pora na odpoczynek. Spróbuj ponownie za chwilę.');
             }
-            await interaction.editReply(`⛏️ Zapracowałeś ciężko w Studiu i otrzymałeś **${earnings} ${COIN}!**`);
+            await interaction.editReply(rewardReply('Praca w studiu', earnings, 3600000));
             break;
         }
 
@@ -1377,8 +1314,7 @@ client.on('interactionCreate', async interaction => {
             const lastDaily = profile.last_daily ? new Date(profile.last_daily) : 0;
             const diff      = Date.now() - lastDaily;
             if (diff < 86400000) {
-                const hoursLeft = Math.ceil((86400000 - diff) / 3600000);
-                return await interaction.editReply(`⏳ Codzienną nagrodę odbierzesz za **${hoursLeft} h**.`);
+                return await interaction.editReply(`⏳ Codzienna nagroda będzie gotowa ${time(lastDaily.getTime() + 86400000, 'R')}.`);
             }
             const earnings = Math.round((Math.floor(Math.random() * 101) + 50) * getEarningsMultiplier(profile)); // 50-150 base
             const { data, error } = await supabase.rpc('apply_daily_reward', {
@@ -1390,9 +1326,9 @@ client.on('interactionCreate', async interaction => {
                 return await interaction.editReply('❌ Wystąpił błąd. Spróbuj ponownie.');
             }
             if (!data || data.length === 0) {
-                return await interaction.editReply('⏳ Codzienną nagrodę już dziś odebrałeś.');
+                return await interaction.editReply('⏳ Dzisiejsza nagroda jest już odebrana.');
             }
-            await interaction.editReply(`🎁 Odebrano codzienną nagrodę: **${earnings} ${COIN}!**`);
+            await interaction.editReply(rewardReply('Codzienna nagroda', earnings, 86400000));
             break;
         }
 
@@ -1400,8 +1336,7 @@ client.on('interactionCreate', async interaction => {
             const lastWeekly = profile.last_weekly ? new Date(profile.last_weekly) : 0;
             const diff       = Date.now() - lastWeekly;
             if (diff < 604800000) {
-                const daysLeft = Math.ceil((604800000 - diff) / 86400000);
-                return await interaction.editReply(`⏳ Tygodniową nagrodę odbierzesz za **${daysLeft} dni**.`);
+                return await interaction.editReply(`⏳ Tygodniowa nagroda będzie gotowa ${time(lastWeekly.getTime() + 604800000, 'R')}.`);
             }
             const earnings = Math.round((Math.floor(Math.random() * 301) + 300) * getEarningsMultiplier(profile)); // 300-600 base
             const { data, error } = await supabase.rpc('apply_weekly_reward', {
@@ -1413,26 +1348,26 @@ client.on('interactionCreate', async interaction => {
                 return await interaction.editReply('❌ Wystąpił błąd. Spróbuj ponownie.');
             }
             if (!data || data.length === 0) {
-                return await interaction.editReply('⏳ Tygodniową nagrodę już w tym tygodniu odebrałeś.');
+                return await interaction.editReply('⏳ Nagroda z tego tygodnia jest już odebrana.');
             }
-            await interaction.editReply(`🎁 Odebrano tygodniową nagrodę: **${earnings} ${COIN}!**`);
+            await interaction.editReply(rewardReply('Tygodniowa nagroda', earnings, 604800000));
             break;
         }
 
         case 'fish':
-            await handleFishing(interaction, supabase, profile, COIN);
+            await handleFishing(interaction, supabase, profile);
             break;
 
         case 'catches':
-            await handleFishInventory(interaction, supabase, COIN);
+            await handleFishInventory(interaction, supabase);
             break;
 
         case 'top_fish':
-            await handleFishTop(interaction, supabase, COIN);
+            await handleFishTop(interaction, supabase);
             break;
 
         case 'shop':
-            await handleShop(interaction, supabase, profile, COIN);
+            await handleShop(interaction, supabase, profile);
             break;
 
         case 'gear':
@@ -1442,9 +1377,9 @@ client.on('interactionCreate', async interaction => {
         case 'afk': {
             const subcommand = interaction.options.getSubcommand();
             if (subcommand === 'start') {
-                await handleAfkFishing(interaction, supabase, profile, COIN);
+                await handleAfkFishing(interaction, supabase, profile);
             } else if (subcommand === 'stop') {
-                await handleAfkStop(interaction, supabase, COIN);
+                await handleAfkStop(interaction, supabase);
             }
             break;
         }
@@ -1575,6 +1510,17 @@ async function handleCommandWithErrors(interaction, fn) {
     }
 }
 
+// The text alone still goes out when the picture can't be drawn.
+async function announceLevelUp(message, level) {
+    const files = await createLevelUpCard({
+        username: message.member?.displayName ?? message.author.username,
+        avatarURL: message.author.displayAvatarURL({ extension: 'png', size: 256 }),
+        level,
+    }).then(buffer => [new AttachmentBuilder(buffer, { name: 'awans.png', description: `Awans na poziom ${level}` })])
+        .catch(e => { console.error('[LEVELING] Card error:', e.message); return []; });
+    await message.channel.send({ content: `Gratulacje, <@${message.author.id}>. Masz teraz poziom **${level}**.`, files });
+}
+
 // ── Text Leveling ────────────────────────────────────────────
 client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
@@ -1639,9 +1585,7 @@ client.on('messageCreate', async (message) => {
             .then(({ error }) => { if (error) console.error('[ACHIEVEMENTS] message count error:', error.message); });
 
         if (newLevel > currentLevel) {
-            await message.channel.send(
-                `🎉 Gratulacje <@${message.author.id}>! Awans na poziom **${newLevel}**! 🏆`
-            );
+            await announceLevelUp(message, newLevel);
             if (message.member) {
                 await syncLevelRole(message.member, newLevel);
             }
@@ -1832,8 +1776,8 @@ client.on('guildMemberAdd', async member => {
             avatarURL: member.user.displayAvatarURL({ extension: 'png', size: 256 }),
             memberCount: member.guild.memberCount,
         });
-        const attachment = new AttachmentBuilder(buffer, { name: 'welcome.png' });
-        await ch.send({ content: `Witaj <@${member.id}>! Cieszymy się, że do nas dołączyłeś.`, files: [attachment] });
+        const attachment = new AttachmentBuilder(buffer, { name: 'welcome.png', description: `Witaj w studiu, ${member.displayName}` });
+        await ch.send({ content: `Witaj <@${member.id}>. Dobrze, że jesteś. Na start zajrzyj do \`/pomoc\`.`, files: [attachment] });
     } catch (e) {
         console.error('[WELCOME] Błąd wysyłania powitania:', e.message);
     }
@@ -1846,7 +1790,7 @@ client.on('guildMemberRemove', async member => {
     const ch = findWelcomeChannel(member.guild);
     if (!ch) return;
     try {
-        await ch.send(`👋 **${member.user.tag}** opuścił/a serwer. Do zobaczenia! (zostało: ${member.guild.memberCount})`);
+        await ch.send(`👋 **${member.user.tag}** opuszcza serwer. Do zobaczenia. Osób na serwerze: ${member.guild.memberCount}.`);
     } catch (e) {
         console.error('[LEAVE] Błąd wysyłania pożegnania:', e.message);
     }
@@ -1855,8 +1799,7 @@ client.on('guildMemberRemove', async member => {
 // ── Mod-log: message delete/edit ──────────────────────────────
 client.on('messageDelete', async message => {
     if (message.partial || message.author?.bot || !message.guild) return;
-    const embed = new EmbedBuilder()
-        .setColor('#e67e22')
+    const log = embed('warning')
         .setTitle('🗑️ Wiadomość usunięta')
         .addFields(
             { name: 'Autor', value: `${message.author?.tag ?? 'Nieznany'}`, inline: true },
@@ -1864,14 +1807,13 @@ client.on('messageDelete', async message => {
             { name: 'Treść', value: (message.content || '*brak treści (np. załącznik)*').slice(0, 1024), inline: false },
         )
         .setTimestamp();
-    await sendModLog(message.guild, embed);
+    await sendModLog(message.guild, log);
 });
 
 client.on('messageUpdate', async (oldMessage, newMessage) => {
     if (newMessage.partial || newMessage.author?.bot || !newMessage.guild) return;
     if (oldMessage.content === newMessage.content) return; // pin/embed/reaction updates, not real edits
-    const embed = new EmbedBuilder()
-        .setColor('#3498db')
+    const log = embed('brand')
         .setTitle('✏️ Wiadomość edytowana')
         .addFields(
             { name: 'Autor', value: `${newMessage.author?.tag ?? 'Nieznany'}`, inline: true },
@@ -1880,7 +1822,7 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
             { name: 'Po', value: (newMessage.content || '*brak*').slice(0, 512), inline: false },
         )
         .setTimestamp();
-    await sendModLog(newMessage.guild, embed);
+    await sendModLog(newMessage.guild, log);
 });
 
 // ── Reaction roles ─────────────────────────────────────────────

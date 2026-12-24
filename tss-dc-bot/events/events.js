@@ -1,5 +1,6 @@
 // events/events.js – obsługa eventów społeczności
-const { EmbedBuilder } = require('discord.js');
+const { ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+const { time, plural, embed } = require('../theme');
 
 // ── /event_create ─────────────────────────────────────────────
 // Permission check used to be a hardcoded role-name string ('Admin') that
@@ -21,7 +22,7 @@ async function handleEventCreate(interaction, supabase) {
     const parts = dateStr.match(/^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})$/);
     if (!parts) {
         return interaction.reply({
-            content: '❌ Zły format daty! Użyj: `DD.MM.YYYY HH:MM` np. `25.12.2025 18:00`',
+            content: '❌ Nie rozumiem tej daty. Wpisz ją tak: `25.12.2026 18:00`.',
             flags: 1 << 6,
         });
     }
@@ -31,7 +32,7 @@ async function handleEventCreate(interaction, supabase) {
 
     if (isNaN(eventDate.getTime()) || eventDate < new Date()) {
         return interaction.reply({
-            content: '❌ Podana data jest nieprawidłowa lub jest w przeszłości!',
+            content: '❌ Ta data nie istnieje albo już minęła.',
             flags: 1 << 6,
         });
     }
@@ -50,20 +51,16 @@ async function handleEventCreate(interaction, supabase) {
         return interaction.editReply('❌ Błąd podczas tworzenia eventu. Spróbuj ponownie.');
     }
 
-    const embed = new EmbedBuilder()
-        .setColor(0x1bbdbd)
-        .setTitle('✅ Event utworzony!')
+    const created = embed()
+        .setTitle(data.name)
+        .setDescription(description)
         .addFields(
-            { name: '🏷️ Nazwa',     value: data.name,                                                   inline: false },
-            { name: '📅 Data',      value: eventDate.toLocaleString('pl-PL'),                           inline: true  },
-            { name: '👥 Limit',     value: maxParticipants ? `${maxParticipants} osób` : 'Brak limitu', inline: true  },
-            { name: '🆔 ID eventu', value: `#${data.id}`,                                               inline: true  },
-        );
+            { name: 'Kiedy',   value: `${time(eventDate, 'F')}\n${time(eventDate, 'R')}`, inline: true },
+            { name: 'Miejsca', value: maxParticipants ? `**${maxParticipants}**` : 'Bez limitu', inline: true },
+        )
+        .setFooter({ text: `Nowy event #${data.id}. Zapisy: /event_list` });
 
-    if (description) embed.addFields({ name: '📝 Opis', value: description, inline: false });
-    embed.setFooter({ text: 'Użyj /event_list żeby zobaczyć wszystkie eventy' });
-
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [created] });
 }
 
 // ── /event_list ───────────────────────────────────────────────
@@ -84,12 +81,7 @@ async function handleEventList(interaction, supabase) {
 
     if (!events || events.length === 0) {
         return interaction.editReply({
-            embeds: [
-                new EmbedBuilder()
-                    .setColor(0x888888)
-                    .setTitle('📅 Nadchodzące eventy')
-                    .setDescription('Brak zaplanowanych eventów. Użyj `/event_create` żeby dodać nowy!'),
-            ],
+            embeds: [embed('muted').setTitle('Nadchodzące eventy').setDescription('Na razie nic nie planujemy. Zajrzyj tu później.')],
         });
     }
 
@@ -100,49 +92,45 @@ async function handleEventList(interaction, supabase) {
         .select('event_id, user_id, username')
         .in('event_id', eventIds);
 
-    const embed = new EmbedBuilder()
-        .setColor(0xf1c40f)
-        .setTitle('📅 Nadchodzące eventy')
-        .setDescription(`Znaleziono **${events.length}** event${events.length === 1 ? '' : 'ów'}:`);
+    const list = embed()
+        .setTitle('Nadchodzące eventy')
+        .setFooter({ text: 'Wybierz event z menu, żeby się zapisać' });
 
     for (const event of events) {
-        const date         = new Date(event.event_date);
         const participants = allParticipants?.filter(p => p.event_id === event.id) || [];
         const count        = participants.length;
-        const limit        = event.max_participants ? `${count}/${event.max_participants}` : `${count}`;
-        const desc         = event.description ? `\n📝 ${event.description}` : '';
+        const seats        = event.max_participants ? `**${count}/${event.max_participants}** miejsc zajętych` : `Zapisy: **${count}**`;
+        const preview      = participants.slice(0, 5).map(p => `<@${p.user_id}>`).join(', ');
+        const more         = count > 5 ? ` i ${plural(count - 5, 'osoba', 'osoby', 'osób')} więcej` : '';
+        const lines        = [`${time(event.event_date, 'F')} (${time(event.event_date, 'R')})`, event.description, seats, count ? `${preview}${more}` : null];
 
-        // Lista uczestników (max 5 w podglądzie)
-        let participantsList = '';
-        if (count > 0) {
-            const preview = participants.slice(0, 5).map(p => `<@${p.user_id}>`).join(', ');
-            participantsList = `\n👤 ${preview}${count > 5 ? ` i ${count - 5} innych...` : ''}`;
-        } else {
-            participantsList = '\n👤 Brak zapisanych uczestników';
-        }
-
-        // Defensive cap regardless of the /event_create input limits below -
-        // any pre-existing row longer than Discord's 256/1024 embed field
-        // limits would otherwise throw here and break /event_list for
-        // every user until the offending event was found and deleted.
-        const fieldName  = `#${event.id} – ${event.name}`.slice(0, 256);
-        const fieldValue = `📅 ${date.toLocaleString('pl-PL')} | 👥 Zapisani: **${limit}**${desc}${participantsList}`.slice(0, 1024);
-        embed.addFields({
-            name:   fieldName,
-            value:  fieldValue,
-            inline: false,
+        // Discord's limits (256/1024): one older, longer row would otherwise
+        // throw here and break /event_list for everyone.
+        list.addFields({
+            name:  `#${event.id} ${event.name}`.slice(0, 256),
+            value: lines.filter(Boolean).join('\n').slice(0, 1024),
         });
     }
 
-    embed.setFooter({ text: 'Użyj /event_join <id> żeby się zapisać • /event_delete <id> żeby usunąć event' });
+    const menu = new StringSelectMenuBuilder()
+        .setCustomId('event_join')
+        .setPlaceholder('Zapisz się na event')
+        .addOptions(events.map(event => ({
+            label: event.name.slice(0, 100),
+            description: new Date(event.event_date).toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' }),
+            value: String(event.id),
+        })));
 
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [list], components: [new ActionRowBuilder().addComponents(menu)] });
 }
 
 // ── /event_join ───────────────────────────────────────────────
 
-async function handleEventJoin(interaction, supabase) {
-    const eventId = interaction.options.getInteger('id');
+const handleEventJoin = (interaction, supabase) => joinEvent(interaction, supabase, interaction.options.getInteger('id'));
+// Menu under /event_list
+const handleEventSelect = (interaction, supabase) => joinEvent(interaction, supabase, Number(interaction.values[0]));
+
+async function joinEvent(interaction, supabase, eventId) {
     await interaction.deferReply({ flags: 1 << 6 });
 
     // Pobierz event
@@ -153,12 +141,12 @@ async function handleEventJoin(interaction, supabase) {
         .single();
 
     if (eventError || !event) {
-        return interaction.editReply(`❌ Nie znaleziono eventu o ID **#${eventId}**. Użyj \`/event_list\` żeby sprawdzić dostępne eventy.`);
+        return interaction.editReply(`❌ Nie ma eventu **#${eventId}**. Listę zobaczysz przez \`/event_list\`.`);
     }
 
     const eventDate = new Date(event.event_date);
     if (eventDate < new Date()) {
-        return interaction.editReply('❌ Ten event już się odbył!');
+        return interaction.editReply('❌ Ten event już się odbył.');
     }
 
     // join_event() (db/join_event_atomic.sql) does the "already joined"
@@ -175,10 +163,10 @@ async function handleEventJoin(interaction, supabase) {
     if (joinError) {
         const reason = joinError.message || '';
         if (reason.includes('already_joined')) {
-            return interaction.editReply(`✅ Już jesteś zapisany na event **${event.name}**!`);
+            return interaction.editReply(`✅ Masz już miejsce na evencie **${event.name}**.`);
         }
         if (reason.includes('event_full')) {
-            return interaction.editReply(`❌ Event **${event.name}** jest już pełny! (${event.max_participants}/${event.max_participants} uczestników)`);
+            return interaction.editReply(`❌ Na evencie **${event.name}** nie ma już miejsc (${event.max_participants}/${event.max_participants}).`);
         }
         if (reason.includes('event_not_found')) {
             return interaction.editReply(`❌ Nie znaleziono eventu o ID **#${eventId}**.`);
@@ -196,22 +184,18 @@ async function handleEventJoin(interaction, supabase) {
     const newCount     = allAfterJoin.length;
     const limit        = event.max_participants ? `${newCount}/${event.max_participants}` : `${newCount}`;
     const preview      = allAfterJoin.slice(0, 10).map(p => `<@${p.user_id}>`).join(', ');
-    const extra        = allAfterJoin.length > 10 ? ` i ${allAfterJoin.length - 10} innych` : '';
+    const extra        = allAfterJoin.length > 10 ? ` i ${plural(allAfterJoin.length - 10, 'osoba', 'osoby', 'osób')} więcej` : '';
 
-    const embed = new EmbedBuilder()
-        .setColor(0x2ecc71)
-        .setTitle('✅ Zapisano na event!')
+    const joined = embed()
+        .setTitle(`Masz miejsce: ${event.name}`.slice(0, 256))
+        .setDescription(event.description || null)
         .addFields(
-            { name: '🏷️ Event',            value: event.name,                        inline: true  },
-            { name: '📅 Data',              value: eventDate.toLocaleString('pl-PL'), inline: true  },
-            { name: '👥 Zapisani',          value: limit,                             inline: true  },
-            { name: '📋 Lista uczestników', value: `${preview}${extra}`,              inline: false },
-        )
-        .setFooter({ text: 'Do zobaczenia na evencie! 🎮' });
+            { name: 'Kiedy',  value: `${time(eventDate, 'F')}\n${time(eventDate, 'R')}`, inline: true },
+            { name: 'Zapisy', value: `**${limit}**`, inline: true },
+            { name: 'Skład',  value: `${preview}${extra}` },
+        );
 
-    if (event.description) embed.addFields({ name: '📝 Opis', value: event.description, inline: false });
-
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [joined] });
 }
 
 // ── /event_delete ─────────────────────────────────────────────
@@ -248,17 +232,15 @@ async function handleEventDelete(interaction, supabase) {
         return interaction.editReply('❌ Błąd podczas usuwania eventu.');
     }
 
-    const embed = new EmbedBuilder()
-        .setColor(0xe74c3c)
-        .setTitle('🗑️ Event usunięty')
+    const deleted = embed('danger')
+        .setTitle('Event usunięty')
         .addFields(
-            { name: '🏷️ Nazwa',          value: event.name,                                         inline: true  },
-            { name: '🆔 ID',              value: `#${event.id}`,                                     inline: true  },
-            { name: '👥 Było zapisanych', value: `${count} uczestników`,                             inline: true  },
-            { name: '📅 Była data',       value: new Date(event.event_date).toLocaleString('pl-PL'), inline: false },
+            { name: 'Nazwa',  value: event.name, inline: true },
+            { name: 'Kiedy',  value: time(event.event_date, 'F'), inline: true },
+            { name: 'Zapisy', value: `**${count}**`, inline: true },
         );
 
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [deleted] });
 }
 
-module.exports = { handleEventCreate, handleEventList, handleEventJoin, handleEventDelete };
+module.exports = { handleEventCreate, handleEventList, handleEventJoin, handleEventSelect, handleEventDelete };

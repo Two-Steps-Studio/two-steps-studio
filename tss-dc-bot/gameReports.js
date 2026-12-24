@@ -99,7 +99,7 @@ async function handleBugReport(interaction, supabase) {
         throw new Error(error.message);
     }
 
-    await interaction.editReply(`✅ Dzięki! ${kind === 'bug' ? 'Zgłoszenie błędu' : 'Opinię'} dla **${game.title_pl}** zapisaliśmy.`);
+    await interaction.editReply(`✅ Dzięki. ${kind === 'bug' ? 'Błąd' : 'Opinia'} do gry **${game.title_pl}** już u nas jest.`);
 }
 
 module.exports = { handleBugReport, handleBugAutocomplete, cleanQuery };

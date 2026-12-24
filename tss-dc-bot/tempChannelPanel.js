@@ -3,10 +3,11 @@
 // Roles that see new channels are set once by an admin in /admin/bot
 // (TEMP_CHANNEL_ROLE_IDS, kenic 2026-12-12); empty = everyone sees them.
 const {
-    ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags,
+    ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags,
     ModalBuilder, OverwriteType, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const { getSetting } = require('./settings');
+const { embed } = require('./theme');
 
 const { ViewChannel, Connect, SendMessages, EmbedLinks, ManageChannels, MoveMembers } = PermissionFlagsBits;
 
@@ -47,10 +48,9 @@ function buildPanel(channel) {
     const roles = channel.permissionOverwrites.cache
         .filter((o) => o.type === OverwriteType.Role && o.allow.has(ViewChannel))
         .map((o) => `<@&${o.id}>`);
-    const embed = new EmbedBuilder()
-        .setColor('#1bbdbd')
-        .setTitle('🎛️ Panel kanału')
-        .setDescription(`Właściciel: <@${ownerId(channel)}>. Tylko on może używać przycisków.`)
+    const panel = embed()
+        .setTitle('Twój kanał')
+        .setDescription(`Kanałem zarządza <@${ownerId(channel)}>. Przyciski działają tylko dla tej osoby.`)
         .addFields(
             { name: 'Kto widzi', value: roles.length ? roles.join(' ') : 'Wszyscy', inline: true },
             { name: 'Limit osób', value: channel.userLimit ? String(channel.userLimit) : 'Bez limitu', inline: true },
@@ -64,7 +64,7 @@ function buildPanel(channel) {
             .setEmoji(locked ? '🔓' : '🔒')
             .setStyle(locked ? ButtonStyle.Success : ButtonStyle.Danger),
     );
-    return { embeds: [embed], components: [row] };
+    return { embeds: [panel], components: [row] };
 }
 
 async function postPanel(channel) {

@@ -6,7 +6,7 @@ FROM node:22-bookworm-slim
 # space, so GlobalFonts.registerFromPath()/ctx.font never actually find a
 # usable font and every fillText call silently draws nothing. Profile cards
 # came out with backgrounds/avatars/badges but zero text.
-RUN apt-get update && apt-get install -y --no-install-recommends fontconfig tzdata \
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-noto-color-emoji tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 # /event_create reads "25.12.2026 18:00" as local time and the bot prints
