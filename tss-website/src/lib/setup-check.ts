@@ -30,6 +30,9 @@ export function setupItems(probes: SetupProbes, env: Record<string, string | und
   if (!env.GITHUB_RELEASES_TOKEN) {
     items.push({ key: "releases", what: "Wydania aplikacji nie wystartują z panelu.", fix: "Ustaw `GITHUB_RELEASES_TOKEN` w `.env.production` strony (Actions i Contents: Read and write).", href: "/admin/releases" });
   }
+  if (!env.GITHUB_PIPELINES_TOKEN) {
+    items.push({ key: "pipelines", what: "Panel nie widzi pipeline'ów.", fix: "Ustaw `GITHUB_PIPELINES_TOKEN` w `.env.production` strony (opis w `.env.example`).", href: "/admin/pipelines" });
+  }
   if (!env.PLUGINS_REPO || !env.GITHUB_PLUGINS_TOKEN) {
     items.push({ key: "plugins", what: "Strona nie pokazuje wtyczek audio.", fix: "Ustaw `PLUGINS_REPO` i `GITHUB_PLUGINS_TOKEN` w `.env.production` strony." });
   }

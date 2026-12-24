@@ -6,7 +6,7 @@ import type { SetupItem } from "@/lib/setup-check";
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy";
+  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy" | "pipelines";
 
 export type AdminPanelGroup = "Kolejki" | "Ludzie" | "Praca" | "Discord" | "Treści";
 
@@ -27,6 +27,7 @@ export const ADMIN_PANELS: {
   { href: "/admin/tasks", icon: "tasks", title: "Zadania", description: "Otwarte zadania działów z Guidona, dodawanie i przesuwanie.", group: "Praca", lead: true },
   { href: "/admin/events", icon: "events", title: "Eventy", description: "Eventy społeczności z ogłoszeniem i przypomnieniem na Discordzie.", group: "Praca" },
   { href: "/admin/releases", icon: "apps", title: "Wydania aplikacji", description: "Aplikacja desktopowa i wtyczki audio: budowanie i publikacja.", group: "Praca" },
+  { href: "/admin/pipelines", icon: "pipelines", title: "Pipeline'y", description: "Automaty GitHuba wszystkich repo: stan, uruchamianie, zmiany i ulepszenia.", group: "Praca" },
   { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania.", group: "Praca" },
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety.", group: "Discord", badge: "tickets" },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych.", group: "Discord" },

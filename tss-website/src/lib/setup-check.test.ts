@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { setupItems, type SetupProbes } from "./setup-check";
 
 const allTables: SetupProbes = { memberSync: true, studioStatus: true, scheduled: true, economy: true, guidonLinks: true };
-const allEnv = { GUIDON_URL: "u", GUIDON_API_KEY: "k", GITHUB_RELEASES_TOKEN: "t", PLUGINS_REPO: "a/b", GITHUB_PLUGINS_TOKEN: "p" };
+const allEnv = { GUIDON_URL: "u", GUIDON_API_KEY: "k", GITHUB_RELEASES_TOKEN: "t", GITHUB_PIPELINES_TOKEN: "t", PLUGINS_REPO: "a/b", GITHUB_PLUGINS_TOKEN: "p" };
 
 describe("setupItems", () => {
   it("is empty when everything is in place", () => {
