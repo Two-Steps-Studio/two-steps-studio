@@ -68,7 +68,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22.15.30",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.4",
