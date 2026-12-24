@@ -28,7 +28,6 @@ export const SITE_MARKDOWN = `# Two Steps Studio
 - [Privacy policy](${BASE}/en/privacy)
 - [Terms of service](${BASE}/en/terms)
 - [Discord](https://discord.gg/twostepsstudio)
-- [Source code on GitHub](https://github.com/Two-Steps-Studio/two-steps-studio)
 
 ## Optional
 - [Sitemap](${BASE}/sitemap.xml)

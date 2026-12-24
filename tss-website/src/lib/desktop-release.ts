@@ -1,13 +1,14 @@
 /**
- * The desktop app (tss-desktop/, Tauri) is released on this repo's GitHub
- * Releases with a `desktop-v<version>` tag (tss-desktop/RELEASING.md).
- * /download reads the newest such release straight from GitHub - the same
- * place the app's updater reads latest.json from - so there is nothing to
- * sync after a release. Pure helpers here, the fetch is in
- * desktop-release-server.ts.
+ * The desktop app (tss-desktop/, Tauri) is built and released in this repo
+ * with a `desktop-v<version>` tag (tss-desktop/RELEASING.md). Publishing a
+ * release copies its files to DESKTOP_FILES_REPO, which holds nothing but
+ * installers and stays public, so people can download them also when this
+ * repo is private. /download and /api/desktop/latest read them from there.
+ * Pure helpers here, the fetches are in desktop-release-server.ts.
  */
 
 export const DESKTOP_REPO = "Two-Steps-Studio/two-steps-studio";
+export const DESKTOP_FILES_REPO = "Two-Steps-Studio/tss-releases";
 export const DESKTOP_TAG_PREFIX = "desktop-v";
 
 export type DesktopOs = "windows" | "linux";

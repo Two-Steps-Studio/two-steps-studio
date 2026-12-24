@@ -1,0 +1,53 @@
+# Copies a published desktop release to the public repository tss-releases,
+# where the site's /download and the app's updater read it
+# (tss-desktop/RELEASING.md). Run it by hand to copy an older release again.
+name: Desktop publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to copy, e.g. desktop-v2.1.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-publish
+
+jobs:
+  copy:
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'desktop-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      TARGET: ${{ github.repository_owner }}/tss-releases
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir files
+          gh release download "$TAG" --dir files
+          gh release view "$TAG" --json body --jq .body > notes.md
+          # The manifest names the files by address: point it at the copy.
+          sed -i "s#github.com/$GH_REPO/releases/#github.com/$TARGET/releases/#gI" files/latest.json
+          jq -e --arg at "https://github.com/$TARGET/releases/download/$TAG/" \
+            '[.platforms[].url | startswith($at)] | length > 0 and all' files/latest.json
+      - name: Publish the copy
+        env:
+          GH_TOKEN: ${{ secrets.TSS_RELEASES_TOKEN }}
+          GH_REPO: ${{ github.repository_owner }}/tss-releases
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::Secret TSS_RELEASES_TOKEN is not set - see tss-desktop/RELEASING.md"; exit 1; }
+          tags=$(gh release list --limit 200 --json tagName --jq '.[].tagName')
+          if grep -qxF "$TAG" <<< "$tags"; then
+            gh release upload "$TAG" files/* --clobber
+          else
+            gh release create "$TAG" files/* --title "Two Steps Studio ${TAG#desktop-v}" --notes-file notes.md
+          fi

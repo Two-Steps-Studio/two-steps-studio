@@ -42,8 +42,9 @@ itself, so nothing outside gets access to it.
    `NEXT_PUBLIC_APP_URL` and optionally `NEXT_PUBLIC_POSTHOG_KEY`, with the
    values from `.env.production`. They are public anyway (browser bundle).
 2. After the first published image: GitHub → organization → Packages →
-   `tss-website` → Package settings → visibility *Public* (the code is public
-   too). Otherwise the server needs `docker login ghcr.io`.
+   `tss-website` stays private. Log the server in once, as root, with a
+   classic token that has only `read:packages`:
+   `docker login ghcr.io -u <github login>`.
 3. TrueNAS → System → Advanced Settings → Cron Jobs → Add, user `root`,
    every 5 minutes:
    `/mnt/Main/tss/two-steps-studio/scripts/nas-update.sh`
@@ -52,6 +53,20 @@ itself, so nothing outside gets access to it.
 not healthy within 3 minutes, it puts the previous one back and skips the bad
 image. Changes to `docker-compose.yml` or the script itself still need a
 `git pull` on the server.
+
+### Access to the private repository
+
+`git pull` on the server (website and bot alike) needs a read-only deploy key:
+
+1. `ssh-keygen -t ed25519 -N "" -f ~/.ssh/tss_deploy` as the user that runs
+   the pull (for the bot: the user whose cron runs `auto-update.sh`).
+2. Paste `~/.ssh/tss_deploy.pub` in GitHub → repository Settings → Deploy
+   keys, without write access. Every server gets its own key.
+3. In the repository on the server:
+   `git config core.sshCommand "ssh -i ~/.ssh/tss_deploy -o IdentitiesOnly=yes"` and
+   `git remote set-url origin git@github.com:Two-Steps-Studio/two-steps-studio.git`
+4. `git fetch origin main` must finish without asking for anything. Without
+   access the bot stops updating, and only its cron log says so.
 
 ### Building on the server
 

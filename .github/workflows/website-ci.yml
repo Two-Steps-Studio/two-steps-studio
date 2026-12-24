@@ -2,8 +2,10 @@ name: Website CI
 
 # Lint, unit tests, translation check and a production build for
 # tss-website on every PR and push to main that touches it, plus a build
-# of the production Docker image. On main, once everything passed, the image
-# goes to ghcr.io and the server picks it up by itself (scripts/nas-update.sh,
+# of the production Docker image. main only builds the image: the pull request
+# already ran the tests, and a private repo pays for every minute. The image
+# goes to ghcr.io and the server picks it up by itself, going back to the
+# previous one when it doesn't start (scripts/nas-update.sh,
 # tss-website/docs/deploy.md).
 
 on:
@@ -26,6 +28,7 @@ permissions:
 
 jobs:
   check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -73,6 +76,7 @@ jobs:
   # Smoke tests: every page renders without a JS error, logged in and out,
   # against a production build and the mock Supabase in tss-website/e2e/.
   e2e:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -111,6 +115,7 @@ jobs:
         run: npm run test:e2e:dev
 
   docker:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -127,7 +132,6 @@ jobs:
   # as repository *variables*. Server secrets never enter the image.
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
