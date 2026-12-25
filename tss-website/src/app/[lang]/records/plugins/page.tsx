@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { connection } from "next/server";
 import { Download } from "lucide-react";
 import { getAudioPlugins } from "@/lib/audio-plugins-server";
 import { isInstaller, type AudioPlugin, type PluginOs } from "@/lib/audio-plugins";
@@ -9,10 +10,6 @@ import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 import { ISLAND_THEME } from "@/components/projects/island-theme";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
-
-// Read from GitHub on the server (the repo is private), refreshed every
-// 5 minutes so a new release shows up without a deploy.
-export const revalidate = 300;
 
 const OS_ORDER: PluginOs[] = ["windows", "macos", "linux", "other"];
 const NOTES_SHOWN = 4;
@@ -29,6 +26,10 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
   const lang: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const t = messages[lang].recordsPlugins;
 
+  // Rendered per request: the build has no PLUGINS_REPO or token, so a
+  // prerendered copy said "no plugins yet" after every deploy. The list from
+  // GitHub is cached for 5 minutes in getAudioPlugins().
+  await connection();
   let plugins: AudioPlugin[] = [];
   let failed = false;
   try {
