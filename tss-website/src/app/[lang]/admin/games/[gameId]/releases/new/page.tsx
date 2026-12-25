@@ -136,8 +136,8 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
   };
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl pb-12">
+      <div>
         <Link
           href={`/admin/games/${gameId}/releases`}
           className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text)] mb-6 text-sm"
@@ -190,8 +190,9 @@ export default function NewGameReleasePage({ params }: { params: Promise<{ gameI
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[var(--text-muted)] text-sm">Build (.zip)</label>
+                  <label htmlFor="f-zip" className="text-[var(--text-muted)] text-sm">Build (.zip)</label>
                   <Input
+                    id="f-zip"
                     type="file"
                     accept=".zip"
                     onChange={(e) => setZipFile(e.target.files?.[0] || null)}

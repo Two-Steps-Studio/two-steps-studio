@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Coins } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,7 +32,7 @@ function change(a: EconomyAdjustment): string {
 export default function AdminEconomyPage() {
   const [user, setUser] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("user") ?? ""));
   const [data, setData] = useState<Data | null>(null);
-  const [state, setState] = useState<"loading" | "forbidden" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Found[]>([]);
   const [form, setForm] = useState({ field: "money" as EconomyField, delta: "", flag: true, reason: "" });
@@ -47,7 +48,7 @@ export default function AdminEconomyPage() {
         setData(res.ok ? body : { profile: null, adjustments: [], canPln: false });
         setState("ready");
       })
-      .catch(() => setNote({ text: "Nie udało się wczytać.", error: true }));
+      .catch(() => setState("error"));
   }, []);
   useEffect(() => load(user), [load, user]);
 
@@ -62,9 +63,7 @@ export default function AdminEconomyPage() {
     return () => clearTimeout(t);
   }, [query]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
-  if (!data) return null;
+  if (state !== "ready" || !data) return <AdminState state={state === "ready" ? "loading" : state} retry={() => load(user)} />;
 
   const pick = (id: string) => {
     setUser(id);
@@ -96,11 +95,10 @@ export default function AdminEconomyPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl"><Coins className="size-8" aria-hidden /> Ekonomia</h1>
-        <p className="text-muted-foreground">Korekty monet, banku, salda PLN i VIP. Każda z powodem, w historii i do cofnięcia.</p>
-      </header>
+    <div className="flex max-w-3xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Coins} title="Ekonomia">
+        Korekty monet, banku, salda PLN i VIP. Każda z powodem, w historii i do cofnięcia.
+      </AdminHeader>
 
       <div className="relative">
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Szukaj użytkownika po nicku..." aria-label="Szukaj użytkownika" />

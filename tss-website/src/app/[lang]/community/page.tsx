@@ -6,7 +6,7 @@ import { PostComposer } from "@/components/community/PostComposer";
 import { getViewerId, listMyProjects, listPosts } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
-import { cn } from "@/lib/utils";
+import { pillClass } from "@/lib/pill";
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -84,12 +84,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
               key={f.href}
               href={withLocale(f.href, lang)}
               aria-current={f.active ? "page" : undefined}
-              className={cn(
-                "rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-                f.active
-                  ? "border-transparent bg-[var(--text)] text-[var(--bg)]"
-                  : "border-[var(--border-color)] bg-[var(--card-bg)] hover:bg-[var(--surface-hover)]"
-              )}
+              className={pillClass(f.active)}
             >
               {f.label}
             </Link>

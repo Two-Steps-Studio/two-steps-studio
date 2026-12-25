@@ -18,7 +18,7 @@ export async function PostsSection({
   composerProject?: { id: string; title: string } | null;
 }) {
   const t = messages[lang].community;
-  const [posts, viewerId] = await Promise.all([listPosts(filter), getViewerId()]);
+  const [posts, viewerId] = await Promise.all([listPosts(filter).catch(() => []), getViewerId()]);
   if (posts.length === 0 && !composerProject) return null;
   return (
     <section aria-labelledby="community-posts" className="flex flex-col gap-4">

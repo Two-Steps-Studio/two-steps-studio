@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Lock, Workflow } from "lucide-react";
+import { AdminHeader } from "@/components/admin/AdminPage";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -81,11 +82,10 @@ export default function AdminPipelinesPage() {
     .filter(({ repo, list }) => list.length > 0 || (filter === "all") || (filter === "improve" && repo.readable && !repo.pipelines.length));
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl"><Workflow className="size-8" aria-hidden /> Pipeline&apos;y</h1>
-        <p className="text-muted-foreground">Testy, budowanie i wydania ze wszystkich repo studia. Zmiana pliku idzie przez pull request.</p>
-      </header>
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Workflow} title="Pipeline'y">
+        Testy, budowanie i wydania ze wszystkich repo studia. Zmiana pliku idzie przez pull request.
+      </AdminHeader>
       {note && <p role={note.error ? "alert" : "status"} className={note.error ? "text-sm text-destructive" : "text-sm"}>{note.text}</p>}
       {state === "loading" && <p role="status" className="text-sm text-muted-foreground">Pytam GitHuba...</p>}
 

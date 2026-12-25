@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Flag, ShieldCheck } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ModerationAction, QueueItem } from "@/lib/moderation";
 
@@ -17,7 +19,7 @@ export default function ModerationPage() {
   const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch("/api/moderation")
       .then(async (res) => {
         if (res.status === 401 || res.status === 403) return setState("forbidden");
@@ -27,6 +29,7 @@ export default function ModerationPage() {
       })
       .catch(() => setState("error"));
   }, []);
+  useEffect(load, [load]);
 
   const act = async (item: QueueItem, action: ModerationAction) => {
     const key = `${item.target_type}:${item.target_id}`;
@@ -35,28 +38,19 @@ export default function ModerationPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, target_type: item.target_type, target_id: item.target_id }),
-    });
+    }).catch(() => null);
     setBusy(null);
-    if (res.ok) setQueue((q) => q?.filter((i) => `${i.target_type}:${i.target_id}` !== key) ?? null);
-    else setState("error");
+    if (res?.ok) setQueue((q) => q?.filter((i) => `${i.target_type}:${i.target_id}` !== key) ?? null);
+    else toast.error("Nie udało się. Zgłoszenie zostaje w kolejce.");
   };
 
-  if (state === "loading") return null;
-  if (state === "forbidden") {
-    return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla moderatorów.</p>;
-  }
+  if (state !== "ready") return <AdminState state={state} forbidden="Ta strona jest dla moderatorów." retry={load} />;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl">
-          <Flag className="size-8" aria-hidden /> Moderacja
-        </h1>
-        <p className="text-muted-foreground">
-          Zgłoszenia ze Społeczności. Trzy zgłoszenia od różnych osób ukrywają wpis lub komentarz automatycznie.
-        </p>
-      </header>
-      {state === "error" && <p role="alert" className="text-destructive">Coś poszło nie tak. Odśwież stronę.</p>}
+    <div className="flex max-w-3xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Flag} title="Moderacja">
+        Zgłoszenia ze Społeczności. Trzy zgłoszenia od różnych osób ukrywają wpis lub komentarz automatycznie.
+      </AdminHeader>
       {queue?.length === 0 && (
         <p className="glass flex items-center gap-2 rounded-[var(--radius-card)] p-6">
           <ShieldCheck className="size-5" aria-hidden /> Brak otwartych zgłoszeń.

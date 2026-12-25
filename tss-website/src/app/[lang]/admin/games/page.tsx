@@ -1,87 +1,45 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/locale-link";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Gamepad2, ChevronRight } from "lucide-react";
+import { Gamepad2, ChevronRight } from "lucide-react";
 import type { Game } from "@/types/games-records";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { useLanguage } from "@/hooks/use-translation";
 
 export default function AdminGamesPage() {
   const { t } = useLanguage();
   const [games, setGames] = useState<Game[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checkedAdmin, setCheckedAdmin] = useState(false);
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch("/api/admin/auth");
-        const data = await response.json();
-        setIsAdmin(data.isAdmin || false);
-      } catch (error) {
-        console.error("Failed to check admin status:", error);
-      } finally {
-        setCheckedAdmin(true);
-      }
-    })();
+  const load = useCallback(async () => {
+    try {
+      const { isAdmin } = await (await fetch("/api/admin/auth")).json();
+      if (!isAdmin) return setState("forbidden");
+      const response = await fetch("/api/games");
+      if (!response.ok) throw new Error(String(response.status));
+      setGames((await response.json()).data || []);
+      setState("ready");
+    } catch {
+      setState("error");
+    }
   }, []);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    if (!isAdmin) return;
-    (async () => {
-      setLoading(true);
-      try {
-        const response = await fetch("/api/games");
-        const data = await response.json();
-        setGames(data.data || []);
-      } catch (error) {
-        console.error("Failed to fetch games:", error);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [isAdmin]);
-
-  if (checkedAdmin && !isAdmin) {
-    return (
-      <div className="min-h-screen p-8">
-        <Card className="max-w-md mx-auto mt-20">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              {t.adminGames.noAccessTitle}
-            </CardTitle>
-            <CardDescription>
-              {t.adminGames.noAccessDescription}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
+  if (state !== "ready") return <AdminState state={state} forbidden={t.adminGames.noAccessDescription} retry={load} />;
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-[var(--text)] mb-2 flex items-center gap-3">
-            <Gamepad2 className="w-8 h-8 shrink-0" />
-            {t.adminGames.title}
-          </h1>
-          <p className="text-[var(--text-muted)]">{t.adminGames.subtitle}</p>
-        </div>
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Gamepad2} title={t.adminGames.title}>{t.adminGames.subtitle}</AdminHeader>
 
         <Card>
           <CardHeader>
             <CardTitle>{t.adminGames.gamesLabel}</CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <div className="text-center py-8 text-[var(--text-muted)]">{t.devCrudCommon.loading}</div>
-            ) : games.length === 0 ? (
+            {games.length === 0 ? (
               <div className="text-center py-8 text-[var(--text-muted)]">{t.adminGames.noGames}</div>
             ) : (
               <div className="space-y-3">
@@ -89,9 +47,9 @@ export default function AdminGamesPage() {
                   <Link
                     key={game.id}
                     href={`/admin/games/${game.id}/releases`}
-                    className="flex items-center justify-between p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)] hover:bg-[var(--surface-hover)] transition-colors"
+                    className="flex flex-wrap items-center justify-between gap-3 p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)] hover:bg-[var(--surface-hover)] transition-colors"
                   >
-                    <div className="flex items-center gap-4">
+                    <div className="flex min-w-0 items-center gap-4">
                       {game.thumbnail_url ? (
                         <img src={game.thumbnail_url} alt={game.title} className="w-12 h-12 rounded object-cover" />
                       ) : (
@@ -116,7 +74,6 @@ export default function AdminGamesPage() {
             )}
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

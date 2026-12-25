@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ElementType } from "react";
+import { useCallback, useEffect, useState, type ElementType } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,11 @@ import { toast } from "sonner";
 import Link from "@/components/locale-link";
 import { DiscordIdPicker, RoleMultiPicker, type GuildChannel, type GuildRole } from "@/components/admin/DiscordIdPicker";
 import { AnnouncementForm, ModerationForm } from "@/components/admin/BotActionForms";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import AuditTab from "@/components/admin/AuditTab";
 import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
 import {
-  Settings, Users, ScrollText, Gift, ShieldAlert, Loader2, Search, Save, Check,
+  Bot, Settings, Users, ScrollText, Gift, ShieldAlert, Loader2, Search, Save, Check,
   AlertTriangle, UserPlus, TrendingUp, ShoppingBag, MessageSquare, Ticket, PartyPopper,
   UserX, Ban, VolumeX, LogOut, History, Undo2,
 } from "lucide-react";
@@ -47,26 +48,27 @@ export default function AdminBotPage() {
     const id = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
     return TABS.find((t) => t.id === id)?.id ?? "settings";
   });
-  const [loading, setLoading] = useState(true);
-  const [forbidden, setForbidden] = useState(false);
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [guildChannels, setGuildChannels] = useState<GuildChannel[]>([]);
   const [guildRoles, setGuildRoles] = useState<GuildRole[]>([]);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch("/api/admin/settings")
       .then(async (res) => {
-        if (res.status === 401 || res.status === 403) {
-          setForbidden(true);
-          return;
-        }
-        const data = await res.json();
-        setValues(data.values || {});
+        if (res.status === 401 || res.status === 403) return setState("forbidden");
+        // Never an empty form over settings that failed to load.
+        if (!res.ok) throw new Error(String(res.status));
+        setValues((await res.json()).values || {});
+        setState("ready");
       })
-      .finally(() => setLoading(false));
+      .catch(() => setState("error"));
+  }, []);
+  useEffect(load, [load]);
 
+  useEffect(() => {
     fetch("/api/admin/guild-options")
       .then((res) => res.json())
       .then((data) => {
@@ -84,36 +86,20 @@ export default function AdminBotPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      if (res.ok) setSavedAt(Date.now());
+      if (!res.ok) throw new Error(String(res.status));
+      setSavedAt(Date.now());
+    } catch {
+      toast.error("Nie udało się zapisać ustawień bota.");
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-ocean-ink" size={28} />
-      </div>
-    );
-  }
-
-  if (forbidden) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-center px-4">
-        <ShieldAlert size={40} className="text-ocean-ink" />
-        <h1 className="text-xl font-bold">Brak dostępu</h1>
-        <p className="text-sm text-[var(--text-muted)]">Ten panel jest tylko dla adminów Two Steps Studio.</p>
-      </div>
-    );
-  }
+  if (state !== "ready") return <AdminState state={state} retry={load} />;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12">
-      <div>
-        <h1 className="text-2xl font-bold">Sterowanie botem</h1>
-        <p className="text-sm text-[var(--text-muted)]">Ustawienia Discord bota bez ruszania .env czy komend.</p>
-      </div>
+    <div className="max-w-5xl space-y-6 pb-12">
+      <AdminHeader icon={Bot} title="Bot Discord">Ustawienia Discord bota bez ruszania .env czy komend.</AdminHeader>
 
       <div className="flex flex-wrap gap-2 border-b border-[var(--border-color)] pb-3">
         {TABS.map((t) => {
@@ -146,9 +132,10 @@ export default function AdminBotPage() {
               if (meta.kind === "text") {
                 return (
                   <div key={key} className="space-y-1">
-                    <label className="text-sm font-medium">{meta.label}</label>
+                    <label htmlFor={key} className="text-sm font-medium">{meta.label}</label>
                     <p className="text-xs text-[var(--text-muted)]">{meta.hint}</p>
                     <textarea
+                      id={key}
                       value={values[key] || ""}
                       onChange={(e) => setValues((val) => ({ ...val, [key]: e.target.value }))}
                       rows={2}
@@ -177,9 +164,10 @@ export default function AdminBotPage() {
                   : guildRoles;
               return (
                 <div key={key} className="space-y-1">
-                  <label className="text-sm font-medium">{meta.label}</label>
+                  <label htmlFor={key} className="text-sm font-medium">{meta.label}</label>
                   <p className="text-xs text-[var(--text-muted)]">{meta.hint} (puste = użyj wartości z .env bota)</p>
                   <DiscordIdPicker
+                    id={key}
                     value={values[key] || ""}
                     onChange={(v) => setValues((val) => ({ ...val, [key]: v }))}
                     options={options}
@@ -209,6 +197,8 @@ export default function AdminBotPage() {
   );
 }
 
+const readJson = (res: Response) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status))));
+
 interface BotUser {
   id: string;
   username: string | null;
@@ -231,8 +221,9 @@ function UsersTab() {
   const load = (q: string) => {
     setLoadingUsers(true);
     fetch(`/api/admin/users?limit=100${q ? `&search=${encodeURIComponent(q)}` : ""}`)
-      .then((res) => res.json())
+      .then(readJson)
       .then((data) => setUsers(data.users || []))
+      .catch(() => toast.error("Nie udało się wczytać użytkowników."))
       .finally(() => setLoadingUsers(false));
   };
 
@@ -262,6 +253,7 @@ function UsersTab() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Szukaj po nicku..."
+            aria-label="Szukaj po nicku"
             className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] pl-9 pr-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
           />
         </div>
@@ -418,11 +410,12 @@ function LogsTab() {
 
   useEffect(() => {
     fetch("/api/admin/bot-logs")
-      .then((res) => res.json())
+      .then(readJson)
       .then((data) => {
         setModeration(data.moderation || []);
         setActivity(data.activity || []);
       })
+      .catch(() => toast.error("Nie udało się wczytać logów."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -539,25 +532,32 @@ function EngagementTab() {
 
   const loadEngagement = () =>
     fetch("/api/admin/bot-engagement")
-      .then((res) => res.json())
+      .then(readJson)
       .then((data) => {
         setGiveaways(data.giveaways || []);
         setTickets(data.tickets || []);
       });
   const loadCommands = () =>
     fetch("/api/admin/bot-commands")
-      .then((res) => res.json())
+      .then(readJson)
       .then((data) => {
         setCommands(data.commands || []);
         setMigrationMissing(!!data.migrationMissing);
       });
 
   useEffect(() => {
-    Promise.all([loadEngagement(), loadCommands()]).finally(() => setLoading(false));
+    Promise.all([loadEngagement(), loadCommands()])
+      .catch(() => toast.error("Nie udało się wczytać akcji bota."))
+      .finally(() => setLoading(false));
   }, []);
 
+  const refreshCommands = () => void loadCommands().catch(() => {});
+
   const cancelCommand = (id: number) =>
-    fetch(`/api/admin/bot-commands?id=${id}`, { method: "DELETE" }).finally(loadCommands);
+    fetch(`/api/admin/bot-commands?id=${id}`, { method: "DELETE" })
+      .then(readJson)
+      .catch(() => toast.error("Nie udało się anulować."))
+      .finally(refreshCommands);
 
   // Bot picks commands up on its 60s stats loop - poll every 15 s while
   // anything is still pending so the status badge updates without a manual
@@ -566,8 +566,8 @@ function EngagementTab() {
     const hasPending = commands.some((c) => c.status === "pending" && !(c.run_at && new Date(c.run_at) > new Date()));
     if (!hasPending) return;
     const t = setInterval(() => {
-      loadCommands();
-      loadEngagement();
+      refreshCommands();
+      loadEngagement().catch(() => {});
     }, 15_000);
     return () => clearInterval(t);
   }, [commands]);
@@ -589,10 +589,10 @@ function EngagementTab() {
       )}
 
       <div className="grid md:grid-cols-2 gap-4">
-        <AnnouncementForm onQueued={loadCommands} channels={textChannels} />
-        <ModerationForm onQueued={loadCommands} />
-        <NewGiveawayForm onQueued={loadCommands} channels={textChannels} />
-        <NewTicketPanelForm onQueued={loadCommands} channels={textChannels} />
+        <AnnouncementForm onQueued={refreshCommands} channels={textChannels} />
+        <ModerationForm onQueued={refreshCommands} />
+        <NewGiveawayForm onQueued={refreshCommands} channels={textChannels} />
+        <NewTicketPanelForm onQueued={refreshCommands} channels={textChannels} />
       </div>
 
       {commands.length > 0 && (

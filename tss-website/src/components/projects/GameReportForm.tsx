@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { Bug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,8 +27,6 @@ export function GameReportForm({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<GameReportKind>("bug");
-  // Controlled, so a refused report keeps its text (React resets a form's
-  // uncontrolled fields after every action).
   const [body, setBody] = useState("");
   const [version, setVersion] = useState("");
   const [platform, setPlatform] = useState("");
@@ -65,7 +63,16 @@ export function GameReportForm({ projectId }: { projectId: string }) {
 
   const select = "h-9 w-full rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2 text-sm";
   return (
-    <form action={action} className="glass flex flex-col gap-4 rounded-[var(--radius-card)] p-4">
+    <form
+      // Not <form action>: React would clear the fields after a refused report
+      // too (a controlled <select> as well).
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="glass flex flex-col gap-4 rounded-[var(--radius-card)] p-4"
+    >
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{tr.kind}</legend>
         <input type="hidden" name="kind" value={kind} />

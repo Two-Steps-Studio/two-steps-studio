@@ -16,8 +16,9 @@ import { describeDbError } from "@/lib/db-error";
 
 // Community reads (add-community.sql) through the visitor's own session:
 // RLS hides hidden posts (except from their author) and posts about
-// projects the visitor cannot see. Errors read as "nothing there", same as
-// projects-data.ts; createClient() stays outside the try for the same reason.
+// projects the visitor cannot see. A failed read of the feed throws: the page
+// it fills answers with the error page, a side section drops out.
+// createClient() stays outside the try, see projects-data.ts.
 
 const PAGE = 20;
 
@@ -87,10 +88,11 @@ async function readPosts(supabase: SupabaseClient, filter: FeedFilter, viewerId:
   if (filter.kind === "author") query = query.eq("author_id", filter.profileId);
   if (filter.kind === "project") query = query.eq("project_id", filter.projectId);
   if (filter.kind === "following") {
-    const { data: follows } = await supabase
+    const { data: follows, error } = await supabase
       .from("follows")
       .select("profile_id, project_id")
       .eq("follower_id", filter.viewerId);
+    if (error) throw error;
     const people = (follows ?? []).flatMap((f) => (f.profile_id ? [f.profile_id] : []));
     const projects = (follows ?? []).flatMap((f) => (f.project_id ? [f.project_id] : []));
     if (people.length === 0 && projects.length === 0) return [];
@@ -113,7 +115,7 @@ export async function listPosts(filter: FeedFilter, before?: string): Promise<Po
     return await readAsVisitor(`posts:${JSON.stringify(filter)}:${before ?? ""}`, (db) => readPosts(db, filter, viewerId, before));
   } catch (error) {
     console.error("[community] list posts failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 
@@ -135,7 +137,8 @@ export const getPost = cache(async (id: string): Promise<Post | null> => {
   }
 });
 
-export async function listComments(postId: string): Promise<Comment[]> {
+/** Oldest first; null when they could not be read, so the post still shows. */
+export async function listComments(postId: string): Promise<Comment[] | null> {
   const supabase = await createClient();
   try {
     const { data, error } = await supabase
@@ -150,7 +153,7 @@ export async function listComments(postId: string): Promise<Comment[]> {
     return rows.map((r) => ({ ...r, author: authors.get(r.author_id) ?? null }));
   } catch (error) {
     console.error("[community] list comments failed:", describeDbError(error));
-    return [];
+    return null;
   }
 }
 

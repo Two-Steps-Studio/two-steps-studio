@@ -23,6 +23,7 @@ export function DeleteButton({ table, id, then }: { table: "posts" | "post_comme
   const remove = async () => {
     if (!supabase) return;
     setBusy(true);
+    setFailed(false);
     const { data, error } = await supabase.from(table).delete().eq("id", id).select("id");
     setBusy(false);
     if (error || !data?.length) {
@@ -33,11 +34,16 @@ export function DeleteButton({ table, id, then }: { table: "posts" | "post_comme
     else router.refresh();
   };
 
-  if (failed) return <span role="alert" className="text-sm text-destructive">{tc.error}</span>;
   return confirming ? (
-    <Button variant="destructive" size="sm" onClick={remove} disabled={busy}>
-      {tc.confirmDelete}
-    </Button>
+    <span className="flex flex-wrap items-center justify-end gap-1">
+      {failed && <span role="alert" className="text-sm text-destructive">{tc.error}</span>}
+      <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setFailed(false); }} disabled={busy}>
+        {tc.cancelDelete}
+      </Button>
+      <Button variant="destructive" size="sm" onClick={remove} disabled={busy}>
+        {tc.confirmDelete}
+      </Button>
+    </span>
   ) : (
     <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setConfirming(true)}>
       <Trash2 className="size-4" aria-hidden />

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bug } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { GAME_REPORT_STATUSES, type AdminGameReport, type GameReportStatus } from "@/lib/game-reports";
-import { cn } from "@/lib/utils";
+import { pillClass } from "@/lib/pill";
+import { toast } from "sonner";
 
 // Internal tool, Polish only like the rest of /admin. Reachable by
 // MODERATOR and up; /api/admin/game-reports does the real check.
@@ -26,9 +28,10 @@ export default function GameReportsPage() {
   const [state, setState] = useState<"loading" | "forbidden" | "missing" | "error" | "ready">("loading");
   const [game, setGame] = useState("");
   const [status, setStatusFilter] = useState<GameReportStatus | "">("new");
+  const [busy, setBusy] = useState<string | number | null>(null);
   const [kind, setKind] = useState<AdminGameReport["kind"] | "">("");
 
-  useEffect(() => {
+  const load = useCallback(() => {
     const params = new URLSearchParams();
     if (game) params.set("project", game);
     if (status) params.set("status", status);
@@ -44,32 +47,31 @@ export default function GameReportsPage() {
       })
       .catch(() => setState("error"));
   }, [game, status]);
+  useEffect(load, [load]);
 
   const changeStatus = async (report: AdminGameReport, next: GameReportStatus) => {
+    setBusy(report.id);
     const res = await fetch("/api/admin/game-reports", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: report.id, status: next }),
-    });
-    if (!res.ok) return setState("error");
+    }).catch(() => null);
+    setBusy(null);
+    if (!res?.ok) return void toast.error("Nie udało się zmienić statusu.");
     // A report that leaves the filtered status leaves the list.
     setReports((list) => list.flatMap((r) => (r.id !== report.id ? [r] : status && status !== next ? [] : [{ ...r, status: next }])));
   };
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla moderatorów.</p>;
+  if (state !== "ready" && state !== "missing") return <AdminState state={state} forbidden="Ta strona jest dla moderatorów." retry={load} />;
 
   const gameTitle = new Map(games.map((g) => [g.id, g.title_pl]));
   const shown = kind ? reports.filter((r) => r.kind === kind) : reports;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl">
-          <Bug className="size-8" aria-hidden /> Zgłoszenia z gier
-        </h1>
-        <p className="text-muted-foreground">Błędy i opinie graczy ze stron gier i z Discorda, najnowsze na górze.</p>
-      </header>
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Bug} title="Zgłoszenia z gier">
+        Błędy i opinie graczy ze stron gier i z Discorda, najnowsze na górze.
+      </AdminHeader>
       {state === "missing" ? (
         <p className="glass rounded-[var(--radius-card)] p-6">
           Zgłoszenia jeszcze nie działają: uruchom src/db/rebuild-all.sql w Supabase SQL Editor.
@@ -101,17 +103,13 @@ export default function GameReportsPage() {
                   type="button"
                   aria-pressed={status === s}
                   onClick={() => setStatusFilter(s)}
-                  className={cn(
-                    "rounded-full border px-4 py-2 text-sm font-semibold",
-                    status === s ? "border-transparent bg-[var(--text)] text-[var(--bg)]" : "border-[var(--border-color)]"
-                  )}
+                  className={pillClass(status === s)}
                 >
                   {s ? STATUS_LABEL[s] : "Wszystkie"}
                 </button>
               ))}
             </div>
           </div>
-          {state === "error" && <p role="alert" className="text-destructive">Coś poszło nie tak. Odśwież stronę.</p>}
           {shown.length === 0 && <p className="glass rounded-[var(--radius-card)] p-6">Brak zgłoszeń.</p>}
           <ul className="flex flex-col gap-4">
             {shown.map((r) => (
@@ -147,6 +145,7 @@ export default function GameReportsPage() {
                     <button
                       key={st}
                       type="button"
+                      disabled={busy === r.id}
                       onClick={() => changeStatus(r, st)}
                       className="rounded-full border border-[var(--border-color)] px-3 py-1 hover:border-[var(--text)]"
                     >
@@ -176,9 +175,9 @@ function GuidonButton({ report }: { report: AdminGameReport }) {
         className="rounded-full border border-[var(--border-color)] px-3 py-1 text-sm font-semibold hover:border-[var(--text)]"
         onClick={async () => {
           setState({ busy: true });
-          const res = await fetch("/api/admin/guidon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ report_id: report.id }) });
-          const data = await res.json().catch(() => null);
-          setState(res.ok ? { url: data?.url } : { error: data?.error || "Nie udało się" });
+          const res = await fetch("/api/admin/guidon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ report_id: report.id }) }).catch(() => null);
+          const data = await res?.json().catch(() => null);
+          setState(res?.ok ? { url: data?.url } : { error: data?.error || "Nie udało się" });
         }}
       >
         Zadanie w Guidonie

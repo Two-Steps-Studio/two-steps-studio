@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Mail, Send } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -14,19 +15,20 @@ type Data = { subscribers: number; entries: Entry[]; mailReady: boolean };
 // everyone twice.
 export default function AdminNewsletterPage() {
   const [data, setData] = useState<Data | null>(null);
-  const [denied, setDenied] = useState(false);
+  const [state, setState] = useState<"loading" | "forbidden" | "error">("loading");
   const [armed, setArmed] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch("/api/admin/newsletter")
       .then(async (res) => {
-        if (res.status === 401 || res.status === 403) return setDenied(true);
+        if (res.status === 401 || res.status === 403) return setState("forbidden");
         if (!res.ok) throw new Error(String(res.status));
         setData(await res.json());
       })
-      .catch(() => toast.error("Nie udało się wczytać newslettera"));
+      .catch(() => setState("error"));
   }, []);
+  useEffect(load, [load]);
 
   const send = async (entry: Entry) => {
     if (armed !== entry.id) return setArmed(entry.id);
@@ -48,25 +50,19 @@ export default function AdminNewsletterPage() {
     }
   };
 
-  if (denied) return <p className="p-8 text-center text-[var(--text-muted)]">Ta strona jest tylko dla administratorów.</p>;
-  if (!data) return null;
+  if (!data) return <AdminState state={state} retry={load} />;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="flex items-center gap-3 text-4xl">
-          <Mail className="h-8 w-8" aria-hidden="true" /> Newsletter
-        </h1>
-        <p className="text-[var(--text-muted)]">
-          Zapisanych (potwierdzonych): <strong className="tabular-nums text-[var(--text)]">{data.subscribers}</strong>
+    <div className="flex max-w-3xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Mail} title="Newsletter">
+        Zapisanych (potwierdzonych): <strong className="tabular-nums text-[var(--text)]">{data.subscribers}</strong>
           {!data.mailReady && " - Resend nie jest skonfigurowany, wysyłka nie zadziała."}
-        </p>
-      </header>
+      </AdminHeader>
       <ul className="glass flex flex-col divide-y divide-[var(--border-color)] overflow-hidden rounded-[var(--radius-card)]">
         {data.entries.map((e) => (
-          <li key={e.id} className="flex items-center gap-4 p-4">
-            <div className="flex min-w-0 flex-1 flex-col">
-              <a href={`/pl/journal/${e.slug}`} className="truncate font-semibold hover:underline">{e.title}</a>
+          <li key={e.id} className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex w-full min-w-0 flex-1 flex-col">
+              <a href={`/pl/journal/${e.slug}`} className="font-semibold hover:underline sm:truncate">{e.title}</a>
               <span className="text-xs text-[var(--text-muted)]">{new Date(e.published_at).toLocaleDateString("pl-PL")}</span>
             </div>
             <Button

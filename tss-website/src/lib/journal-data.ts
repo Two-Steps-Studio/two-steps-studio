@@ -33,7 +33,7 @@ export async function listJournal(opts: { kind?: JournalKind; projectId?: string
     });
   } catch (error) {
     console.error("[journal] list failed:", describeDbError(error));
-    return [];
+    throw error; // the Journal page and the RSS feed answer 500, never "no entries"
   }
 }
 
@@ -53,7 +53,7 @@ export async function searchJournal(term: string, limit = 12): Promise<JournalEn
     return (data ?? []) as unknown as JournalEntry[];
   } catch (error) {
     console.error("[journal] search failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 

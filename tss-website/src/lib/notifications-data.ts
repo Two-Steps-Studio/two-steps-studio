@@ -53,6 +53,6 @@ export async function listNotifications(): Promise<Notification[]> {
     }));
   } catch (error) {
     console.error("[notifications] list failed:", describeDbError(error));
-    return [];
+    throw error; // the error page, not "nothing new"
   }
 }

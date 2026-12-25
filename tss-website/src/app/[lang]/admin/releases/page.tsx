@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Rocket } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -20,7 +21,7 @@ const date = (iso: string) => (iso ? new Date(iso).toLocaleString("pl-PL", { dat
 
 export default function AdminReleasesPage() {
   const [data, setData] = useState<Data | null>(null);
-  const [state, setState] = useState<"loading" | "forbidden" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
 
@@ -28,21 +29,20 @@ export default function AdminReleasesPage() {
     fetch("/api/admin/releases")
       .then(async (res) => {
         if (res.status === 401 || res.status === 403) return setState("forbidden");
+        if (!res.ok) throw new Error(String(res.status));
         setData(await res.json());
         setState("ready");
       })
-      .catch(() => setNote({ text: "Nie udało się wczytać wydań.", error: true }));
+      .catch(() => setState("error"));
   }, []);
   useEffect(load, [load]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
-  if (!data) return null;
+  if (state !== "ready" || !data) return <AdminState state={state === "ready" ? "loading" : state} retry={load} />;
 
   const run = async (body: Record<string, unknown>) => {
-    const res = await fetch("/api/admin/releases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const out = await res.json().catch(() => null);
-    setNote(res.ok
+    const res = await fetch("/api/admin/releases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const out = await res?.json().catch(() => null);
+    setNote(res?.ok
       ? { text: body.action === "publish" ? `Opublikowane: ${out?.tag}.` : "Budowanie ruszyło. Szkic pojawi się tu za ok. 20 minut.", error: false }
       : { text: out?.error || "Nie udało się.", error: true });
     load();
@@ -75,11 +75,10 @@ export default function AdminReleasesPage() {
   const refusal = desktop ? desktopBuildRefusal(desktop) : null;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl"><Rocket className="size-8" aria-hidden /> Wydania aplikacji</h1>
-        <p className="text-muted-foreground">Aplikacja desktopowa i wtyczki audio. Buduje GitHub, tu startujesz i publikujesz.</p>
-      </header>
+    <div className="flex max-w-3xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Rocket} title="Wydania aplikacji">
+        Aplikacja desktopowa i wtyczki audio. Buduje GitHub, tu startujesz i publikujesz.
+      </AdminHeader>
       {note && <p role={note.error ? "alert" : "status"} className={note.error ? "text-sm text-destructive" : "text-sm"}>{note.text}</p>}
 
       {!data.configured ? (

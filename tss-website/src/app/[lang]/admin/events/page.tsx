@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,22 +19,22 @@ const empty = { name: "", description: "", date: "", max: "", channel: "", remin
 
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<AdminEvent[] | null>(null);
-  const [state, setState] = useState<"loading" | "forbidden" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [form, setForm] = useState(empty);
   const [removing, setRemoving] = useState<AdminEvent | null>(null);
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
 
   const load = useCallback(() => {
     fetch("/api/admin/events")
       .then(async (res) => {
         if (res.status === 401 || res.status === 403) return setState("forbidden");
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) setNote({ text: body.error || "Nie udało się wczytać eventów.", error: true });
-        setEvents(body.events ?? []);
+        if (!res.ok) throw new Error(String(res.status));
+        setEvents((await res.json()).events ?? []);
         setState("ready");
       })
-      .catch(() => setNote({ text: "Nie udało się wczytać eventów.", error: true }));
+      .catch(() => setState("error"));
   }, []);
   useEffect(() => {
     load();
@@ -43,12 +44,12 @@ export default function AdminEventsPage() {
       .catch(() => {});
   }, [load]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
+  if (state !== "ready") return <AdminState state={state} retry={load} />;
 
   const set = (patch: Partial<typeof empty>) => setForm((f) => ({ ...f, ...patch }));
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
+    setBusy(true);
     const res = await fetch("/api/admin/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -56,9 +57,10 @@ export default function AdminEventsPage() {
         name: form.name, description: form.description, event_date: form.date ? new Date(form.date).toISOString() : "",
         max_participants: form.max, channel_id: form.channel.trim(), remind: form.remind,
       }),
-    });
-    const out = await res.json().catch(() => null);
-    if (!res.ok) return setNote({ text: out?.error || "Nie udało się.", error: true });
+    }).catch(() => null);
+    const out = await res?.json().catch(() => null);
+    setBusy(false);
+    if (!res?.ok) return setNote({ text: out?.error || "Nie udało się.", error: true });
     setNote({
       text: !form.channel ? "Event dodany." : out?.queued ? "Event dodany, bot ogłosi go w ciągu minuty." : "Event dodany, ale ogłoszenie nie weszło do kolejki: wklej src/db/rebuild-all.sql w Supabase.",
       error: !!form.channel && !out?.queued,
@@ -67,20 +69,19 @@ export default function AdminEventsPage() {
     load();
   };
   const remove = async (ev: AdminEvent) => {
-    const res = await fetch(`/api/admin/events?id=${ev.id}`, { method: "DELETE" });
-    setNote(res.ok ? { text: `Usunięty: ${ev.name}.`, error: false } : { text: "Nie udało się usunąć.", error: true });
+    const res = await fetch(`/api/admin/events?id=${ev.id}`, { method: "DELETE" }).catch(() => null);
+    setNote(res?.ok ? { text: `Usunięty: ${ev.name}.`, error: false } : { text: "Nie udało się usunąć.", error: true });
     load();
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl"><CalendarDays className="size-8" aria-hidden /> Eventy</h1>
-        <p className="text-muted-foreground">Eventy społeczności. Ludzie zapisują się na Discordzie przez /event_join.</p>
-      </header>
+    <div className="flex max-w-3xl flex-col gap-6 pb-12">
+      <AdminHeader icon={CalendarDays} title="Eventy">
+        Eventy społeczności. Ludzie zapisują się na Discordzie przez /event_join.
+      </AdminHeader>
       {note && <p role={note.error ? "alert" : "status"} className={note.error ? "text-sm text-destructive" : "text-sm"}>{note.text}</p>}
 
-      <form onSubmit={create} className="glass grid gap-3 rounded-[var(--radius-card)] p-6 md:grid-cols-2">
+      <form onSubmit={create} className="glass grid grid-cols-[minmax(0,1fr)] gap-3 rounded-[var(--radius-card)] p-4 md:grid-cols-2 md:p-6">
         <h2 className="text-xl md:col-span-2">Nowy event</h2>
         <label className="flex flex-col gap-1 text-sm">Nazwa
           <Input value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={100} required />
@@ -102,7 +103,7 @@ export default function AdminEventsPage() {
           <input type="checkbox" checked={form.remind} disabled={!form.channel} onChange={(e) => set({ remind: e.target.checked })} />
           Przypomnij na kanale godzinę przed startem
         </label>
-        <Button type="submit" className="md:col-span-2 md:justify-self-start">Dodaj event</Button>
+        <Button type="submit" className="md:col-span-2 md:justify-self-start" disabled={busy}>Dodaj event</Button>
       </form>
 
       <section aria-label="Nadchodzące eventy" className="flex flex-col gap-3">

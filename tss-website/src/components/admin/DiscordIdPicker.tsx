@@ -9,11 +9,14 @@ export interface GuildRole { id: string; name: string; }
 // raw Discord ID - falls back to manual entry when the guild_channels/
 // guild_roles sync hasn't run yet (or for anything the sync missed).
 export function DiscordIdPicker({
+  id,
   value,
   onChange,
   options,
   kind,
 }: {
+  /** For the <label> that names the field. */
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   options: { id: string; name: string }[];
@@ -33,6 +36,7 @@ export function DiscordIdPicker({
     <div className="space-y-1">
       {manualMode ? (
         <input
+          id={id}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -41,6 +45,7 @@ export function DiscordIdPicker({
         />
       ) : (
         <select
+          id={id}
           value={valueMatchesOption ? value : ""}
           onChange={(e) => onChange(e.target.value)}
           className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"

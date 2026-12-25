@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Users } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
 import { Input } from "@/components/ui/input";
 import { BulkBar } from "@/components/admin/members/BulkBar";
@@ -34,7 +35,7 @@ function MemberRow({ m, teamName, checked, onToggle }: {
           {m.handle && <Link href={`/u/${m.handle}`} className="text-sm text-muted-foreground hover:underline">@{m.handle}</Link>}
           <span className="text-sm tabular-nums text-muted-foreground">poziom {m.level}</span>
           <Link href={`/admin/economy?user=${m.id}`} className="text-sm text-muted-foreground hover:underline">ekonomia</Link>
-          {m.warnings > 0 && <Link href="/admin/bot" className="text-sm text-red-600 hover:underline">ostrzeżenia: {m.warnings}</Link>}
+          {m.warnings > 0 && <Link href="/admin/bot" className="text-sm text-games-ink hover:underline">ostrzeżenia: {m.warnings}</Link>}
         </p>
         <div className="flex flex-wrap gap-1">
           {m.teams.map((t) => (
@@ -90,10 +91,8 @@ export default function AdminMembersPage() {
     (!team || m.teams.some((t) => t.team_id === team)) &&
     (!onlyOff || m.mismatch.missing.length + m.mismatch.extra.length > 0)), [data, team, onlyOff]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
-  if (state === "error" || !data) return <p role="alert" className="p-8 text-destructive">Nie udało się wczytać członków.</p>;
-  if (data.missing) return <p className="glass m-8 rounded-[var(--radius-card)] p-6">Członkowie zadziałają po wklejeniu src/db/rebuild-all.sql w Supabase.</p>;
+  if (state !== "ready" || !data) return <AdminState state={state === "ready" ? "loading" : state} retry={() => load(query.trim())} />;
+  if (data.missing) return <p className="glass rounded-[var(--radius-card)] p-6">Członkowie zadziałają po wklejeniu src/db/rebuild-all.sql w Supabase.</p>;
 
   const toggle = (id: string) => setSelected((s) => {
     const next = new Set(s);
@@ -107,18 +106,13 @@ export default function AdminMembersPage() {
   const allShown = shown.length > 0 && shown.every((m) => selected.has(m.id));
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl">
-          <Users className="size-8" aria-hidden /> Członkowie
-        </h1>
-        <p className="text-muted-foreground">
-          Ludzie studia, ich działy i role. Zmiany tutaj i na Discordzie trafiają w obie strony.
-        </p>
-      </header>
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Users} title="Członkowie">
+        Ludzie studia, ich działy i role. Zmiany tutaj i na Discordzie trafiają w obie strony.
+      </AdminHeader>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Szukaj po nicku, @nazwie albo ID Discorda" className="w-72" aria-label="Szukaj" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Szukaj po nicku, @nazwie albo ID Discorda" className="w-full sm:w-72" aria-label="Szukaj" />
         <select value={team} onChange={(e) => setTeam(e.target.value)} className={select} aria-label="Dział">
           <option value="">Wszystkie działy</option>
           {data.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

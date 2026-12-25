@@ -13,9 +13,11 @@ COPY package.json package-lock.json ./
 # downloads (PhantomJS) entirely.
 RUN npm ci --no-audit --no-fund --ignore-scripts
 
+# TZ: dates the server prints (posts, comments, the Journal) are Polish time.
+# Without it they were UTC, one or two hours behind.
 FROM node:22-slim AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 TZ=Europe/Warsaw
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 ARG NEXT_PUBLIC_APP_URL
@@ -32,6 +34,7 @@ FROM node:22-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    TZ=Europe/Warsaw \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./

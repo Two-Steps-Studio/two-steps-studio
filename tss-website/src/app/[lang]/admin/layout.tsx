@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!staff && !lead) return children;
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 px-4 pt-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 md:pt-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
       <AdminNav leadOnly={lead} />
       <div className="min-w-0">{children}</div>
     </div>

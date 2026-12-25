@@ -93,7 +93,7 @@ export default async function TeamPage({ params }: Props) {
           {past.length > 0 && (
             <>
               <h3 className="text-lg font-semibold">{t.past}</h3>
-              <ul className="flex flex-col gap-3 opacity-80">{past.slice(0, 10).map((m) => meeting(m, true))}</ul>
+              <ul className="flex flex-col gap-3">{past.slice(0, 10).map((m) => meeting(m, true))}</ul>
             </>
           )}
         </section>
