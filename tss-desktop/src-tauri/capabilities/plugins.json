@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "plugins",
+  "description": "Pages of https://twostepsstudio.gg in the main window may use the audio plugin manager (src/plugins.rs). A page only names a plugin: the app itself asks the site which installer that is, checks its SHA-256, and Windows asks the person before it runs. Event listening comes from games.json. Never add other origins or http:// here.",
+  "windows": ["main"],
+  "remote": { "urls": ["https://twostepsstudio.gg/*"] },
+  "permissions": [
+    "allow-plugin-get-installed",
+    "allow-plugin-install",
+    "allow-plugin-uninstall"
+  ]
+}

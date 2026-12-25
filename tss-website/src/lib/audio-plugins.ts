@@ -19,6 +19,8 @@ export interface PluginDownload {
   filename: string;
   sizeBytes: number;
   downloads: number;
+  /** Hex SHA-256 as GitHub computed it; null on files older than that feature. */
+  sha256: string | null;
 }
 
 export interface AudioPlugin {
@@ -64,6 +66,7 @@ interface GitHubAsset {
   name?: unknown;
   size?: unknown;
   download_count?: unknown;
+  digest?: unknown;
 }
 
 interface GitHubRelease {
@@ -84,6 +87,10 @@ function notesFrom(body: unknown): string[] {
     .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
+function sha256From(digest: unknown): string | null {
+  return typeof digest === "string" ? (/^sha256:([0-9a-f]{64})$/.exec(digest)?.[1] ?? null) : null;
+}
+
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
 function downloadsFrom(assets: unknown): PluginDownload[] {
@@ -95,6 +102,7 @@ function downloadsFrom(assets: unknown): PluginDownload[] {
       filename: a.name as string,
       sizeBytes: num(a.size),
       downloads: num(a.download_count),
+      sha256: sha256From(a.digest),
     }));
 }
 
@@ -135,4 +143,28 @@ export function pluginsFromGitHub(releases: unknown): AudioPlugin[] {
 /** The asset ids the download route may hand out: files of the listed releases only. */
 export function downloadableIds(plugins: AudioPlugin[]): Set<number> {
   return new Set(plugins.flatMap((p) => p.downloads.map((d) => d.id)));
+}
+
+/** What the desktop app installs (tss-desktop/src-tauri/src/plugins.rs reads this from /api/plugins). */
+export interface PluginInstaller {
+  assetId: number;
+  size: number;
+  sha256: string;
+}
+
+/** The Windows installer, or null when the app can't install the plugin: no .exe or no checksum. */
+export function windowsInstaller(plugin: AudioPlugin): PluginInstaller | null {
+  const file = plugin.downloads.find((d) => d.os === "windows" && /\.exe$/i.test(d.filename) && d.sha256);
+  return file?.sha256 ? { assetId: file.id, size: file.sizeBytes, sha256: file.sha256 } : null;
+}
+
+/** "1.10.0" is newer than "1.9". Pre-release suffixes are ignored: the list has none. */
+export function isNewerVersion(candidate: string, installed: string): boolean {
+  const parts = (v: string) => v.split(/[-+]/)[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const [a, b] = [parts(candidate), parts(installed)];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return false;
 }

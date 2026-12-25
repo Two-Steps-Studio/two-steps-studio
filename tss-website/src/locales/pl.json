@@ -782,6 +782,37 @@
       "macos": "macOS",
       "linux": "Linux",
       "other": "Inne pliki"
+    },
+    "manage": {
+      "checking": "Sprawdzam, co masz na komputerze...",
+      "summaryNone": "Nie masz jeszcze żadnej z tych wtyczek na tym komputerze.",
+      "summary": "Na tym komputerze: {installed} z {all}.",
+      "summaryUpdates": "Do aktualizacji: {count}.",
+      "summaryUpToDate": "Wszystko aktualne.",
+      "installed": "Zainstalowana, wersja {version}",
+      "manual": "Skopiowana ręcznie. Zainstaluj ją tutaj, żeby dostawać aktualizacje.",
+      "notInstalled": "Nie ma jej na tym komputerze",
+      "noInstaller": "Ta wtyczka nie ma jeszcze instalatora. Pobierz plik i skopiuj go ręcznie.",
+      "install": "Zainstaluj",
+      "updateTo": "Aktualizuj do {version}",
+      "uninstall": "Odinstaluj",
+      "cancel": "Anuluj",
+      "uninstallTitle": "Odinstalować {name}?",
+      "uninstallDesc": "Usuniemy wtyczkę z tego komputera. Projekty, które jej używają, otworzą się bez niej. Możesz ją później zainstalować ponownie.",
+      "downloading": "Pobieranie",
+      "installing": "Instalowanie. Windows może zapytać o zgodę.",
+      "uninstalling": "Odinstalowywanie. Windows może zapytać o zgodę.",
+      "rescan": "Gotowe. Przeskanuj wtyczki w swoim DAW.",
+      "license": "Instalując, zgadzasz się na licencję: używasz za darmo, także w muzyce na sprzedaż, bez odsprzedawania wtyczki i bez gwarancji.",
+      "errors": {
+        "busy": "Poczekaj, aż skończy się poprzednia instalacja.",
+        "in-use": "{program} używa teraz tej wtyczki. Zapisz projekt, zamknij program i spróbuj ponownie.",
+        "refused": "Windows nie dostał zgody, więc nic się nie zmieniło.",
+        "offline": "Nie udało się pobrać wtyczki. Sprawdź internet i spróbuj ponownie.",
+        "unavailable": "Tej wtyczki nie da się teraz zainstalować. Spróbuj później.",
+        "not-installed": "Tej wtyczki nie ma już na tym komputerze.",
+        "failed": "Coś poszło nie tak i wtyczka się nie zmieniła. Spróbuj ponownie."
+      }
     }
   },
   "recordsMusic": {

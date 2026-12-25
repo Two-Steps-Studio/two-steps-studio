@@ -40,18 +40,18 @@ pub(crate) struct GameState {
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-struct FileEntry {
-    path: String,
-    size: u64,
-    sha256: String,
+pub(crate) struct FileEntry {
+    pub(crate) path: String,
+    pub(crate) size: u64,
+    pub(crate) sha256: String,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct SyncFile {
+pub(crate) struct SyncFile {
     #[serde(flatten)]
-    file: FileEntry,
-    signed_url: String,
+    pub(crate) file: FileEntry,
+    pub(crate) signed_url: String,
 }
 
 #[derive(Deserialize)]
@@ -260,7 +260,7 @@ fn show_taskbar_progress(app: &AppHandle, percent: Option<u64>) {
     }
 }
 
-fn emit(app: &AppHandle, event: &str, payload: Value) {
+pub(crate) fn emit(app: &AppHandle, event: &str, payload: Value) {
     let _ = app.emit_to(MAIN, event, payload);
 }
 
@@ -401,7 +401,7 @@ async fn sha256_of(path: &Path) -> Option<String> {
 }
 
 /// The hash of everything left in `file`, and how many bytes that was.
-fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
+pub(crate) fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
     let mut hasher = Sha256::new();
     let mut buf = vec![0; 64 * 1024];
     let mut total = 0;
@@ -418,7 +418,7 @@ fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -495,7 +495,13 @@ async fn run_sync(
         }
         let dest = safe_join(&p.install_dir, &f.file.path)?;
         progress.emit("downloading", &f.file.path, i, true);
-        download(&client, f, &dest, cancel, &mut progress, i).await?;
+        let before = progress.bytes_done;
+        download(&client, f, &dest, cancel, |done| {
+            progress.bytes_done = before + done;
+            progress.emit("downloading", &f.file.path, i, false);
+        })
+        .await
+        .map_err(|(error, _)| error)?;
     }
 
     #[cfg(unix)]
@@ -676,38 +682,38 @@ async fn fetch(
     Ok(())
 }
 
-/// One file, retried on network and 5xx errors. Progress from a failed
-/// attempt is taken back; the next one counts what it can keep.
-async fn download(
+/// One file, retried on network and 5xx errors. `on_progress` gets the bytes
+/// of the file so far; a new attempt counts again from what it can keep.
+/// Err is (message, whether the connection or server was at fault).
+pub(crate) async fn download(
     client: &reqwest::Client,
     f: &SyncFile,
     dest: &Path,
     cancel: &AtomicBool,
-    progress: &mut Progress<'_>,
-    index: usize,
-) -> Result<(), String> {
+    mut on_progress: impl FnMut(u64),
+) -> Result<(), (String, bool)> {
+    let file_error = |e| (io_error(e), false);
     if let Some(dir) = dest.parent() {
-        tokio::fs::create_dir_all(dir).await.map_err(io_error)?;
+        tokio::fs::create_dir_all(dir).await.map_err(file_error)?;
     }
     let tmp = partial_path(dest);
     let mut attempt = 1;
     loop {
-        let before = progress.bytes_done;
+        let mut done = 0;
         let result = fetch(client, f, &tmp, cancel, |bytes| {
-            progress.bytes_done += bytes;
-            progress.emit("downloading", &f.file.path, index, false);
+            done += bytes;
+            on_progress(done);
         })
         .await;
         let Err((error, retry)) = result else {
-            return tokio::fs::rename(&tmp, dest).await.map_err(io_error);
+            return tokio::fs::rename(&tmp, dest).await.map_err(file_error);
         };
-        progress.bytes_done = before;
         if !retry || attempt == ATTEMPTS {
-            return Err(error);
+            return Err((error, retry));
         }
         let pause = tokio::time::sleep(Duration::from_millis(500 << (attempt - 1)));
         if or_cancel(cancel, pause).await.is_none() {
-            return Err(error);
+            return Err((error, retry));
         }
         attempt += 1;
     }

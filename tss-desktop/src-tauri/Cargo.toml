@@ -1,6 +1,6 @@
 [package]
 name = "tss-desktop"
-version = "2.1.1"
+version = "2.2.0"
 description = "Two Steps Studio desktop app - a Tauri window on twostepsstudio.gg"
 authors = ["Two Steps Studio"]
 edition = "2021"
@@ -39,6 +39,21 @@ tauri-plugin-updater = "2"
 # instead of opening a second one ("deep-link" forwards the link).
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-window-state = "2"
+
+# Audio plugins (plugins_windows.rs): what the installers registered, running
+# them as administrator, and which program has a plugin open. Versions Tauri
+# already pulls in.
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_System_RestartManager",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [profile.release]
 codegen-units = 1

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadableIds, isInstaller, parsePluginTag, pluginOs, pluginsFromGitHub } from "./audio-plugins";
+import { downloadableIds, isInstaller, isNewerVersion, parsePluginTag, pluginOs, pluginsFromGitHub, windowsInstaller } from "./audio-plugins";
 
 const release = (over: Record<string, unknown> = {}) => ({
   tag_name: "warm-tape-v1.2.0",
@@ -81,5 +81,31 @@ describe("pluginsFromGitHub", () => {
   it("only listed files are downloadable", () => {
     const ids = downloadableIds(pluginsFromGitHub([release(), release({ draft: true, assets: [{ id: 99, name: "x.zip" }] })]));
     expect([...ids]).toEqual([11, 12]);
+  });
+});
+
+describe("windowsInstaller", () => {
+  const sha = "a".repeat(64);
+  const installer = (name: string, digest: unknown) =>
+    windowsInstaller(pluginsFromGitHub([release({ assets: [{ id: 5, name: "Tape-1.2.0-win64.zip", size: 1, digest: `sha256:${sha}` }, { id: 6, name, size: 9, digest }] })])[0]);
+
+  it("is the .exe with GitHub's checksum, not the zip", () => {
+    expect(installer("Tape-1.2.0-win64-setup.exe", `sha256:${sha}`)).toEqual({ assetId: 6, size: 9, sha256: sha });
+  });
+  it("is null without a checksum the app can verify", () => {
+    for (const digest of [undefined, null, "sha256:abc", `md5:${sha}`]) {
+      expect(installer("Tape-1.2.0-win64-setup.exe", digest)).toBeNull();
+    }
+    expect(installer("Tape-1.2.0-macOS.pkg", `sha256:${sha}`)).toBeNull();
+  });
+});
+
+describe("isNewerVersion", () => {
+  it("compares numbers, not text", () => {
+    expect(isNewerVersion("1.10.0", "1.9.0")).toBe(true);
+    expect(isNewerVersion("1.3.0", "1.3.0")).toBe(false);
+    expect(isNewerVersion("1.3", "1.3.0")).toBe(false);
+    expect(isNewerVersion("1.3.0", "1.3.1")).toBe(false);
+    expect(isNewerVersion("2", "1.9.9")).toBe(true);
   });
 });
