@@ -5,7 +5,7 @@ import { logAdminAction } from "@/lib/admin-audit";
 import { GithubError } from "@/lib/github-api";
 import { reviewWorkflow, WORKFLOW_PATH } from "@/lib/pipelines";
 import {
-  cancelRun, failedJobs, findRepo, getPipelines, pipelinesToken, proposeWorkflow, readWorkflow, rerunFailed, runPipeline, setEnabled,
+  cancelRun, failedJobs, findRepo, getPipelines, getSiteVersion, pipelinesToken, proposeWorkflow, readWorkflow, rerunFailed, runPipeline, setEnabled,
 } from "@/lib/pipelines-server";
 
 // The studio's GitHub Actions from the panel (/admin/pipelines). Admins
@@ -34,7 +34,10 @@ export async function GET(request: Request) {
 
   const query = new URL(request.url).searchParams;
   try {
-    if (!query.has("repo")) return NextResponse.json({ configured: true, canChange, repos: await getPipelines() });
+    if (!query.has("repo")) {
+      const [repos, site] = await Promise.all([getPipelines(), getSiteVersion()]);
+      return NextResponse.json({ configured: true, canChange, repos, site });
+    }
     const repo = await findRepo(query.get("repo"));
     if (!repo) return bad("Nie ma takiego repo", 404);
     const run = Number(query.get("run"));

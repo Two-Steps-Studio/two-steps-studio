@@ -8,13 +8,14 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { PipelineRow, type PipelineAction } from "@/components/admin/pipelines/PipelineRow";
+import { SiteStatus } from "@/components/admin/pipelines/SiteStatus";
 import { WorkflowEditor } from "@/components/admin/pipelines/WorkflowEditor";
-import { needsFix, runState, type Pipeline, type PipelineRepo } from "@/lib/pipelines";
+import { needsFix, runState, type Pipeline, type PipelineRepo, type SiteVersion } from "@/lib/pipelines";
 
 // Internal tool, Polish only like the rest of /admin. GitHub runs the
 // pipelines; here the Owner watches, starts and changes them.
 
-type Data = { configured: boolean; canChange: boolean; repos: PipelineRepo[]; error?: string };
+type Data = { configured: boolean; canChange: boolean; repos: PipelineRepo[]; site?: SiteVersion | null; error?: string };
 type Pending = { repo: string; pipeline: Pipeline; action: PipelineAction; run?: number };
 
 const FILTERS = { all: "Wszystkie", fix: "Do naprawy", setup: "Do ustawienia", improve: "Do ulepszenia" } as const;
@@ -98,6 +99,7 @@ export default function AdminPipelinesPage() {
 
       {data?.configured && !open && (
         <>
+          {data.site && <SiteStatus site={data.site} />}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filtr">
             {(Object.keys(FILTERS) as Filter[]).map((key) => (
               <Button key={key} size="sm" variant={filter === key ? "default" : "outline"} aria-pressed={filter === key} onClick={() => setFilter(key)}>

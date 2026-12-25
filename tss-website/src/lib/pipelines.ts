@@ -71,6 +71,22 @@ export function setupNote(stepNames: string[]): string | null {
   return stepNames.find((name) => name.startsWith("Not set up: "))?.slice("Not set up: ".length) ?? null;
 }
 
+/** GitHub's compare of the running site's commit with main. */
+export interface SiteDiff { commits: { commit: { committer: { date: string } } }[]; files?: { filename: string }[] }
+export type SiteVersion = { state: "manual" } | { state: "current" } | { state: "waiting" | "stuck"; since: string };
+
+/** What the server rebuilds the site for (scripts/nas-update.sh). */
+const SITE_FILE = /^(tss-website\/|docker-compose\.yml$)/;
+const UPDATE_MS = 30 * 60_000; // the server looks every 5 minutes, then builds
+
+/** Whether the server has picked up main; null: started without nas-update.sh. */
+export function siteVersion(diff: SiteDiff | null, now: number): SiteVersion {
+  if (!diff) return { state: "manual" };
+  if (!diff.files?.some((f) => SITE_FILE.test(f.filename))) return { state: "current" };
+  const since = diff.commits[diff.commits.length - 1].commit.committer.date;
+  return { state: now - Date.parse(since) > UPDATE_MS ? "stuck" : "waiting", since };
+}
+
 /** Needs a person: it fails, or GitHub would refuse the file. */
 export const needsFix = (p: Pipeline) => p.enabled && (runState(p.runs[0]) === "failed" || p.problems > 0);
 
