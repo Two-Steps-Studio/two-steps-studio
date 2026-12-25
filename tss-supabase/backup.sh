@@ -2,14 +2,17 @@
 # Backups of the self-hosted database and files.
 #   sudo sh tss-supabase/backup.sh run             nightly cron job
 #   sudo sh tss-supabase/backup.sh restore <dir>   put a backup back
+#   sudo sh tss-supabase/backup.sh unpack <dir>    decrypt copies brought from the PC
 # Every run also starts the fresh copy in a throwaway container and reads the
 # users from it: a backup nobody has opened is not a backup yet.
-# Folder: $BACKUP_DIR (default: "supabase-backups" next to the stack). A
-# TrueNAS Cloud Sync task must copy it off the NAS.
+# Folder: $BACKUP_DIR (default: "supabase-backups" next to the stack).
+# "supabase-backups-pc" holds the same copies encrypted; a PC on the home
+# network downloads them from there, so one set is always off the NAS.
 . "$(dirname "$0")/common.sh"
 need_root
 
 BACKUP_DIR=${BACKUP_DIR:-$(dirname "$STACK_DIR")/supabase-backups}
+PC_DIR="$BACKUP_DIR-pc"
 KEEP=${KEEP:-14}
 CHECK=supabase-backup-check
 
@@ -32,6 +35,31 @@ check_copy() { # data-volume config-volume
   done
   docker exec $CHECK psql -X -At -U supabase_admin -d postgres \
     -c "select (select count(*) from auth.users) || ' accounts, ' || (select count(*) from public.profiles) || ' profiles'"
+}
+
+cipher() { openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSWORD "$@"; }
+
+# Keeps $PC_DIR equal to $BACKUP_DIR, one encrypted tar for each entry.
+seal_for_pc() {
+  BACKUP_PASSWORD=$(env_get "$STACK_DIR/.env" BACKUP_PASSWORD)
+  if [ -z "$BACKUP_PASSWORD" ]; then
+    BACKUP_PASSWORD=$(openssl rand -hex 24)
+    env_set "$STACK_DIR/.env" BACKUP_PASSWORD "$BACKUP_PASSWORD"
+  fi
+  export BACKUP_PASSWORD
+  mkdir -p "$PC_DIR"
+  chmod 755 "$PC_DIR" # the share's user reads it; the contents are encrypted
+  for src in "$BACKUP_DIR"/20* "$BACKUP_DIR"/files-*.tar.gz; do
+    name=$(basename "$src")
+    [ ! -f "$PC_DIR/$name.enc" ] || continue
+    tar -C "$BACKUP_DIR" -cf - "$name" | cipher -out "$PC_DIR/.part"
+    cipher -d -in "$PC_DIR/.part" | tar -df - -C "$BACKUP_DIR" || die "the encrypted copy of $name does not open"
+    chmod 644 "$PC_DIR/.part"
+    mv "$PC_DIR/.part" "$PC_DIR/$name.enc"
+  done
+  for f in "$PC_DIR"/*.enc; do
+    [ -e "$BACKUP_DIR/$(basename "$f" .enc)" ] || rm -f "$f"
+  done
 }
 
 run() {
@@ -75,12 +103,13 @@ run() {
   echo "files-$sum.tar.gz" > "$part/files.txt"
 
   mv "$part" "$BACKUP_DIR/$stamp"
-  ok=1
   # Old copies go only after a new one passed its check.
   ls -1d "$BACKUP_DIR"/20* | sort | head -n "-$KEEP" | while read -r d; do rm -rf "$d"; done
   for f in "$BACKUP_DIR"/files-*.tar.gz; do
     grep -qsx "$(basename "$f")" "$BACKUP_DIR"/20*/files.txt || rm -f "$f"
   done
+  seal_for_pc
+  ok=1
   echo "OK $BACKUP_DIR/$stamp ($(du -sh "$BACKUP_DIR/$stamp" | cut -f1)), opened and read: $seen"
 }
 
@@ -110,8 +139,22 @@ restore() {
   echo "Restored. The previous state is in $old - delete it once everything works."
 }
 
+unpack() {
+  from=${1:-}
+  ls "$from"/*.enc >/dev/null 2>&1 || die "usage: backup.sh unpack <folder with .enc files>"
+  printf 'BACKUP_PASSWORD (from the password manager): '
+  read -r BACKUP_PASSWORD
+  export BACKUP_PASSWORD
+  mkdir -p "$BACKUP_DIR"
+  for f in "$from"/*.enc; do
+    cipher -d -in "$f" | tar -xf - -C "$BACKUP_DIR" || die "$(basename "$f") does not open: wrong password or damaged file"
+  done
+  echo "Unpacked to $BACKUP_DIR. Now: backup.sh restore $BACKUP_DIR/<date>"
+}
+
 case "${1:-}" in
   run) run ;;
   restore) restore "${2:-}" ;;
-  *) die "usage: backup.sh run | restore <dir>" ;;
+  unpack) unpack "${2:-}" ;;
+  *) die "usage: backup.sh run | restore <dir> | unpack <dir>" ;;
 esac

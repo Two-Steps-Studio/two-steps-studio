@@ -7,7 +7,7 @@ Obecna baza na supabase.com zostaje nietknięta do kroku 6. Kroki 1-5 można rob
 | Co | Gdzie |
 | --- | --- |
 | Supabase, dane i hasła | `/mnt/Main/tss/supabase` |
-| Kopie zapasowe | `/mnt/Main/tss/supabase-backups` |
+| Kopie zapasowe | `/mnt/Main/tss/supabase-backups`, zaszyfrowane dla komputera: `/mnt/Main/tss/supabase-backups-pc` |
 | Adres publiczny | `https://api.twostepsstudio.gg` (tunel `guidon-nas`) |
 | Panel (Studio) | `http://192.168.1.106:8100`, tylko w sieci domowej |
 
@@ -87,10 +87,39 @@ Kopie zapasowe:
 
 1. Sprawdź ręcznie: `sudo sh tss-supabase/backup.sh run`. Ma być `OK ... opened and read: N accounts`. Skrypt za każdym razem uruchamia świeżą kopię i czyta z niej konta.
 2. TrueNAS > System > Advanced > Cron Jobs > Add: komenda `sh /mnt/Main/tss/two-steps-studio/tss-supabase/backup.sh run`, użytkownik `root`, codziennie o 4:00.
-3. TrueNAS > Data Protection > Cloud Sync Tasks > Add: folder `/mnt/Main/tss/supabase-backups`, kierunek **Push**, tryb **Sync**, codziennie o 5:00, **Remote Encryption** włączone. Hasło szyfrowania zapisz w menedżerze haseł, nie na NAS-ie.
+3. Kopia na komputerze z Windowsem, patrz niżej.
 4. Opcjonalnie alarm na Discordzie, gdy kopia się nie uda: dopisz `BACKUP_ALERT_WEBHOOK=<adres webhooka>` do `/mnt/Main/tss/supabase/.env`.
 
-Zostaje 14 ostatnich kopii. Nie przechodź dalej, dopóki choć jedna nie leży poza NAS-em.
+Zostaje 14 ostatnich kopii.
+
+### Kopia na komputerze
+
+`backup.sh run` zapisuje też te same kopie zaszyfrowane w `/mnt/Main/tss/supabase-backups-pc`. Komputer sam je stamtąd pobiera.
+
+1. Zapisz hasło do kopii w menedżerze haseł. Bez niego plików z komputera nie da się otworzyć:
+
+   ```bash
+   sudo grep BACKUP_PASSWORD /mnt/Main/tss/supabase/.env
+   ```
+
+2. TrueNAS > Credentials > Users > Add: użytkownik `kopie` z hasłem, SMB Access włączone, bez innych uprawnień.
+3. TrueNAS > Shares > Windows (SMB) Shares > Add: ścieżka `/mnt/Main/tss/supabase-backups-pc`, nazwa `tss-kopie`, **Export Read Only** włączone. Jeśli zapyta, zgódź się na uruchomienie usługi SMB.
+4. Na komputerze wpisz w Eksploratorze `\\192.168.1.106\tss-kopie`, zaloguj się jako `kopie` i zaznacz "Zapamiętaj poświadczenia". Mają być widoczne pliki `.enc`.
+5. W PowerShellu (zwykłym, nie jako administrator) dodaj codzienne pobieranie. `D:\TSS-kopie` możesz zmienić:
+
+   ```powershell
+   $a = New-ScheduledTaskAction -Execute robocopy.exe -Argument '\\192.168.1.106\tss-kopie D:\TSS-kopie *.enc /XC /XO /R:3 /W:30'
+   $t = New-ScheduledTaskTrigger -Daily -At 12:00
+   $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+   Register-ScheduledTask -TaskName 'Kopia bazy TSS' -Action $a -Trigger $t -Settings $s
+   Start-ScheduledTask -TaskName 'Kopia bazy TSS'
+   ```
+
+Gdy komputer był wyłączony o 12:00, pobierze kopię po włączeniu i zalogowaniu. Zadanie tylko dodaje pliki i niczego u Ciebie nie usuwa, więc awaria NAS-a nie skasuje kopii. Raz na miesiąc sprawdź, czy przybywa nowych plików, a bardzo stare usuń ręcznie.
+
+Komputer stoi w tym samym domu co NAS, więc pożar lub kradzież może zabrać oba. Co jakiś czas skopiuj folder na dysk trzymany gdzie indziej.
+
+Nie przechodź dalej, dopóki w `D:\TSS-kopie` nie ma co najmniej jednego pliku z datą i jednego `files-...`.
 
 ## 6. Przełączenie (około 30 minut przerwy)
 
@@ -134,7 +163,12 @@ W `.env` bota przywróć stare dwie linie. Trwa to kilka minut.
 sudo sh tss-supabase/backup.sh restore /mnt/Main/tss/supabase-backups/<data>
 ```
 
-Na nowej maszynie najpierw `setup.sh`, potem `restore`.
+Na nowej maszynie najpierw `setup.sh`. Potem wgraj na nią pliki `.enc` z komputera, rozpakuj je i odtwórz kopię:
+
+```bash
+sudo sh tss-supabase/backup.sh unpack /mnt/Main/tss/<folder z plikami .enc>
+sudo sh tss-supabase/backup.sh restore /mnt/Main/tss/supabase-backups/<data>
+```
 
 Starego projektu nie kasuj przez co najmniej miesiąc. Supabase sam go uśpi po około tygodniu bez ruchu, można go wtedy wznowić z panelu.
 
