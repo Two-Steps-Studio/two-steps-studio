@@ -1351,9 +1351,8 @@
     "lastUpdatedFooter": "Last updated: 2026-04-02"
   },
   "adminGames": {
-    "title": "Game Management",
+    "title": "Game releases",
     "subtitle": "Manage games and releases",
-    "noAccessTitle": "Access Denied",
     "noAccessDescription": "You don't have administrator permissions to view this page.",
     "gamesLabel": "Games",
     "noGames": "No games to display"
@@ -1813,8 +1812,10 @@
     "commentPlaceholder": "Write a comment...",
     "comment": "Comment",
     "noComments": "No comments.",
+    "commentsFailed": "Comments could not be loaded. Refresh the page in a moment.",
     "delete": "Delete",
     "confirmDelete": "Delete this for good?",
+    "cancelDelete": "Cancel",
     "edited": "edited",
     "hiddenNotice": "This post is hidden and only you can see it until a moderator checks it.",
     "report": "Report",
@@ -2129,6 +2130,7 @@
     "journal": "Journal",
     "empty": "We found nothing for “{q}”.",
     "emptyHint": "Try another word or have a look around the islands.",
+    "failed": "Search is not responding right now",
     "tracks": "Tracks",
     "podcasts": "Podcasts",
     "seeAll": "All results for “{q}”",

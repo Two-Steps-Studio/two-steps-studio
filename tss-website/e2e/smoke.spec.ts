@@ -1,30 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
+import { logIn, ownAddress } from "./session";
 
 // Every page here must render its heading with no uncaught error. Data comes
 // from e2e/mock-supabase.mjs.
 
-// proxy.ts allows 600 requests a minute per IP, and the whole suite comes
-// from 127.0.0.1: each test gets its own address (CF-Connecting-IP is what
-// the proxy reads behind the tunnel) so the last pages don't get a 429.
-test.beforeEach(async ({ page }, info) => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `10.0.${info.workerIndex % 250}.${(info.repeatEachIndex + hash(info.title)) % 250}` });
-});
-function hash(text: string) {
-  let h = 0;
-  for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h;
-}
+test.beforeEach(ownAddress);
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   return errors;
-}
-
-async function logIn(page: Page) {
-  const cookie = await (await fetch("http://127.0.0.1:54329/__e2e/cookie")).text();
-  const at = cookie.indexOf("=");
-  await page.context().addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), domain: "127.0.0.1", path: "/" }]);
 }
 
 const PUBLIC_PAGES: [string, RegExp][] = [

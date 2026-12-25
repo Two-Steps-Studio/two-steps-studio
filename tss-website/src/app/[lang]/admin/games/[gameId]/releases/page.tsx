@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "@/components/locale-link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Shield, ArrowLeft, Plus, Archive, Star } from "lucide-react";
+import { ArrowLeft, Gamepad2, Plus, Archive, Star } from "lucide-react";
+import { toast } from "sonner";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import type { GameRelease } from "@/types/game-distribution";
 
 function formatBytes(bytes: number): string {
@@ -29,95 +31,59 @@ const STATUS_LABEL: Record<string, string> = {
 export default function AdminGameReleasesPage({ params }: { params: Promise<{ gameId: string }> }) {
   const { gameId } = use(params);
   const [releases, setReleases] = useState<GameRelease[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checkedAdmin, setCheckedAdmin] = useState(false);
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch("/api/admin/auth");
-        const data = await response.json();
-        setIsAdmin(data.isAdmin || false);
-      } finally {
-        setCheckedAdmin(true);
-      }
-    })();
-  }, []);
-
-  const fetchReleases = async () => {
-    setLoading(true);
+  const load = useCallback(async () => {
     try {
+      const { isAdmin } = await (await fetch("/api/admin/auth")).json();
+      if (!isAdmin) return setState("forbidden");
       const response = await fetch(`/api/admin/games/${gameId}/releases`);
-      const data = await response.json();
-      setReleases(data.data || []);
-    } catch (error) {
-      console.error("Failed to fetch releases:", error);
-    } finally {
-      setLoading(false);
+      if (!response.ok) throw new Error(String(response.status));
+      setReleases((await response.json()).data || []);
+      setState("ready");
+    } catch {
+      setState("error");
     }
-  };
-
-  useEffect(() => {
-    if (isAdmin) fetchReleases();
-  }, [isAdmin]);
+  }, [gameId]);
+  useEffect(() => { load(); }, [load]);
 
   const archiveRelease = async (releaseId: string) => {
     if (!confirm("Zarchiwizować to wydanie? Pliki w Storage nie zostaną usunięte.")) return;
-    try {
-      await fetch(`/api/admin/games/releases/${releaseId}`, { method: "DELETE" });
-      fetchReleases();
-    } catch (error) {
-      console.error("Failed to archive release:", error);
-    }
+    const res = await fetch(`/api/admin/games/releases/${releaseId}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) return void toast.error("Nie udało się zarchiwizować wydania.");
+    load();
   };
 
-  if (checkedAdmin && !isAdmin) {
-    return (
-      <div className="min-h-screen p-8">
-        <Card className="max-w-md mx-auto mt-20">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              Brak dostępu
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
+  if (state !== "ready") return <AdminState state={state} retry={load} />;
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-5xl mx-auto">
-        <Link href="/admin/games" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text)] mb-6 text-sm">
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+        <Link href="/admin/games" className="inline-flex items-center gap-2 self-start text-[var(--text-muted)] hover:text-[var(--text)] text-sm">
           <ArrowLeft className="w-4 h-4" /> Wszystkie gry
         </Link>
 
-        <div className="mb-8 flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-[var(--text)]">Historia wydań</h1>
-          <Link href={`/admin/games/${gameId}/releases/new`}>
-            <Button className="gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <AdminHeader icon={Gamepad2} title="Historia wydań">Buildy tej gry, najnowsze na górze.</AdminHeader>
+          <Button asChild className="gap-2">
+            <Link href={`/admin/games/${gameId}/releases/new`}>
               <Plus className="w-4 h-4" /> Nowe wydanie
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         <Card>
           <CardContent className="pt-6">
-            {loading ? (
-              <div className="text-center py-8 text-[var(--text-muted)]">Ładowanie...</div>
-            ) : releases.length === 0 ? (
+            {releases.length === 0 ? (
               <div className="text-center py-8 text-[var(--text-muted)]">Brak wydań - opublikuj pierwsze</div>
             ) : (
               <div className="space-y-3">
                 {releases.map((release) => (
                   <div
                     key={release.id}
-                    className="flex items-center justify-between p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)]"
+                    className="flex flex-wrap items-center justify-between gap-3 p-4 bg-[var(--surface)] rounded-lg border border-[var(--border-color)]"
                   >
                     <div>
-                      <div className="text-[var(--text)] font-medium flex items-center gap-2">
+                      <div className="text-[var(--text)] font-medium flex flex-wrap items-center gap-2">
                         v{release.version}
                         <Badge variant="outline" className="bg-[var(--surface-hover)] border-[var(--border-color)] text-[var(--text)] text-xs">
                           {release.platform}
@@ -152,7 +118,6 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
             )}
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Briefcase, X } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +19,9 @@ async function send(method: string, body?: unknown, query = "") {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
-  });
-  if (res.ok) return null;
-  const data = await res.json().catch(() => null);
+  }).catch(() => null);
+  if (res?.ok) return null;
+  const data = await res?.json().catch(() => null);
   return (data?.error as string) || "Nie udało się zapisać.";
 }
 
@@ -76,9 +77,9 @@ function TeamCard({ team, reload }: { team: AdminTeam; reload: () => void }) {
           if (await run(send("POST", { teamId: team.id, person, role }))) setPerson("");
         }}
       >
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           Osoba (@nazwa z profilu lub ID Discorda)
-          <Input value={person} onChange={(e) => setPerson(e.target.value)} required className="w-64" />
+          <Input value={person} onChange={(e) => setPerson(e.target.value)} required className="w-full sm:w-64" />
         </label>
         <select value={role} onChange={(e) => setRole(e.target.value as TeamRole)} className={select} aria-label="Rola">
           <option value="member">Członek</option>
@@ -87,7 +88,7 @@ function TeamCard({ team, reload }: { team: AdminTeam; reload: () => void }) {
         <Button type="submit" size="sm">Dodaj</Button>
       </form>
       <form
-        className="grid gap-2 sm:grid-cols-2"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           if (await run(send("PATCH", { teamId: team.id, ...links }))) setSaved(true);
@@ -133,25 +134,17 @@ export default function AdminTeamsPage() {
   }, []);
   useEffect(load, [load]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów.</p>;
+  if (state !== "ready" && state !== "missing") return <AdminState state={state} retry={load} />;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl">
-          <Briefcase className="size-8" aria-hidden /> Zespoły
-        </h1>
-        <p className="text-muted-foreground">
-          Działy i firmy studia. Tylko dodane tu osoby widzą swój zespół na /team: ludzi, spotkania i linki.
-        </p>
-      </header>
+    <div className="flex max-w-4xl flex-col gap-6 pb-12">
+      <AdminHeader icon={Briefcase} title="Zespoły">
+        Działy i firmy studia. Tylko dodane tu osoby widzą swój zespół na /team: ludzi, spotkania i linki.
+      </AdminHeader>
       {state === "missing" ? (
         <p className="glass rounded-[var(--radius-card)] p-6">
           Zespoły jeszcze nie działają: uruchom src/db/rebuild-all.sql w Supabase SQL Editor.
         </p>
-      ) : state === "error" ? (
-        <p role="alert" className="text-destructive">Nie udało się wczytać zespołów.</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {teams.map((t) => <TeamCard key={t.id} team={t} reload={load} />)}

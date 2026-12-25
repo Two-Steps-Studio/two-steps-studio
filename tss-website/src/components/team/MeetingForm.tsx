@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +51,15 @@ export function MeetingForm({ teamId }: { teamId: string }) {
 
   const select = "h-9 w-full rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2 text-sm";
   return (
-    <form action={action} className="glass flex flex-col gap-4 rounded-[var(--radius-card)] p-4">
+    <form
+      // Not <form action>: React would clear the fields after a refused save too.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="glass flex flex-col gap-4 rounded-[var(--radius-card)] p-4"
+    >
       <div className="flex flex-col gap-2">
         <Label htmlFor="meeting-title">{tr.form.title}</Label>
         <Input id="meeting-title" name="title" required minLength={MEETING_TITLE_MIN} maxLength={MEETING_TITLE_MAX} />

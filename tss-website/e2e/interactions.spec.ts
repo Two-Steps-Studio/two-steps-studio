@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { logIn, ownAddress } from "./session";
 
 // The clicks people make most: log in, quick search, switch language.
 // Data and the password check come from e2e/mock-supabase.mjs.
+
+test.beforeEach(ownAddress);
 
 test("logs in with email and password and lands where they came from", async ({ page }) => {
   await page.goto("/pl/login?next=/pl/notifications");
@@ -41,3 +44,58 @@ test.describe("desktop top bar", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
+
+const POST = "/pl/community/a0000000-0000-4000-8000-000000000002";
+
+test("a guest who reacts to a post is sent to log in and back", async ({ page }) => {
+  await page.goto(POST);
+  await page.getByRole("button", { name: /Reakcja/ }).first().click();
+  await expect(page).toHaveURL((url) => url.pathname === "/pl/login" && url.searchParams.get("next") === POST);
+});
+
+test("deleting a post can be called off, and tried again after a failure", async ({ page }) => {
+  await logIn(page);
+  await page.goto(POST);
+  let deletes = 0;
+  await page.route("**/rest/v1/posts*", (route) => {
+    if (route.request().method() !== "DELETE") return route.continue();
+    deletes += 1;
+    return route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, body: '{"message":"down"}' });
+  });
+  const post = page.locator("article").first();
+  await post.getByRole("button", { name: "Usuń" }).click();
+  await post.getByRole("button", { name: "Anuluj" }).click();
+  expect(deletes).toBe(0);
+  await post.getByRole("button", { name: "Usuń" }).click();
+  await post.getByRole("button", { name: "Na pewno usunąć?" }).click();
+  await expect(post.getByRole("alert")).toBeVisible();
+  await expect(post.getByRole("button", { name: "Na pewno usunąć?" })).toBeEnabled();
+});
+
+test("a refused meeting keeps what was typed", async ({ page }) => {
+  await logIn(page);
+  await page.goto("/pl/team/games");
+  await page.getByRole("button", { name: /Zaplanuj/ }).click();
+  await page.locator("#meeting-title").fill("Przegląd wysp");
+  await page.locator("#meeting-agenda").fill("Mosty i duszki");
+  await page.locator("#meeting-duration").selectOption("30");
+  await page.locator("#meeting-start").fill("2020-01-01T10:00"); // in the past
+  await page.locator('form:has(#meeting-title) button[type="submit"]').click();
+  await expect(page.locator("form:has(#meeting-title)").getByRole("alert")).toBeVisible();
+  await expect(page.locator("#meeting-title")).toHaveValue("Przegląd wysp");
+  await expect(page.locator("#meeting-agenda")).toHaveValue("Mosty i duszki");
+  await expect(page.locator("#meeting-duration")).toHaveValue("30");
+});
+
+for (const [path, api] of [["/pl/admin/newsletter", "newsletter"], ["/pl/admin/events", "events"], ["/pl/admin/bot", "settings"], ["/pl/admin/recruitment", "recruitment"]]) {
+  test(`${path} says so when it cannot load, and retries`, async ({ page }) => {
+    await logIn(page);
+    let down = true;
+    await page.route(`**/api/admin/${api}*`, (route) => (down ? route.fulfill({ status: 500, body: '{"error":"down"}' }) : route.continue()));
+    await page.goto(path);
+    await expect(page.getByText("Nie udało się wczytać danych.")).toBeVisible();
+    down = false;
+    await page.getByRole("button", { name: "Spróbuj ponownie" }).click();
+    await expect(page.locator("h1").first()).toBeVisible();
+  });
+}

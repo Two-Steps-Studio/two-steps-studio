@@ -21,8 +21,8 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
   const t = messages[lang].discover;
   const [projects, journal, posts, viewerId] = await Promise.all([
     listRecentProjects(6),
-    listJournal({ limit: 3 }),
-    listPosts({ kind: "all" }),
+    listJournal({ limit: 3 }).catch(() => []),
+    listPosts({ kind: "all" }).catch(() => []),
     getViewerId(),
   ]);
 

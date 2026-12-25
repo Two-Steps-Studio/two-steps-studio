@@ -1351,9 +1351,8 @@
     "lastUpdatedFooter": "Ostatnia aktualizacja: 2026-04-02"
   },
   "adminGames": {
-    "title": "Zarządzanie grą",
+    "title": "Wydania gier",
     "subtitle": "Zarządzaj grami i wydaniami",
-    "noAccessTitle": "Brak dostępu",
     "noAccessDescription": "Nie masz uprawnień administratora do przeglądania tej strony.",
     "gamesLabel": "Gry",
     "noGames": "Brak gier do wyświetlenia"
@@ -1813,8 +1812,10 @@
     "commentPlaceholder": "Napisz komentarz...",
     "comment": "Skomentuj",
     "noComments": "Brak komentarzy.",
+    "commentsFailed": "Nie udało się wczytać komentarzy. Odśwież stronę za chwilę.",
     "delete": "Usuń",
     "confirmDelete": "Na pewno usunąć?",
+    "cancelDelete": "Anuluj",
     "edited": "edytowano",
     "hiddenNotice": "Ten wpis jest ukryty i widzisz go tylko Ty, dopóki moderator go nie sprawdzi.",
     "report": "Zgłoś",
@@ -2129,6 +2130,7 @@
     "journal": "Journal",
     "empty": "Nic nie znaleźliśmy dla „{q}”.",
     "emptyHint": "Spróbuj innego słowa albo zajrzyj na wyspy.",
+    "failed": "Wyszukiwarka teraz nie odpowiada",
     "tracks": "Utwory",
     "podcasts": "Podcasty",
     "seeAll": "Wszystkie wyniki dla „{q}”",

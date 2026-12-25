@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Shield } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/locale-link";
 import { ADMIN_PANELS, type AdminOverview, type BotHealth } from "@/lib/admin-panels";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import { ADMIN_ICONS } from "@/components/admin/admin-icons";
 import { cn } from "@/lib/utils";
 import { SERVICE_LABELS, type ServiceState } from "@/lib/studio-status";
@@ -43,7 +43,7 @@ function Stat({ href, label, value, warn }: { href: string; label: string; value
       href={href}
       className="flex flex-col gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 transition-colors hover:border-[var(--text)]"
     >
-      <span className={cn("text-3xl font-bold tabular-nums", value === 0 ? "text-[var(--text-muted)]" : warn ? "text-red-600" : "text-[var(--text)]")}>
+      <span className={cn("text-3xl font-bold tabular-nums", value === 0 ? "text-[var(--text-muted)]" : warn ? "text-games-ink" : "text-[var(--text)]")}>
         {value}
       </span>
       <span className="text-sm text-[var(--text-muted)]">{label}</span>
@@ -53,36 +53,26 @@ function Stat({ href, label, value, warn }: { href: string; label: string; value
 
 export default function AdminPage() {
   const [data, setData] = useState<AdminOverview | null>(null);
-  const [denied, setDenied] = useState(false);
+  const [state, setState] = useState<"loading" | "forbidden" | "error">("loading");
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch("/api/admin/overview")
       .then(async (res) => {
-        if (!res.ok) return setDenied(true);
+        if (res.status === 401 || res.status === 403) return setState("forbidden");
+        if (!res.ok) throw new Error(String(res.status));
         setData(await res.json());
       })
-      .catch(() => setDenied(true));
+      .catch(() => setState("error"));
   }, []);
+  useEffect(load, [load]);
 
-  if (denied) {
-    return (
-      <div className="mx-auto mt-20 flex max-w-md flex-col items-center gap-2 p-8 text-center">
-        <Shield className="h-6 w-6" aria-hidden="true" />
-        <h1 className="text-xl font-bold">Brak dostępu</h1>
-        <p className="text-[var(--text-muted)]">Ta strona jest tylko dla administratorów.</p>
-      </div>
-    );
-  }
-  if (!data) return null;
+  if (!data) return <AdminState state={state} retry={load} />;
 
   const health = HEALTH[data.bot.health];
 
   return (
     <div className="flex flex-col gap-8 pb-12">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-4xl font-bold text-[var(--text)]">Pulpit</h1>
-        <p className="text-[var(--text-muted)]">Co czeka na Ciebie i czy wszystko w studiu działa.</p>
-      </header>
+      <AdminHeader icon={ADMIN_ICONS.home} title="Pulpit">Co czeka na Ciebie i czy wszystko w studiu działa.</AdminHeader>
 
       {data.setup?.length > 0 && (
         <section aria-labelledby="setup" className="glass flex flex-col gap-3 rounded-[var(--radius-card)] border-l-4 border-l-[var(--color-dev)] p-5">
@@ -122,7 +112,7 @@ export default function AdminPage() {
                 <span className={cn("h-2.5 w-2.5 rounded-full", SERVICE[s.state].dot)} aria-hidden="true" />
                 {SERVICE_LABELS[s.key]}
               </span>
-              <span className={cn("text-sm", s.state === "down" ? "font-semibold text-red-600" : "text-[var(--text-muted)]")}>
+              <span className={cn("text-sm", s.state === "down" ? "font-semibold text-games-ink" : "text-[var(--text-muted)]")}>
                 {SERVICE[s.state].word} {s.state !== "unknown" && sinceText(s.since)}
               </span>
               {s.detail && <span className="text-xs tabular-nums text-[var(--text-muted)]">{s.detail}</span>}
@@ -179,7 +169,7 @@ export default function AdminPage() {
             {data.bot.members} członków, {data.bot.online} online
           </span>
           {data.botCommandsFailed > 0 && (
-            <span className="text-sm font-semibold text-red-600">
+            <span className="text-sm font-semibold text-games-ink">
               {data.botCommandsFailed} nieudanych poleceń z panelu (24 h)
             </span>
           )}

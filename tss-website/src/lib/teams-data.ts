@@ -7,7 +7,7 @@ import { TEAM_COLUMNS, type Team, type TeamAccess, type TeamMeeting, type TeamMe
 // Reads go through the visitor's own session: RLS (add-team-hub.sql) shows
 // a team, its people and meetings to its members only, so a team that does
 // not come back is "not yours" and the page answers 404. Errors are logged
-// and read as "nothing there", like projects-data.ts.
+// and thrown: an outage is the error page, not "you are in no team".
 // ADMIN and OWNER see every team without being in it (kenic 2026-12-10):
 // their reads go through the service role, since RLS shows members only.
 
@@ -54,7 +54,7 @@ export async function listMyTeams(): Promise<MyTeam[]> {
     return mine.map((t) => ({ ...t, nextMeeting: next.get(t.id) ?? null }));
   } catch (error) {
     console.error("[teams] list failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 
@@ -103,6 +103,6 @@ export async function getTeamSpace(slug: string): Promise<TeamSpace | null> {
     return { team: team as Team, role, staff, viewerId, members: list, meetings: (meetings.data ?? []) as TeamMeeting[] };
   } catch (error) {
     console.error("[teams] space failed:", describeDbError(error));
-    return null;
+    throw error;
   }
 }

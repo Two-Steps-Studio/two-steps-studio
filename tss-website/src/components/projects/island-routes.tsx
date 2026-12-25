@@ -94,7 +94,7 @@ export function projectRoute(island: Island) {
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
       project.island === "records" ? getProjectRecords(project.id) : Promise.resolve(undefined),
-      listJournal({ projectId: project.id, limit: 6 }),
+      listJournal({ projectId: project.id, limit: 6 }).catch(() => []),
       getFollowState({ projectId: project.id }),
       getViewerId(),
       getProjectGithubRepo(project.id).then((repo) => getGithubUpdates(repo ?? null)),

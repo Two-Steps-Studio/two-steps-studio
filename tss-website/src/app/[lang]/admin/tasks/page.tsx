@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, KanbanSquare } from "lucide-react";
+import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,10 +24,11 @@ const select = "h-9 rounded-md border border-[var(--border-color)] bg-[var(--car
 
 export default function AdminTasksPage() {
   const [data, setData] = useState<Data | null>(null);
-  const [state, setState] = useState<"loading" | "forbidden" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   // ?team= from the team hub's "Manage in the panel" link.
   const [team, setTeam] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("team") ?? ""));
   const [title, setTitle] = useState("");
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
 
   const load = useCallback((teamId: string) => {
@@ -37,30 +39,29 @@ export default function AdminTasksPage() {
         setData((prev) => (res.ok ? body : { ...(prev ?? { configured: true, teams: [] }), board: null, error: body.error }));
         setState("ready");
       })
-      .catch(() => setNote({ text: "Nie udało się wczytać zadań.", error: true }));
+      .catch(() => setState("error"));
   }, []);
   useEffect(() => load(team), [load, team]);
 
-  if (state === "loading") return null;
-  if (state === "forbidden") return <p className="mx-auto mt-20 max-w-md text-center">Ta strona jest dla administratorów i szefów działów.</p>;
-  if (!data) return null;
+  if (state !== "ready" || !data) {
+    return <AdminState state={state === "ready" ? "loading" : state} forbidden="Ta strona jest dla administratorów i szefów działów." retry={() => load(team)} />;
+  }
 
   const send = async (method: string, body: unknown, ok: string) => {
-    const res = await fetch("/api/admin/guidon", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const out = await res.json().catch(() => null);
-    setNote(res.ok ? { text: ok, error: false } : { text: out?.error || "Nie udało się.", error: true });
-    if (res.ok) load(data.team ?? "");
-    return res.ok;
+    setBusy(true);
+    const res = await fetch("/api/admin/guidon", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const out = await res?.json().catch(() => null);
+    setBusy(false);
+    setNote(res?.ok ? { text: ok, error: false } : { text: out?.error || "Nie udało się.", error: true });
+    if (res?.ok) load(data.team ?? "");
+    return !!res?.ok;
   };
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 md:p-8">
-      <header>
-        <h1 className="flex items-center gap-3 text-4xl">
-          <KanbanSquare className="size-8" aria-hidden /> Zadania
-        </h1>
-        <p className="text-muted-foreground">Otwarte zadania działów z Guidona. Szczegóły, podzadania i roadmapa zostają w Guidonie.</p>
-      </header>
+    <div className="flex max-w-5xl flex-col gap-6 pb-12">
+      <AdminHeader icon={KanbanSquare} title="Zadania">
+        Otwarte zadania działów z Guidona. Szczegóły, podzadania i roadmapa zostają w Guidonie.
+      </AdminHeader>
 
       {!data.configured ? (
         <p className="glass rounded-[var(--radius-card)] p-6">
@@ -96,8 +97,8 @@ export default function AdminTasksPage() {
                   if (await send("POST", { team_id: data.team, title }, "Dodane do Guidona.")) setTitle("");
                 }}
               >
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required placeholder="Nowe zadanie" className="w-80" aria-label="Tytuł zadania" />
-                <Button type="submit" size="sm">Dodaj</Button>
+                <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required placeholder="Nowe zadanie" className="w-full sm:w-80" aria-label="Tytuł zadania" />
+                <Button type="submit" size="sm" disabled={busy}>Dodaj</Button>
               </form>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {data.board.groups.map(({ column, tasks }) => (

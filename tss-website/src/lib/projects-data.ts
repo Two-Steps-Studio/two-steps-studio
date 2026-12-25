@@ -82,7 +82,7 @@ export async function searchProjects(term: string, limit = 12): Promise<Project[
     return (data ?? []) as unknown as Project[];
   } catch (error) {
     console.error("[projects] search failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 
@@ -277,7 +277,7 @@ export async function searchTracks(term: string, limit = 12): Promise<ProjectTra
     return (data ?? []) as ProjectTrack[];
   } catch (error) {
     console.error("[records] track search failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 
@@ -296,7 +296,7 @@ export async function searchPodcasts(term: string, limit = 8): Promise<ProjectPo
     return (data ?? []) as ProjectPodcast[];
   } catch (error) {
     console.error("[records] podcast search failed:", describeDbError(error));
-    return [];
+    throw error;
   }
 }
 

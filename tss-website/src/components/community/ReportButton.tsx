@@ -65,7 +65,7 @@ export function ReportButton({ targetType, targetId }: { targetType: ReportTarge
           <p role="status" className="text-sm">{status}</p>
         ) : (
           <div className="flex flex-col gap-3">
-            <div role="radiogroup" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={tc.reportTitle} className="flex flex-wrap gap-2">
               {REPORT_REASONS.map((r) => (
                 <button
                   key={r}

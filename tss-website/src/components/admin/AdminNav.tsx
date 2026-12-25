@@ -26,7 +26,10 @@ export default function AdminNav({ leadOnly = false }: { leadOnly?: boolean }) {
       .catch(() => {});
   }, [leadOnly]);
   const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/admin"
+      ? pathname === "/admin"
+      // Recruitment has no entry of its own: its applications sit in Zgłoszenia.
+      : pathname === href || (href === "/admin/submissions" && pathname === "/admin/recruitment") || pathname.startsWith(`${href}/`);
 
   const panels = ADMIN_PANELS.filter((p) => !leadOnly || p.lead);
   return (

@@ -22,11 +22,12 @@ export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("lang");
   const lang = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
+  // One list that fails must not hide what the others found.
   const [projects, tracks, podcasts, entries] = await Promise.all([
-    searchProjects(term, 4),
-    searchTracks(term, 3),
-    searchPodcasts(term, 3),
-    searchJournal(term, 3),
+    searchProjects(term, 4).catch(() => []),
+    searchTracks(term, 3).catch(() => []),
+    searchPodcasts(term, 3).catch(() => []),
+    searchJournal(term, 3).catch(() => []),
   ]);
   const hits: QuickHit[] = [
     ...projects.map((p) => ({ kind: "project" as const, title: localizeProject(p, lang).title, detail: messages[lang].islandPage[p.island].title, href: projectPath(p) })),

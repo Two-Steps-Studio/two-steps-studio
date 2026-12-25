@@ -47,7 +47,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   const t = messages[lang].community;
   const [comments, viewerId] = await Promise.all([listComments(post.id), getViewerId()]);
-  const visibleComments = comments.filter((c) => !c.hidden_at);
+  const visibleComments = (comments ?? []).filter((c) => !c.hidden_at);
 
   // schema.org for forum threads, so search engines read the post, its
   // author and its replies. Hidden posts get none (they are noindex anyway).
@@ -107,7 +107,9 @@ export default async function PostPage({ params }: Props) {
           {t.commentCount.replace("{count}", String(visibleComments.length))}
         </h2>
         {viewerId && !post.hidden_at && <CommentForm postId={post.id} />}
-        {comments.length === 0 ? (
+        {!comments ? (
+          <p role="alert" className="text-sm text-destructive">{t.commentsFailed}</p>
+        ) : comments.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noComments}</p>
         ) : (
           <ul className="flex flex-col gap-3">

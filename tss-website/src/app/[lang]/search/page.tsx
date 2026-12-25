@@ -26,8 +26,11 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const t = messages[lang].searchPage;
   const term = searchTerm((await searchParams).q);
 
+  // One list that fails must not hide what the others found.
+  let failed = false;
+  const orEmpty = <T,>(list: Promise<T[]>) => list.catch((): T[] => { failed = true; return []; });
   const [projects, tracks, podcasts, entries] = term
-    ? await Promise.all([searchProjects(term), searchTracks(term), searchPodcasts(term), searchJournal(term)])
+    ? await Promise.all([orEmpty(searchProjects(term)), orEmpty(searchTracks(term)), orEmpty(searchPodcasts(term)), orEmpty(searchJournal(term))])
     : [[], [], [], []];
   const found = projects.length + tracks.length + podcasts.length + entries.length > 0;
 
@@ -40,8 +43,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
       </header>
 
       {/* Refine the query here; on a phone this is the only search field. */}
-      <Form action={withLocale("/search", lang)} role="search" className="flex max-w-xl gap-2">
+      <Form action={withLocale("/search", lang)} role="search" aria-label={t.title} className="flex max-w-xl gap-2">
         <input
+          key={term}
           name="q"
           type="search"
           required
@@ -54,7 +58,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
         <Button type="submit">{t.title}</Button>
       </Form>
 
-      {term && !found && <IslandEmpty island="studio" title={t.empty.replace("{q}", term)} hint={t.emptyHint} />}
+      {term && !found && <IslandEmpty island="studio" title={failed ? t.failed : t.empty.replace("{q}", term)} hint={failed ? messages[lang].pageError.lead : t.emptyHint} />}
 
       {projects.length > 0 && (
         <section aria-labelledby="search-projects" className="flex flex-col gap-4">
