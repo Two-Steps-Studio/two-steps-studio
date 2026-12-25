@@ -143,7 +143,10 @@ unpack() {
   from=${1:-}
   ls "$from"/*.enc >/dev/null 2>&1 || die "usage: backup.sh unpack <folder with .enc files>"
   printf 'BACKUP_PASSWORD (from the password manager): '
+  stty -echo 2>/dev/null || true # don't show it on the screen
   read -r BACKUP_PASSWORD
+  stty echo 2>/dev/null || true
+  echo
   export BACKUP_PASSWORD
   mkdir -p "$BACKUP_DIR"
   for f in "$from"/*.enc; do
