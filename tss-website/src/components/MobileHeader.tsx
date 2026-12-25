@@ -9,6 +9,8 @@ import { useLanguage } from "@/hooks/use-translation";
 import Link from "@/components/locale-link";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
+import { usePathname } from "@/lib/locale-navigation";
+import { headerLoginHref } from "@/lib/safe-next";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { useIsTeamMember } from "@/hooks/use-is-team-member";
 import { loadHeaderProfile } from "@/lib/header-profile";
@@ -30,6 +32,7 @@ export function MobileHeader() {
   const { logo, color: sectionColor } = useSectionTheme();
   const { t } = useLanguage();
   const { user, loading } = useAuth();
+  const pathname = usePathname();
   const unread = useUnreadNotifications(user);
   const teamMember = useIsTeamMember(user);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -167,7 +170,7 @@ export function MobileHeader() {
             </Button>
           ) : !loading ? (
             <Button asChild variant="ghost" className="rounded-xl h-10 px-3 gap-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
-              <Link href="/login">
+              <Link href={headerLoginHref(pathname)}>
                 <LogIn size={18} className="text-[var(--text)]" />
                 <span className="text-sm font-bold text-[var(--text)]">{t.nav.login}</span>
               </Link>

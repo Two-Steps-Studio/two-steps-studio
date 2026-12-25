@@ -9,6 +9,8 @@ import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
 import { useAuth } from "@/hooks/use-auth";
+import { usePathname } from "@/lib/locale-navigation";
+import { headerLoginHref } from "@/lib/safe-next";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { useIsTeamMember } from "@/hooks/use-is-team-member";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -24,6 +26,7 @@ export function TopBar({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const { t, language, setLanguage } = useLanguage();
   const { user, loading } = useAuth();
+  const pathname = usePathname();
   const unread = useUnreadNotifications(user);
   const teamMember = useIsTeamMember(user);
   const mounted = useMounted();
@@ -204,8 +207,8 @@ export function TopBar({ className }: { className?: string }) {
                   </Link>
                 </div>
             ) : (
-                <Button asChild variant="outline" className="rounded-2xl h-11 px-4 border-[var(--border-color)] hover:bg-white/5 font-bold flex items-center gap-2">
-                  <Link href="/login">
+                <Button asChild variant="outline" className="rounded-2xl h-11 px-4 border-[var(--border-color)] font-bold flex items-center gap-2">
+                  <Link href={headerLoginHref(pathname)}>
                     <LogIn size={18} />
                     <span className="hidden sm:inline">{t.nav.login}</span>
                   </Link>

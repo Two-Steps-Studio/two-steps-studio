@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginHref, safeNextPath } from "./safe-next";
+import { headerLoginHref, loginHref, safeNextPath } from "./safe-next";
 
 describe("safeNextPath", () => {
   it("keeps a same-site path with its query", () => {
@@ -16,5 +16,12 @@ describe("safeNextPath", () => {
 describe("loginHref", () => {
   it("encodes the way back", () => {
     expect(loginHref("/pl/u/kenic")).toBe("/login?next=%2Fpl%2Fu%2Fkenic");
+  });
+});
+
+describe("headerLoginHref", () => {
+  it("comes back to a content page, not to home or an account page", () => {
+    expect(headerLoginHref("/community")).toBe("/login?next=%2Fcommunity");
+    for (const path of ["/", "/login", "/registration", "/forgot-password"]) expect(headerLoginHref(path)).toBe("/login");
   });
 });

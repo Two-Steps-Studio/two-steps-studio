@@ -13,3 +13,9 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/profil
 export function loginHref(currentPath: string): string {
   return `/login?next=${encodeURIComponent(safeNextPath(currentPath, "/"))}`;
 }
+
+/** The header's login link: back to this page, except from the home and
+ *  account pages, where people expect to land on their profile. */
+export function headerLoginHref(path: string): string {
+  return /^\/(login|registration|forgot-password|reset-password)?$/.test(path) ? "/login" : loginHref(path);
+}

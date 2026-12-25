@@ -1,7 +1,7 @@
 "use client";
 
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
@@ -14,28 +14,6 @@ import { toast } from "sonner";
 import { Loader2, Users, Send } from "lucide-react";
 
 export default function RekrutacjaPage() {
-  const [darkMode, setDarkMode] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      try {
-        setDarkMode(JSON.parse(saved));
-      } catch {
-        // Corrupted/non-JSON value left over from a previous format --
-        // ignore it and keep the useState(false) default instead of
-        // crashing the page.
-      }
-    } else if (typeof window !== 'undefined' && window.matchMedia) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      setDarkMode(mediaQuery.matches);
-
-      const handler = (e: MediaQueryListEvent) => setDarkMode(e.matches);
-      mediaQuery.addEventListener('change', handler);
-      return () => mediaQuery.removeEventListener('change', handler);
-    }
-  }, []);
-
   const { t } = useLanguage();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -99,7 +77,7 @@ export default function RekrutacjaPage() {
                     className={`min-h-11 rounded-xl px-2 py-2 text-sm font-bold leading-tight border transition-colors ${
                       formData.type === type
                         ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
-                        : `border-[var(--border-color)] text-[var(--text)] ${!darkMode ? "hover:bg-neutral-100" : "hover:bg-white/5"}`
+                        : "border-[var(--border-color)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
                     }`}
                   >
                     {type === "dev" ? t.rekrutacja.typeDev : t.rekrutacja.typeDiscordAdmin}
@@ -163,15 +141,15 @@ export default function RekrutacjaPage() {
             <Button
               variant="ghost"
               onClick={() => router.push("/")}
-              className={`w-full h-12 rounded-2xl font-bold transition-colors ${!darkMode ? 'hover:bg-neutral-100' : 'hover:bg-white/5'}`}
+              className="w-full h-12 rounded-2xl font-bold"
             >
               {t.rekrutacja.backToHome}
             </Button>
           </div>
 
-          <div className={`text-center text-xs pt-4 border-t transition-colors ${!darkMode ? 'text-neutral-500 border-neutral-200' : 'text-neutral-400 border-white/5'}`}>
+          <div className="border-t border-[var(--border-color)] pt-4 text-center text-sm text-muted-foreground">
             <p>
-              {t.rekrutacja.needHelp} <Link href="/contact" className="text-ocean-ink hover:underline">{t.rekrutacja.contactLink}</Link>
+              {t.rekrutacja.needHelp} <Link href="/contact" className="text-ocean-ink underline">{t.rekrutacja.contactLink}</Link>
             </p>
           </div>
         </CardContent>

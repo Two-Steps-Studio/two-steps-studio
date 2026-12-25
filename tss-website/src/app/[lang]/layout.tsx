@@ -173,7 +173,7 @@ export default async function RootLayout({
           <PWAController />
           <div className="flex-1 lg:ml-[240px] lg:border-l lg:border-[var(--border-color)] flex flex-col pt-[60px] transition-[margin] duration-300">
             <TopBar className="hidden lg:flex" />
-            <main id="content" tabIndex={-1} className="outline-none p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-20 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
+            <main id="content" tabIndex={-1} className="outline-none p-4 md:p-6 lg:p-8 pt-8 md:pt-12 pb-6 lg:pb-0 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
               <OfflineBanner />
               <PageTransition>
                 {children}

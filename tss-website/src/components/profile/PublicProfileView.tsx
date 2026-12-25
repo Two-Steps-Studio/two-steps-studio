@@ -83,7 +83,7 @@ export function PublicProfileView({
               return (
                 <li
                   key={a.id}
-                  className={cn("glass flex items-center gap-3 rounded-2xl p-4", !unlocked && "opacity-45 grayscale")}
+                  className={cn("glass flex items-center gap-3 rounded-2xl p-4", !unlocked && "opacity-75 grayscale")}
                 >
                   <span
                     className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full"
@@ -112,11 +112,11 @@ export function PublicProfileView({
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface)] p-4">
-      <span className="text-muted-foreground" aria-hidden="true">{icon}</span>
-      <div className="flex flex-col">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="text-lg font-semibold">{value}</dd>
-      </div>
+      <dt className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span aria-hidden="true">{icon}</span>
+        {label}
+      </dt>
+      <dd className="ml-auto text-right text-lg font-semibold">{value}</dd>
     </div>
   );
 }

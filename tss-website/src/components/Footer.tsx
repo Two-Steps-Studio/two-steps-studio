@@ -1,14 +1,26 @@
 "use client";
 
 import { useLanguage } from "@/hooks/use-translation";
+import { useIsDesktopApp } from "@/hooks/use-desktop";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
 
+const LINKS = [
+    { href: "/contact", key: "contact" },
+    { href: "/download", key: "download" },
+    { href: "/terms", key: "terms" },
+    { href: "/privacy", key: "privacy" },
+] as const;
+
 export function Footer() {
     const { t } = useLanguage();
+    // The desktop app does not offer its own download.
+    const inApp = useIsDesktopApp();
+    const links = inApp ? LINKS.filter(({ key }) => key !== "download") : LINKS;
 
     return (
-        <footer className="mt-6 w-full px-4 pb-6">
+        // Below lg the bottom navigation floats over the last 76px of the page.
+        <footer className="mt-6 w-full px-4 pb-24 lg:pb-6">
             {/* The city's ground runs along the bottom of every page, and
                 someone is always on their way somewhere. */}
             <div className="relative mb-6 h-24 overflow-hidden text-[var(--text)]" aria-hidden="true">
@@ -21,36 +33,20 @@ export function Footer() {
                 <MiniSprite look="records" className="absolute bottom-1 right-[10%] h-11 w-11 -scale-x-100" />
                 <GrassLine className="absolute inset-x-0 bottom-0 h-7 w-full text-films-art" />
             </div>
-            <div className="w-full mx-auto flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
-
-                <div className="order-2 sm:order-1">
-                    <Link
-                    href="/terms"
-                    className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
-                    >
-                    {t.termsPage.title}
-                </Link>
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
+                <nav aria-label={t.footer.label} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+                    {links.map(({ href, key }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            className="text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink"
+                        >
+                            {t.footer[key]}
+                        </Link>
+                    ))}
+                </nav>
+                <p className="text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
             </div>
-
-            <div className="hidden sm:block w-px h-3.5 bg-[var(--surface-hover)] order-2" />
-
-            <div className="text-center order-1 sm:order-3">
-                <p className="text-xs text-[var(--text-muted)] font-medium">
-                    © Two Steps Studio 2026
-                </p>
-            </div>
-
-            <div className="hidden sm:block w-px h-3.5 bg-[var(--surface-hover)] order-4" />
-
-            <div className="order-3 sm:order-5">
-                <Link
-                href="/privacy"
-                className="text-[var(--text-muted)] text-sm font-medium tracking-wide hover:text-general transition-colors duration-200"
-                >
-                {t.privacyPage.title}
-            </Link>
-        </div>
-</div>
-</footer>
-);
+        </footer>
+    );
 }

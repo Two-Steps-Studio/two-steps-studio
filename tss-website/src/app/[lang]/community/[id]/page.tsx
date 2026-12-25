@@ -97,6 +97,9 @@ export default async function PostPage({ params }: Props) {
         {t.back}
       </Link>
 
+      <h1 className="sr-only">
+        {t.postBy.replace("{name}", post.author?.username || post.author?.handle || "TSS")}
+      </h1>
       <PostCard post={post} lang={lang} viewerId={viewerId} linkToPost={false} />
 
       <section aria-labelledby="comments" className="flex flex-col gap-4">

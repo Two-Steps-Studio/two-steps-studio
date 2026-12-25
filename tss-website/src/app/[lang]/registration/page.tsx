@@ -1,24 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "@/lib/locale-navigation";
+import { useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
+import { loginHref } from "@/lib/safe-next";
 import registerUser from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default function RegisterPage() {
   const { t, language } = useLanguage();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const ref = searchParams.get("ref") || undefined;
+  const next = searchParams.get("next");
+  const login = next ? loginHref(next) : "/login";
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -60,8 +63,12 @@ export default function RegisterPage() {
       // 2. The account now requires email confirmation before it can log
       // in (see registration/actions.ts) - no more auto sign-in here, since
       // Supabase would just reject it with "Email not confirmed" anyway.
-      toast.success(t.auth.registerSuccess || "Registration successful!");
-      router.push("/login");
+      // The message stays on the page: as a toast over the login form it
+      // was gone before people learned they had to open their mail.
+      setSentTo(formData.email);
+      // The panel is shorter than the form: on a phone its heading would end
+      // up above the screen.
+      window.scrollTo(0, 0);
     } catch (err) {
       toast.error(t.registrationExtra.unexpectedError);
       console.error(err);
@@ -69,6 +76,22 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (sentTo) {
+    return (
+      <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
+        <div role="status" className="glass flex w-full max-w-md flex-col items-center gap-4 rounded-[var(--radius-card)] p-8 text-center">
+          <MailCheck className="size-12 text-ocean-ink" aria-hidden="true" />
+          <h1 className="text-3xl">{t.auth.checkInboxTitle}</h1>
+          <p className="break-words">{t.auth.checkInboxDesc.replace("{email}", sentTo)}</p>
+          <p className="text-sm text-muted-foreground">{t.auth.checkInboxHint}</p>
+          <Button asChild size="lg">
+            <Link href={login}>{t.auth.loginLink}</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
@@ -88,6 +111,8 @@ export default function RegisterPage() {
               <Input
                 id="fullName"
                 name="fullName"
+                autoComplete="nickname"
+                minLength={2}
                 type="text"
                 placeholder={t.auth.fullNamePlaceholder}
                 required
@@ -101,6 +126,7 @@ export default function RegisterPage() {
               <Input
                 id="email"
                 name="email"
+                autoComplete="email"
                 type="email"
                 placeholder={t.auth.emailPlaceholder}
                 required
@@ -114,6 +140,9 @@ export default function RegisterPage() {
               <Input
                 id="password"
                 name="password"
+                autoComplete="new-password"
+                minLength={8}
+                aria-describedby="password-hint"
                 type="password"
                 placeholder={t.auth.passwordPlaceholder}
                 required
@@ -122,6 +151,7 @@ export default function RegisterPage() {
                 className="rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"
               />
             </div>
+            <p id="password-hint" className="-mt-2 ml-1 text-xs text-muted-foreground">{t.auth.passwordHint}</p>
             <div className="space-y-2">
               <Label className="text-zinc-600 dark:text-zinc-300 ml-1">{t.settings.language}</Label>
               <LanguageSelect />
@@ -137,7 +167,7 @@ export default function RegisterPage() {
               {/* Plain label: the ui Label is a flex row, which spread the words
                   and links of this sentence apart on phones. */}
               <label htmlFor="terms" className="text-sm text-[var(--text-muted)] leading-snug cursor-pointer">
-                {t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink hover:underline">{t.registrationExtra.privacyLinkText}</a>
+                {t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.privacyLinkText}</a>
               </label>
             </div>
             <Button
@@ -157,7 +187,7 @@ export default function RegisterPage() {
             </Button>
             <p className="text-center text-sm text-[var(--text-muted)] mt-4">
               {t.auth.alreadyHaveAccount}{" "}
-              <Link href="/login" className="text-ocean-ink hover:underline font-medium">
+              <Link href={login} className="text-ocean-ink hover:underline font-medium">
                 {t.auth.loginLink}
               </Link>
             </p>

@@ -81,6 +81,7 @@ export default function ForgotPasswordPage() {
                 <Input
                   id="email"
                   name="email"
+                  autoComplete="email"
                   type="email"
                   placeholder={t.forgotPassword.emailPlaceholder}
                   required

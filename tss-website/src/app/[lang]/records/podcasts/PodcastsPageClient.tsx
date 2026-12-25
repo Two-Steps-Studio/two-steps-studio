@@ -67,11 +67,12 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
             </div>
             <Button
               variant={selectedSeason === "all" ? "default" : "outline"}
+              aria-pressed={selectedSeason === "all"}
               onClick={() => setSelectedSeason("all")}
               className={`rounded-full ${
                 selectedSeason === "all"
                   ? "bg-[var(--color-records)] text-on-accent"
-                  : "border-white/10 text-[var(--text-muted)] hover:text-white"
+                  : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               {t.recordsPodcasts.allSeasons}
@@ -80,11 +81,12 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
               <Button
                 key={season}
                 variant={selectedSeason === season ? "default" : "outline"}
+                aria-pressed={selectedSeason === season}
                 onClick={() => setSelectedSeason(season)}
                 className={`rounded-full ${
                   selectedSeason === season
                     ? "bg-[var(--color-records)] text-on-accent"
-                    : "border-white/10 text-[var(--text-muted)] hover:text-white"
+                    : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 {`${t.recordsPodcasts.seasonPrefix}${season}`}
@@ -124,7 +126,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
                     {podcast.title}
                   </CardTitle>
                   {podcast.featured && (
-                    <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs shrink-0">
+                    <Badge variant="secondary" className="bg-yellow-500/20 text-dev-ink border border-yellow-500/30 text-xs shrink-0">
                       {t.recordsPodcasts.featuredBadge}
                     </Badge>
                   )}

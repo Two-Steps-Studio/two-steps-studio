@@ -13,6 +13,7 @@ import NextImage from "next/image";
 import AvatarFrame from "@/components/AvatarFrame";
 import AvatarCropper from "@/components/AvatarCropper";
 import { useLanguage } from "@/hooks/use-translation";
+import { toast } from "sonner";
 
 interface OwnedItem {
   id: string;
@@ -107,6 +108,7 @@ export default function ProfileForm({
     setLoading(false);
     if (!error) {
       onUpdated?.({ username, avatar_url: avatarUrl, background, equipped_frame: equippedFrame, equipped_nick_color: equippedNickColor });
+      toast.success(t.profileForm.saved);
       router.refresh();
     } else {
       // Was silently swallowed before - a blocked write (e.g. an RLS policy
@@ -247,6 +249,8 @@ export default function ProfileForm({
               </Label>
               <Input
                 id="username"
+                required
+                maxLength={50}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="rounded-2xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"

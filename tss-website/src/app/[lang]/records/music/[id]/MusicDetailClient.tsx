@@ -1,26 +1,19 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import {
   ArrowLeft,
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  Volume2,
   Clock,
   Calendar,
   Music,
   ExternalLink,
-  VolumeX
 } from "lucide-react";
 import Link from "@/components/locale-link";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
-import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { AudioPlayer } from "@/components/records/AudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";
 import { intlLocale } from "@/lib/i18n";
 
@@ -44,20 +37,6 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
   const { t, language } = useLanguage();
   const tm = t.recordsMusic;
   const [error, setError] = useState<"fetchError" | "notFound" | "unknownError" | null>(null);
-
-  const {
-    audioRef,
-    isPlaying,
-    setIsPlaying,
-    currentTime,
-    volume,
-    handlePlayPause,
-    handleTimeUpdate,
-    handleSeek,
-    handleVolumeChange,
-    handleSkip,
-    formatTime,
-  } = useAudioPlayer();
 
   const unwrappedParams = use(params);
 
@@ -106,7 +85,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
   if (error || !track) {
     return (
       <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
-        <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
+        <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-games-ink mb-8">
           <strong>{tm.errorLabel}</strong> {tm[error ?? "notFound"]}
         </div>
         <Link href="/records/music" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent rounded-full font-medium transition-colors shadow-lg">
@@ -132,7 +111,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Header with Cover */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl overflow-hidden">
+          <Card className="border border-[var(--border-color)] rounded-2xl overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2">
               {track.cover_image_url && (
                 <div className="aspect-square md:aspect-auto md:h-full">
@@ -178,89 +157,13 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
             </div>
           </Card>
 
-          {/* Audio Player */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
-            <CardContent className="p-6">
-              {track.audio_file_url && (
-                <audio
-                  ref={audioRef}
-                  src={track.audio_file_url}
-                  onTimeUpdate={handleTimeUpdate}
-                  onEnded={() => setIsPlaying(false)}
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                />
-              )}
-
-              {track.audio_file_url ? (
-                <div className="space-y-4">
-                  {/* Progress Bar */}
-                  <div className="space-y-2">
-                    <Slider
-                      value={[currentTime]}
-                      max={track.duration_seconds || 0}
-                      step={0.1}
-                      onValueChange={handleSeek}
-                      className="cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-[var(--text-muted)]">
-                      <span>{formatTime(currentTime)}</span>
-                      <span>{formatDuration(track.duration_seconds)}</span>
-                    </div>
-                  </div>
-
-                  {/* Controls */}
-                  <div className="flex items-center justify-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => handleSkip(-10)} className="text-[var(--text-muted)] hover:text-white">
-                      <SkipBack size={24} />
-                    </Button>
-                    <Button
-                      size="icon"
-                      onClick={handlePlayPause}
-                      className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent"
-                    >
-                      {isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleSkip(10)} className="text-[var(--text-muted)] hover:text-white">
-                      <SkipForward size={24} />
-                    </Button>
-                  </div>
-
-                  {/* Volume */}
-                  <div className="flex items-center gap-3 justify-center">
-                    <Volume2 size={18} className="text-[var(--text-muted)]" />
-                    <Slider
-                      value={[volume]}
-                      max={100}
-                      step={1}
-                      onValueChange={handleVolumeChange}
-                      className="w-32 cursor-pointer"
-                    />
-                  </div>
-                </div>
-              ) : (
-                // Was a fully-interactive player with only the play button
-                // disabled (seek/skip/volume still there and doing nothing) -
-                // that reads as broken, not "no audio yet". Tracks can be
-                // published without an audio file attached (no upload
-                // requirement in the admin form), so this needs to look
-                // intentional instead.
-                <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--surface)]">
-                    <VolumeX size={26} className="text-[var(--text-muted)]" />
-                  </div>
-                  <p className="text-sm font-semibold text-[var(--text-muted)]">{tm.noAudio}</p>
-                  <p className="text-xs text-[var(--text-muted)]">{tm.noAudioDesc}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <AudioPlayer src={track.audio_file_url} durationSeconds={track.duration_seconds} />
 
           {/* Description */}
           {track.description && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.descriptionLabel}</CardTitle>
+                <h2 className="text-2xl">{tm.descriptionLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
@@ -272,9 +175,9 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
           {/* Lyrics */}
           {track.lyrics && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.lyricsLabel}</CardTitle>
+                <h2 className="text-2xl">{tm.lyricsLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="text-[var(--text-muted)] leading-relaxed whitespace-pre-line font-mono text-sm">
@@ -288,15 +191,15 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
         <div className="space-y-8">
           {/* External Links */}
           {(track.spotify_url || track.youtube_url || track.soundcloud_url) && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.externalLinksLabel}</CardTitle>
+                <h2 className="text-2xl">{tm.externalLinksLabel}</h2>
               </CardHeader>
               <CardContent className="space-y-3">
                 {track.spotify_url && (
                   <Button
                     variant="outline"
-                    className="w-full border-[var(--border-color)] text-[var(--text)] hover:bg-white/10 rounded-full justify-start"
+                    className="w-full border-[var(--border-color)] text-[var(--text)] rounded-full justify-start"
                     onClick={() => window.open(track.spotify_url, '_blank')}
                   >
                     <ExternalLink size={18} className="mr-2" />
@@ -306,7 +209,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                 {track.youtube_url && (
                   <Button
                     variant="outline"
-                    className="w-full border-[var(--border-color)] text-[var(--text)] hover:bg-white/10 rounded-full justify-start"
+                    className="w-full border-[var(--border-color)] text-[var(--text)] rounded-full justify-start"
                     onClick={() => window.open(track.youtube_url, '_blank')}
                   >
                     <ExternalLink size={18} className="mr-2" />
@@ -316,7 +219,7 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
                 {track.soundcloud_url && (
                   <Button
                     variant="outline"
-                    className="w-full border-[var(--border-color)] text-[var(--text)] hover:bg-white/10 rounded-full justify-start"
+                    className="w-full border-[var(--border-color)] text-[var(--text)] rounded-full justify-start"
                     onClick={() => window.open(track.soundcloud_url, '_blank')}
                   >
                     <ExternalLink size={18} className="mr-2" />
@@ -328,9 +231,9 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
           )}
 
           {/* Info */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+          <Card className="border border-[var(--border-color)] rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-2xl font-bold text-[var(--text)]">{tm.infoLabel}</CardTitle>
+              <h2 className="text-2xl">{tm.infoLabel}</h2>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center">
@@ -361,9 +264,9 @@ export default function MusicDetailClient({ params }: { params: Promise<{ id: st
 
           {/* Tags */}
           {track.tags && track.tags.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-xl font-bold text-[var(--text)]">{tm.tagsLabel}</CardTitle>
+                <h2 className="text-2xl">{tm.tagsLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">

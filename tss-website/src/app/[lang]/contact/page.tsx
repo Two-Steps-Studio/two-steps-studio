@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
 import { useLanguage } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -89,7 +89,7 @@ export default function ContactPage() {
               <div className="flex items-start gap-4">
                 <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-bold text-[var(--text)] mb-1">{t.contact.emailLabel}</h3>
+                  <h2 className="mb-1 text-lg">{t.contact.emailLabel}</h2>
                   <p className="break-all text-[var(--text-muted)]">
                     <a href="mailto:two.steps.studio.contact@gmail.com" className="hover:text-[var(--text)]">two.steps.studio.contact@gmail.com</a>
                   </p>
@@ -111,16 +111,16 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <Card className="glass rounded-2xl p-2 md:p-8 h-fit">
+        <Card className="glass rounded-2xl py-6 md:p-8 h-fit">
           <CardHeader className="pb-4">
-            <CardTitle className="text-2xl">{t.contact.formTitle}</CardTitle>
+            <h2 className="text-2xl">{t.contact.formTitle}</h2>
           </CardHeader>
           <CardContent className="space-y-6">
             {sent && (
               <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-4 text-center">
-                <CheckCircle className="w-12 h-12 mx-auto text-green-400 mb-2" />
-                <p className="text-green-400 font-bold">{t.contact.successTitle}</p>
-                <p className="text-green-300 text-sm">{t.contact.successDesc}</p>
+                <CheckCircle className="w-12 h-12 mx-auto text-films-ink mb-2" />
+                <p className="text-films-ink font-bold">{t.contact.successTitle}</p>
+                <p className="text-sm">{t.contact.successDesc}</p>
               </div>
             )}
 
@@ -130,6 +130,7 @@ export default function ContactPage() {
                 <Input
                   id="contact-email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.auth.emailPlaceholder}

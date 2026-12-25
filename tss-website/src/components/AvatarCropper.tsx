@@ -155,7 +155,7 @@ export default function AvatarCropper({ file, onCancel, onCropped }: AvatarCropp
 
             <div className="flex items-center gap-3 w-full px-2">
               <ZoomIn size={16} className="text-[var(--text)] opacity-60 shrink-0" />
-              <Slider value={[zoom]} onValueChange={([v]) => setZoom(v)} min={1} max={3} step={0.01} />
+              <Slider value={[zoom]} onValueChange={([v]) => setZoom(v)} min={1} max={3} step={0.01} aria-label={t.profileForm.cropHint} />
             </div>
             <p className="text-xs text-[var(--text)] opacity-60 text-center">{t.profileForm.cropHint}</p>
           </div>

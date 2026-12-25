@@ -86,10 +86,10 @@ test("a game with no version for this system says so", async ({ page }) => {
 
 test("the app does not offer its own download", async ({ page }) => {
   await page.goto("/pl");
-  await expect(page.getByRole("link", { name: "Pobierz aplikację" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Pobierz aplikację" }).first()).toBeVisible();
   await asDesktopApp(page, { release: true });
   await page.goto("/pl");
-  await expect(page.getByRole("link", { name: "Pobierz aplikację" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Pobierz aplikację" })).toHaveCount(0);
 });
 
 test("a Discord connection started in the app goes back to the app", async ({ request }) => {
