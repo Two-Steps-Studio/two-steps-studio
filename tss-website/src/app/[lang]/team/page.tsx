@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
 import { Briefcase } from "lucide-react";
 import { getViewerId } from "@/lib/community-data";
@@ -34,7 +35,7 @@ export default async function TeamsPage({ params }: Props) {
         <p className="text-muted-foreground">{t.lead}</p>
       </header>
       {!viewerId ? (
-        <Link href={withLocale("/login", lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
+        <Link href={withLocale(loginHref("/team"), lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
           {t.signIn}
         </Link>
       ) : groups.length === 0 ? (

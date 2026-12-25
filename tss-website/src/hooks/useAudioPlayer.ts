@@ -2,13 +2,22 @@
 
 import { useRef, useState } from "react";
 
-// Shared playback state/handlers for a single <audio> element, used by the
-// Music and Podcast detail pages (previously duplicated near-verbatim in both).
-export function useAudioPlayer() {
+// Playback state and handlers for the single <audio> of components/records/AudioPlayer.
+export function useAudioPlayer(durationSeconds?: number | null) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [volume, setVolume] = useState(75);
+  const [duration, setDuration] = useState(durationSeconds || 0);
+
+  // The file knows its real length; the one typed in the catalog may be
+  // missing or off, and the seek bar would then be dead or end too early.
+  const handleLoadedMetadata = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = volume / 100;
+    if (Number.isFinite(audio.duration)) setDuration(audio.duration);
+  };
 
   const handlePlayPause = () => {
     if (!audioRef.current) return;
@@ -72,7 +81,9 @@ export function useAudioPlayer() {
     isPlaying,
     setIsPlaying,
     currentTime,
+    duration,
     volume,
+    handleLoadedMetadata,
     handlePlayPause,
     handleTimeUpdate,
     handleSeek,

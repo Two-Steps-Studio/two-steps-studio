@@ -1,17 +1,10 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import {
   ArrowLeft,
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  Volume2,
   Clock,
   Calendar,
   Mic2,
@@ -19,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "@/components/locale-link";
 import type { PodcastWithSeries } from "@/types/games-records";
-import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { AudioPlayer } from "@/components/records/AudioPlayer";
 import { useLanguage } from "@/hooks/use-translation";
 import { intlLocale } from "@/lib/i18n";
 
@@ -28,20 +21,6 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
   const [podcast, setPodcast] = useState<PodcastWithSeries | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const {
-    audioRef,
-    isPlaying,
-    setIsPlaying,
-    currentTime,
-    volume,
-    handlePlayPause,
-    handleTimeUpdate,
-    handleSeek,
-    handleVolumeChange,
-    handleSkip,
-    formatTime,
-  } = useAudioPlayer();
 
   const unwrappedParams = use(params);
 
@@ -95,7 +74,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
   if (error || !podcast) {
     return (
       <div className="container mx-auto p-6 md:mt-6 max-w-7xl">
-        <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 mb-8">
+        <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-games-ink mb-8">
           <strong>{t.recordsPodcasts.errorLabel}</strong> {error || t.recordsPodcasts.notFound}
         </div>
         <Link href="/records/podcasts" className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent rounded-full font-medium transition-colors shadow-lg">
@@ -121,7 +100,7 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Header with Thumbnail */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl overflow-hidden">
+          <Card className="border border-[var(--border-color)] rounded-2xl overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2">
               {podcast.thumbnail_url && (
                 <div className="aspect-square md:aspect-auto md:h-full">
@@ -177,74 +156,13 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
             </div>
           </Card>
 
-          {/* Audio Player */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
-            <CardContent className="p-6">
-              {podcast.audio_file_url && (
-                <audio
-                  ref={audioRef}
-                  src={podcast.audio_file_url}
-                  onTimeUpdate={handleTimeUpdate}
-                  onEnded={() => setIsPlaying(false)}
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                />
-              )}
-
-              <div className="space-y-4">
-                {/* Progress Bar */}
-                <div className="space-y-2">
-                  <Slider
-                    value={[currentTime]}
-                    max={podcast.duration_seconds || 0}
-                    step={0.1}
-                    onValueChange={handleSeek}
-                    className="cursor-pointer"
-                  />
-                  <div className="flex justify-between text-xs text-[var(--text-muted)]">
-                    <span>{formatTime(currentTime)}</span>
-                    <span>{formatDuration(podcast.duration_seconds)}</span>
-                  </div>
-                </div>
-
-                {/* Controls */}
-                <div className="flex items-center justify-center gap-4">
-                  <Button variant="ghost" size="icon" onClick={() => handleSkip(-10)} className="text-[var(--text-muted)] hover:text-white">
-                    <SkipBack size={24} />
-                  </Button>
-                  <Button
-                    size="icon"
-                    onClick={handlePlayPause}
-                    disabled={!podcast.audio_file_url}
-                    className="w-16 h-16 rounded-full bg-[var(--color-records)] hover:bg-[var(--color-records)]/90 text-on-accent"
-                  >
-                    {isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleSkip(10)} className="text-[var(--text-muted)] hover:text-white">
-                    <SkipForward size={24} />
-                  </Button>
-                </div>
-
-                {/* Volume */}
-                <div className="flex items-center gap-3 justify-center">
-                  <Volume2 size={18} className="text-[var(--text-muted)]" />
-                  <Slider
-                    value={[volume]}
-                    max={100}
-                    step={1}
-                    onValueChange={handleVolumeChange}
-                    className="w-32 cursor-pointer"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <AudioPlayer src={podcast.audio_file_url} durationSeconds={podcast.duration_seconds} />
 
           {/* Description */}
           {podcast.description && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.descriptionLabel}</CardTitle>
+                <h2 className="text-2xl">{t.recordsPodcasts.descriptionLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
@@ -256,9 +174,9 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
           {/* Guests */}
           {podcast.guests && podcast.guests.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.guestsLabel}</CardTitle>
+                <h2 className="text-2xl">{t.recordsPodcasts.guestsLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
@@ -275,9 +193,9 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
         <div className="space-y-8">
           {/* Info */}
-          <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+          <Card className="border border-[var(--border-color)] rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-2xl font-bold text-[var(--text)]">{t.recordsPodcasts.infoLabel}</CardTitle>
+              <h2 className="text-2xl">{t.recordsPodcasts.infoLabel}</h2>
             </CardHeader>
             <CardContent className="space-y-4">
               {podcast.host && (
@@ -316,9 +234,9 @@ export default function PodcastDetailClient({ params }: { params: Promise<{ id: 
 
           {/* Tags */}
           {podcast.tags && podcast.tags.length > 0 && (
-            <Card className="bg-[var(--surface)] border-[var(--border-color)] rounded-2xl">
+            <Card className="border border-[var(--border-color)] rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-xl font-bold text-[var(--text)]">{t.recordsPodcasts.tagsLabel}</CardTitle>
+                <h2 className="text-2xl">{t.recordsPodcasts.tagsLabel}</h2>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">

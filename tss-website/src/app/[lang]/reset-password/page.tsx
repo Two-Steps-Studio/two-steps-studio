@@ -143,6 +143,7 @@ export default function ResetPasswordPage() {
                 <Input
                   id="newPassword"
                   name="newPassword"
+                  autoComplete="new-password"
                   type="password"
                   placeholder={t.resetPassword.passwordPlaceholder}
                   required
@@ -158,6 +159,7 @@ export default function ResetPasswordPage() {
                 <Input
                   id="confirmPassword"
                   name="confirmPassword"
+                  autoComplete="new-password"
                   type="password"
                   placeholder={t.resetPassword.passwordPlaceholder}
                   required

@@ -64,7 +64,8 @@
     "discordAvatarSync": "Sync avatar from Discord",
     "discordAvatarSyncHint": "When on, the bot replaces your avatar with your Discord one (within a minute of a change). Turn it off to keep your own avatar.",
     "discordConnected": "Discord account connected.",
-    "discordTaken": "This Discord account is already connected to another TSS account."
+    "discordTaken": "This Discord account is already connected to another TSS account.",
+    "disconnectDiscord": "Disconnect Discord"
   },
   "bottomNav": {
     "home": "Home",
@@ -210,7 +211,11 @@
     "registerLink": "Sign up",
     "loginSuccess": "Logged in successfully!",
     "loginError": "Login error",
-    "oauthError": "Login error via"
+    "oauthError": "Login error via",
+    "passwordHint": "At least 8 characters.",
+    "checkInboxTitle": "Check your inbox",
+    "checkInboxDesc": "Click the confirmation link in the email sent to {email}, then log in.",
+    "checkInboxHint": "Can't see it? Check your spam folder. If this address already has an account, no email will come - just log in."
   },
   "profile": {
     "level": "Level",
@@ -272,7 +277,11 @@
     "unknown": "Unknown",
     "levelLabel": "Level",
     "coinsShort": "coins",
-    "referralCopy": "Copy referral link"
+    "referralCopy": "Copy referral link",
+    "loadErrorTitle": "We couldn't load your profile",
+    "loadErrorDesc": "Your data is safe, we just can't fetch it right now. Try again in a moment.",
+    "retry": "Try again",
+    "leaderboardEmpty": "The leaderboard is empty for now."
   },
   "regulamin": {
     "title": "Regulations",
@@ -802,9 +811,7 @@
     "albumLabel": "Album:",
     "releaseDateLabel": "Release date:",
     "playsLabel": "Plays:",
-    "tagsLabel": "Tags",
-    "noAudio": "No audio file",
-    "noAudioDesc": "This track doesn't have audio to play yet."
+    "tagsLabel": "Tags"
   },
   "recordsPodcasts": {
     "loadError": "Failed to load podcasts",
@@ -1016,7 +1023,8 @@
     "cropHint": "Drag to reposition, use the slider to zoom",
     "cropCancel": "Cancel",
     "cropConfirm": "Save & upload",
-    "invalidFile": "That file won't work. Allowed: PNG, JPG, GIF, WEBP, up to 10 MB."
+    "invalidFile": "That file won't work. Allowed: PNG, JPG, GIF, WEBP, up to 10 MB.",
+    "saved": "Changes saved"
   },
   "loginExtra": {
     "connectionErrorTitle": "Server connection error",
@@ -1046,8 +1054,8 @@
     "subtitle": "Enter your email address and we'll send you a link to reset your password.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@email.com",
-    "submitButton": "SEND RESET LINK",
-    "submitting": "SENDING...",
+    "submitButton": "Send link",
+    "submitting": "Sending...",
     "backToLogin": "Back to login",
     "successTitle": "Check your inbox",
     "successDesc": "If an account with that address exists, we've sent a password reset link to it.",
@@ -1831,7 +1839,8 @@
     "react": "Reaction: {name}",
     "posts": "Posts",
     "noPosts": "No posts.",
-    "needDiscord": "Posting needs a Discord-linked account."
+    "needDiscord": "Posting needs a Discord-linked account.",
+    "postBy": "Post by {name}"
   },
   "projectForm": {
     "newTitle": "New project",
@@ -2185,5 +2194,22 @@
     "due": "due {date}",
     "addToCalendar": "Add to calendar",
     "nextMeeting": "Next: {when}, {title}"
+  },
+  "audioPlayer": {
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back 10 seconds",
+    "forward": "Forward 10 seconds",
+    "position": "Playback position",
+    "volume": "Volume",
+    "noAudio": "No audio file",
+    "noAudioDesc": "This recording doesn't have a file to play yet."
+  },
+  "footer": {
+    "label": "Footer",
+    "contact": "Contact",
+    "download": "Get the app",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy"
   }
 }

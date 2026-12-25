@@ -10,28 +10,6 @@ import { toast } from "sonner";
 import { Loader2, Mail, User, Shield, FileText, CheckCircle2, Square, Ban } from "lucide-react";
 
 export default function RegulaminPage() {
-  const [darkMode, setDarkMode] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      try {
-        setDarkMode(JSON.parse(saved));
-      } catch {
-        // Corrupted/non-JSON value left over from a previous format --
-        // ignore it and keep the useState(false) default instead of
-        // crashing the page.
-      }
-    } else if (typeof window !== 'undefined' && window.matchMedia) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      setDarkMode(mediaQuery.matches);
-
-      const handler = (e: MediaQueryListEvent) => setDarkMode(e.matches);
-      mediaQuery.addEventListener('change', handler);
-      return () => mediaQuery.removeEventListener('change', handler);
-    }
-  }, []);
-
   const { t } = useLanguage();
   const router = useRouter();
 
@@ -146,7 +124,7 @@ export default function RegulaminPage() {
             </section>
           </div>
 
-          <div className={`flex flex-col sm:flex-row gap-4 justify-center pt-4 border-t ${!darkMode ? 'border-neutral-200' : 'border-white/10'}`}>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4 border-t border-[var(--border-color)]">
             <Button
               onClick={handleAccept}
               className="gap-2 bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 rounded-2xl"
@@ -157,13 +135,13 @@ export default function RegulaminPage() {
             <Button
               variant="outline"
               onClick={() => router.push("/registration")}
-              className={`h-12 rounded-2xl font-bold transition-colors ${!darkMode ? 'border-neutral-300 hover:border-neutral-400' : 'border-white/10 hover:border-white/20'}`}
+              className="h-12 rounded-2xl font-bold"
             >
               {t.regulaminBody.backButton}
             </Button>
           </div>
         </CardContent>
-        <div className="text-center text-xs px-4 pb-4 font-mono transition-colors ${!darkMode ? 'text-neutral-500' : 'text-neutral-400'}">
+        <div className="text-center text-xs px-4 pb-4 text-muted-foreground">
           {t.regulaminBody.lastUpdatedFooter}
         </div>
       </Card>

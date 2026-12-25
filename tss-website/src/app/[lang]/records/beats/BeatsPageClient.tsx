@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Music, Calendar, Play, ShoppingCart, Filter, Check, VolumeX } from "lucide-react";
+import { Loader2, Music, Calendar, Pause, Play, ShoppingCart, Filter, Check, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import { intlLocale } from "@/lib/i18n";
@@ -30,28 +30,28 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
     },
     basic: {
       label: "Basic",
-      color: "text-blue-400",
+      color: "text-blue-800 dark:text-blue-300",
       bgColor: "bg-blue-500/10",
       borderColor: "border-blue-500/30",
       description: t.recordsBeats.tierDescBasic,
     },
     premium: {
       label: "Premium",
-      color: "text-purple-400",
+      color: "text-records-ink",
       bgColor: "bg-purple-500/10",
       borderColor: "border-purple-500/30",
       description: t.recordsBeats.tierDescPremium,
     },
     unlimited: {
       label: "Unlimited",
-      color: "text-orange-400",
+      color: "text-orange-800 dark:text-orange-300",
       bgColor: "bg-orange-500/10",
       borderColor: "border-orange-500/30",
       description: t.recordsBeats.tierDescUnlimited,
     },
     exclusive: {
       label: "Exclusive",
-      color: "text-yellow-400",
+      color: "text-dev-ink",
       bgColor: "bg-yellow-500/10",
       borderColor: "border-yellow-500/30",
       description: t.recordsBeats.tierDescExclusive,
@@ -69,6 +69,8 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
   const beats = initialBeats;
   const [selectedTier, setSelectedTier] = useState<BeatTier | "all">("all");
   const [playingId, setPlayingId] = useState<string | null>(null);
+  // One checkout at a time: a second click opened a second Stripe session.
+  const [buying, setBuying] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -98,6 +100,8 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       return;
     }
 
+    if (buying) return;
+    setBuying(`${beat.id}:${pkg.tier}`);
     try {
       const res = await fetch("/api/stripe/create-checkout-session", {
         method: "POST",
@@ -111,8 +115,11 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       const data = await res.json();
 
       if (data.url) {
+        // Stays busy until the browser has left for Stripe.
         window.location.assign(data.url);
-      } else if (data.code === "sold") {
+        return;
+      }
+      if (data.code === "sold") {
         toast.error(t.recordsBeats.soldOut);
       } else {
         toast.error(t.recordsBeats.checkoutError);
@@ -121,6 +128,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       console.error("Błąd płatności:", error);
       toast.error(t.recordsBeats.paymentError);
     }
+    setBuying(null);
   };
 
   const handlePlay = (beat: Beat) => {
@@ -166,11 +174,12 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         </div>
         <Button
           variant={selectedTier === "all" ? "default" : "outline"}
+          aria-pressed={selectedTier === "all"}
           onClick={() => setSelectedTier("all")}
           className={`rounded-full ${
             selectedTier === "all"
               ? "bg-[var(--color-records)] text-on-accent"
-              : "border-white/10 text-[var(--text-muted)] hover:text-white"
+              : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
           }`}
         >
           {t.recordsBeats.allTiers}
@@ -179,11 +188,12 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
           <Button
             key={tier}
             variant={selectedTier === tier ? "default" : "outline"}
+            aria-pressed={selectedTier === tier}
             onClick={() => setSelectedTier(tier)}
             className={`rounded-full ${
               selectedTier === tier
                 ? `${TIER_CONFIG[tier].bgColor} ${TIER_CONFIG[tier].color} border-0`
-                : "border-white/10 text-[var(--text-muted)] hover:text-white"
+                : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
             {TIER_CONFIG[tier].label}
@@ -235,9 +245,10 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                         variant="ghost"
                         size="icon"
                         onClick={() => handlePlay(beat)}
+                        aria-label={`${playingId === beat.id ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}`}
                         className="h-12 w-12 rounded-full bg-[var(--color-records)]/10 text-records-ink hover:bg-[var(--color-records)]/20"
                       >
-                        <Play size={20} className={playingId === beat.id ? "fill-current" : ""} />
+                        {playingId === beat.id ? <Pause size={20} /> : <Play size={20} />}
                       </Button>
                     ) : (
                       <Button
@@ -245,6 +256,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                         size="icon"
                         disabled
                         title={t.recordsBeats.noPreviewAvailable}
+                        aria-label={t.recordsBeats.noPreviewAvailable}
                         className="h-12 w-12 rounded-full bg-[var(--surface)] text-[var(--text-muted)] opacity-60"
                       >
                         <VolumeX size={20} />
@@ -306,14 +318,14 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                         {/* Przycisk */}
                         <Button
                           onClick={() => handleBuy(beat, pkg)}
-                          disabled={beat.status !== "available"}
+                          disabled={beat.status !== "available" || buying !== null}
+                          variant={pkg.tier === "free" ? "outline" : "default"}
                           className={`w-full rounded-xl font-bold ${
-                            pkg.tier === "free"
-                              ? "bg-zinc-700 text-[var(--text)] hover:bg-zinc-600"
-                              : "bg-[var(--color-records)] text-[var(--text)] hover:bg-[var(--color-records)]/80"
+                            pkg.tier === "free" ? "" : "bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80"
                           }`}
                           size="sm"
                         >
+                          {buying === `${beat.id}:${pkg.tier}` && <Loader2 className="animate-spin" aria-hidden="true" />}
                           {pkg.tier === "free" ? t.recordsBeats.buyFree : t.recordsBeats.buyPaid}
                         </Button>
                       </div>
@@ -328,9 +340,9 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
 
       {/* Info o tierach */}
       <div className="mt-12 p-8 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)]">
-        <h3 className="text-2xl font-bold text-[var(--text)] mb-6">
+        <h2 className="text-2xl font-bold text-[var(--text)] mb-6">
           {t.recordsBeats.licenseInfoTitle}
-        </h3>
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {TIERS.map((tier) => {
             const config = TIER_CONFIG[tier];
@@ -340,9 +352,9 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
                 key={tier}
                 className={`p-4 rounded-xl ${config.bgColor} border border-[var(--border-color)]`}
               >
-                <h4 className={`font-bold mb-2 ${config.color}`}>
+                <h3 className={`font-bold mb-2 ${config.color}`}>
                   {config.label}
-                </h4>
+                </h3>
                 <p className="text-xs text-[var(--text-muted)] mb-3">{config.description}</p>
                 <ul className="space-y-1">
                   {features.map((f, i) => (

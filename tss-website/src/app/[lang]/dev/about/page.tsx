@@ -42,10 +42,10 @@ export default function AboutPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <p className=" text-lg leading-relaxed">
+                        <p className="text-[var(--text-muted)] text-lg leading-relaxed">
                             {t.devAbout.howWeWorkP1}
                         </p>
-                        <p className=" text-lg leading-relaxed">
+                        <p className="text-[var(--text-muted)] text-lg leading-relaxed">
                             {t.devAbout.howWeWorkP2}
                         </p>
                     </CardContent>
@@ -59,10 +59,10 @@ export default function AboutPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <p className="text-2xl font-black text-[var(--color-dev)]">
+                        <p className="text-2xl font-black text-dev-ink">
                             {t.devAbout.approachTagline}
                         </p>
-                        <p className=" text-lg leading-relaxed">
+                        <p className="text-[var(--text-muted)] text-lg leading-relaxed">
                             {t.devAbout.approachP1}
                         </p>
                     </CardContent>

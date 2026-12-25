@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
 import { AtSign, Flame, FolderOpen, MessageCircle, ShieldCheck, UserPlus } from "lucide-react";
 import { MarkAllRead } from "@/components/notifications/MarkAllRead";
@@ -72,7 +73,7 @@ export default async function NotificationsPage({ params }: Props) {
         )}
       </header>
       {!viewerId ? (
-        <Link href={withLocale("/login", lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
+        <Link href={withLocale(loginHref("/notifications"), lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
           {t.signIn}
         </Link>
       ) : items.length === 0 ? (

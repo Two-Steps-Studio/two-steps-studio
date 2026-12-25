@@ -64,7 +64,8 @@
     "discordAvatarSync": "Synchronizuj awatar z Discorda",
     "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar.",
     "discordConnected": "Konto Discord połączone.",
-    "discordTaken": "To konto Discord jest już połączone z innym kontem TSS."
+    "discordTaken": "To konto Discord jest już połączone z innym kontem TSS.",
+    "disconnectDiscord": "Odłącz Discord"
   },
   "bottomNav": {
     "home": "Strona",
@@ -210,7 +211,11 @@
     "registerLink": "Zarejestruj się",
     "loginSuccess": "Zalogowano pomyślnie!",
     "loginError": "Błąd logowania",
-    "oauthError": "Błąd logowania przez"
+    "oauthError": "Błąd logowania przez",
+    "passwordHint": "Co najmniej 8 znaków.",
+    "checkInboxTitle": "Sprawdź skrzynkę",
+    "checkInboxDesc": "Kliknij link potwierdzający w mailu wysłanym na {email}, a potem się zaloguj.",
+    "checkInboxHint": "Nie widzisz maila? Zajrzyj do spamu. Jeśli masz już konto na ten adres, mail nie przyjdzie - po prostu się zaloguj."
   },
   "profile": {
     "level": "Poziom",
@@ -272,7 +277,11 @@
     "unknown": "Nieznany",
     "levelLabel": "Poziom",
     "coinsShort": "monet",
-    "referralCopy": "Kopiuj link polecający"
+    "referralCopy": "Kopiuj link polecający",
+    "loadErrorTitle": "Nie udało się wczytać profilu",
+    "loadErrorDesc": "Twoje dane są bezpieczne, po prostu nie możemy ich teraz pobrać. Spróbuj za chwilę.",
+    "retry": "Spróbuj ponownie",
+    "leaderboardEmpty": "Ranking jest na razie pusty."
   },
   "regulamin": {
     "title": "Regulamin Two Steps Studio",
@@ -802,9 +811,7 @@
     "albumLabel": "Album:",
     "releaseDateLabel": "Data wydania:",
     "playsLabel": "Odtworzenia:",
-    "tagsLabel": "Tagi",
-    "noAudio": "Brak pliku audio",
-    "noAudioDesc": "Ten utwór nie ma jeszcze dodanego audio do odsłuchu."
+    "tagsLabel": "Tagi"
   },
   "recordsPodcasts": {
     "loadError": "Nie udało się załadować podcastów",
@@ -1016,7 +1023,8 @@
     "cropHint": "Przeciągnij, aby przesunąć, suwakiem przybliż",
     "cropCancel": "Anuluj",
     "cropConfirm": "Zapisz i wgraj",
-    "invalidFile": "Ten plik nie pasuje. Dozwolone: PNG, JPG, GIF, WEBP, do 10 MB."
+    "invalidFile": "Ten plik nie pasuje. Dozwolone: PNG, JPG, GIF, WEBP, do 10 MB.",
+    "saved": "Zapisano zmiany"
   },
   "loginExtra": {
     "connectionErrorTitle": "Błąd połączenia z serwerem",
@@ -1046,8 +1054,8 @@
     "subtitle": "Podaj swój adres e-mail, a wyślemy Ci link do zresetowania hasła.",
     "emailLabel": "Adres e-mail",
     "emailPlaceholder": "twoj@email.com",
-    "submitButton": "WYŚLIJ LINK RESETUJĄCY",
-    "submitting": "WYSYŁANIE...",
+    "submitButton": "Wyślij link",
+    "submitting": "Wysyłanie...",
     "backToLogin": "Wróć do logowania",
     "successTitle": "Sprawdź swoją skrzynkę",
     "successDesc": "Jeśli konto o podanym adresie istnieje, wysłaliśmy na nie link do zresetowania hasła.",
@@ -1831,7 +1839,8 @@
     "react": "Reakcja: {name}",
     "posts": "Wpisy",
     "noPosts": "Brak wpisów.",
-    "needDiscord": "Pisanie wymaga konta połączonego z Discordem."
+    "needDiscord": "Pisanie wymaga konta połączonego z Discordem.",
+    "postBy": "Wpis: {name}"
   },
   "projectForm": {
     "newTitle": "Nowy projekt",
@@ -2185,5 +2194,22 @@
     "due": "termin {date}",
     "addToCalendar": "Do kalendarza",
     "nextMeeting": "Następne: {when}, {title}"
+  },
+  "audioPlayer": {
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "back": "Cofnij o 10 sekund",
+    "forward": "Przewiń o 10 sekund",
+    "position": "Pozycja nagrania",
+    "volume": "Głośność",
+    "noAudio": "Brak pliku audio",
+    "noAudioDesc": "To nagranie nie ma jeszcze dodanego pliku do odsłuchu."
+  },
+  "footer": {
+    "label": "Stopka",
+    "contact": "Kontakt",
+    "download": "Pobierz aplikację",
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności"
   }
 }

@@ -94,3 +94,38 @@ test("search box finds a project", async ({ page }) => {
   await page.goto("/pl/search?q=Skyward");
   await expect(page.getByRole("link", { name: /Skyward Isles/ }).first()).toBeVisible();
 });
+
+// The form copies the profile when it mounts: shown over a failed or
+// unfinished load it would save blank fields over the real nick and avatar.
+test("a profile that fails to load shows retry, never an empty form", async ({ page }) => {
+  await logIn(page);
+  let down = true;
+  await page.route("**/rest/v1/profiles*", (route) =>
+    down && route.request().method() === "GET"
+      ? route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, body: '{"message":"down"}' })
+      : route.continue(),
+  );
+
+  await page.goto("/pl/profile");
+  await expect(page.getByText("Nie udało się wczytać profilu")).toBeVisible();
+  await expect(page.locator("#username")).toHaveCount(0);
+
+  down = false;
+  await page.getByRole("button", { name: "Spróbuj ponownie" }).click();
+  await expect(page.locator("#username")).not.toHaveValue("");
+});
+
+test("the footer ends above the phone's bottom navigation", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the bottom navigation is phone-only");
+  await page.goto("/pl/contact");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  const footer = await page.locator("footer p").last().boundingBox();
+  const nav = await page.locator("nav.fixed").boundingBox();
+  expect(footer!.y + footer!.height).toBeLessThan(nav!.y);
+});
+
+// Without media-src the browser refuses every track and episode.
+test("the security policy lets the players load audio", async ({ request }) => {
+  const csp = (await request.get("/pl")).headers()["content-security-policy"];
+  expect(csp).toMatch(/media-src 'self' blob: https:/);
+});

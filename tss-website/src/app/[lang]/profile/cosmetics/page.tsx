@@ -11,6 +11,7 @@ import { ShoppingCart, Frame, Palette, Image as ImageIcon, Check, Coins, Loader2
 import NextImage from "next/image";
 import AvatarFrame from "@/components/AvatarFrame";
 import Link from "@/components/locale-link";
+import { intlLocale } from "@/lib/i18n";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 interface Product {
@@ -23,7 +24,7 @@ interface Product {
 }
 
 export default function CosmeticsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [owned, setOwned] = useState<Set<string>>(new Set());
   const [money, setMoney] = useState<number | null>(null);
@@ -139,7 +140,7 @@ export default function CosmeticsPage() {
         <p className="mt-2 text-[var(--text-muted)]">{t.shopPage.subtitle}</p>
         {money !== null && (
           <Badge className="mt-4 bg-[var(--color-general)]/15 text-ocean-ink border border-[var(--color-general)]/30 px-4 py-1.5 text-sm gap-2">
-            <Coins size={14} /> {t.shopPage.yourBalance}: {money.toLocaleString()}
+            <Coins size={14} /> {t.shopPage.yourBalance}: {money.toLocaleString(intlLocale(language))}
           </Badge>
         )}
       </div>
@@ -189,14 +190,14 @@ export default function CosmeticsPage() {
                       <CardContent className="p-4 pt-0 relative z-10">
                         <div className="flex items-center justify-between">
                           <span className="text-xl font-black text-[var(--text)]  flex items-center gap-1.5">
-                            <Coins size={16} className="text-ocean-ink" /> {product.price}
+                            <Coins size={16} className="text-ocean-ink" /> {product.price.toLocaleString(intlLocale(language))}
                           </span>
                           <Button
                             onClick={() => handleBuy(product)}
                             disabled={isOwned || isBuying || !discordId || (!isOwned && !canAfford)}
                             className={`rounded-2xl font-bold transition-all ${
                               isOwned
-                                ? "bg-emerald-500/20 text-emerald-400"
+                                ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
                                 : "bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent "
                             }`}
                           >

@@ -68,11 +68,11 @@ export function DiscordRolesPanel({ discordRoles }: { discordRoles: string[] }) 
 
     return (
         <div className="space-y-2 pt-1">
-            <p className="text-[0.625rem] tracking-[0.14em] font-black text-white/35 select-none">{t.profile.roles} - {matched.length}</p>
+            <p className="text-xs font-semibold text-muted-foreground">{t.profile.roles} - {matched.length}</p>
             <div className="flex flex-wrap gap-1.5">
                 {matched.map(({ raw, info }) => (
                     <span key={raw} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[12px] font-semibold border cursor-default select-none transition-all hover:brightness-125"
-                          style={{ color: info.color, borderColor: `${info.color}55`, backgroundColor: `${info.color}1a` }}>
+                          style={{ color: `color-mix(in srgb, ${info.color} 45%, var(--text))`, borderColor: `${info.color}55`, backgroundColor: `${info.color}1a` }}>
                         <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: info.color }} />
                         {info.label}
                     </span>

@@ -137,13 +137,14 @@ export default function LoginPage() {
             {t.auth.loginSubtitle}
           </CardDescription>
         </CardHeader>
-        <CardContent className="relative z-10 px-10">
+        <CardContent className="relative z-10 px-6 sm:px-10">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-bold text-sm">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
+                autoComplete="email"
                 type="email"
                 placeholder={t.auth.emailPlaceholder}
                 required
@@ -165,6 +166,7 @@ export default function LoginPage() {
               <Input
                 id="password"
                 name="password"
+                autoComplete="current-password"
                 type="password"
                 required
                 value={formData.password}
@@ -194,7 +196,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-[var(--border-color)]"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="bg-transparent px-2 text-[var(--text-muted)] font-bold">{t.loginExtra.orLoginWith}</span>
+              <span className="bg-[var(--card-bg)] px-3 text-[var(--text-muted)] font-bold">{t.loginExtra.orLoginWith}</span>
             </div>
           </div>
 
@@ -207,7 +209,7 @@ export default function LoginPage() {
             >
               <Image 
                 src="/assets/Logo/Google/google_logo.svg" 
-                alt="Google" 
+                alt="" 
                 width={20} 
                 height={20} 
                 className="mr-2"
@@ -245,7 +247,7 @@ export default function LoginPage() {
             >
               <Image 
                 src="/assets/Logo/Discord/discord_logo.svg" 
-                alt="Discord" 
+                alt="" 
                 width={20} 
                 height={20} 
                 className="mr-2 brightness-0 invert"
@@ -258,7 +260,7 @@ export default function LoginPage() {
           <div className="text-center text-sm">
             <p className="text-[var(--text-muted)]">
               {t.auth.noAccount}{" "}
-              <Link href="/registration" className="text-[var(--text)] hover:text-ocean-ink font-black hover:underline transition-colors">
+              <Link href={searchParams.get("next") ? `/registration?next=${encodeURIComponent(next)}` : "/registration"} className="text-[var(--text)] hover:text-ocean-ink font-black hover:underline transition-colors">
                 {t.auth.registerLink}
               </Link>
             </p>

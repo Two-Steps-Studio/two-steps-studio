@@ -106,6 +106,10 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
+              // Tracks and episodes play from Supabase Storage, /dev/tools from a
+              // file picked on the computer (blob:). Without this line both fall
+              // back to default-src and the browser refuses to play them.
+              `media-src 'self' blob: https:${supabase ? ` ${supabase.origin}` : ""}`,
               `connect-src 'self' https://api.supabase.co https://*.supabase.co wss://*.supabase.co${supabaseConnect}`,
               "frame-src 'self'",
               "object-src 'none'",

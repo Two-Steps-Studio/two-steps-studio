@@ -154,7 +154,7 @@ export async function PATCH(request: Request) {
   } = {};
   
   if ('username' in body) {
-    if (typeof body.username === "string" && body.username.length > 0 && body.username.length <= 50) {
+    if (typeof body.username === "string" && body.username.trim().length > 0 && body.username.length <= 50) {
       updateData.username = body.username.trim();
     } else {
       return NextResponse.json({ error: "Invalid username" }, { status: 400 });

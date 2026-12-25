@@ -53,11 +53,6 @@ export default function SettingsPage() {
   // (and during hydration) no option may look selected, or React reports
   // a hydration mismatch on aria-pressed and the classes.
   const mounted = useMounted();
-  const [resolvedTheme, setResolvedTheme] = useState<string>("light");
-  useEffect(() => {
-    setResolvedTheme(typeof window !== "undefined" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light");
-  }, []);
-  const darkMode = resolvedTheme === "dark";
   const [prefs, setPrefs] = useState<Prefs>(() => ({
     animations: true,
     seasonal: true,
@@ -150,6 +145,10 @@ export default function SettingsPage() {
       }
     };
 
+    // This browser's own choice. It used to be overwritten by an old copy in
+    // profiles.settings, which nothing writes any more, so switches jumped back.
+    setPrefs(loadLocalStorage());
+
     (async () => {
       if (!supabase) return;
       const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
@@ -157,45 +156,7 @@ export default function SettingsPage() {
         return;
       }
 
-      let currentPrefs = loadLocalStorage();
-
-      // profiles.id is the Discord snowflake, not the Supabase Auth UUID.
-      const discordId = (user.user_metadata as any)?.provider_id || user.id;
-      const profileDataResult = await supabase
-        .from("profiles")
-        .select("settings")
-        .eq("id", discordId)
-        .single();
-
-      const profileData = profileDataResult.data;
-
-      if (profileData?.settings) {
-        currentPrefs = {
-          ...currentPrefs,
-          ...profileData.settings,
-        };
-      }
-
-      // Same key-name bug as setPref below: these used to write "animations"/
-      // "notif_news"/etc. straight to localStorage instead of the real keys
-      // ("ui-animations"/"notif-news"/...) loadLocalStorage() above actually
-      // reads, so a settings.* value saved from another device never made it
-      // into this browser's localStorage -- it silently wrote to keys
-      // nothing ever reads instead. Re-seed from currentPrefs (the merged,
-      // correct state already set into React above) using the real keys.
-      setPrefs(currentPrefs);
-      setUiStorage("ui-animations", currentPrefs.animations);
-      setUiStorage("ui-seasonal", currentPrefs.seasonal ?? true);
-      setUiStorage("ui-snow-settle", currentPrefs.snowSettle ?? false);
-      
-      // Load category visibility and project limits
-      await loadUserSettings();
-      
-      // Load username
-      await loadUsername();
-      
-      // Load integrations
-      await loadIntegrations();
+      await Promise.all([loadUserSettings(), loadUsername(), loadIntegrations()]);
     })();
   }, []);
 
@@ -341,14 +302,14 @@ export default function SettingsPage() {
         type="button"
         aria-pressed={isSelected}
         onClick={() => setTheme(value)}
-        className={`${isSelected ? getThemeSelectedClass() : getThemeUnselectedClass(darkMode)} rounded-xl border`}
+        className={`${isSelected ? getThemeSelectedClass() : getThemeUnselectedClass(false)} flex flex-col items-center rounded-xl border p-2`}
       >
         <Icon className="text-ocean-ink shrink-0 size-8" />
         <div className="text-center mt-1">
           <div className="text-sm font-black">{label}</div>
-          {value === "light" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.lightDesc}</div>}
-          {value === "dark" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.darkDesc}</div>}
-          {value === "system" && <div className="text-[0.625rem] opacity-60 mt-1">{t.settings.systemDesc}</div>}
+          {value === "light" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.lightDesc}</div>}
+          {value === "dark" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.darkDesc}</div>}
+          {value === "system" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.systemDesc}</div>}
         </div>
       </button>
     );
@@ -457,7 +418,7 @@ export default function SettingsPage() {
                     <div className="font-bold text-[var(--text)]">Discord</div>
                     <div className="text-sm opacity-60">{integrations.find((i) => i.provider === "discord")?.username}</div>
                   </div>
-                  <Badge className="bg-green-500/15 text-green-500 px-3 py-1 rounded-xl border-0 text-xs">
+                  <Badge className="bg-green-500/15 text-green-800 dark:text-green-300 px-3 py-1 rounded-xl border-0 text-xs">
                     {t.settings.connected}
                   </Badge>
                 </div>
@@ -472,9 +433,11 @@ export default function SettingsPage() {
                   </Button>
                   <Button
                     onClick={disconnectDiscord}
+                    aria-label={t.settings.disconnectDiscord}
+                    title={t.settings.disconnectDiscord}
                     disabled={loadingIntegrations}
                     variant="outline"
-                    className="px-4 py-3 border-red-500/30 text-red-500 hover:bg-red-500/20 disabled:opacity-50"
+                    className="px-4 py-3 border-red-500/30 text-games-ink hover:bg-red-500/20 disabled:opacity-50"
                   >
                     <Unlink className="w-4 h-4" />
                   </Button>

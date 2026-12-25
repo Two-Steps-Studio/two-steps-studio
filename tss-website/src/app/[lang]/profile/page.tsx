@@ -62,6 +62,8 @@ export default function ProfilePage() {
     const router = useRouter();
     const { t, language } = useLanguage();
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [rankingLoaded, setRankingLoaded] = useState(false);
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
     const [authChecked, setAuthChecked] = useState(false);
@@ -94,11 +96,21 @@ export default function ProfilePage() {
             const discordId = currentUser.user_metadata?.provider_id || currentUser.id;
 
             // Get profile with fallback
-            const { data: initialProfile } = await client
+            const { data: initialProfile, error: profileError } = await client
                 .from("profiles")
                 .select("*")
                 .eq("id", discordId)
                 .maybeSingle();
+
+            // No row yet is a new account; an error is not. Falling back to
+            // zeros here would show an empty wallet and let "Save changes"
+            // overwrite the real nick, avatar and cosmetics with blanks.
+            if (profileError) {
+                console.error("[Profile] load failed:", profileError.message);
+                setLoadFailed(true);
+                setLoading(false);
+                return;
+            }
 
             const profileData = initialProfile || { xp: 0, money: 0, bank: 0, level: 1, rank: "", discord_roles: [], pln_balance: 0 };
 
@@ -114,7 +126,7 @@ export default function ProfilePage() {
             // page already has something to show.
             fetchRankingData().then(setRankingData).catch(err => {
                 console.error("[Profile] ranking fetch failed:", err);
-            });
+            }).finally(() => setRankingLoaded(true));
 
             // Backfill profiles.avatar_url from the live Discord OAuth session the
             // first time it's missing - the bot never writes this column, so
@@ -241,7 +253,21 @@ export default function ProfilePage() {
         fetchAchievements(supabase).then(setAchievements);
     }, []);
 
-    if (!authChecked || (loading && !user)) {
+    if (loadFailed) {
+        return (
+            <div className="container mx-auto max-w-xl p-6 md:mt-6">
+                <div role="alert" className="glass flex flex-col items-center gap-4 rounded-[var(--radius-card)] p-8 text-center">
+                    <h1 className="text-2xl">{t.profile.loadErrorTitle}</h1>
+                    <p className="text-muted-foreground">{t.profile.loadErrorDesc}</p>
+                    <Button onClick={() => window.location.reload()}>{t.profile.retry}</Button>
+                </div>
+            </div>
+        );
+    }
+
+    // Until the row is here there is nothing true to show: ProfileForm copies
+    // the profile into its fields once, on mount.
+    if (!authChecked || loading) {
         return (
             <div className="container mx-auto p-6 md:mt-6 max-w-6xl space-y-8">
                 <div className="relative w-full min-h-[480px] md:min-h-0 md:aspect-[2/1] overflow-hidden rounded-2xl border-2 border-[var(--border-color)]">
@@ -398,21 +424,21 @@ export default function ProfilePage() {
                         </CardHeader>
                         <CardContent className="p-6 space-y-4">
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.wallet}</span>
+                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.wallet}</span>
                                 <div className="flex items-center gap-2">
                                     <span className="text-xl font-black text-ocean-ink">{(profile?.money ?? 0).toLocaleString(intlLocale(language))}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.bank}</span>
+                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.bank}</span>
                                 <div className="flex items-center gap-2">
                                     <span className="text-xl font-black text-ocean-ink">{(profile?.bank ?? 0).toLocaleString(intlLocale(language))}</span>
                                     <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} className="opacity-80" />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold opacity-60 text-[var(--text)]">{t.profile.plnBalance}</span>
+                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.plnBalance}</span>
                                 <div className="flex items-center gap-2">
                                     <span className="text-xl font-black text-ocean-ink">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
                                 </div>
@@ -475,7 +501,7 @@ export default function ProfilePage() {
                         </CardHeader>
                         <div className="flex-1 overflow-y-auto min-h-0 p-4 space-y-2 no-scrollbar">
                             {topList.length === 0 && (
-                                <div className="text-center opacity-40 text-sm pt-8">{t.profile.loading}</div>
+                                <p className="pt-8 text-center text-sm text-muted-foreground">{rankingLoaded ? t.profile.leaderboardEmpty : t.profile.loading}</p>
                             )}
                             {topList.map((u, idx) => (
                                 // Route by u.id (profiles.id, the Discord snowflake used
@@ -563,7 +589,7 @@ export default function ProfilePage() {
                                                 <p className="text-xs text-[var(--text)] opacity-60 truncate">{text.description}</p>
                                                 {!unlocked && (
                                                     <p className="text-[0.625rem] font-bold opacity-50 text-[var(--text)] mt-0.5">
-                                                        {Math.min(current, target).toLocaleString()} / {target.toLocaleString()}
+                                                        {Math.min(current, target).toLocaleString(intlLocale(language))} / {target.toLocaleString(intlLocale(language))}
                                                     </p>
                                                 )}
                                             </div>

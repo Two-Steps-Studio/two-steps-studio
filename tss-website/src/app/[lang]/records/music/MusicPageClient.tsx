@@ -87,11 +87,12 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
           </div>
           <Button
             variant={selectedGenre === "all" ? "default" : "outline"}
+            aria-pressed={selectedGenre === "all"}
             onClick={() => setSelectedGenre("all")}
             className={`rounded-full ${
               selectedGenre === "all"
                 ? "bg-[var(--color-records)] text-on-accent"
-                : "border-white/10 text-[var(--text-muted)] hover:text-white"
+                : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
             {t.recordsMusic.allGenres}
@@ -100,11 +101,12 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
             <Button
               key={genre}
               variant={selectedGenre === genre ? "default" : "outline"}
+              aria-pressed={selectedGenre === genre}
               onClick={() => setSelectedGenre(genre)}
               className={`rounded-full ${
                 selectedGenre === genre
                   ? "bg-[var(--color-records)] text-on-accent"
-                  : "border-white/10 text-[var(--text-muted)] hover:text-white"
+                  : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               {GENRE_LABELS[genre]}
