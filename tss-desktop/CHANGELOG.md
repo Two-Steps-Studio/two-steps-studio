@@ -9,6 +9,7 @@
 - Hidden in the tray or minimized, the app stops drawing pages and gives memory back (Windows). Sound and downloads go on.
 - Games download four files at a time, and a lost connection has over a minute to come back before a download stops.
 - The TSS icon fills its square better and is easier to make out when small. The installer has it too, with its own pictures instead of the default ones.
+- The taskbar always shows the TSS icon (Windows).
 - The app looks for updates twice a day, not only at start.
 - A power cut while the game library is saved no longer loses it.
 

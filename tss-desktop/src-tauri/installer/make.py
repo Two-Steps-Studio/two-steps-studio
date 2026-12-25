@@ -52,7 +52,7 @@ def strip(width, height, logo_width, right):
 
 for name, size in {"32x32": 32, "64x64": 64, "128x128": 128, "128x128@2x": 256, "icon": 512}.items():
     icon(size).save(ICONS / f"{name}.png")
-save_ico(ICONS / "icon.ico", (16, 24, 32, 48, 64, 256))
+save_ico(ICONS / "icon.ico", (16, 20, 24, 32, 48, 64, 256))
 mac = [icon(s) for s in (16, 32, 64, 128, 256, 512, 1024)]
 mac[-1].save(ICONS / "icon.icns", append_images=mac[:-1])
 icon(192).save(DESKTOP / "src" / "logo.png")

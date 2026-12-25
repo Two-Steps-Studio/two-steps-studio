@@ -6,16 +6,9 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::App;
 
 use crate::updater;
-use crate::windows::{log_error, open_home, toggle_main_window};
+use crate::windows::{open_home, toggle_main_window};
 
 pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
-    let Some(icon) = app.default_window_icon().cloned() else {
-        log_error(
-            app.handle(),
-            "tray skipped: no window icon in tauri.conf.json",
-        );
-        return Ok(());
-    };
     let show = MenuItemBuilder::with_id("show", "Pokaż / ukryj").build(app)?;
     let home = MenuItemBuilder::with_id("home", "Strona główna").build(app)?;
     let update = MenuItemBuilder::with_id("update", updater::IDLE_LABEL).build(app)?;
@@ -31,7 +24,9 @@ pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
     updater::check_regularly(app.handle(), &update);
 
     TrayIconBuilder::new()
-        .icon(icon)
+        // Not the default icon: that is the largest one, and scaled down to
+        // the tray it is a blur.
+        .icon(tauri::include_image!("icons/32x32.png"))
         .tooltip("Two Steps Studio")
         .menu(&menu)
         .show_menu_on_left_click(false)
