@@ -12,6 +12,9 @@ function config(): { repo: string; token: string } | null {
   return isGithubRepo(repo) && token ? { repo, token } : null;
 }
 
+// GITHUB_API_URL: the e2e tests point it at their mock, as in github-api.ts.
+const api = () => process.env.GITHUB_API_URL || "https://api.github.com";
+
 const headers = (token: string, accept: string) => ({
   Accept: accept,
   Authorization: `Bearer ${token}`,
@@ -23,7 +26,7 @@ const headers = (token: string, accept: string) => ({
 export async function getAudioPlugins(): Promise<AudioPlugin[] | null> {
   const cfg = config();
   if (!cfg) return null;
-  const res = await fetch(`https://api.github.com/repos/${cfg.repo}/releases?per_page=100`, {
+  const res = await fetch(`${api()}/repos/${cfg.repo}/releases?per_page=100`, {
     headers: headers(cfg.token, "application/vnd.github+json"),
     next: { revalidate: 300 },
   });
@@ -41,7 +44,7 @@ export async function pluginDownloadUrl(assetId: number): Promise<string | null>
   if (!cfg) return null;
   const plugins = await getAudioPlugins();
   if (!plugins || !downloadableIds(plugins).has(assetId)) return null;
-  const res = await fetch(`https://api.github.com/repos/${cfg.repo}/releases/assets/${assetId}`, {
+  const res = await fetch(`${api()}/repos/${cfg.repo}/releases/assets/${assetId}`, {
     headers: headers(cfg.token, "application/octet-stream"),
     redirect: "manual",
     cache: "no-store",

@@ -1,5 +1,15 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.2.0
+
+- Plugins (Windows): the Plugins page in the app shows which TSS audio plugins are on this computer, and installs, updates and removes them. Plugins installed from the site are recognised too.
+- Plugins: when a DAW has the plugin open, the app names it and waits, so unsaved work stays safe.
+- The app opens sooner: it no longer waits for a full answer from the server before opening the site, and goes straight to the language used last.
+- Hidden in the tray or minimized, the app stops drawing pages and gives memory back (Windows). Sound and downloads go on.
+- Games download four files at a time, and a lost connection has over a minute to come back before a download stops.
+- The app looks for updates twice a day, not only at start.
+- A power cut while the game library is saved no longer loses it.
+
 ## 2.1.1
 
 - Games also download from our own server, ready for the move of the database there.

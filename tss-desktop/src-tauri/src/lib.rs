@@ -3,15 +3,19 @@
 // - site.rs: the site URL and how tss:// links map onto it (tested);
 // - windows.rs: the main window and which links stay in it;
 // - tray.rs + updater.rs: tray menu and signed updates;
-// - games.rs: the game manager, the only commands a page can call
-//   (capabilities/games.json: the site's own origin, nothing else);
+// - games.rs: the game manager; plugins.rs + plugins_windows.rs: the audio
+//   plugin manager. Their commands are the only ones a page can call
+//   (capabilities/: the site's own origin, nothing else);
 // - here: plugins and tss:// handling.
 //
 // The main window shows remote content. Only https://twostepsstudio.gg
-// pages get anything: the game commands and event listening
-// (capabilities/games.json). Before adding a plugin or command, check what
+// pages get anything: the game and plugin commands and event listening
+// (capabilities/games.json, plugins.json). Before adding a plugin or command, check what
 // it would give a page.
 mod games;
+mod plugins;
+#[cfg(windows)]
+mod plugins_windows;
 mod site;
 mod tray;
 mod updater;
@@ -52,6 +56,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(games::GameState::default())
+        .manage(plugins::PluginState::default())
         .invoke_handler(tauri::generate_handler![
             games::game_get_library,
             games::game_choose_install_dir,
@@ -60,6 +65,9 @@ pub fn run() {
             games::game_launch,
             games::game_uninstall,
             games::game_get_status,
+            plugins::plugin_get_installed,
+            plugins::plugin_install,
+            plugins::plugin_uninstall,
         ])
         .setup(|app| {
             windows::create_main_window(app.handle())?;

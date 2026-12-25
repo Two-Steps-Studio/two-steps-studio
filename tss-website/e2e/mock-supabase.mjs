@@ -6,6 +6,18 @@
 // the auth cookie (name=value) for a logged-in "kenic" (admin).
 import crypto from "node:crypto";
 import http from "node:http";
+// GitHub releases of the audio plugins (GITHUB_API_URL, PLUGINS_REPO in playwright.config.ts).
+const pluginRelease = (tag_name, name, id, file, body) => ({
+  tag_name, name, draft: false, prerelease: false, published_at: "2026-12-23T16:30:00Z", body,
+  assets: [
+    { id, name: `${file}-win64-setup.exe`, size: 7584378, download_count: 12, digest: `sha256:${"a".repeat(64)}` },
+    { id: id + 1, name: `${file}-win64.zip`, size: 7333055, download_count: 4, digest: `sha256:${"b".repeat(64)}` },
+  ],
+});
+const pluginReleases = [
+  pluginRelease("voiceshift-v1.1.0", "VoiceShift", 201, "VoiceShift-1.1.0", "- New window\n- Smoother pitch changes"),
+  pluginRelease("cineview-v1.3.0", "CineView", 101, "CineView-1.3.0", "- Laptop and earbuds\n- Standalone app"),
+];
 const news = [
   { id: 3, slug: 'devlog-1-mosty-z-lin-3', kind: 'devlog', project_id: 'p1', title: 'Devlog #1: mosty z lin', title_en: 'Devlog #1: rope bridges', content: 'W tym tygodniu zbudowaliśmy pierwszy prototyp mostów. Liny się bujają, duszki po nich chodzą, a czasem spadają.\n\nNastępny krok: fizyka wiatru między wyspami.', content_en: null, image_url: null, author: 'kenic', published_at: '2026-12-06T10:00:00Z' },
   { id: 2, slug: 'nowa-strona-tss-2', kind: 'announcement', project_id: null, title: 'Budujemy nową stronę TSS', title_en: 'We are building the new TSS site', content: 'Strona przechodzi na świat The Colorful Universe: wyspy, duszki i projekty w jednym miejscu.', content_en: 'The site is moving to The Colorful Universe: islands, sprites and projects in one place.', image_url: null, author: null, published_at: '2026-12-05T10:00:00Z' },
@@ -115,6 +127,7 @@ http.createServer((req, res) => {
   res.setHeader("access-control-allow-origin", req.headers.origin || "*"); res.setHeader("access-control-allow-headers", "*"); res.setHeader("access-control-allow-methods", "*"); res.setHeader("access-control-allow-credentials", "true"); res.setHeader("access-control-expose-headers", "x-supabase-api-version");
   if (req.method === "OPTIONS") { res.statusCode = 204; return res.end(); }
   if (u.pathname === "/auth/v1/.well-known/jwks.json") { res.setHeader("content-type", "application/json"); return res.end(JWKS); }
+  if (u.pathname === "/repos/tss/plugins/releases") { res.setHeader("content-type", "application/json"); return res.end(JSON.stringify(pluginReleases)); }
   if (u.pathname === "/auth/v1/token") {
     let raw = ""; req.on("data", (c) => (raw += c)); req.on("end", () => {
       res.setHeader("content-type", "application/json"); res.setHeader("x-supabase-api-version", "2024-01-01");

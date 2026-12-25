@@ -40,18 +40,18 @@ pub(crate) struct GameState {
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-struct FileEntry {
-    path: String,
-    size: u64,
-    sha256: String,
+pub(crate) struct FileEntry {
+    pub(crate) path: String,
+    pub(crate) size: u64,
+    pub(crate) sha256: String,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct SyncFile {
+pub(crate) struct SyncFile {
     #[serde(flatten)]
-    file: FileEntry,
-    signed_url: String,
+    pub(crate) file: FileEntry,
+    pub(crate) signed_url: String,
 }
 
 #[derive(Deserialize)]
@@ -264,7 +264,7 @@ fn show_taskbar_progress(app: &AppHandle, percent: Option<u64>) {
     }
 }
 
-fn emit(app: &AppHandle, event: &str, payload: Value) {
+pub(crate) fn emit(app: &AppHandle, event: &str, payload: Value) {
     let _ = app.emit_to(MAIN, event, payload);
 }
 
@@ -409,7 +409,7 @@ async fn is_up_to_date(path: &Path, f: &FileEntry) -> bool {
 }
 
 /// The hash of everything left in `file`, and how many bytes that was.
-fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
+pub(crate) fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
     let mut hasher = Sha256::new();
     let mut buf = vec![0; 64 * 1024];
     let mut total = 0;
@@ -426,7 +426,7 @@ fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -722,7 +722,7 @@ async fn fetch(
 /// One file, retried on network and 5xx errors for as long as attempts bring
 /// it further. `on_progress` gets the bytes of this file so far, which go back
 /// when an attempt has to start over. Err is (message, network fault).
-async fn download(
+pub(crate) async fn download(
     client: &reqwest::Client,
     f: &SyncFile,
     dest: &Path,
