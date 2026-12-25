@@ -83,6 +83,8 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         _ => Color(0xf7, 0xf4, 0xee, 0xff),
     };
     let _ = window.set_background_color(Some(background));
+    #[cfg(windows)]
+    set_icons(&window);
 
     // The X button hides to the tray; "Zamknij" in the tray quits.
     let main = window.clone();
@@ -97,6 +99,38 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     });
     open_site(app);
     Ok(())
+}
+
+/// Takes the title bar's and the taskbar's icon from the .exe (icon.ico), each
+/// in the exact size for the screen's scaling. Tauri sets only the title bar's,
+/// scaled down from the largest picture, and the taskbar can stay blank.
+#[cfg(windows)]
+fn set_icons(window: &WebviewWindow) {
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetSystemMetrics, LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IDI_APPLICATION,
+        IMAGE_ICON, LR_DEFAULTCOLOR, SM_CXICON, SM_CXSMICON, WM_SETICON,
+    };
+
+    let Ok(hwnd) = window.hwnd() else { return };
+    for (kind, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+        // tauri-build stores the app's icon under the number of IDI_APPLICATION.
+        unsafe {
+            let exe = GetModuleHandleW(std::ptr::null());
+            let size = GetSystemMetrics(metric);
+            let icon = LoadImageW(
+                exe,
+                IDI_APPLICATION,
+                IMAGE_ICON,
+                size,
+                size,
+                LR_DEFAULTCOLOR,
+            );
+            if !icon.is_null() {
+                SendMessageW(hwnd.0, WM_SETICON, kind as usize, icon as isize);
+            }
+        }
+    }
 }
 
 pub(crate) fn navigate(app: &AppHandle, url: Url) {
