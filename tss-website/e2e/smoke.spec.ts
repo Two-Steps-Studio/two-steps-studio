@@ -129,3 +129,13 @@ test("the security policy lets the players load audio", async ({ request }) => {
   const csp = (await request.get("/pl")).headers()["content-security-policy"];
   expect(csp).toMatch(/media-src 'self' blob: https:/);
 });
+
+// The Docker build has no server secrets: a prerendered copy of these pages
+// is an empty list that visitors see until the first refresh.
+for (const path of ["/pl/records/plugins", "/pl/records/beats"]) {
+  test(`${path} is rendered on request, not at build time`, async ({ request }) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["x-nextjs-prerender"]).toBeUndefined();
+  });
+}
