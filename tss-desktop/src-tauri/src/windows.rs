@@ -8,15 +8,11 @@ use tauri::webview::NewWindowResponse;
 use tauri::webview::{Color, PageLoadEvent};
 use tauri::WindowEvent;
 use tauri::{AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-use tokio::sync::Notify;
 use url::Url;
 
 use crate::site::{is_site_page, is_start_page, page_language, site_url};
 
 pub(crate) const MAIN: &str = "main";
-
-/// Signalled each time the start page has loaded.
-static START_SHOWN: Notify = Notify::const_new();
 
 /// Runs before the site's own scripts on every page of the main window.
 /// Marks the document so the site knows it is in the app: login.tsx then
@@ -66,12 +62,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
             NewWindowResponse::Deny
         })
         .on_page_load(move |window, page| {
-            if page.event() != PageLoadEvent::Finished {
-                return;
-            }
-            if is_start_page(page.url()) {
-                START_SHOWN.notify_one();
-            } else if is_site_page(&load_site, page.url()) {
+            if page.event() == PageLoadEvent::Finished && is_site_page(&load_site, page.url()) {
                 remember_language(window.app_handle(), page.url());
             }
         })
@@ -204,68 +195,35 @@ pub(crate) fn toggle_main_window(app: &AppHandle) {
     }
 }
 
-fn start_page() -> Url {
+/// The start page, then the site again: the way back from a page that
+/// failed to load, as the window has no address bar or reload button.
+pub(crate) fn open_home(app: &AppHandle) {
     let start = if cfg!(windows) {
         "http://tauri.localhost/index.html"
     } else {
         "tauri://localhost/index.html"
     };
-    Url::parse(start).expect("a valid URL")
-}
-
-/// The start page, then the site again: the way back from a page that
-/// failed to load, as the window has no address bar or reload button.
-pub(crate) fn open_home(app: &AppHandle) {
-    navigate(app, start_page());
+    navigate(app, Url::parse(start).expect("a valid URL"));
     open_site(app);
 }
 
-/// Opens the site as soon as its server can be reached; the start page stays
-/// on screen until the site's first bytes arrive. If it cannot, or answers
-/// with an error, the start page says so instead of the browser's own error
-/// page, and this keeps trying. Stops as soon as the window shows anything
-/// else, such as a tss:// link.
+/// Opens the site once it answers. Until then the start page says what is
+/// wrong, instead of the browser's own error page. Stops as soon as the
+/// window shows anything else, such as a tss:// link. The question costs no
+/// time at start: the answer comes while the web view is still starting.
 fn open_site(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let site = site_url();
         let home = home_page(&app);
-        let mut first_try = true;
         loop {
-            let health = site_problem(&site);
-            tokio::pin!(health);
-            // The connection alone takes a fraction of the full answer. It
-            // fails behind a proxy that must be used: then the answer decides.
-            let early = tokio::select! {
-                problem = &mut health => Err(problem),
-                true = can_connect(&site), if first_try => {
-                    start_shown().await;
-                    Ok(())
-                }
-            };
-            first_try = false;
+            let problem = site_problem(&site).await;
             let Some(window) = app.get_webview_window(MAIN) else {
                 return;
             };
             if !window.url().is_ok_and(|url| is_start_page(&url)) {
                 return;
             }
-            let problem = match early {
-                Err(problem) => problem,
-                Ok(()) => {
-                    let _ = window.navigate(home.clone());
-                    // Slow is fine now, the page is on its way. Only an error
-                    // from the server means it got the same error.
-                    match health.await {
-                        Some("down") if window.url().is_ok_and(|url| url == home) => {
-                            let _ = window.navigate(start_page());
-                            start_shown().await;
-                            Some("down")
-                        }
-                        _ => return,
-                    }
-                }
-            };
             let Some(kind) = problem else {
                 let _ = window.navigate(home);
                 return;
@@ -274,18 +232,6 @@ fn open_site(app: &AppHandle) {
             tokio::time::sleep(Duration::from_secs(3)).await;
         }
     });
-}
-
-/// Waits for the start page, but never holds the site up for long.
-async fn start_shown() {
-    let _ = tokio::time::timeout(Duration::from_secs(1), START_SHOWN.notified()).await;
-}
-
-async fn can_connect(site: &Url) -> bool {
-    let (Some(host), Some(port)) = (site.host_str(), site.port_or_known_default()) else {
-        return false;
-    };
-    tokio::net::TcpStream::connect((host, port)).await.is_ok()
 }
 
 /// None when the site answers, else "offline" or "down" (src/start.js).
