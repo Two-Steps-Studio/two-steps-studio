@@ -7,9 +7,8 @@ include:
 
 services:
   tss-website:
-    # Built by GitHub after every merge; scripts/nas-update.sh pulls it.
-    # `up --build` still builds it here instead.
-    image: ghcr.io/two-steps-studio/tss-website:${TSS_WEBSITE_TAG:-latest}
+    # scripts/nas-update.sh rebuilds it after every merge to main.
+    image: tss-website:latest
     build:
       context: tss-website
       # NEXT_PUBLIC_* are inlined into the browser bundle at build time.
@@ -18,6 +17,8 @@ services:
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
         NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
+        # Set by nas-update.sh; /admin/pipelines compares it with main.
+        TSS_COMMIT: ${TSS_COMMIT:-}
     container_name: tss-website
     restart: unless-stopped
     env_file: tss-website/.env.production

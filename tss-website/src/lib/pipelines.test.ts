@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffLines, isRunnable, needsFix, reviewWorkflow, runState, runStats, setupNote, TEMPLATES, WORKFLOW_PATH, type Pipeline, type PipelineRun } from "./pipelines";
+import { diffLines, isRunnable, needsFix, reviewWorkflow, runState, runStats, setupNote, siteVersion, TEMPLATES, WORKFLOW_PATH, type Pipeline, type PipelineRun } from "./pipelines";
 
 const keys = (text: string) => reviewWorkflow(text).map((f) => f.key);
 const run = (status: string, conclusion: string | null): PipelineRun => ({ id: 1, status, conclusion, branch: "main", event: "push", startedAt: "", seconds: 1, url: "" });
@@ -93,5 +93,17 @@ describe("setupNote", () => {
   it("finds the step that says what is missing", () => {
     expect(setupNote(["Set up job", "Not set up: add the secrets X"])).toBe("add the secrets X");
     expect(setupNote(["Set up job", "Build"])).toBeNull();
+  });
+});
+
+describe("siteVersion", () => {
+  const now = Date.parse("2026-12-25T10:00:00Z");
+  const diff = (date: string, ...files: string[]) => ({ commits: [{ commit: { committer: { date } } }], files: files.map((filename) => ({ filename })) });
+  it("knows when the server has not picked up a change", () => {
+    expect(siteVersion(null, now).state).toBe("manual");
+    expect(siteVersion({ commits: [], files: [] }, now).state).toBe("current");
+    expect(siteVersion(diff("2026-12-20T10:00:00Z", "tss-dc-bot/index.js"), now).state).toBe("current");
+    expect(siteVersion(diff("2026-12-25T09:50:00Z", "tss-website/package.json"), now).state).toBe("waiting");
+    expect(siteVersion(diff("2026-12-25T09:00:00Z", "docker-compose.yml"), now).state).toBe("stuck");
   });
 });

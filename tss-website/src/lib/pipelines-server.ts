@@ -1,7 +1,7 @@
 import { DESKTOP_REPO } from "@/lib/desktop-release";
 import { githubApi, GithubError } from "@/lib/github-api";
 import { isGithubRepo } from "@/lib/github-devlog";
-import { isRunnable, reviewWorkflow, runState, runStats, setupNote, WORKFLOW_PATH, type FailedJob, type Pipeline, type PipelineRepo, type PipelineRun } from "@/lib/pipelines";
+import { isRunnable, reviewWorkflow, runState, runStats, setupNote, siteVersion, WORKFLOW_PATH, type FailedJob, type Pipeline, type PipelineRepo, type PipelineRun, type SiteDiff, type SiteVersion } from "@/lib/pipelines";
 
 // Server-only. GITHUB_PIPELINES_TOKEN: fine-grained, owned by the studio's
 // organization, with Actions, Contents, Pull requests and Workflows: read and
@@ -113,6 +113,17 @@ export function getPipelines(): Promise<PipelineRepo[]> {
   cache = { at: Date.now(), repos };
   repos.catch(() => { cache = null; });
   return repos;
+}
+
+/** TSS_COMMIT is set by scripts/nas-update.sh when it builds the site. */
+export async function getSiteVersion(): Promise<SiteVersion | null> {
+  const commit = process.env.TSS_COMMIT;
+  try {
+    return siteVersion(commit ? await gh<SiteDiff>(`/repos/${DESKTOP_REPO}/compare/${commit}...main`) : null, Date.now());
+  } catch (error) { // the pipelines are worth showing without it
+    console.error("[pipelines]", error);
+    return null;
+  }
 }
 
 /** The repository, only if it is one the page shows. */

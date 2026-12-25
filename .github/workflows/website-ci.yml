@@ -1,20 +1,14 @@
 name: Website CI
 
 # Lint, unit tests, translation check and a production build for
-# tss-website on every PR and push to main that touches it, plus a build
-# of the production Docker image. main only builds the image: the pull request
-# already ran the tests, and a private repo pays for every minute. The image
-# goes to ghcr.io and the server picks it up by itself, going back to the
-# previous one when it doesn't start (scripts/nas-update.sh,
-# tss-website/docs/deploy.md).
+# tss-website on every pull request that touches it, plus a build of the
+# production Docker image. Nothing runs on main: the pull request already ran
+# it all, and a private repo pays for every minute. The server builds main by
+# itself, going back to the previous version when the new one doesn't start
+# (scripts/nas-update.sh, tss-website/docs/deploy.md).
 
 on:
   pull_request:
-    paths:
-      - "tss-website/**"
-      - ".github/workflows/website-ci.yml"
-  push:
-    branches: [main]
     paths:
       - "tss-website/**"
       - ".github/workflows/website-ci.yml"
@@ -28,7 +22,6 @@ permissions:
 
 jobs:
   check:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -76,7 +69,6 @@ jobs:
   # Smoke tests: every page renders without a JS error, logged in and out,
   # against a production build and the mock Supabase in tss-website/e2e/.
   e2e:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -115,7 +107,6 @@ jobs:
         run: npm run test:e2e:dev
 
   docker:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -126,65 +117,3 @@ jobs:
       # secrets - it must build from a clean checkout.
       - name: Build image
         run: docker build -t tss-website tss-website
-
-  # ghcr.io/two-steps-studio/tss-website:latest and :sha-<commit>.
-  # NEXT_PUBLIC_* end up in the browser bundle, so they are public and live
-  # as repository *variables*. Server secrets never enter the image.
-  publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-      packages: write
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
-      NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
-    steps:
-      # None set: not turned on yet, skip without turning main red.
-      # Only some set: a mistake, fail.
-      - name: Required variables are set
-        id: config
-        run: |
-          missing=()
-          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL; do
-            [ -n "${!name}" ] || missing+=("$name")
-          done
-          if [ ${#missing[@]} -eq 3 ]; then
-            echo "off=true" >> "$GITHUB_OUTPUT"
-          elif [ ${#missing[@]} -gt 0 ]; then
-            echo "::error::Repository variables not set: ${missing[*]}"
-            exit 1
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-      # /admin/pipelines shows this step's name.
-      - name: "Not set up: add the repository variables from tss-website/docs/deploy.md"
-        if: steps.config.outputs.off
-        run: echo "::notice::Image not published."
-
-      - uses: actions/checkout@v7
-        if: steps.config.outputs.ready
-
-      - uses: docker/login-action@v4
-        if: steps.config.outputs.ready
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: docker/build-push-action@v7
-        if: steps.config.outputs.ready
-        with:
-          context: tss-website
-          push: true
-          tags: |
-            ghcr.io/two-steps-studio/tss-website:latest
-            ghcr.io/two-steps-studio/tss-website:sha-${{ github.sha }}
-          build-args: |
-            NEXT_PUBLIC_SUPABASE_URL
-            NEXT_PUBLIC_SUPABASE_ANON_KEY
-            NEXT_PUBLIC_APP_URL
-            NEXT_PUBLIC_POSTHOG_KEY

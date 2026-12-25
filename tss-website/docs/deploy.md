@@ -32,47 +32,35 @@ docker compose --env-file tss-website/.env.production --profile tunnel up -d --b
 
 ### Automatic updates
 
-After every merge to `main` that touches the site, and once all tests pass,
-`.github/workflows/website-ci.yml` publishes
-`ghcr.io/two-steps-studio/tss-website`. The server checks for a new image
-itself, so nothing outside gets access to it.
+Run once on the server, in the repository, as root:
 
-1. GitHub → repository Settings → Secrets and variables → Actions →
-   *Variables*: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `NEXT_PUBLIC_APP_URL` and optionally `NEXT_PUBLIC_POSTHOG_KEY`, with the
-   values from `.env.production`. They are public anyway (browser bundle).
-2. After the first published image: GitHub → organization → Packages →
-   `tss-website` stays private. Log the server in once, as root, with a
-   classic token that has only `read:packages`:
-   `docker login ghcr.io -u <github login>`.
-3. TrueNAS → System → Advanced Settings → Cron Jobs → Add, user `root`,
-   every 5 minutes:
-   `/mnt/Main/tss/two-steps-studio/scripts/nas-update.sh`
+```bash
+git pull && sudo bash scripts/nas-setup.sh
+```
 
-`scripts/nas-update.sh` does nothing without a new image. If the new one is
-not healthy within 3 minutes, it puts the previous one back and skips the bad
-image. Changes to `docker-compose.yml` or the script itself still need a
-`git pull` on the server.
+It adds a cron job on TrueNAS and installs the current version. From then on
+`scripts/nas-update.sh` looks at `main` every 5 minutes and rebuilds the site
+when something in `tss-website/` or `docker-compose.yml` changed. A failed
+build leaves the running site alone and is tried again after an hour. A
+version that is not healthy within 3 minutes is replaced by the previous one
+and not tried again. The log is `.nas-update.log`; /admin/pipelines shows
+which version the site runs and whether changes are waiting.
 
 ### Access to the private repository
 
-`git pull` on the server (website and bot alike) needs a read-only deploy key:
+Every server (website and bot alike) needs its own read-only deploy key.
+`bash scripts/deploy-key.sh`, run by the user that owns the clone, makes the
+key and prints it with the link where to add it. Run it again afterwards: it
+checks the key and switches the clone to it. `nas-setup.sh` does this too.
+Without access the bot stops updating, and only its cron log says so.
 
-1. `ssh-keygen -t ed25519 -N "" -f ~/.ssh/tss_deploy` as the user that runs
-   the pull (for the bot: the user whose cron runs `auto-update.sh`).
-2. Paste `~/.ssh/tss_deploy.pub` in GitHub → repository Settings → Deploy
-   keys, without write access. Every server gets its own key.
-3. In the repository on the server:
-   `git config core.sshCommand "ssh -i ~/.ssh/tss_deploy -o IdentitiesOnly=yes"` and
-   `git remote set-url origin git@github.com:Two-Steps-Studio/two-steps-studio.git`
-4. `git fetch origin main` must finish without asking for anything. Without
-   access the bot stops updating, and only its cron log says so.
+### Changed settings
 
-### Building on the server
-
-The command above. `NEXT_PUBLIC_*` values are baked into the browser bundle at build time, so
-changing one needs `--build`. Server-only secrets (Stripe, service role)
-are read at start, so `docker compose restart tss-website` is enough.
+`NEXT_PUBLIC_*` values are baked into the browser bundle at build time, so
+changing one needs a rebuild. Server-only secrets (Stripe, service role) are
+read when the container is created, so `docker compose restart` does not pick
+them up. After any change in `.env.production` run
+`sudo bash scripts/nas-setup.sh` again.
 
 ## Checks
 
@@ -82,6 +70,6 @@ are read at start, so `docker compose restart tss-website` is enough.
 
 ## Rollback
 
-A single version: remove the cron job, then
-`TSS_WEBSITE_TAG=sha-<commit> docker compose --env-file tss-website/.env.production up -d --no-build tss-website`.
-Without published images: `git checkout <previous commit>` and run the deploy command again.
+Revert the pull request on GitHub, and the server rebuilds by itself. When
+that takes too long: `git checkout <previous commit>` and the deploy command.
+Updates wait until `git checkout main`.
