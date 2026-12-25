@@ -72,6 +72,9 @@ jobs:
 
       - run: cargo clippy --lib --tests -- -D warnings
         working-directory: tss-desktop/src-tauri
+      # For the plugin manager's test with a real installer (plugins_windows.rs).
+      - run: choco install innosetup -y --no-progress
+
       - run: cargo test --lib
         working-directory: tss-desktop/src-tauri
 

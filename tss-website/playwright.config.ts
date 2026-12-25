@@ -30,8 +30,10 @@ export default defineConfig({
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    // Each project is its own visitor: together they pass the site's limit of
+    // requests a minute from one address (src/proxy.ts).
+    { name: "desktop", use: { ...devices["Desktop Chrome"], extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.1" } } },
+    { name: "phone", use: { ...devices["Pixel 7"], extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.2" } } },
   ],
   webServer: [
     { command: "node e2e/mock-supabase.mjs", url: `${SUPABASE}/__e2e/cookie`, reuseExistingServer: !process.env.CI },
@@ -40,7 +42,8 @@ export default defineConfig({
       url: `http://${HOST}:${PORT}/api/health`,
       timeout: 180_000,
       reuseExistingServer: !process.env.CI,
-      env: { NEXT_PUBLIC_SUPABASE_URL: SUPABASE, NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key", SUPABASE_SERVICE_ROLE_KEY: "mock-service" },
+      env: { NEXT_PUBLIC_SUPABASE_URL: SUPABASE, NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key", SUPABASE_SERVICE_ROLE_KEY: "mock-service",
+        GITHUB_API_URL: SUPABASE, PLUGINS_REPO: "tss/plugins", GITHUB_PLUGINS_TOKEN: "mock-token" },
     },
   ],
 });

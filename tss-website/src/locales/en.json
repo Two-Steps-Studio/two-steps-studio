@@ -782,6 +782,37 @@
       "macos": "macOS",
       "linux": "Linux",
       "other": "Other files"
+    },
+    "manage": {
+      "checking": "Checking what is on your computer...",
+      "summaryNone": "None of these plugins are on this computer yet.",
+      "summary": "On this computer: {installed} of {all}.",
+      "summaryUpdates": "To update: {count}.",
+      "summaryUpToDate": "All up to date.",
+      "installed": "Installed, version {version}",
+      "manual": "Copied by hand. Install it here to get updates.",
+      "notInstalled": "Not on this computer",
+      "noInstaller": "This plugin has no installer yet. Download the file and copy it yourself.",
+      "install": "Install",
+      "updateTo": "Update to {version}",
+      "uninstall": "Uninstall",
+      "cancel": "Cancel",
+      "uninstallTitle": "Uninstall {name}?",
+      "uninstallDesc": "This removes the plugin from this computer. Projects that use it will open without it. You can install it again later.",
+      "downloading": "Downloading",
+      "installing": "Installing. Windows may ask for permission.",
+      "uninstalling": "Uninstalling. Windows may ask for permission.",
+      "rescan": "Done. Rescan plugins in your DAW.",
+      "license": "By installing you accept the license: free to use, also in music you sell, no reselling the plugin, no warranty.",
+      "errors": {
+        "busy": "Wait until the previous installation finishes.",
+        "in-use": "{program} is using this plugin. Save your project, close the program and try again.",
+        "refused": "Windows did not get permission, so nothing changed.",
+        "offline": "Could not download the plugin. Check your internet connection and try again.",
+        "unavailable": "This plugin can't be installed right now. Try again later.",
+        "not-installed": "This plugin is no longer on this computer.",
+        "failed": "Something went wrong and the plugin was not changed. Try again."
+      }
     }
   },
   "recordsMusic": {

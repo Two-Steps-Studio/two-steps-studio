@@ -1,5 +1,10 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.2.0
+
+- Plugins (Windows): the Plugins page in the app shows which TSS audio plugins are on this computer, and installs, updates and removes them. Plugins installed from the site are recognised too.
+- Plugins: when a DAW has the plugin open, the app names it and waits, so unsaved work stays safe.
+
 ## 2.1.1
 
 - Games also download from our own server, ready for the move of the database there.

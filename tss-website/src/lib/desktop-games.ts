@@ -4,7 +4,7 @@ import type { GamesAPI } from "@/types/desktop-games";
 // which the app grants to this site's origin only
 // (capabilities/games.json). null in a plain browser.
 
-type TauriGlobal = {
+export type TauriGlobal = {
   core: { invoke: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T> };
   event: { listen: <T>(event: string, handler: (e: { payload: T }) => void) => Promise<() => void> };
 };
@@ -36,10 +36,16 @@ function fromTauri(tauri: TauriGlobal): GamesAPI {
   };
 }
 
-export function getGamesApi(): GamesAPI | null {
+/** The desktop app's command and event bridge; null in a plain browser. */
+export function getTauri(): TauriGlobal | null {
   if (typeof window === "undefined") return null;
   const tauri = (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
-  if (document.documentElement.dataset.desktop !== "tauri" || !tauri?.core || !tauri.event) return null;
+  return document.documentElement.dataset.desktop === "tauri" && tauri?.core && tauri.event ? tauri : null;
+}
+
+export function getGamesApi(): GamesAPI | null {
+  const tauri = getTauri();
+  if (!tauri) return null;
   tauriGames ??= fromTauri(tauri);
   return tauriGames;
 }
