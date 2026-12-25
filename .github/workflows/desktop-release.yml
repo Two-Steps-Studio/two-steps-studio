@@ -25,7 +25,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Publishing a draft creates its tag, which starts this workflow again and
+  # would leave a second draft of a version that is already out.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      published: ${{ steps.release.outputs.published }}
+    steps:
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tags=$(gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName')
+          if [ "$GITHUB_REF_TYPE" = tag ] && grep -qxF "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_REF_NAME is already published, nothing to build"
+          fi
+
   release:
+    needs: check
+    if: needs.check.outputs.published != 'true'
     strategy:
       fail-fast: false
       # One platform at a time: both upload to the same draft release and
