@@ -12,9 +12,9 @@
 // - only the executable recorded at install time is ever started, with no
 //   arguments and no shell.
 use std::collections::{HashMap, HashSet};
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -207,12 +207,16 @@ fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
     let tmp = path.with_extension("json.tmp");
-    std::fs::write(
-        &tmp,
-        serde_json::to_vec_pretty(library).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())?;
-    std::fs::rename(tmp, path).map_err(|e| e.to_string())
+    let json = serde_json::to_vec_pretty(library).map_err(|e| e.to_string())?;
+    // On disk before it replaces the old one: a power cut in between would
+    // leave an empty library, and every game would look uninstalled.
+    let write = || {
+        let mut file = std::fs::File::create(&tmp)?;
+        file.write_all(&json)?;
+        file.sync_all()?;
+        std::fs::rename(&tmp, &path)
+    };
+    write().map_err(|e| e.to_string())
 }
 
 /// A file error in words a player can act on.
@@ -388,16 +392,20 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
     Ok(())
 }
 
-async fn sha256_of(path: &Path) -> Option<String> {
-    let path = path.to_path_buf();
-    tauri::async_runtime::spawn_blocking(move || {
+/// Whether `path` already holds this exact file. A different size answers
+/// without reading it.
+async fn is_up_to_date(path: &Path, f: &FileEntry) -> bool {
+    let (path, size) = (path.to_path_buf(), f.size);
+    let hash = tauri::async_runtime::spawn_blocking(move || {
         let mut file = std::fs::File::open(path).ok()?;
+        if file.metadata().ok()?.len() != size {
+            return None;
+        }
         let (hasher, _) = hash_rest(&mut file).ok()?;
         Some(hex(&hasher.finalize()))
-    })
-    .await
-    .ok()
-    .flatten()
+    });
+    let hash = hash.await.ok().flatten();
+    hash.is_some_and(|h| h.eq_ignore_ascii_case(&f.sha256))
 }
 
 /// The hash of everything left in `file`, and how many bytes that was.
@@ -470,7 +478,7 @@ async fn run_sync(
         last: Instant::now() - Duration::from_secs(1),
     };
 
-    let mut needs_fetch = Vec::with_capacity(p.files.len());
+    let mut missing = Vec::new();
     for (i, f) in p.files.iter().enumerate() {
         if cancel.load(Ordering::Relaxed) {
             return Err("cancelled".into());
@@ -478,25 +486,24 @@ async fn run_sync(
         let dest = safe_join(&p.install_dir, &f.file.path)?;
         // Installs check too: an install that was cancelled or cut off picks
         // up where it stopped instead of downloading everything again.
-        let up_to_date = sha256_of(&dest)
-            .await
-            .is_some_and(|h| h.eq_ignore_ascii_case(&f.file.sha256));
+        let up_to_date = is_up_to_date(&dest, &f.file).await;
         if up_to_date {
             progress.bytes_done += f.file.size;
+        } else {
+            missing.push((f, dest));
         }
-        needs_fetch.push(!up_to_date);
         progress.emit("verifying", &f.file.path, i, false);
     }
 
-    let client = http_client()?;
-    for (i, f) in p.files.iter().enumerate() {
-        if !needs_fetch[i] {
-            continue;
-        }
-        let dest = safe_join(&p.install_dir, &f.file.path)?;
-        progress.emit("downloading", &f.file.path, i, true);
-        download(&client, f, &dest, cancel, &mut progress, i).await?;
-    }
+    // Files already in place count as done: "120/200" on the page.
+    let first = p.files.len() - missing.len();
+    let progress = Mutex::new(progress);
+    download_all(&http_client()?, &missing, cancel, |started, f, bytes| {
+        let mut progress = progress.lock().unwrap();
+        progress.bytes_done = progress.bytes_done.saturating_add_signed(bytes);
+        progress.emit("downloading", &f.file.path, first + started, false);
+    })
+    .await?;
 
     #[cfg(unix)]
     make_executable(&safe_join(&p.install_dir, &p.executable_path)?).await?;
@@ -578,7 +585,43 @@ fn network_error(_: reqwest::Error) -> (String, bool) {
     )
 }
 
-const ATTEMPTS: u32 = 4;
+/// Attempts in a row that bring nothing new. With the pauses between them a
+/// lost connection has over a minute to come back.
+const ATTEMPTS: u32 = 9;
+const MAX_PAUSE: Duration = Duration::from_secs(15);
+
+/// Full downloads of one file that may turn out damaged.
+const DAMAGED: u32 = 3;
+
+/// Downloads `files`, four at a time (in a game of many small files, waiting
+/// for each answer takes longer than the bytes), and stops at the first that
+/// fails. `on_progress` gets how
+/// many files were started before this one, the file, and its change in bytes.
+async fn download_all(
+    client: &reqwest::Client,
+    files: &[(&SyncFile, PathBuf)],
+    cancel: &AtomicBool,
+    on_progress: impl Fn(usize, &SyncFile, i64),
+) -> Result<(), String> {
+    let next = AtomicUsize::new(0);
+    let worker = || async {
+        loop {
+            let i = next.fetch_add(1, Ordering::Relaxed);
+            let Some((f, dest)) = files.get(i) else {
+                return Ok(());
+            };
+            let mut counted = 0;
+            let on_bytes = |so_far: u64| {
+                on_progress(i, f, so_far as i64 - counted);
+                counted = so_far as i64;
+            };
+            download(client, f, dest, cancel, on_bytes)
+                .await
+                .map_err(|(message, _)| message)?;
+        }
+    };
+    tokio::try_join!(worker(), worker(), worker(), worker()).map(|_| ())
+}
 
 fn partial_path(dest: &Path) -> PathBuf {
     PathBuf::from(format!("{}.tmp", dest.display()))
@@ -676,41 +719,58 @@ async fn fetch(
     Ok(())
 }
 
-/// One file, retried on network and 5xx errors. Progress from a failed
-/// attempt is taken back; the next one counts what it can keep.
+/// One file, retried on network and 5xx errors for as long as attempts bring
+/// it further. `on_progress` gets the bytes of this file so far, which go back
+/// when an attempt has to start over. Err is (message, network fault).
 async fn download(
     client: &reqwest::Client,
     f: &SyncFile,
     dest: &Path,
     cancel: &AtomicBool,
-    progress: &mut Progress<'_>,
-    index: usize,
-) -> Result<(), String> {
+    mut on_progress: impl FnMut(u64),
+) -> Result<(), (String, bool)> {
     if let Some(dir) = dest.parent() {
-        tokio::fs::create_dir_all(dir).await.map_err(io_error)?;
+        tokio::fs::create_dir_all(dir)
+            .await
+            .map_err(|e| (io_error(e), false))?;
     }
     let tmp = partial_path(dest);
     let mut attempt = 1;
+    let mut furthest = 0;
+    let mut damaged = 0;
     loop {
-        let before = progress.bytes_done;
+        let mut so_far = 0;
         let result = fetch(client, f, &tmp, cancel, |bytes| {
-            progress.bytes_done += bytes;
-            progress.emit("downloading", &f.file.path, index, false);
+            so_far += bytes;
+            on_progress(so_far);
         })
         .await;
         let Err((error, retry)) = result else {
-            return tokio::fs::rename(&tmp, dest).await.map_err(io_error);
+            return tokio::fs::rename(&tmp, dest)
+                .await
+                .map_err(|e| (io_error(e), false));
         };
-        progress.bytes_done = before;
-        if !retry || attempt == ATTEMPTS {
-            return Err(error);
+        if so_far >= f.file.size {
+            damaged += 1;
         }
-        let pause = tokio::time::sleep(Duration::from_millis(500 << (attempt - 1)));
+        if so_far > furthest {
+            furthest = so_far;
+            attempt = 1;
+        }
+        if !retry || attempt == ATTEMPTS || damaged == DAMAGED {
+            return Err((error, retry));
+        }
+        let pause = tokio::time::sleep(pause_after(attempt));
         if or_cancel(cancel, pause).await.is_none() {
-            return Err(error);
+            return Err((error, retry));
         }
         attempt += 1;
     }
+}
+
+/// 0.5 s, 1 s, 2 s... up to MAX_PAUSE.
+fn pause_after(attempt: u32) -> Duration {
+    Duration::from_millis(500 << (attempt - 1).min(10)).min(MAX_PAUSE)
 }
 
 #[tauri::command]
@@ -998,6 +1058,51 @@ mod tests {
         assert!(!requests[0].contains("range:"));
         assert!(requests[1].contains("range: bytes=4-"));
         assert!(requests[2].contains("range: bytes=5-"));
+    }
+
+    #[test]
+    fn all_files_arrive_and_the_progress_adds_up() {
+        let (url, requests) = serve(vec![
+            "HTTP/1.1 200 OK\r\ncontent-length: 4\r\nconnection: close\r\n\r\nsame";
+            6
+        ]);
+        let dir = std::env::temp_dir().join(format!("tss-all-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let files: Vec<SyncFile> = (0..6)
+            .map(|i| SyncFile {
+                file: FileEntry {
+                    path: format!("data/{i}"),
+                    size: 4,
+                    sha256: hex(&Sha256::digest(b"same")),
+                },
+                signed_url: url.clone(),
+            })
+            .collect();
+        let missing: Vec<_> = files
+            .iter()
+            .map(|f| (f, safe_join(&dir, &f.file.path).unwrap()))
+            .collect();
+        let done = Mutex::new(0);
+        let cancel = AtomicBool::new(false);
+        let client = http_client().unwrap();
+        let all = download_all(&client, &missing, &cancel, |_, _, bytes| {
+            *done.lock().unwrap() += bytes;
+        });
+        assert_eq!(tauri::async_runtime::block_on(all), Ok(()));
+        assert_eq!(*done.lock().unwrap(), 24);
+        for (f, dest) in &missing {
+            assert!(tauri::async_runtime::block_on(is_up_to_date(dest, &f.file)));
+        }
+        requests.join().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn retries_outlast_a_minute_without_a_connection() {
+        let total: Duration = (1..ATTEMPTS).map(pause_after).sum();
+        assert!(total > Duration::from_secs(60), "{total:?}");
+        assert_eq!(pause_after(1), Duration::from_millis(500));
+        assert_eq!(pause_after(100), MAX_PAUSE);
     }
 
     #[test]
