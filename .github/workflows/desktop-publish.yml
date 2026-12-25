@@ -35,10 +35,21 @@ jobs:
           mkdir files
           gh release download "$TAG" --dir files
           gh release view "$TAG" --json body --jq .body > notes.md
-          # The manifest names the files by address: point it at the copy.
-          sed -i "s#github.com/$GH_REPO/releases/#github.com/$TARGET/releases/#gI" files/latest.json
-          jq -e --arg at "https://github.com/$TARGET/releases/download/$TAG/" \
-            '[.platforms[].url | startswith($at)] | length > 0 and all' files/latest.json
+          # The manifest names the files by address, either .../download/<tag>/<name>
+          # or (tauri-action v1) .../assets/<id>. Point it at the copy.
+          gh release view "$TAG" --json assets > assets.json
+          jq --arg at "https://github.com/$TARGET/releases/download/$TAG/" --slurpfile release assets.json '
+            def last: sub(".*/"; "");
+            ($release[0].assets | map({(.apiUrl | last): .name}) | add) as $names
+            | .platforms[] |= (.url |= $at + ($names[last] // last))
+          ' files/latest.json > latest.json
+          mv latest.json files/latest.json
+          # Every address must be a file that is really copied.
+          jq -r '.platforms[].url | sub(".*/"; "")' files/latest.json > named.txt
+          [ -s named.txt ]
+          while read -r name; do
+            [ -f "files/$name" ] || { echo "::error::latest.json names $name, which the release does not have"; exit 1; }
+          done < named.txt
       - name: Publish the copy
         env:
           GH_TOKEN: ${{ secrets.TSS_RELEASES_TOKEN }}
