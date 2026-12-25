@@ -3,11 +3,11 @@
 use std::io::Write;
 use std::path::PathBuf;
 use std::time::Duration;
-use tauri::webview::NewWindowResponse;
 
-use tauri::webview::{Color, PageLoadEvent};
-use tauri::WindowEvent;
-use tauri::{AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
+use tauri::{
+    AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
 use tokio::sync::Notify;
 use url::Url;
 
@@ -125,16 +125,12 @@ fn rest_when_unseen(window: &WebviewWindow) {
 
     static RESTING: AtomicBool = AtomicBool::new(false);
     let unseen = !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false);
-    diag(&format!("DIAG unseen={unseen}"));
     if RESTING.swap(unseen, Ordering::Relaxed) == unseen {
         return;
     }
     let _ = window.with_webview(move |webview| unsafe {
         let controller = webview.controller();
-        let set = controller.SetIsVisible(!unseen);
-        let mut now = windows_core::BOOL(9);
-        let _ = controller.IsVisible(&mut now);
-        diag(&format!("DIAG set={set:?} now={now:?}"));
+        let _ = controller.SetIsVisible(!unseen);
         // Missing in old WebView2 versions, which then only stop drawing.
         if let Ok(core) = controller
             .CoreWebView2()
@@ -147,21 +143,6 @@ fn rest_when_unseen(window: &WebviewWindow) {
             });
         }
     });
-}
-
-#[cfg(windows)]
-fn diag(m: &str) {
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open("diag.txt")
-    {
-        let _ = writeln!(
-            f,
-            "{} {m}",
-            crate::games::iso_time(std::time::SystemTime::now())
-        );
-    }
 }
 
 #[cfg(not(windows))]
@@ -237,8 +218,8 @@ pub(crate) fn open_home(app: &AppHandle) {
 
 /// Opens the site once it answers. Until then the start page says what is
 /// wrong, instead of the browser's own error page. Stops as soon as the
-/// window shows anything else, such as a tss:// link. The question costs no
-/// time at start: the answer comes while the web view is still starting.
+/// window shows anything else, such as a tss:// link. Asking first
+/// costs no time: the answer comes while the web view is still starting.
 fn open_site(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
