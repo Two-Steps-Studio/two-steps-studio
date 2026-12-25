@@ -11,6 +11,13 @@ updates:
       # Has to match the Node version we run (Dockerfiles, CI), not the newest.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # eslint-config-next does not accept TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Stripe 23 drops payment_method_types: needs a code change and a test
+      # with test keys, or BLIK can vanish from the checkout without an error.
+      - dependency-name: stripe
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: cargo
     directory: /tss-desktop/src-tauri
     schedule: { interval: monthly }
