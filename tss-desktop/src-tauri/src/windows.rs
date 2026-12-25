@@ -116,12 +116,16 @@ fn rest_when_unseen(window: &WebviewWindow) {
 
     static RESTING: AtomicBool = AtomicBool::new(false);
     let unseen = !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false);
+    diag(&format!("DIAG unseen={unseen}"));
     if RESTING.swap(unseen, Ordering::Relaxed) == unseen {
         return;
     }
     let _ = window.with_webview(move |webview| unsafe {
         let controller = webview.controller();
-        let _ = controller.SetIsVisible(!unseen);
+        let set = controller.SetIsVisible(!unseen);
+        let mut now = windows_core::BOOL(9);
+        let _ = controller.IsVisible(&mut now);
+        diag(&format!("DIAG set={set:?} now={now:?}"));
         // Missing in old WebView2 versions, which then only stop drawing.
         if let Ok(core) = controller
             .CoreWebView2()
@@ -134,6 +138,13 @@ fn rest_when_unseen(window: &WebviewWindow) {
             });
         }
     });
+}
+
+#[cfg(windows)]
+fn diag(m: &str) {
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open("diag.txt") {
+        let _ = writeln!(f, "{} {m}", crate::games::iso_time(std::time::SystemTime::now()));
+    }
 }
 
 #[cfg(not(windows))]
