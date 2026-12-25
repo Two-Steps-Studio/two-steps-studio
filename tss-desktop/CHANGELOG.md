@@ -5,6 +5,7 @@
 - Plugins (Windows): the Plugins page in the app shows which TSS audio plugins are on this computer, and installs, updates and removes them. Plugins installed from the site are recognised too.
 - Plugins: when a DAW has the plugin open, the app names it and waits, so unsaved work stays safe.
 - The app opens straight in the language used last, which saves a redirect and lets the start page's "open anyway" show the saved copy offline.
+- On a fast connection the app could stay on "Otwieram Two Steps Studio..." and never open the site.
 - Hidden in the tray or minimized, the app stops drawing pages and gives memory back (Windows). Sound and downloads go on.
 - Games download four files at a time, and a lost connection has over a minute to come back before a download stops.
 - The app looks for updates twice a day, not only at start.

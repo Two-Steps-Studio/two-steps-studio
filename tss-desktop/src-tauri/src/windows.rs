@@ -8,11 +8,15 @@ use tauri::webview::NewWindowResponse;
 use tauri::webview::{Color, PageLoadEvent};
 use tauri::WindowEvent;
 use tauri::{AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tokio::sync::Notify;
 use url::Url;
 
 use crate::site::{is_site_page, is_start_page, page_language, site_url};
 
 pub(crate) const MAIN: &str = "main";
+
+/// Signalled each time the start page has loaded.
+static START_SHOWN: Notify = Notify::const_new();
 
 /// Runs before the site's own scripts on every page of the main window.
 /// Marks the document so the site knows it is in the app: login.tsx then
@@ -62,7 +66,12 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
             NewWindowResponse::Deny
         })
         .on_page_load(move |window, page| {
-            if page.event() == PageLoadEvent::Finished && is_site_page(&load_site, page.url()) {
+            if page.event() != PageLoadEvent::Finished {
+                return;
+            }
+            if is_start_page(page.url()) {
+                START_SHOWN.notify_one();
+            } else if is_site_page(&load_site, page.url()) {
                 remember_language(window.app_handle(), page.url());
             }
         })
@@ -142,8 +151,16 @@ fn rest_when_unseen(window: &WebviewWindow) {
 
 #[cfg(windows)]
 fn diag(m: &str) {
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open("diag.txt") {
-        let _ = writeln!(f, "{} {m}", crate::games::iso_time(std::time::SystemTime::now()));
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("diag.txt")
+    {
+        let _ = writeln!(
+            f,
+            "{} {m}",
+            crate::games::iso_time(std::time::SystemTime::now())
+        );
     }
 }
 
@@ -227,8 +244,12 @@ fn open_site(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         let site = site_url();
         let home = home_page(&app);
+        // Until the start page has loaded, the window still has its previous
+        // address (none at all at start), and a quick answer from the site
+        // would look like somebody else's page: the site would never open.
+        let start_shown = tokio::time::timeout(Duration::from_secs(5), START_SHOWN.notified());
+        let (_, mut problem) = tokio::join!(start_shown, site_problem(&site));
         loop {
-            let problem = site_problem(&site).await;
             let Some(window) = app.get_webview_window(MAIN) else {
                 return;
             };
@@ -241,6 +262,7 @@ fn open_site(app: &AppHandle) {
             };
             let _ = window.eval(format!("window.showStatus?.('{kind}', '{home}')"));
             tokio::time::sleep(Duration::from_secs(3)).await;
+            problem = site_problem(&site).await;
         }
     });
 }
