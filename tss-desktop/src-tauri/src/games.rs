@@ -12,6 +12,7 @@
 // - only the executable recorded at install time is ever started, with no
 //   arguments and no shell.
 use std::collections::{HashMap, HashSet};
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -391,13 +392,30 @@ async fn sha256_of(path: &Path) -> Option<String> {
     let path = path.to_path_buf();
     tauri::async_runtime::spawn_blocking(move || {
         let mut file = std::fs::File::open(path).ok()?;
-        let mut hasher = Sha256::new();
-        std::io::copy(&mut file, &mut hasher).ok()?;
+        let (hasher, _) = hash_rest(&mut file).ok()?;
         Some(hex(&hasher.finalize()))
     })
     .await
     .ok()
     .flatten()
+}
+
+/// The hash of everything left in `file`, and how many bytes that was.
+fn hash_rest(file: &mut std::fs::File) -> std::io::Result<(Sha256, u64)> {
+    let mut hasher = Sha256::new();
+    let mut buf = vec![0; 64 * 1024];
+    let mut total = 0;
+    loop {
+        match file.read(&mut buf) {
+            Ok(0) => return Ok((hasher, total)),
+            Ok(n) => {
+                hasher.update(&buf[..n]);
+                total += n as u64;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -537,7 +555,11 @@ async fn make_executable(path: &Path) -> Result<(), String> {
 
 pub(crate) fn http_client() -> Result<reqwest::Client, String> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        // Deprecated only for lacking post-quantum key exchange. The updater
+        // plugin installs this same provider; aws-lc-rs would add a second one.
+        #[allow(deprecated)]
+        let provider = rustls::crypto::ring::default_provider();
+        let _ = provider.install_default();
     }
     reqwest::Client::builder()
         .user_agent(concat!("TSSDesktop/", env!("CARGO_PKG_VERSION")))
@@ -570,9 +592,7 @@ async fn partial(tmp: &Path, size: u64) -> (Sha256, u64) {
         if file.metadata().ok()?.len() >= size {
             return None;
         }
-        let mut hasher = Sha256::new();
-        let have = std::io::copy(&mut file, &mut hasher).ok()?;
-        Some((hasher, have))
+        hash_rest(&mut file).ok()
     };
     tauri::async_runtime::spawn_blocking(read)
         .await
