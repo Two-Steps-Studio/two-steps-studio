@@ -55,6 +55,12 @@ pub(crate) fn is_site_page(site: &Url, url: &Url) -> bool {
     url.origin() == site.origin()
 }
 
+/// The language a site path starts with, as the site writes it (/pl, /en).
+pub(crate) fn page_language(path: &str) -> Option<&'static str> {
+    let first = path.trim_start_matches('/').split('/').next();
+    ["pl", "en"].into_iter().find(|l| first == Some(*l))
+}
+
 /// The bundled start page: tauri://localhost, or http(s)://tauri.localhost
 /// on Windows.
 pub(crate) fn is_start_page(url: &Url) -> bool {
@@ -104,6 +110,16 @@ mod tests {
             }
         }
         assert!(deep_link_target(&site(), "https://twostepsstudio.gg/x").is_none());
+    }
+
+    #[test]
+    fn a_page_has_a_language_only_as_its_first_folder() {
+        assert_eq!(page_language("/pl"), Some("pl"));
+        assert_eq!(page_language("/en/games"), Some("en"));
+        assert_eq!(page_language("en"), Some("en"));
+        for other in ["/", "", "/plugins", "/games/pl", "/auth/callback"] {
+            assert_eq!(page_language(other), None, "{other}");
+        }
     }
 
     #[test]

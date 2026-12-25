@@ -25,7 +25,7 @@ serde_json = "1"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 sha2 = "0.11"
-tokio = { version = "1", features = ["fs", "io-util", "sync", "time"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "sync", "time"] }
 url = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-deep-link = "2"
@@ -54,6 +54,10 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+# Tells WebView2 to rest while the window is hidden (windows.rs). Both are the
+# versions tauri uses: with_webview hands over webview2-com's types.
+webview2-com = "0.39"
+windows-core = "0.62"
 
 [profile.release]
 codegen-units = 1

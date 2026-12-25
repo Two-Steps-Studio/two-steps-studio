@@ -1,15 +1,22 @@
 // The main window: the TSS site, with links that leave it opened in the
 // system browser. It gets zero Tauri API access (capabilities/default.json).
 use std::io::Write;
+use std::path::PathBuf;
 use std::time::Duration;
-use tauri::webview::NewWindowResponse;
 
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
+use tauri::{
+    AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
+use tokio::sync::Notify;
 use url::Url;
 
-use crate::site::{is_site_page, is_start_page, site_url};
+use crate::site::{is_site_page, is_start_page, page_language, site_url};
 
 pub(crate) const MAIN: &str = "main";
+
+/// Signalled each time the start page has loaded.
+static START_SHOWN: Notify = Notify::const_new();
 
 /// Runs before the site's own scripts on every page of the main window.
 /// Marks the document so the site knows it is in the app: login.tsx then
@@ -30,6 +37,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     let nav_app = app.clone();
     let popup_site = site.clone();
     let popup_app = app.clone();
+    let load_site = site.clone();
     // The bundled start page (src/index.html) shows at once; open_site
     // then replaces it with the site.
     let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
@@ -57,15 +65,35 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
             }
             NewWindowResponse::Deny
         })
+        .on_page_load(move |window, page| {
+            if page.event() != PageLoadEvent::Finished {
+                return;
+            }
+            if is_start_page(page.url()) {
+                START_SHOWN.notify_one();
+            } else if is_site_page(&load_site, page.url()) {
+                remember_language(window.app_handle(), page.url());
+            }
+        })
         .build()?;
+    // The start page's --bg, so the window does not flash white before a
+    // page paints.
+    let background = match window.theme() {
+        Ok(Theme::Dark) => Color(0x14, 0x14, 0x16, 0xff),
+        _ => Color(0xf7, 0xf4, 0xee, 0xff),
+    };
+    let _ = window.set_background_color(Some(background));
 
     // The X button hides to the tray; "Zamknij" in the tray quits.
-    let hide = window.clone();
-    window.on_window_event(move |event| {
-        if let WindowEvent::CloseRequested { api, .. } = event {
+    let main = window.clone();
+    window.on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
-            let _ = hide.hide();
+            hide(&main);
         }
+        // Minimizing and restoring both arrive as a resize.
+        WindowEvent::Resized(_) => rest_when_unseen(&main),
+        _ => {}
     });
     open_site(app);
     Ok(())
@@ -76,6 +104,77 @@ pub(crate) fn navigate(app: &AppHandle, url: Url) {
         let _ = window.navigate(url);
         show_main_window(app);
     }
+}
+
+fn hide(window: &WebviewWindow) {
+    let _ = window.hide();
+    rest_when_unseen(window);
+}
+
+/// WebView2 keeps drawing and running timers at full speed in a minimized or
+/// hidden window until the app tells it nobody is looking. Sound and game
+/// downloads go on. WebKit (Linux, macOS) notices by itself.
+#[cfg(windows)]
+fn rest_when_unseen(window: &WebviewWindow) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows_core::Interface;
+
+    static RESTING: AtomicBool = AtomicBool::new(false);
+    let unseen = !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false);
+    if RESTING.swap(unseen, Ordering::Relaxed) == unseen {
+        return;
+    }
+    let _ = window.with_webview(move |webview| unsafe {
+        let controller = webview.controller();
+        let _ = controller.SetIsVisible(!unseen);
+        // Missing in old WebView2 versions, which then only stop drawing.
+        if let Ok(core) = controller
+            .CoreWebView2()
+            .and_then(|core| core.cast::<ICoreWebView2_19>())
+        {
+            let _ = core.SetMemoryUsageTargetLevel(if unseen {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+            } else {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+            });
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn rest_when_unseen(_: &WebviewWindow) {}
+
+fn language_path(app: &AppHandle) -> Option<PathBuf> {
+    Some(app.path().app_config_dir().ok()?.join("language"))
+}
+
+/// The language of the last page, so the next start opens /pl or /en
+/// directly. The bare address costs a redirect, and has no offline copy.
+fn remember_language(app: &AppHandle, url: &Url) {
+    let (Some(language), Some(path)) = (page_language(url.path()), language_path(app)) else {
+        return;
+    };
+    if std::fs::read_to_string(&path).is_ok_and(|saved| saved == language) {
+        return;
+    }
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, language);
+}
+
+fn home_page(app: &AppHandle) -> Url {
+    let mut home = site_url();
+    let saved = language_path(app).and_then(|path| std::fs::read_to_string(path).ok());
+    // Read back through page_language: the file could hold anything.
+    if let Some(language) = saved.as_deref().and_then(page_language) {
+        home.set_path(language);
+    }
+    home
 }
 
 fn open_outside(app: &AppHandle, url: &Url) {
@@ -90,6 +189,7 @@ pub(crate) fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.unminimize();
         let _ = window.show();
+        rest_when_unseen(&window);
         let _ = window.set_focus();
     }
 }
@@ -97,7 +197,7 @@ pub(crate) fn show_main_window(app: &AppHandle) {
 pub(crate) fn toggle_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(MAIN) {
         if window.is_visible().unwrap_or(false) {
-            let _ = window.hide();
+            hide(&window);
         } else {
             show_main_window(app);
         }
@@ -118,13 +218,19 @@ pub(crate) fn open_home(app: &AppHandle) {
 
 /// Opens the site once it answers. Until then the start page says what is
 /// wrong, instead of the browser's own error page. Stops as soon as the
-/// window shows anything else, such as a tss:// link.
+/// window shows anything else, such as a tss:// link. Asking first
+/// costs no time: the answer comes while the web view is still starting.
 fn open_site(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let site = site_url();
+        let home = home_page(&app);
+        // Until the start page has loaded, the window still has its previous
+        // address (none at all at start), and a quick answer from the site
+        // would look like somebody else's page: the site would never open.
+        let start_shown = tokio::time::timeout(Duration::from_secs(5), START_SHOWN.notified());
+        let (_, mut problem) = tokio::join!(start_shown, site_problem(&site));
         loop {
-            let problem = site_problem(&site).await;
             let Some(window) = app.get_webview_window(MAIN) else {
                 return;
             };
@@ -132,11 +238,12 @@ fn open_site(app: &AppHandle) {
                 return;
             }
             let Some(kind) = problem else {
-                let _ = window.navigate(site);
+                let _ = window.navigate(home);
                 return;
             };
-            let _ = window.eval(format!("window.showStatus?.('{kind}', '{site}')"));
+            let _ = window.eval(format!("window.showStatus?.('{kind}', '{home}')"));
             tokio::time::sleep(Duration::from_secs(3)).await;
+            problem = site_problem(&site).await;
         }
     });
 }

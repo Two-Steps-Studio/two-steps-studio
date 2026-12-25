@@ -28,8 +28,7 @@ pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
         .item(&quit)
         .build()?;
 
-    // Quiet check at start: only an available update shows a dialog.
-    updater::check(app.handle(), &update, true);
+    updater::check_regularly(app.handle(), &update);
 
     TrayIconBuilder::new()
         .icon(icon)
