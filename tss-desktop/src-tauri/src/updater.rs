@@ -9,6 +9,9 @@ use tauri::{AppHandle, Wry};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::UpdaterExt;
 
+use crate::messages::{self, AppMessage, Shown};
+use crate::windows::{log_error, show_main_window};
+
 pub(crate) const IDLE_LABEL: &str = "Sprawdź aktualizacje";
 
 /// The version the person was last asked about.
@@ -19,13 +22,51 @@ fn idle(item: &MenuItem<Wry>) {
     let _ = item.set_enabled(true);
 }
 
-fn tell(app: &AppHandle, title: &str, message: String, kind: MessageDialogKind) {
+/// How long a page has to show a message before a system window does.
+const PATIENCE: Duration = Duration::from_secs(5);
+/// For a check nobody asked for: at start the site is still loading.
+const QUIET_PATIENCE: Duration = Duration::from_secs(60);
+
+/// Says it on the page, or in a system window when there is no page to.
+async fn tell(app: &AppHandle, message: AppMessage) {
+    let (text, kind) = match &message {
+        AppMessage::UpdateFailed { detail } => (
+            format!("Nie udało się zaktualizować aplikacji: {detail}"),
+            MessageDialogKind::Error,
+        ),
+        _ => ("Masz najnowszą wersję.".into(), MessageDialogKind::Info),
+    };
+    if messages::show(app, message, PATIENCE).await == Shown::Nobody {
+        app.dialog()
+            .message(text)
+            .title("Aktualizacja")
+            .kind(kind)
+            .buttons(MessageDialogButtons::Ok)
+            .show(|_| {});
+    }
+}
+
+/// Asks on the page, or in a system window when there is no page to.
+async fn wants_update(app: &AppHandle, version: &str, current: &str, patience: Duration) -> bool {
+    let message = AppMessage::UpdateAvailable {
+        version: version.into(),
+        current: current.into(),
+    };
+    if let Some(answer) = messages::ask_update(app, message, patience).await {
+        return answer;
+    }
+    let (send, answer) = tokio::sync::oneshot::channel();
     app.dialog()
-        .message(message)
-        .title(title)
-        .kind(kind)
-        .buttons(MessageDialogButtons::Ok)
-        .show(|_| {});
+        .message(format!(
+            "Jest nowa wersja aplikacji: {version} (masz {current}).\n\nPobrać i zainstalować teraz?"
+        ))
+        .title("Aktualizacja")
+        .kind(MessageDialogKind::Info)
+        .buttons(MessageDialogButtons::YesNo)
+        .show(move |yes| {
+            let _ = send.send(yes);
+        });
+    answer.await.unwrap_or(false)
 }
 
 /// The app can sit in the tray for weeks, so it checks at start and then
@@ -43,6 +84,13 @@ pub(crate) fn check_regularly(app: &AppHandle, item: &MenuItem<Wry>) {
 /// `quiet`: a check nobody asked for. It stays silent unless there is an
 /// update, and offers each version once per run.
 pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
+    if !quiet {
+        // The answer shows in the window.
+        show_main_window(app);
+    }
+    if messages::is_asking() {
+        return;
+    }
     let _ = item.set_enabled(false);
     let _ = item.set_text("Sprawdzam...");
     let app = app.clone();
@@ -53,58 +101,37 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             Err(err) => Err(err),
         };
         idle(&item);
-        match result {
-            Ok(Some(update)) => {
-                let offered = OFFERED.lock().unwrap().replace(update.version.clone());
-                if quiet && offered.as_ref() == Some(&update.version) {
-                    return;
+        let update = match result {
+            Ok(Some(update)) => update,
+            Ok(None) if quiet => return,
+            Ok(None) => return tell(&app, AppMessage::UpToDate).await,
+            Err(err) => {
+                log_error(&app, &format!("update check failed: {err}"));
+                if !quiet {
+                    let detail = err.to_string();
+                    tell(&app, AppMessage::UpdateFailed { detail }).await;
                 }
-                let install_app = app.clone();
-                let install_item = item.clone();
-                app.dialog()
-                    .message(format!(
-                        "Jest nowa wersja aplikacji: {} (masz {}).\n\nPobrać i zainstalować teraz?",
-                        update.version, update.current_version
-                    ))
-                    .title("Aktualizacja")
-                    .kind(MessageDialogKind::Info)
-                    .buttons(MessageDialogButtons::YesNo)
-                    .show(move |yes| {
-                        if !yes {
-                            return;
-                        }
-                        let _ = install_item.set_enabled(false);
-                        let _ = install_item.set_text("Pobieram aktualizację...");
-                        tauri::async_runtime::spawn(async move {
-                            match update.download_and_install(|_, _| {}, || {}).await {
-                                Ok(()) => install_app.restart(),
-                                Err(err) => {
-                                    idle(&install_item);
-                                    tell(
-                                        &install_app,
-                                        "Aktualizacja",
-                                        format!("Nie udało się zainstalować aktualizacji: {err}"),
-                                        MessageDialogKind::Error,
-                                    );
-                                }
-                            }
-                        });
-                    });
+                return;
             }
-            Ok(None) if !quiet => tell(
-                &app,
-                "Aktualizacja",
-                "Masz najnowszą wersję.".into(),
-                MessageDialogKind::Info,
-            ),
-            Err(err) if !quiet => tell(
-                &app,
-                "Aktualizacja",
-                format!("Nie udało się sprawdzić aktualizacji: {err}"),
-                MessageDialogKind::Error,
-            ),
-            Err(err) => crate::windows::log_error(&app, &format!("update check failed: {err}")),
-            Ok(None) => {}
+        };
+        let offered = OFFERED.lock().unwrap().replace(update.version.clone());
+        if quiet && offered.as_ref() == Some(&update.version) {
+            return;
+        }
+        let patience = if quiet { QUIET_PATIENCE } else { PATIENCE };
+        if !wants_update(&app, &update.version, &update.current_version, patience).await {
+            return;
+        }
+        let _ = item.set_enabled(false);
+        let _ = item.set_text("Pobieram aktualizację...");
+        match update.download_and_install(|_, _| {}, || {}).await {
+            Ok(()) => app.restart(),
+            Err(err) => {
+                idle(&item);
+                log_error(&app, &format!("update failed: {err}"));
+                let detail = err.to_string();
+                tell(&app, AppMessage::UpdateFailed { detail }).await;
+            }
         }
     });
 }

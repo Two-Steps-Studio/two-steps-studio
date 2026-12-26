@@ -1,5 +1,12 @@
 # Two Steps Studio desktop app - changelog
 
+## Unreleased
+
+- Updates are offered in the app's own look. Before the site has loaded, or without internet, the system window still does it.
+- Downloaded files are announced by the app, without the browser's download panel.
+- A page that can't be reached brings back the start screen, which reopens the site by itself, instead of the browser's error page (Windows).
+- Right click shows the app's own menu, and browser shortcuts such as print and find are off. This part comes with the site.
+
 ## 2.2.0
 
 - Plugins (Windows): the Plugins page in the app shows which TSS audio plugins are on this computer, and installs, updates and removes them. Plugins installed from the site are recognised too.

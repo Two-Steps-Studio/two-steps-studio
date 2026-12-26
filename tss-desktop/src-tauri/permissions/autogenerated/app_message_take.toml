@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-message-take"
+description = "Enables the app_message_take command without any pre-configured scope."
+commands.allow = ["app_message_take"]
+
+[[permission]]
+identifier = "deny-app-message-take"
+description = "Denies the app_message_take command without any pre-configured scope."
+commands.deny = ["app_message_take"]

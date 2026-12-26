@@ -3,6 +3,8 @@
 // - site.rs: the site URL and how tss:// links map onto it (tested);
 // - windows.rs: the main window and which links stay in it;
 // - tray.rs + updater.rs: tray menu and signed updates;
+// - messages.rs + native_feel.rs: updates, downloads and errors told by the
+//   site's page or the start page, not by system windows or the browser;
 // - games.rs: the game manager; plugins.rs + plugins_windows.rs: the audio
 //   plugin manager. Their commands are the only ones a page can call
 //   (capabilities/: the site's own origin, nothing else);
@@ -13,6 +15,8 @@
 // (capabilities/games.json, plugins.json). Before adding a plugin or command, check what
 // it would give a page.
 mod games;
+mod messages;
+mod native_feel;
 mod plugins;
 #[cfg(windows)]
 mod plugins_windows;
@@ -68,6 +72,8 @@ pub fn run() {
             plugins::plugin_get_installed,
             plugins::plugin_install,
             plugins::plugin_uninstall,
+            messages::app_message_take,
+            messages::app_update_answer,
         ])
         .setup(|app| {
             windows::create_main_window(app.handle())?;
