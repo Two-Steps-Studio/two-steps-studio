@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Building2, Compass, Gamepad2, Music2, Code, Clapperboard, Handshake, Newspaper, Users } from "lucide-react";
+import type { LocaleMessages } from "@/locales";
 
 export type Island = "studio" | "games" | "records" | "films" | "dev";
 
@@ -26,6 +27,33 @@ export const ISLAND_NAV: NavItem[] = [
   { href: "/films", labelKey: "films", icon: Clapperboard, island: "films" },
   { href: "/dev", labelKey: "dev", icon: Code, island: "dev" },
 ];
+
+export type IslandSection = { href: string; label: (t: LocaleMessages) => string };
+
+// The pages inside each island. One list for the sidebar, the mobile
+// "Islands" menu, the island's hero and the pills on the pages themselves:
+// a new page added here shows up in all of them.
+export const ISLAND_SECTIONS: Record<Island, IslandSection[]> = {
+  studio: [],
+  games: [
+    { href: "/games/library", label: (t) => t.gamesPage.navLibrary },
+    { href: "/games/about", label: (t) => t.gamesShopPage.navAbout },
+  ],
+  records: [
+    { href: "/records/music", label: (t) => t.recordsPage.navMusic },
+    { href: "/records/podcasts", label: (t) => t.recordsPage.navPodcasts },
+    { href: "/records/beats", label: (t) => t.recordsPage.navBeats },
+    { href: "/records/plugins", label: (t) => t.recordsPage.navPlugins },
+  ],
+  films: [],
+  dev: [
+    { href: "/dev/tools", label: (t) => t.devPage.navTools },
+    // /dev/services is hidden for now (kenic, 2026-12-09); the page and its
+    // code stay for later.
+    { href: "/recruitment", label: (t) => t.devPage.navRecruitment },
+    { href: "/dev/about", label: (t) => t.devPage.navAbout },
+  ],
+};
 
 export const SECONDARY_NAV: NavItem[] = [
   { href: "/community", labelKey: "community", icon: Users },

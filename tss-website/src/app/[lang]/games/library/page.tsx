@@ -11,6 +11,7 @@ import type { Game } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 import { loginHref } from "@/lib/safe-next";
 
@@ -45,6 +46,7 @@ export default function GameLibraryPage() {
   return (
     <div className="container mx-auto max-w-7xl">
       <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
+      <IslandSubnav island="games" className="mb-10" />
 
       {gameIds.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">

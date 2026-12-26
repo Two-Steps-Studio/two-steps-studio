@@ -100,6 +100,17 @@ test("a profile that fails to load shows retry, never an empty form", async ({ p
   await expect(page.locator("#username")).not.toHaveValue("");
 });
 
+test("the menu opens an island's page directly", async ({ page, isMobile }) => {
+  await page.goto("/pl");
+  if (isMobile) await page.getByRole("button", { name: "Wyspy" }).click();
+  await page.getByRole("link", { name: "Wtyczki", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/pl\/records\/plugins$/);
+  const pill = page.getByRole("navigation", { name: "Na wyspie" }).getByRole("link", { name: "Wtyczki" });
+  // The page transition shows the old and the new copy together for a moment.
+  await expect(pill).toHaveCount(1);
+  await expect(pill).toHaveAttribute("aria-current", "page");
+});
+
 test("the footer ends above the phone's bottom navigation", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the bottom navigation is phone-only");
   await page.goto("/pl/contact");

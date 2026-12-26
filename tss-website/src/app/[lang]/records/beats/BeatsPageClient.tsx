@@ -161,10 +161,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         <audio ref={audioRef} onEnded={() => setPlayingId(null)} className="hidden" />
         <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsPage.navBeats} className="mb-10" />
 
-      <IslandSubnav island="records" label={t.islandPage.sections} items={[
-        { name: t.recordsBeats.navPodcasts, href: "/records/podcasts" },
-        { name: t.recordsBeats.navMusic, href: "/records/music" },
-      ]} />
+      <IslandSubnav island="records" className="mb-10" />
 
       {/* Filtry tierów */}
       <div className="mb-8 flex flex-wrap gap-2">

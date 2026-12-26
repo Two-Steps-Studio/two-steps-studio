@@ -4,6 +4,7 @@ import Link from "@/components/locale-link";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import { useLanguage } from "@/hooks/use-translation";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 export default function Page() {
     const { t } = useLanguage();
@@ -11,6 +12,7 @@ export default function Page() {
         <>
             <div className="container mx-auto max-w-7xl">
                 <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesAbout.title} className="mb-10" />
+                <IslandSubnav island="games" className="mb-10" />
             </div>
 
             <div className="container mx-auto px-6 max-w-7xl">

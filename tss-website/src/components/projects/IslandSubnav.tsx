@@ -1,22 +1,38 @@
+"use client";
+
 import Link from "@/components/locale-link";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/hooks/use-translation";
+import { usePathname } from "@/lib/locale-navigation";
+import { ISLAND_SECTIONS, isActivePath, type Island } from "@/lib/navigation";
 import { ISLAND_THEME } from "./island-theme";
-import type { Island } from "@/lib/projects";
 
-// The other sections of an island (e.g. Muzyka / Podcasty / Beaty on
-// Records), as the same pills the island hero uses.
-export function IslandSubnav({ island, label, items }: { island: Island; label: string; items: { name: string; href: string }[] }) {
+// The pages of an island (Muzyka / Podcasty / Beaty / Wtyczki on Records)
+// as pills, with the open one filled in.
+export function IslandSubnav({ island, className }: { island: Island; className?: string }) {
+  const { t } = useLanguage();
+  const pathname = usePathname();
+  const sections = ISLAND_SECTIONS[island];
+  if (sections.length === 0) return null;
+
   return (
-    <nav aria-label={label} className={cn("mb-10 flex flex-wrap gap-2", ISLAND_THEME[island].accent)}>
-      {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="inline-flex items-center rounded-full border-2 border-[var(--text)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_var(--accent)] transition-transform hover:-translate-y-0.5"
-        >
-          {item.name}
-        </Link>
-      ))}
+    <nav aria-label={t.islandPage.sections} className={cn("flex flex-wrap gap-2", ISLAND_THEME[island].accent, className)}>
+      {sections.map((section) => {
+        const active = isActivePath(pathname, section.href);
+        return (
+          <Link
+            key={section.href}
+            href={section.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "inline-flex items-center rounded-full border-2 border-[var(--text)] px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5",
+              active ? "bg-[var(--text)] text-[var(--bg)]" : "bg-[var(--card-bg)] shadow-[3px_3px_0_var(--accent)]"
+            )}
+          >
+            {section.label(t)}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -61,10 +61,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
     <div className="container mx-auto max-w-7xl">
       <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsMusic.title} className="mb-10" />
 
-      <IslandSubnav island="records" label={t.islandPage.sections} items={[
-        { name: t.recordsMusic.navBeats, href: "/records/beats" },
-        { name: t.recordsMusic.navPodcasts, href: "/records/podcasts" },
-      ]} />
+      <IslandSubnav island="records" className="mb-10" />
 
       {/* Search and Filters */}
       <div className="mb-8 space-y-4">
