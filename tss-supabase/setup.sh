@@ -97,6 +97,8 @@ stack up -d --wait --remove-orphans
 stack ps --format 'table {{.Service}}\t{{.Status}}'
 
 e="$STACK_DIR/.env"
+curl -fsS -o /dev/null --retry 10 --retry-delay 2 --retry-all-errors "http://127.0.0.1:$(env_get "$e" API_GW_HTTP_PORT)/storage/v1/status" 2>/dev/null \
+  || die "the gateway can't reach Storage: docker logs supabase-envoy"
 say "Done"
 cat <<EOF
 Panel (home network only): http://$(hostname -I 2>/dev/null | awk '{print $1}'):$(env_get "$e" API_GW_HTTP_PORT)

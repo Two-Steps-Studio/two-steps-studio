@@ -3,7 +3,7 @@
 # Reads from the platform; the only commands that change anything there are
 # `freeze` (stops writes) and the ones that undo it, `unfreeze` and `back`.
 #   sudo sh tss-supabase/migrate.sh copy      database + files + links + check
-#   sudo sh tss-supabase/migrate.sh resume    the same without the database, when only the files failed
+#   sudo sh tss-supabase/migrate.sh resume    finish a copy that stopped at the files
 #   sudo sh tss-supabase/migrate.sh check     compare both databases again
 #   sudo sh tss-supabase/migrate.sh reset     empty the new database (before the switch only)
 #   sudo sh tss-supabase/migrate.sh freeze    stop writes on the platform
@@ -104,14 +104,6 @@ load() {
   } | new_psql -q --single-transaction -o /dev/null
 }
 
-# A recreated container can get another address, and the gateway keeps calling
-# the old one (answers 503) until it restarts.
-storage_up() {
-  stack up -d --wait --no-deps storage 2>/dev/null
-  docker restart supabase-envoy >/dev/null
-  stack up -d --wait --no-deps --no-recreate api-gw 2>/dev/null
-}
-
 files() {
   say "Copying Storage files"
   key=$(env_get "$CONF" OLD_S3_KEY_ID)
@@ -121,11 +113,11 @@ files() {
   fi
   e="$STACK_DIR/.env"
   # S3 signatures cover the host name, and Storage expects its public one. For
-  # the copy it answers under a local name of the gateway instead, so files
+  # the copy it answers under the gateway's local address instead, so files
   # don't travel out through Cloudflare and back.
-  trap storage_up EXIT
-  (export SUPABASE_PUBLIC_URL=http://tss-gateway:8000; storage_up)
   gw=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase-envoy)
+  trap 'stack up -d --wait --no-deps storage 2>/dev/null' EXIT
+  (export SUPABASE_PUBLIC_URL="http://$gw:8000"; stack up -d --wait --no-deps storage) 2>/dev/null
   cat > "$WORK/rclone.conf" <<EOF
 [old]
 type = s3
@@ -140,10 +132,10 @@ type = s3
 provider = Other
 access_key_id = $(env_get "$e" S3_PROTOCOL_ACCESS_KEY_ID)
 secret_access_key = $(env_get "$e" S3_PROTOCOL_ACCESS_KEY_SECRET)
-endpoint = http://tss-gateway:8000/storage/v1/s3
+endpoint = http://$gw:8000/storage/v1/s3
 region = $(env_get "$e" REGION)
 EOF
-  rc() { docker run --rm --network host --add-host "tss-gateway:$gw" -v "$WORK/rclone.conf:/config/rclone/rclone.conf" "$RCLONE_IMAGE" "$@"; }
+  rc() { docker run --rm --network host -v "$WORK/rclone.conf:/config/rclone/rclone.conf" "$RCLONE_IMAGE" "$@"; }
   rc lsf old: > "$WORK/buckets.txt"
   while read -r b; do
     b=${b%/}; echo "bucket: $b"
@@ -152,7 +144,7 @@ EOF
     rc check --download "old:$b" "new:$b" --retries 1 --low-level-retries 1 </dev/null
   done < "$WORK/buckets.txt"
   trap - EXIT
-  storage_up
+  stack up -d --wait --no-deps storage 2>/dev/null
 }
 
 # Avatars and covers are saved as full addresses of the old project.
