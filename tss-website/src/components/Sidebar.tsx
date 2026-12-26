@@ -2,7 +2,7 @@
 
 import Link from "@/components/locale-link";
 import Image from "next/image";
-import { X, Sun, Moon, Settings } from "lucide-react";
+import { X, Sun, Moon, Settings, LayoutDashboard } from "lucide-react";
 import { usePathname } from "@/lib/locale-navigation";
 import { cn } from "../lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
@@ -15,6 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { useMounted } from "@/hooks/use-mounted";
 import { getProfileId } from "@/lib/profile-id";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, ISLAND_SECTIONS, isActivePath, type NavItem } from "@/lib/navigation";
 
 export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
@@ -25,6 +26,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
   const { user } = useAuth();
+  const isAdmin = useIsAdmin(user);
   // Studio and Films have no "hide this section" setting, so they are always shown.
   const [categoryVisibility, setCategoryVisibility] = useState<Record<NavItem["island"] & string, boolean>>({
     studio: true,
@@ -206,6 +208,22 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
       </div>
 
       <div className="px-3 pt-4 border-t border-[var(--border-color)] space-y-1">
+        {isAdmin && (
+          <Link
+            href="/admin"
+            onClick={close}
+            aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors",
+              isActivePath(pathname, "/admin")
+                ? "bg-ocean-bg text-ocean-ink"
+                : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            )}
+          >
+            <LayoutDashboard size={16} aria-hidden />
+            <span>{t.nav.adminPanel}</span>
+          </Link>
+        )}
         {mounted && (
           <button
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}

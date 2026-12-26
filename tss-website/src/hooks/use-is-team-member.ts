@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { getProfileId } from "@/lib/profile-id";
 import { supabase } from "@/lib/supabase";
 import { sharedCache } from "@/lib/shared-cache";
+import { loadIsAdmin } from "@/hooks/use-is-admin";
 
 /**
  * Whether the signed-in person is in any team (add-team-hub.sql) or is an
@@ -25,8 +26,7 @@ export function useIsTeamMember(user: User | null): boolean {
       const { data } = await client.from("team_members").select("team_id").eq("profile_id", profileId).limit(1);
       if (data?.length) return true;
       // ADMIN/OWNER get the way in without being in a team.
-      const res = await fetch("/api/admin/auth");
-      return res.ok && (await res.json())?.isAdmin === true;
+      return loadIsAdmin(profileId);
     }).then((visible) => {
       if (visible && !cancelled) setMember(true);
     }, () => {});

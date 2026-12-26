@@ -115,7 +115,8 @@
     "collaborate": "Collaborate",
     "close": "Close",
     "skipToContent": "Skip to content",
-    "team": "Team"
+    "team": "Team",
+    "adminPanel": "Admin panel"
   },
   "sections": {
     "games": {
