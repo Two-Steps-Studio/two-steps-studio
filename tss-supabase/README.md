@@ -139,6 +139,7 @@ Wcześniej:
 
 - Wydaj aplikację desktopową 2.1.1. Wersje 2.1.0 i starsze pobierają gry tylko ze starego adresu.
 - Uprzedź ludzi, że będą musieli zalogować się jeszcze raz. Hasła zostają te same.
+- Wyłącz automatyczne wdrażanie: TrueNAS > System > Advanced > Cron Jobs > "Aktualizacja strony TSS", odznacz Enabled. Inaczej uruchomi stronę w trakcie przenosin. Do końca przełączenia nic nie scalaj do `main`, bo bot też aktualizuje się sam.
 
 Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:
 
@@ -149,14 +150,16 @@ sudo sh tss-supabase/migrate.sh reset    # czyści kopię próbną
 sudo sh tss-supabase/migrate.sh copy     # teraz musi być OK: identical
 sudo sh tss-supabase/backup.sh run
 sudo sh tss-supabase/migrate.sh live     # nowy adres i klucze w .env.production
-docker compose --env-file tss-website/.env.production up -d --build tss-website
+sudo bash scripts/nas-setup.sh           # buduje stronę z nowym adresem
 ```
 
-`live` wypisze dwie linie do `.env` bota. Wklej je i uruchom bota.
+`live` wypisze dwie linie do `.env` bota. Wklej je i uruchom bota. `nas-setup.sh` ma skończyć na "Strona jest aktualna.". Jeśli napisze, że aktualizacja się nie udała, zrób krok 7.
 
 Jeśli `copy` nie skończy się `OK: identical`, nie rób `live`: wpisz `sudo sh tss-supabase/migrate.sh unfreeze`, uruchom stronę i bota jak wcześniej. Nic się nie zmieniło.
 
 Sprawdź: logowanie hasłem, Discordem i Google, awatar na profilu, zapis w ustawieniach, reset hasła mailem, komendę bota, pobranie gry w aplikacji.
+
+Włącz z powrotem zadanie "Aktualizacja strony TSS".
 
 Na koniec w Supabase SQL Editor nowego panelu (`http://192.168.1.106:8100`) wklej `tss-website/src/db/rebuild-all.sql`, jeśli nie był uruchomiony na starej bazie. Można go uruchamiać wielokrotnie.
 
@@ -164,7 +167,7 @@ Na koniec w Supabase SQL Editor nowego panelu (`http://192.168.1.106:8100`) wkle
 
 ```bash
 sudo sh tss-supabase/migrate.sh back
-docker compose --env-file tss-website/.env.production up -d --build tss-website
+sudo bash scripts/nas-setup.sh
 ```
 
 W `.env` bota przywróć stare dwie linie. Trwa to kilka minut.
