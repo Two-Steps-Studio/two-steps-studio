@@ -75,7 +75,12 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
                 remember_language(window.app_handle(), page.url());
             }
         })
-        .build()?;
+        .decorations(!cfg!(windows));
+    #[cfg(windows)]
+    let window = window.initialization_script(crate::titlebar::SCRIPT);
+    let window = window.build()?;
+    #[cfg(windows)]
+    crate::titlebar::set_up(&window)?;
     // The start page's --bg, so the window does not flash white before a
     // page paints.
     let background = match window.theme() {
@@ -101,9 +106,9 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Takes the title bar's and the taskbar's icon from the .exe (icon.ico), each
-/// in the exact size for the screen's scaling. Tauri sets only the title bar's,
-/// scaled down from the largest picture, and the taskbar can stay blank.
+/// Takes the window's small icon and the taskbar's from the .exe (icon.ico),
+/// each in the exact size for the screen's scaling. Tauri sets only the small
+/// one, scaled down from the largest picture, and the taskbar can stay blank.
 #[cfg(windows)]
 fn set_icons(window: &WebviewWindow) {
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;

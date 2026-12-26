@@ -1,5 +1,9 @@
 # Two Steps Studio desktop app - changelog
 
+## Unreleased
+
+- Windows: no more system title bar. The app reaches the top of the window, and the window's buttons sit in its header, in the TSS look. Moving, double click, window layouts and the right-click menu work as before.
+
 ## 2.2.0
 
 - Plugins (Windows): the Plugins page in the app shows which TSS audio plugins are on this computer, and installs, updates and removes them. Plugins installed from the site are recognised too.
