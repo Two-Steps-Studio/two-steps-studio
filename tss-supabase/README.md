@@ -75,13 +75,18 @@ Jeśli w Cloudflare jest włączony Bot Fight Mode (Security > Bots), wyłącz g
 
 ## 5. Kopia próbna i kopie zapasowe
 
+`copy` uruchamiaj zalogowany jako `root`, **bez `sudo`**: na TrueNAS `sudo`
+przerywa je błędem `envp mismatch`.
+
 ```bash
-sudo sh tss-supabase/migrate.sh copy
+sh tss-supabase/migrate.sh copy
 ```
 
 Za pierwszym razem skrypt utworzy `/mnt/Main/tss/supabase/migrate.env` i napisze, co w nim uzupełnić. Potem ta sama komenda kopiuje konta z hasłami, tabele, uprawnienia i pliki, poprawia zapisane linki i porównuje obie bazy. Na końcu ma być `OK: identical`. Różnica kilku wierszy przy działającej stronie jest normalna.
 
 Stara baza musi w tym czasie działać. Jeśli nie odpowiada, zrestartuj projekt w panelu Supabase.
+
+Jeśli kopiowanie przerwie się na plikach, popraw przyczynę i dokończ bez kopiowania bazy od nowa: `sh tss-supabase/migrate.sh resume`.
 
 Kopie zapasowe:
 
@@ -139,6 +144,7 @@ Wcześniej:
 
 - Wydaj aplikację desktopową 2.1.1. Wersje 2.1.0 i starsze pobierają gry tylko ze starego adresu.
 - Uprzedź ludzi, że będą musieli zalogować się jeszcze raz. Hasła zostają te same.
+- Wyłącz automatyczne wdrażanie: TrueNAS > System > Advanced > Cron Jobs > "Aktualizacja strony TSS", odznacz Enabled. Inaczej uruchomi stronę w trakcie przenosin. Do końca przełączenia nic nie scalaj do `main`, bo bot też aktualizuje się sam.
 
 Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:
 
@@ -146,17 +152,26 @@ Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:
 docker compose --env-file tss-website/.env.production stop tss-website
 sudo sh tss-supabase/migrate.sh freeze   # stara baza przestaje przyjmować zapisy
 sudo sh tss-supabase/migrate.sh reset    # czyści kopię próbną
-sudo sh tss-supabase/migrate.sh copy     # teraz musi być OK: identical
+sh tss-supabase/migrate.sh copy          # teraz musi być OK: identical
 sudo sh tss-supabase/backup.sh run
 sudo sh tss-supabase/migrate.sh live     # nowy adres i klucze w .env.production
-docker compose --env-file tss-website/.env.production up -d --build tss-website
+sudo bash scripts/nas-setup.sh           # buduje stronę z nowym adresem
 ```
 
-`live` wypisze dwie linie do `.env` bota. Wklej je i uruchom bota.
+Bot działa na tym samym NAS-ie, więc adres i klucz wpisze mu skrypt. Tworzy nowy tajny klucz, zapisuje go w bazie, na stronie i u bota, restartuje je i sprawdza, że stary klucz jest odrzucany:
+
+```bash
+sh tss-supabase/rotate-key.sh /mnt/Main/apps/tss/tss-dc-bot/.env
+sh tss-supabase/backup.sh run            # kopia z nowym kluczem
+```
+
+`live` wypisuje klucz na ekran, więc jego wyniku nigdzie nie wklejaj. `nas-setup.sh` ma skończyć na "Strona jest aktualna.". Jeśli napisze, że aktualizacja się nie udała, zrób krok 7.
 
 Jeśli `copy` nie skończy się `OK: identical`, nie rób `live`: wpisz `sudo sh tss-supabase/migrate.sh unfreeze`, uruchom stronę i bota jak wcześniej. Nic się nie zmieniło.
 
 Sprawdź: logowanie hasłem, Discordem i Google, awatar na profilu, zapis w ustawieniach, reset hasła mailem, komendę bota, pobranie gry w aplikacji.
+
+Włącz z powrotem zadanie "Aktualizacja strony TSS".
 
 Na koniec w Supabase SQL Editor nowego panelu (`http://192.168.1.106:8100`) wklej `tss-website/src/db/rebuild-all.sql`, jeśli nie był uruchomiony na starej bazie. Można go uruchamiać wielokrotnie.
 
@@ -164,7 +179,7 @@ Na koniec w Supabase SQL Editor nowego panelu (`http://192.168.1.106:8100`) wkle
 
 ```bash
 sudo sh tss-supabase/migrate.sh back
-docker compose --env-file tss-website/.env.production up -d --build tss-website
+sudo bash scripts/nas-setup.sh
 ```
 
 W `.env` bota przywróć stare dwie linie. Trwa to kilka minut.
@@ -186,6 +201,8 @@ Starego projektu nie kasuj przez co najmniej miesiąc. Supabase sam go uśpi po 
 
 ## Utrzymanie
 
+- Tajny klucz trafił na czat, do logu lub na zrzut ekranu: `sh tss-supabase/rotate-key.sh /mnt/Main/apps/tss/tss-dc-bot/.env`, potem `backup.sh run`.
+- Pliki zwracają 503, a reszta działa: TrueNAS włącza IPv6 w sieciach Dockera, a Storage słucha tylko na IPv4. Nasza sieć ma je wyłączone w `docker-compose.tss.yml`. Jeśli wróci, w `/mnt/Main/tss/supabase` wpisz `docker compose down`, a potem uruchom `setup.sh`.
 - Aktualizacja Supabase, mniej więcej co miesiąc: `backup.sh run`, potem w `/mnt/Main/tss/supabase` komenda `sudo sh update.sh`, na koniec `setup.sh`.
 - Aplikacja desktopowa: sekret `NEXT_PUBLIC_SUPABASE_URL` na GitHubie zmień na nowy adres dopiero, gdy stary projekt jest usunięty.
 - Limit pliku to 100 MB (tyle przepuszcza darmowy Cloudflare).

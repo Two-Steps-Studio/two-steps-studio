@@ -3,6 +3,7 @@
 # Reads from the platform; the only commands that change anything there are
 # `freeze` (stops writes) and the ones that undo it, `unfreeze` and `back`.
 #   sudo sh tss-supabase/migrate.sh copy      database + files + links + check
+#   sudo sh tss-supabase/migrate.sh resume    finish a copy that stopped at the files
 #   sudo sh tss-supabase/migrate.sh check     compare both databases again
 #   sudo sh tss-supabase/migrate.sh reset     empty the new database (before the switch only)
 #   sudo sh tss-supabase/migrate.sh freeze    stop writes on the platform
@@ -62,8 +63,9 @@ dump() {
   say "Dumping the platform database"
   rm -rf "$WORK"; mkdir -p "$WORK"
   cli db dump --remote="$OLD_DB_URL" -f roles.sql --role-only
-  # `freeze` leaves this setting on the old side; it must not come along.
-  sed -i '/tss_frozen/d' "$WORK/roles.sql"
+  # `freeze` leaves its setting on the old side, and only a superuser may change
+  # Supabase's own roles; the new stack sets those itself.
+  sed -i '/tss_frozen/d;/^ALTER ROLE "supabase_/d' "$WORK/roles.sql"
   cli db dump --remote="$OLD_DB_URL" -f schema.sql
   cli db dump --remote="$OLD_DB_URL" -f data.sql --use-copy --data-only \
     -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics \
@@ -116,6 +118,8 @@ files() {
   gw=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase-envoy)
   trap 'stack up -d --wait --no-deps storage 2>/dev/null' EXIT
   (export SUPABASE_PUBLIC_URL="http://$gw:8000"; stack up -d --wait --no-deps storage) 2>/dev/null
+  # The platform's CDN compresses text files on the way out; without the two
+  # gzip lines they would be stored compressed and unreadable.
   cat > "$WORK/rclone.conf" <<EOF
 [old]
 type = s3
@@ -124,6 +128,8 @@ access_key_id = $key
 secret_access_key = $(env_get "$CONF" OLD_S3_SECRET)
 endpoint = $OLD_URL/storage/v1/s3
 region = $(env_get "$CONF" OLD_S3_REGION)
+use_accept_encoding_gzip = false
+decompress = true
 
 [new]
 type = s3
@@ -278,6 +284,7 @@ back() {
 
 case "${1:-}" in
   copy) not_live; dump; load; files; links; check ;;
+  resume) not_live; files; links; check ;;
   check) check ;;
   reset)
     not_live
@@ -292,5 +299,5 @@ case "${1:-}" in
   unfreeze) unfreeze ;;
   live) live ;;
   back) back ;;
-  *) die "usage: migrate.sh copy | check | reset | freeze | unfreeze | live | back" ;;
+  *) die "usage: migrate.sh copy | resume | check | reset | freeze | unfreeze | live | back" ;;
 esac

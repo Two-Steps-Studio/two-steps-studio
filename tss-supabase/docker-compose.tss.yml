@@ -51,5 +51,13 @@ services:
       # Cloudflare's Free plan refuses request bodies over 100 MB anyway.
       FILE_SIZE_LIMIT: 104857600
 
+# TrueNAS turns IPv6 on in every Docker network. The gateway then calls Storage
+# over IPv6, where it doesn't listen, and every file request gets a 503.
+networks:
+  default:
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.enable_ipv6: "false"
+
 volumes:
   deno-cache: !reset null
