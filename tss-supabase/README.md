@@ -92,6 +92,18 @@ Kopie zapasowe:
 
 Zostaje 14 ostatnich kopii.
 
+### Próba odtworzenia
+
+Zrób ją raz przed krokiem 6, dopóki strona nie korzysta z nowej bazy. Dopisz do nowej bazy tabelę, której nie ma w kopii, i wgraj kopię:
+
+```bash
+sudo docker exec supabase-db psql -U postgres -d postgres -c 'create table public.tss_test_kopii(id int)'
+sudo sh tss-supabase/backup.sh restore /mnt/Main/tss/supabase-backups/<data>
+sudo sh tss-supabase/migrate.sh check
+```
+
+Po odtworzeniu `tss_test_kopii` ma zniknąć, a `check` ma pokazać `OK: identical` albo różnicę kilku wierszy.
+
 ### Kopia na komputerze
 
 `backup.sh run` zapisuje też te same kopie zaszyfrowane w `/mnt/Main/tss/supabase-backups-pc`. Komputer sam je stamtąd pobiera.
