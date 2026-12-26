@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Gamepad2, Plus, Archive, Star } from "lucide-react";
+import { askConfirm } from "@/components/ui/confirm";
 import { toast } from "sonner";
 import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import type { GameRelease } from "@/types/game-distribution";
@@ -48,7 +49,7 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
   useEffect(() => { load(); }, [load]);
 
   const archiveRelease = async (releaseId: string) => {
-    if (!confirm("Zarchiwizować to wydanie? Pliki w Storage nie zostaną usunięte.")) return;
+    if (!(await askConfirm({ title: "Zarchiwizować to wydanie?", description: "Pliki w Storage nie zostaną usunięte.", action: "Zarchiwizuj" }))) return;
     const res = await fetch(`/api/admin/games/releases/${releaseId}`, { method: "DELETE" }).catch(() => null);
     if (!res?.ok) return void toast.error("Nie udało się zarchiwizować wydania.");
     load();

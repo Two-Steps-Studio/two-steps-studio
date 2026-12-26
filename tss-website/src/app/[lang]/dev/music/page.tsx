@@ -18,6 +18,7 @@ import {
   X,
   Shield
 } from "lucide-react";
+import { askConfirm } from "@/components/ui/confirm";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import type { MusicTrack, MusicGenre } from "@/types/games-records";
@@ -83,7 +84,7 @@ export default function MusicAdminPage() {
 
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t.devMusicAdmin.confirmDelete)) return;
+    if (!(await askConfirm({ title: t.devMusicAdmin.confirmDelete, action: t.devCrudCommon.delete, destructive: true }))) return;
 
     try {
       const res = await fetch(`/api/music?id=${id}`, { method: "DELETE" });

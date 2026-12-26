@@ -66,7 +66,7 @@ function DialogContent({
           // theme never defines --color-background/--color-popover, so those
           // utilities compile to no CSS at all and these floating surfaces
           // rendered fully transparent. Translucent + blur matches .glass.
-          "bg-[var(--card-bg)]/90 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--card-bg)]/75 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",
+          "bg-[var(--card-bg)]/90 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--card-bg)]/75 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border border-[var(--border-color)] p-6 shadow-lg duration-200 sm:max-w-lg",
           className
         )}
         {...props}

@@ -4,6 +4,10 @@ import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { Toaster } from "./ui/sonner";
+import { ConfirmHost } from "./ui/confirm";
+import { FormErrors } from "./native-ui/FormErrors";
+import { Tooltips } from "./native-ui/Tooltips";
+import { DesktopShell } from "./native-ui/DesktopShell";
 import { SeasonalEffects } from "./SeasonalEffects";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import { ColorThemeProvider } from "@/hooks/use-color-theme";
@@ -54,6 +58,10 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
                 </MotionConfig>
               </LazyMotion>
               <Toaster />
+              <ConfirmHost />
+              <FormErrors />
+              <Tooltips />
+              <DesktopShell />
               <SeasonalEffects motionOff={motionOff} />
             </SidebarProvider>
           </TranslationProvider>

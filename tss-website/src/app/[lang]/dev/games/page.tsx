@@ -19,6 +19,7 @@ import {
   X,
   Shield
 } from "lucide-react";
+import { askConfirm } from "@/components/ui/confirm";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import type { Game, GameCategory, GameStatus } from "@/types/games-records";
@@ -97,7 +98,7 @@ export default function GamesAdminPage() {
 
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t.devGamesAdmin.confirmDelete)) return;
+    if (!(await askConfirm({ title: t.devGamesAdmin.confirmDelete, action: t.devCrudCommon.delete, destructive: true }))) return;
 
     try {
       const res = await fetch(`/api/games?id=${id}`, { method: "DELETE" });

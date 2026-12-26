@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Megaphone, Gavel } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ColorField } from "./ColorField";
 import { DiscordIdPicker, type GuildChannel } from "./DiscordIdPicker";
 import type { BotCommandType } from "@/lib/bot-commands";
 
@@ -87,13 +89,10 @@ export function AnnouncementForm({ onQueued, channels }: { onQueued: () => void;
           <span className="text-xs text-[var(--text-muted)]">Treść (markdown Discorda, bez pingów @everyone)</span>
           <textarea rows={5} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} className={field} />
         </label>
-        <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          Kolor paska
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded border border-[var(--border-color)] bg-transparent" />
-        </label>
+        <ColorField label="Kolor paska" value={color} onChange={setColor} />
         <label className="block space-y-1">
           <span className="text-xs text-[var(--text-muted)]">Wyślij o (puste = od razu)</span>
-          <input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} className={field} />
+          <Input type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} className={field} />
         </label>
         <Status error={q.error} queued={q.queued} />
         <Button onClick={submit} disabled={q.sending || !channelId.trim() || !description.trim()}>

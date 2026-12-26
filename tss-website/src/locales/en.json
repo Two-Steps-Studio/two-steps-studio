@@ -2242,5 +2242,47 @@
     "download": "Get the app",
     "terms": "Terms of service",
     "privacy": "Privacy policy"
+  },
+  "nativeUi": {
+    "cancel": "Cancel",
+    "pickDate": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "time": "Time",
+    "today": "Today",
+    "clear": "Clear",
+    "chooseFile": "Choose a file",
+    "disconnect": "Disconnect",
+    "field": {
+      "required": "Fill in this field.",
+      "checkbox": "Tick this box to continue.",
+      "select": "Choose something from the list.",
+      "file": "Choose a file.",
+      "email": "This doesn't look like an email address.",
+      "url": "Enter a full address, starting with https://.",
+      "tooShort": "Too short. Minimum characters: {n}.",
+      "min": "The lowest possible value is {n}.",
+      "max": "The highest possible value is {n}.",
+      "invalid": "This value can't be used here."
+    },
+    "menu": {
+      "cut": "Cut",
+      "copy": "Copy",
+      "paste": "Paste",
+      "selectAll": "Select all",
+      "copyLink": "Copy link",
+      "pasteFailed": "Couldn't read the clipboard. Use Ctrl+V."
+    },
+    "app": {
+      "updateTitle": "A new version of the app is out",
+      "updateText": "Version {version} is ready to download. You have {current}. The app reopens after installing.",
+      "updateNow": "Update",
+      "updateLater": "Later",
+      "updating": "Downloading the update...",
+      "upToDate": "You have the newest version of the app.",
+      "updateFailed": "Couldn't update the app",
+      "saved": "Saved to Downloads",
+      "saveFailed": "Couldn't download the file"
+    }
   }
 }
