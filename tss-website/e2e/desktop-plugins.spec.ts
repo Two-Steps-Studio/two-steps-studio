@@ -22,6 +22,7 @@ async function asDesktopApp(page: Page, options: { installed?: Installed; suppor
       core: {
         invoke: async (cmd: string, args: { slug: string }) => {
           if (o.oldApp && cmd.startsWith("plugin_")) throw new Error(`Command ${cmd} not found`);
+          if (!cmd.startsWith("plugin_")) return null;
           if (cmd === "plugin_get_installed") return { supported: o.supported ?? true, installed, busy: null };
           calls.push([cmd, args?.slug]);
           await new Promise((done) => (w.finish = done));

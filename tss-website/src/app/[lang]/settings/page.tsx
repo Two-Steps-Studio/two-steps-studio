@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/components/ui/confirm";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
@@ -242,7 +243,7 @@ export default function SettingsPage() {
   };
 
   const disconnectDiscord = async () => {
-    if (!confirm(t.settings.confirmDisconnectDiscord)) {
+    if (!(await askConfirm({ title: t.settings.confirmDisconnectDiscord, action: t.nativeUi.disconnect, destructive: true }))) {
       return;
     }
 

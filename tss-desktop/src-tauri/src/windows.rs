@@ -46,6 +46,12 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(400.0, 600.0)
         .initialization_script(INIT_SCRIPT)
         .zoom_hotkeys_enabled(true)
+        // The browser's list of saved names and addresses under form fields.
+        .general_autofill_enabled(false)
+        // "Paste" in the page's right-click menu, without the browser asking.
+        // Only site pages open here, and frames need the site's leave.
+        .enable_clipboard_access()
+        .on_download(|webview, event| crate::native_feel::on_download(webview.app_handle(), event))
         // Sign-in providers, Stripe and other sites open in the browser:
         // Google refuses sign-in inside an embedded window, and a payment
         // page belongs in the browser the person trusts.
@@ -90,6 +96,11 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     let _ = window.set_background_color(Some(background));
     #[cfg(windows)]
     set_icons(&window);
+    #[cfg(windows)]
+    {
+        let app = app.clone();
+        window.with_webview(move |view| crate::native_feel::replace_error_page(&app, view))?;
+    }
 
     // The X button hides to the tray; "Zamknij" in the tray quits.
     let main = window.clone();

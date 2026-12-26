@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Updates are offered in the app's own look. Before the site has loaded, or without internet, the system window still does it.
+- Downloaded files are announced by the app, without the browser's download panel.
+- A page that can't be reached brings back the start screen, which reopens the site by itself, instead of the browser's error page (Windows).
+- Right click shows the app's own menu, and browser shortcuts such as print and find are off. This part comes with the site.
 - Windows: no more system title bar. The app reaches the top of the window, and the window's buttons sit in its header, in the TSS look. Moving, double click, window layouts and the right-click menu work as before.
 
 ## 2.2.0

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/hooks/use-translation";
 
 type Props = {
   src: string;
@@ -17,10 +20,12 @@ type Props = {
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function Waveform({ src, peaks, duration, analyzed, label }: Props) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  // Only for the slider's aria value; timeupdate fires ~4x a second.
+  // For the clock and the slider's aria value; timeupdate fires ~4x a second.
   const [now, setNow] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,6 +110,12 @@ export function Waveform({ src, peaks, duration, analyzed, label }: Props) {
     };
   }, [peaks, duration, analyzed]);
 
+  const toggle = () => {
+    const audio = audioRef.current;
+    if (audio?.paused) audio.play().catch(() => {});
+    else audio?.pause();
+  };
+
   const seekTo = (e: PointerEvent<HTMLCanvasElement>) => {
     const audio = audioRef.current;
     if (!audio || !duration) return;
@@ -121,7 +132,7 @@ export function Waveform({ src, peaks, duration, analyzed, label }: Props) {
     const step = e.shiftKey ? 10 : 5;
     if (e.key === "ArrowRight") audio.currentTime = Math.min(duration, audio.currentTime + step);
     else if (e.key === "ArrowLeft") audio.currentTime = Math.max(0, audio.currentTime - step);
-    else if (e.key === " " || e.key === "Enter") void (audio.paused ? audio.play() : audio.pause());
+    else if (e.key === " " || e.key === "Enter") toggle();
     else return;
     e.preventDefault();
   };
@@ -145,7 +156,13 @@ export function Waveform({ src, peaks, duration, analyzed, label }: Props) {
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && seekTo(e)}
         onKeyDown={onKeyDown}
       />
-      <audio ref={audioRef} controls src={src} className="w-full" />
+      <audio ref={audioRef} src={src} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <div className="flex items-center gap-3">
+        <Button type="button" variant="outline" size="icon" aria-label={playing ? t.audioPlayer.pause : t.audioPlayer.play} onClick={toggle} className="rounded-full">
+          {playing ? <Pause /> : <Play />}
+        </Button>
+        <span className="text-xs tabular-nums text-[var(--text-muted)]">{clock(now)} / {clock(duration)}</span>
+      </div>
     </div>
   );
 }

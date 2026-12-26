@@ -431,3 +431,106 @@ picture:has(img[src$=".avif"]) {
   outline: 3px solid var(--color-primary);
   outline-offset: 4px;
 }
+
+/* Browser-drawn parts of forms, drawn our way. With them: components/ui/
+   {confirm,date-field,file-field} and components/native-ui/. */
+input[type="checkbox"], input[type="radio"], progress {
+  accent-color: var(--color-general);
+}
+input::-webkit-search-cancel-button, input::-ms-reveal, input::-ms-clear {
+  display: none;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+/* A saved e-mail or password otherwise turns the field pale blue. The only
+   way to repaint it is a shadow over the browser's background. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  box-shadow: inset 0 0 0 100vmax var(--card-bg);
+}
+
+/* Mouse and trackpad only: phones have good pickers of their own. */
+.date-field-button {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Our calendar's button, where the browser's can be hidden (not Firefox). */
+  @supports selector(::-webkit-calendar-picker-indicator) {
+    .date-field-button {
+      display: grid;
+    }
+    /* Room for the button, so it never covers the hour in a narrow field. */
+    .date-field:has(+ .date-field-button) {
+      padding-inline-end: 2.25rem;
+    }
+    .date-field::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+
+  /* The list of a <select>: a page element in Chromium and in the desktop
+     app; other browsers ignore all of this and keep theirs. */
+  @supports (appearance: base-select) {
+    select, ::picker(select) {
+      appearance: base-select;
+    }
+    select {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    select::picker-icon {
+      content: "";
+      flex: none;
+      margin-inline-start: auto;
+      width: 0.45rem;
+      height: 0.45rem;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-2px) rotate(45deg);
+      opacity: 0.6;
+    }
+    ::picker(select) {
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      max-height: min(20rem, 60vh);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      background: var(--card-bg);
+      color: var(--text);
+      box-shadow: var(--shadow-card);
+    }
+    option {
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+    }
+    option:is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+      outline: none;
+    }
+    option:checked {
+      font-weight: 700;
+    }
+    option::checkmark {
+      color: var(--ocean-ink);
+    }
+  }
+}
+
+/* In the desktop app (hooks/use-desktop.ts) the interface can't be selected
+   or dragged like a page; texts still can be selected and copied. */
+html[data-desktop] :is(button, nav, header, aside, label, a, img, svg, [role="tab"], [role="menu"]) {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+html[data-desktop] :is(input, textarea) {
+  user-select: text;
+}

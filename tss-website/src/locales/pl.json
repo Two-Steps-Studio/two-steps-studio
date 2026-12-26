@@ -2246,5 +2246,47 @@
     "download": "Pobierz aplikację",
     "terms": "Regulamin",
     "privacy": "Polityka prywatności"
+  },
+  "nativeUi": {
+    "cancel": "Anuluj",
+    "pickDate": "Wybierz datę",
+    "previousMonth": "Poprzedni miesiąc",
+    "nextMonth": "Następny miesiąc",
+    "time": "Godzina",
+    "today": "Dziś",
+    "clear": "Wyczyść",
+    "chooseFile": "Wybierz plik",
+    "disconnect": "Odłącz",
+    "field": {
+      "required": "Wypełnij to pole.",
+      "checkbox": "Zaznacz to pole, żeby przejść dalej.",
+      "select": "Wybierz coś z listy.",
+      "file": "Wybierz plik.",
+      "email": "To nie wygląda na adres e-mail.",
+      "url": "Wpisz pełny adres, zaczynający się od https://.",
+      "tooShort": "Za krótko. Minimum znaków: {n}.",
+      "min": "Najmniejsza możliwa wartość to {n}.",
+      "max": "Największa możliwa wartość to {n}.",
+      "invalid": "Tej wartości nie da się tu użyć."
+    },
+    "menu": {
+      "cut": "Wytnij",
+      "copy": "Kopiuj",
+      "paste": "Wklej",
+      "selectAll": "Zaznacz wszystko",
+      "copyLink": "Kopiuj link",
+      "pasteFailed": "Nie udało się odczytać schowka. Użyj Ctrl+V."
+    },
+    "app": {
+      "updateTitle": "Jest nowa wersja aplikacji",
+      "updateText": "Wersja {version} jest gotowa do pobrania. Masz {current}. Po instalacji aplikacja otworzy się ponownie.",
+      "updateNow": "Zaktualizuj",
+      "updateLater": "Później",
+      "updating": "Pobieram aktualizację...",
+      "upToDate": "Masz najnowszą wersję aplikacji.",
+      "updateFailed": "Nie udało się zaktualizować aplikacji",
+      "saved": "Zapisano w Pobranych",
+      "saveFailed": "Nie udało się pobrać pliku"
+    }
   }
 }
