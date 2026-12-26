@@ -1111,14 +1111,14 @@
   },
   "privacyPage": {
     "title": "Polityka prywatności",
-    "lastUpdated": "Ostatnia aktualizacja: [UZUPEŁNIJ: data publikacji]",
+    "lastUpdated": "Ostatnia aktualizacja: 26 grudnia 2026",
     "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
     "sections": [
       {
         "title": "1. Kto odpowiada za Twoje dane",
         "p": [
-          "Administratorem danych osobowych jest [UZUPEŁNIJ: imię i nazwisko lub nazwa firmy], [UZUPEŁNIJ: adres], NIP [UZUPEŁNIJ], REGON [UZUPEŁNIJ], dalej „Two Steps Studio” lub „my”.",
-          "W sprawach danych osobowych napisz na [UZUPEŁNIJ: e-mail do spraw prywatności]."
+          "Administratorem danych osobowych jest [UZUPEŁNIJ: imię i nazwisko], osoba prywatna prowadząca projekt, dalej „Two Steps Studio” lub „my”.",
+          "W sprawach danych osobowych napisz na support@twostepsstudio.gg."
         ]
       },
       {
@@ -1147,16 +1147,15 @@
       {
         "title": "4. Komu przekazujemy dane",
         "p": [
-          "Korzystamy z dostawców, którzy przetwarzają dane w naszym imieniu:"
+          "Strona i bot Discord działają na naszych własnych serwerach w Polsce. Poza tym korzystamy z tych dostawców:"
         ],
         "items": [
-          "Supabase - baza danych i logowanie, region [UZUPEŁNIJ: region projektu Supabase].",
-          "[UZUPEŁNIJ: dostawca serwera VPS] - serwer, na którym działa strona, w UE.",
+          "Supabase - baza danych i logowanie, serwery we Frankfurcie (Niemcy).",
           "Cloudflare - połączenie ze stroną i ochrona przed atakami.",
           "PostHog (serwery w UE) - statystyki odwiedzin.",
           "Resend - wysyłka e-maili.",
           "Stripe - płatności.",
-          "Discord i Google - gdy logujesz się przez te serwisy lub korzystasz z naszego serwera Discord."
+          "Discord i Google - gdy logujesz się przez te serwisy lub korzystasz z naszego serwera Discord. Zgłoszenia rekrutacyjne trafiają też na kanał naszego zespołu na Discordzie."
         ],
         "after": [
           "Nie sprzedajemy danych i nie używamy ich do reklam."
@@ -1172,11 +1171,11 @@
         "title": "6. Jak długo przechowujemy dane",
         "items": [
           "Dane konta i aktywności - do usunięcia konta.",
-          "Wiadomości z formularza kontaktowego - [UZUPEŁNIJ: np. 12 miesięcy] od ostatniej odpowiedzi.",
-          "Zgłoszenia rekrutacyjne - [UZUPEŁNIJ: np. 6 miesięcy] od zakończenia rekrutacji.",
+          "Wiadomości z formularza kontaktowego - 12 miesięcy od ostatniej odpowiedzi.",
+          "Zgłoszenia rekrutacyjne i propozycje współpracy - 12 miesięcy od ich rozpatrzenia.",
           "Newsletter - do wypisania się.",
           "Dane o płatnościach - 5 lat od końca roku podatkowego (przepisy podatkowe).",
-          "Logi serwera - [UZUPEŁNIJ: np. 30 dni]."
+          "Logi serwera strony - do najbliższej aktualizacji strony, bo wtedy znikają. Adres IP zapisujemy w nich tylko przy zablokowanych żądaniach."
         ]
       },
       {
@@ -1212,7 +1211,7 @@
       {
         "title": "9. Dzieci",
         "p": [
-          "Konto mogą założyć osoby, które ukończyły [UZUPEŁNIJ: np. 16] lat. Młodsze osoby potrzebują zgody rodzica lub opiekuna. Jeśli dowiemy się, że konto założyła młodsza osoba bez takiej zgody, usuniemy je."
+          "Konto mogą założyć osoby, które ukończyły 16 lat. Młodsze osoby potrzebują zgody rodzica lub opiekuna. Jeśli dowiemy się, że konto założyła młodsza osoba bez takiej zgody, usuniemy je."
         ]
       },
       {
@@ -1224,20 +1223,20 @@
       {
         "title": "11. Kontakt",
         "p": [
-          "[UZUPEŁNIJ: e-mail do spraw prywatności] albo formularz na stronie kontaktowej."
+          "support@twostepsstudio.gg albo formularz na stronie kontaktowej."
         ]
       }
     ]
   },
   "termsPage": {
     "title": "Regulamin",
-    "lastUpdated": "Ostatnia aktualizacja: [UZUPEŁNIJ: data publikacji]",
+    "lastUpdated": "Ostatnia aktualizacja: 26 grudnia 2026",
     "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
     "sections": [
       {
         "title": "1. Usługodawca",
         "p": [
-          "Stronę, konta i społeczność prowadzi [UZUPEŁNIJ: imię i nazwisko lub nazwa firmy], [UZUPEŁNIJ: adres], NIP [UZUPEŁNIJ], REGON [UZUPEŁNIJ], e-mail [UZUPEŁNIJ: e-mail kontaktowy], dalej „Two Steps Studio” lub „my”.",
+          "Stronę, konta i społeczność prowadzi [UZUPEŁNIJ: imię i nazwisko], osoba prywatna, e-mail support@twostepsstudio.gg, dalej „Two Steps Studio” lub „my”.",
           "Regulamin określa zasady korzystania ze strony, gier, aplikacji i serwera Discord Two Steps Studio. Korzystając z nich, akceptujesz regulamin i politykę prywatności."
         ]
       },
@@ -1250,7 +1249,7 @@
       {
         "title": "3. Konto",
         "items": [
-          "Konto mogą założyć osoby, które ukończyły [UZUPEŁNIJ: np. 16] lat; młodsze za zgodą rodzica lub opiekuna.",
+          "Konto mogą założyć osoby, które ukończyły 16 lat; młodsze za zgodą rodzica lub opiekuna.",
           "Odpowiadasz za bezpieczeństwo swojego hasła i za to, co dzieje się na Twoim koncie.",
           "Konto możesz usunąć w każdej chwili w Ustawienia → Usuń konto.",
           "Możemy zablokować lub usunąć konto, które łamie regulamin; napiszemy wtedy, dlaczego."
@@ -1273,13 +1272,13 @@
         "items": [
           "Za to, co publikujesz (posty, komentarze, projekty), odpowiadasz Ty. Zostają Twoje, a nam dajesz niewyłączną, bezpłatną licencję na ich wyświetlanie w ramach usług, dopóki ich nie usuniesz.",
           "Każdą treść możesz zgłosić przyciskiem „Zgłoś”. Treść zgłoszoną przez kilka osób ukrywamy automatycznie do decyzji moderatora.",
-          "O usunięciu Twojej treści informujemy z podaniem powodu. Możesz się od tej decyzji odwołać, pisząc na [UZUPEŁNIJ: e-mail kontaktowy]."
+          "O usunięciu Twojej treści informujemy z podaniem powodu. Możesz się od tej decyzji odwołać, pisząc na support@twostepsstudio.gg."
         ]
       },
       {
         "title": "6. Płatności",
         "items": [
-          "Ceny na stronie są cenami końcowymi w złotych i zawierają podatki [UZUPEŁNIJ: czy jesteś płatnikiem VAT].",
+          "Ceny na stronie są cenami końcowymi w złotych i zawierają należne podatki.",
           "Płatności obsługuje Stripe. Zakup jest zawarty z chwilą potwierdzenia płatności.",
           "Nie ma ukrytych opłat ani automatycznie odnawianych subskrypcji, chyba że wyraźnie o tym piszemy przy produkcie."
         ]
@@ -1287,7 +1286,7 @@
       {
         "title": "7. Odstąpienie od umowy i zwroty",
         "items": [
-          "Jako konsument możesz odstąpić od umowy zawartej przez internet w ciągu 14 dni bez podania przyczyny, pisząc na [UZUPEŁNIJ: e-mail kontaktowy]. Zwrot otrzymasz tą samą metodą płatności w ciągu 14 dni.",
+          "Jako konsument możesz odstąpić od umowy zawartej przez internet w ciągu 14 dni bez podania przyczyny, pisząc na support@twostepsstudio.gg. Zwrot otrzymasz tą samą metodą płatności w ciągu 14 dni.",
           "Przy treściach cyfrowych (np. beaty, pliki do pobrania) prawo odstąpienia wygasa, gdy na Twoją wyraźną prośbę zaczniemy dostarczanie przed upływem 14 dni i potwierdzisz, że o tym wiesz.",
           "Przy usługach prawo odstąpienia wygasa po pełnym wykonaniu usługi, jeśli zgodziłeś się na rozpoczęcie przed upływem 14 dni.",
           "Wirtualne monety i przedmioty zdobywane w społeczności nie mają wartości pieniężnej i nie podlegają wymianie na pieniądze."
@@ -1296,7 +1295,7 @@
       {
         "title": "8. Reklamacje",
         "p": [
-          "Reklamację dotyczącą usług lub zakupów wyślij na [UZUPEŁNIJ: e-mail kontaktowy], opisując problem. Odpowiemy w ciągu 14 dni. Jako konsument możesz też skorzystać z pozasądowych sposobów rozwiązywania sporów, np. przez rzecznika konsumentów albo platformę ODR (ec.europa.eu/consumers/odr)."
+          "Reklamację dotyczącą usług lub zakupów wyślij na support@twostepsstudio.gg, opisując problem. Odpowiemy w ciągu 14 dni. Jako konsument możesz też skorzystać z pozasądowych sposobów rozwiązywania sporów, np. zwrócić się do rzecznika konsumentów."
         ]
       },
       {
@@ -1320,7 +1319,7 @@
       {
         "title": "12. Kontakt",
         "p": [
-          "[UZUPEŁNIJ: e-mail kontaktowy] albo formularz na stronie kontaktowej. W sprawach nieuregulowanych stosuje się prawo polskie; nie odbiera to konsumentom ochrony, jaką dają przepisy ich kraju."
+          "support@twostepsstudio.gg albo formularz na stronie kontaktowej. W sprawach nieuregulowanych stosuje się prawo polskie; nie odbiera to konsumentom ochrony, jaką dają przepisy ich kraju."
         ]
       }
     ]
