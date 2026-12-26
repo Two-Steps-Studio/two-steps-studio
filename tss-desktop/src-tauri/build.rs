@@ -1,8 +1,8 @@
 fn main() {
-    // The commands of the game manager (src/games.rs) and the plugin manager
-    // (src/plugins.rs), and the app's messages (src/messages.rs). Listing them here generates their allow-<name>
-    // permissions, which capabilities/games.json, plugins.json and messages.json grant to
-    // the site's own origin only.
+    // The commands of the game manager (src/games.rs), the plugin manager
+    // (src/plugins.rs), the app's messages (src/messages.rs) and the window's
+    // buttons (src/titlebar.rs). Listing them here generates their allow-<name>
+    // permissions, which capabilities/*.json grant to the site's own origin only.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "game_get_library",
@@ -17,6 +17,8 @@ fn main() {
             "plugin_uninstall",
             "app_message_take",
             "app_update_answer",
+            "window_button",
+            "maximize_button_area",
         ]),
     ))
     .expect("failed to run tauri-build");

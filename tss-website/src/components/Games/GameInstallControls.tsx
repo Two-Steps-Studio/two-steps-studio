@@ -15,7 +15,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2 } from "lucide-react";
+import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2, Check } from "lucide-react";
+import { AddToAccount } from "@/components/Games/AddToAccount";
+import { useAccountGames } from "@/hooks/use-account-games";
 import { useHasGamesApi, useGameDownload } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
 import { usePathname } from "next/navigation";
@@ -46,27 +48,55 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
   const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall } = useGameDownload(gameId);
+  const account = useAccountGames();
+  const onAccount = account.gameIds.includes(gameId);
 
   const isBusy = status === "checking" || status === "downloading" || status === "updating" || status === "repairing" || status === "verifying";
 
+  const primaryClass = compact
+    ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
+    : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors";
+
+  // A game goes on the account first and is installed from there. One that
+  // is already on this computer keeps working either way, and without the
+  // account list (offline) nothing is held back.
+  const beforeInstall = !hasGames || status === "not-installed" || status === "unavailable" || status === "needs-login";
+  if (beforeInstall && account.status !== "unavailable" && !onAccount) {
+    return (
+      <div className={compact ? "flex-1" : "space-y-3"}>
+        <AddToAccount gameId={gameId} account={account} className={primaryClass} />
+        {!compact && account.status !== "loading" && (
+          <p className="text-sm text-[var(--text-muted)]">
+            {hasGames && status === "unavailable" ? t.compGameInstall.unavailable : t.compGameInstall.addHint}
+          </p>
+        )}
+      </div>
+    );
+  }
+  const onAccountNote = !compact && beforeInstall && onAccount && (
+    <p role="status" className="flex items-center gap-2 text-sm font-medium">
+      <Check size={16} aria-hidden="true" />
+      {t.compGameInstall.onAccount}
+    </p>
+  );
+
   if (!hasGames) {
     return (
-      <Button asChild className={compact
-        ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
-        : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"}>
-        <Link href="/download">
-          <Download size={compact ? 16 : 18} className="mr-2" />
-          {compact ? t.compGameInstall.download : t.compGameInstall.downloadDesktopApp}
-        </Link>
-      </Button>
+      <div className={compact ? "flex-1" : "space-y-3"}>
+        {onAccountNote}
+        <Button asChild className={primaryClass}>
+          <Link href="/download">
+            <Download size={compact ? 16 : 18} className="mr-2" />
+            {compact ? t.compGameInstall.download : t.compGameInstall.downloadDesktopApp}
+          </Link>
+        </Button>
+      </div>
     );
   }
 
   if (status === "needs-login") {
     return (
-      <Button asChild className={compact
-        ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
-        : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"}>
+      <Button asChild className={primaryClass}>
         <Link href={loginHref(pathname)}>{compact ? t.compGameInstall.loginShort : t.compGameInstall.login}</Link>
       </Button>
     );
@@ -80,7 +110,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       : status === "installed" ? t.compGameInstall.play
       : status === "unavailable" ? t.compGameInstall.unavailableShort
       : status === "error" ? t.compGameInstall.retry
-      : t.compGameInstall.download;
+      : t.compGameInstall.install;
     const blocked = isBusy || status === "running" || status === "unavailable";
     const onClick = blocked ? undefined
       : status === "error" ? retry
@@ -114,6 +144,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
 
   return (
     <div className="space-y-3">
+      {onAccountNote}
       {isBusy && progress && (
         <div className="space-y-2">
           <div className="text-[var(--text-muted)] text-xs truncate">

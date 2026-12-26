@@ -2,6 +2,7 @@
 // online). Split across:
 // - site.rs: the site URL and how tss:// links map onto it (tested);
 // - windows.rs: the main window and which links stay in it;
+// - titlebar.rs: the window's buttons on Windows, instead of a title bar;
 // - tray.rs + updater.rs: tray menu and signed updates;
 // - messages.rs + native_feel.rs: updates, downloads and errors told by the
 //   site's page or the start page, not by system windows or the browser;
@@ -11,9 +12,9 @@
 // - here: plugins and tss:// handling.
 //
 // The main window shows remote content. Only https://twostepsstudio.gg
-// pages get anything: the game and plugin commands and event listening
-// (capabilities/games.json, plugins.json). Before adding a plugin or command, check what
-// it would give a page.
+// pages get anything: the game and plugin commands, event listening and the
+// window's buttons (capabilities/games.json, plugins.json, titlebar.json).
+// Before adding a plugin or command, check what it would give a page.
 mod games;
 mod messages;
 mod native_feel;
@@ -21,6 +22,8 @@ mod plugins;
 #[cfg(windows)]
 mod plugins_windows;
 mod site;
+#[cfg(windows)]
+mod titlebar;
 mod tray;
 mod updater;
 mod windows;
@@ -48,12 +51,14 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_deep_link::init())
         // Size and position only: restoring VISIBLE could bring the window
-        // back hidden after quitting from the tray.
+        // back hidden after quitting from the tray, and DECORATIONS saved by
+        // an app up to 2.2.0 would bring the system title bar back.
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(
                     tauri_plugin_window_state::StateFlags::all()
-                        & !tauri_plugin_window_state::StateFlags::VISIBLE,
+                        & !tauri_plugin_window_state::StateFlags::VISIBLE
+                        & !tauri_plugin_window_state::StateFlags::DECORATIONS,
                 )
                 .build(),
         )
@@ -74,6 +79,10 @@ pub fn run() {
             plugins::plugin_uninstall,
             messages::app_message_take,
             messages::app_update_answer,
+            #[cfg(windows)]
+            titlebar::window_button,
+            #[cfg(windows)]
+            titlebar::maximize_button_area,
         ])
         .setup(|app| {
             windows::create_main_window(app.handle())?;

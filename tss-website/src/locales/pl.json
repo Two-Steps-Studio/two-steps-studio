@@ -747,10 +747,15 @@
     "backToGames": "Wróć do gier",
     "libraryTitle": "Biblioteka",
     "librarySubtitle": "Twoje zainstalowane gry",
-    "emptyTitle": "Brak zainstalowanych gier",
-    "emptyDesc": "Przeglądaj katalog i zainstaluj swoją pierwszą grę.",
+    "emptyTitle": "Nie masz jeszcze żadnej gry",
+    "emptyDesc": "Wejdź na stronę gry i dodaj ją do konta. Pojawi się tutaj.",
     "browseGames": "Przeglądaj gry",
-    "gameFallback": "Gra #"
+    "gameFallback": "Gra #",
+    "signedOut": "Zaloguj się, żeby zobaczyć swoje gry",
+    "signIn": "Zaloguj się",
+    "notInstalled": "Niezainstalowana",
+    "remove": "Usuń z konta",
+    "removeFailed": "Nie udało się usunąć gry. Spróbuj ponownie."
   },
   "recordsPage": {
     "title": "Records",
@@ -1125,7 +1130,7 @@
         "title": "2. Jakie dane zbieramy",
         "items": [
           "Konto: adres e-mail, nazwa użytkownika, awatar, hasło (przechowywane wyłącznie jako skrót), a przy logowaniu przez Discord lub Google także identyfikator i nazwa z tego serwisu.",
-          "Aktywność w społeczności: posty, komentarze, reakcje, obserwowani, zgłoszenia, projekty i wpisy, które publikujesz.",
+          "Aktywność w społeczności: posty, komentarze, reakcje, obserwowani, zgłoszenia, projekty i wpisy, które publikujesz, oraz gry dodane do konta.",
           "Dane z naszego bota na Discordzie: poziom, XP, monety, ekwipunek, czas na kanałach głosowych.",
           "Formularze: treść wiadomości z formularza kontaktowego, zgłoszenia rekrutacyjne, adres e-mail zapisany do newslettera.",
           "Płatności: informacja o zakupie i kwocie. Danymi karty zajmuje się Stripe, my ich nie widzimy.",
@@ -1427,7 +1432,13 @@
     "unavailable": "Ta gra nie ma jeszcze wersji na Twój system.",
     "unavailableShort": "Brak wersji",
     "uninstallTitle": "Odinstalować {title}?",
-    "uninstallDesc": "Usuniemy pliki gry z tego komputera. Możesz ją później zainstalować ponownie."
+    "uninstallDesc": "Usuniemy pliki gry z tego komputera. Możesz ją później zainstalować ponownie.",
+    "install": "Zainstaluj",
+    "addToAccount": "Dodaj do konta",
+    "addHint": "Za darmo. Gra zostanie na Twoim koncie, potem zainstalujesz ją w aplikacji.",
+    "addFailed": "Nie udało się dodać gry. Spróbuj ponownie.",
+    "onAccount": "Masz tę grę na koncie",
+    "loginToAdd": "Zaloguj się, żeby dodać"
   },
   "compOnlineChart": {
     "total": "Wszyscy",
@@ -2076,7 +2087,7 @@
     },
     "library": {
       "title": "Biblioteka gier",
-      "description": "Twoje gry Two Steps Studio zainstalowane w aplikacji na komputer - instalacja, aktualizacje i uruchamianie, także offline."
+      "description": "Twoje gry Two Steps Studio na koncie - dodajesz je raz, a instalujesz, aktualizujesz i uruchamiasz w aplikacji na komputer."
     },
     "login": {
       "title": "Logowanie",

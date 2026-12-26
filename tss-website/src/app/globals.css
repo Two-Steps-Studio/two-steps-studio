@@ -244,6 +244,32 @@ html[data-motion="off"] *::after {
   box-shadow: var(--shadow-card);
 }
 
+/* The desktop app on Windows has no title bar: it draws the window's buttons
+   (140 x 64 px) over the right end of the header, and dragging .window-bar or
+   .window-drag moves the window (tss-desktop/src-tauri/src/titlebar.js). The
+   header becomes one surface with the page there. */
+html[data-window-buttons] .window-bar {
+  height: 64px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: var(--bg);
+}
+html[data-window-buttons] .window-bar-content {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  translate: none;
+  padding-right: 148px;
+}
+@media (max-width: 479px) {
+  /* Also in Settings. */
+  html[data-window-buttons] .window-bar-extra {
+    display: none;
+  }
+}
+
 /* Mobile-first responsive styles */
 @media (max-width: 1023px) {
   /* Optimalizacja pod touch - w @layer base, żeby normalne klasy Tailwinda

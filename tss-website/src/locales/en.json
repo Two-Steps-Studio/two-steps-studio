@@ -747,10 +747,15 @@
     "backToGames": "Back to games",
     "libraryTitle": "Library",
     "librarySubtitle": "Your installed games",
-    "emptyTitle": "No installed games",
-    "emptyDesc": "Browse the catalog and install your first game.",
+    "emptyTitle": "You have no games yet",
+    "emptyDesc": "Open a game page and add it to your account. It will show up here.",
     "browseGames": "Browse games",
-    "gameFallback": "Game #"
+    "gameFallback": "Game #",
+    "signedOut": "Sign in to see your games",
+    "signIn": "Sign in",
+    "notInstalled": "Not installed",
+    "remove": "Remove from account",
+    "removeFailed": "Could not remove the game. Try again."
   },
   "recordsPage": {
     "title": "Records",
@@ -1125,7 +1130,7 @@
         "title": "2. What data we collect",
         "items": [
           "Account: e-mail address, username, avatar, password (stored only as a hash), and when you sign in with Discord or Google, your id and name from that service.",
-          "Community activity: posts, comments, reactions, follows, reports, and the projects and entries you publish.",
+          "Community activity: posts, comments, reactions, follows, reports, and the projects and entries you publish, and the games on your account.",
           "Data from our Discord bot: level, XP, coins, inventory, time in voice channels.",
           "Forms: messages from the contact form, recruitment applications, the e-mail address you sign up to the newsletter with.",
           "Payments: what you bought and the amount. Card details are handled by Stripe; we never see them.",
@@ -1427,7 +1432,13 @@
     "unavailable": "This game has no version for your system yet.",
     "unavailableShort": "No version",
     "uninstallTitle": "Uninstall {title}?",
-    "uninstallDesc": "This removes the game files from this computer. You can install it again later."
+    "uninstallDesc": "This removes the game files from this computer. You can install it again later.",
+    "install": "Install",
+    "addToAccount": "Add to account",
+    "addHint": "Free. The game stays on your account, then you install it in the app.",
+    "addFailed": "Could not add the game. Try again.",
+    "onAccount": "This game is on your account",
+    "loginToAdd": "Sign in to add"
   },
   "compOnlineChart": {
     "total": "Everyone",
@@ -2076,7 +2087,7 @@
     },
     "library": {
       "title": "Game library",
-      "description": "Your Two Steps Studio games installed in the desktop app - install, update and play, offline too."
+      "description": "Your Two Steps Studio games on your account - add them once, then install, update and play them in the desktop app."
     },
     "login": {
       "title": "Log in",

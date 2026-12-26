@@ -76,8 +76,8 @@ export function MobileHeader() {
   }, []);
 
   return (
-    <header className="lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">
-      <div className="h-16 flex items-center justify-between gap-2 px-3 min-[360px]:px-4">
+    <header className="window-bar lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">
+      <div className="window-bar-content h-16 flex items-center justify-between gap-2 px-3 min-[360px]:px-4">
         {/* Lewa strona: Logo */}
         <div className="flex items-center gap-3">
           <Link
@@ -114,7 +114,7 @@ export function MobileHeader() {
               aria-label={t.nav.darkMode}
               // Team members have one more icon, which leaves no room for this
               // one on 320 px phones; the theme is in Settings too.
-              className={(teamMember ? "max-[359px]:hidden " : "") + "rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5"}
+              className={(teamMember ? "max-[359px]:hidden " : "") + "window-bar-extra " + "rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5"}
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
               <AnimatePresence mode="wait">

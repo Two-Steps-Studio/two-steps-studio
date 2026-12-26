@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-window-button"
+description = "Enables the window_button command without any pre-configured scope."
+commands.allow = ["window_button"]
+
+[[permission]]
+identifier = "deny-window-button"
+description = "Denies the window_button command without any pre-configured scope."
+commands.deny = ["window_button"]

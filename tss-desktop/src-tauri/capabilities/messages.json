@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "messages",
   "description": "Pages of https://twostepsstudio.gg may show the app's messages (src/messages.rs) and answer the update question the app asked. The update itself is always the signed one from updater.rs. Event listening comes from games.json. Never add other origins or http:// here.",
-  "webviews": ["main"],
+  "windows": ["main"],
   "remote": { "urls": ["https://twostepsstudio.gg/*"] },
   "permissions": ["allow-app-message-take", "allow-app-update-answer"]
 }
