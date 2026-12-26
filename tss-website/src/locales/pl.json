@@ -1112,12 +1112,11 @@
   "privacyPage": {
     "title": "Polityka prywatności",
     "lastUpdated": "Ostatnia aktualizacja: 26 grudnia 2026",
-    "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
     "sections": [
       {
         "title": "1. Kto odpowiada za Twoje dane",
         "p": [
-          "Administratorem danych osobowych jest [UZUPEŁNIJ: imię i nazwisko], osoba prywatna prowadząca projekt, dalej „Two Steps Studio” lub „my”.",
+          "Administratorem danych osobowych jest Marcin Machał, osoba prywatna prowadząca projekt, dalej „Two Steps Studio” lub „my”.",
           "W sprawach danych osobowych napisz na support@twostepsstudio.gg."
         ]
       },
@@ -1231,12 +1230,11 @@
   "termsPage": {
     "title": "Regulamin",
     "lastUpdated": "Ostatnia aktualizacja: 26 grudnia 2026",
-    "draftNote": "Pola w nawiasach kwadratowych trzeba uzupełnić przed publikacją.",
     "sections": [
       {
         "title": "1. Usługodawca",
         "p": [
-          "Stronę, konta i społeczność prowadzi [UZUPEŁNIJ: imię i nazwisko], osoba prywatna, e-mail support@twostepsstudio.gg, dalej „Two Steps Studio” lub „my”.",
+          "Stronę, konta i społeczność prowadzi Marcin Machał, osoba prywatna, e-mail support@twostepsstudio.gg, dalej „Two Steps Studio” lub „my”.",
           "Regulamin określa zasady korzystania ze strony, gier, aplikacji i serwera Discord Two Steps Studio. Korzystając z nich, akceptujesz regulamin i politykę prywatności."
         ]
       },

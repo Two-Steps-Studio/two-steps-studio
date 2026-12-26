@@ -10,7 +10,6 @@ export default function TermsOfServicePage() {
     <LegalDocument
       title={page.title}
       lastUpdated={page.lastUpdated}
-      draftNote={page.draftNote}
       sections={page.sections}
     />
   );

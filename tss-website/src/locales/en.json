@@ -1112,12 +1112,11 @@
   "privacyPage": {
     "title": "Privacy policy",
     "lastUpdated": "Last updated: 26 December 2026",
-    "draftNote": "Fields in square brackets must be filled in before publishing.",
     "sections": [
       {
         "title": "1. Who is responsible for your data",
         "p": [
-          "The controller of your personal data is [TO FILL IN: full name], a private individual running the project, \"Two Steps Studio\" or \"we\".",
+          "The controller of your personal data is Marcin Machał, a private individual running the project, \"Two Steps Studio\" or \"we\".",
           "For anything about personal data, write to support@twostepsstudio.gg."
         ]
       },
@@ -1231,12 +1230,11 @@
   "termsPage": {
     "title": "Terms of service",
     "lastUpdated": "Last updated: 26 December 2026",
-    "draftNote": "Fields in square brackets must be filled in before publishing.",
     "sections": [
       {
         "title": "1. Service provider",
         "p": [
-          "The site, accounts and community are run by [TO FILL IN: full name], a private individual, e-mail support@twostepsstudio.gg, \"Two Steps Studio\" or \"we\".",
+          "The site, accounts and community are run by Marcin Machał, a private individual, e-mail support@twostepsstudio.gg, \"Two Steps Studio\" or \"we\".",
           "These terms cover the Two Steps Studio website, games, apps and Discord server. By using them you accept these terms and the privacy policy."
         ]
       },
