@@ -15,8 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins, Award, Lock, MessageSquare, Mic, Copy, Check, Gift, ShoppingBag, Crown, Zap, Globe } from "lucide-react";
+import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins, Award, Lock, MessageSquare, Mic, Copy, Check, Gift, ShoppingBag, Crown, Zap, Globe, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import LogoutButton from "./logout-button";
 import Image from "next/image";
 import Link from "@/components/locale-link";
@@ -65,6 +66,7 @@ export default function ProfilePage() {
     const [loadFailed, setLoadFailed] = useState(false);
     const [rankingLoaded, setRankingLoaded] = useState(false);
     const [user, setUser] = useState<any>(null);
+    const isAdmin = useIsAdmin(user);
     const [profile, setProfile] = useState<any>(null);
     const [authChecked, setAuthChecked] = useState(false);
     const [rankingData, setRankingData] = useState<{ usersByLevel: any[]; usersByMoney: any[] }>({ usersByLevel: [], usersByMoney: [] });
@@ -355,6 +357,14 @@ export default function ProfilePage() {
                 lang={language}
             >
                 <div className="flex flex-wrap items-center gap-1.5">
+                    {/* Narrow screens have no side menu, where the way to the panel is. */}
+                    {isAdmin && (
+                        <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-full text-xs lg:hidden">
+                            <Link href="/admin">
+                                <LayoutDashboard size={14} aria-hidden /> {t.nav.adminPanel}
+                            </Link>
+                        </Button>
+                    )}
                     {isDiscordLinked ? (
                         <Badge variant="outline" className="gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
                             <CheckCircle2 size={12} /> {t.profile.discordVerified}

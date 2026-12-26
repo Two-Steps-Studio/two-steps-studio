@@ -115,7 +115,8 @@
     "collaborate": "Współpraca",
     "close": "Zamknij",
     "skipToContent": "Przejdź do treści",
-    "team": "Zespół"
+    "team": "Zespół",
+    "adminPanel": "Panel admina"
   },
   "sections": {
     "games": {

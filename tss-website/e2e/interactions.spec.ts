@@ -99,3 +99,19 @@ for (const [path, api] of [["/pl/admin/newsletter", "newsletter"], ["/pl/admin/e
     await expect(page.locator("h1").first()).toBeVisible();
   });
 }
+
+// The desktop app has no address bar: this link is the only way in there.
+test("an admin gets to the panel from the menu, others don't see the way", async ({ page, isMobile }) => {
+  const link = page.getByRole("link", { name: "Panel admina" });
+  await logIn(page);
+  await page.goto(isMobile ? "/pl/profile" : "/pl");
+  await link.click();
+  await expect(page).toHaveURL((url) => url.pathname === "/pl/admin");
+
+  await page.route("**/api/admin/auth", (route) => route.fulfill({ json: { isAdmin: false } }));
+  const checked = page.waitForResponse("**/api/admin/auth");
+  await page.goto(isMobile ? "/pl/profile" : "/pl");
+  await checked;
+  await expect(page.getByRole("link", { name: isMobile ? "Profil" : "Ustawienia" }).first()).toBeVisible();
+  await expect(link).toHaveCount(0);
+});
