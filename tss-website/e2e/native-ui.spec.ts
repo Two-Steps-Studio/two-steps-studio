@@ -74,6 +74,9 @@ test.describe("with a mouse", () => {
     await swatch.hover();
     await expect(page.getByRole("tooltip")).toHaveText(title);
     expect(await handle.getAttribute("title")).toBeNull();
+    await page.evaluate(() => document.dispatchEvent(new Event("scroll")));
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(page.getByRole("tooltip")).toHaveText(title);
     await page.mouse.move(0, 0);
     await expect(page.getByRole("tooltip")).toHaveCount(0);
     expect(await handle.getAttribute("title")).toBe(title);

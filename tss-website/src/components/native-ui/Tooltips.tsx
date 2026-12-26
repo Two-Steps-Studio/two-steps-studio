@@ -28,6 +28,11 @@ export function Tooltips() {
       setTip(null);
     };
 
+    const show = () => {
+      const tip = current && { anchor: current.el, text: current.text };
+      timer = setTimeout(() => tip?.anchor.isConnected && setTip(tip), DELAY_MS);
+    };
+
     const enter = (target: EventTarget | null) => {
       const el = target instanceof Element ? target.closest("[title]") : null;
       // Still over the same element: its title is off, so closest() misses it.
@@ -40,7 +45,16 @@ export function Tooltips() {
       el.removeAttribute("title");
       if (named) el.setAttribute("aria-label", text);
       current = { el, text, named };
-      timer = setTimeout(() => el.isConnected && setTip({ anchor: el, text }), DELAY_MS);
+      show();
+    };
+
+    // Scrolling only puts it off: the pointer (or the focus, which scrolls its
+    // element into view) may still be there, and no new event would say so.
+    const onScroll = () => {
+      if (!current) return;
+      clearTimeout(timer);
+      setTip(null);
+      show();
     };
 
     const onOver = (e: PointerEvent) => e.pointerType !== "touch" && enter(e.target);
@@ -51,7 +65,7 @@ export function Tooltips() {
     document.addEventListener("focusout", leave);
     document.addEventListener("pointerdown", leave);
     document.documentElement.addEventListener("pointerleave", leave);
-    document.addEventListener("scroll", leave, { capture: true, passive: true });
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     document.addEventListener("keydown", onKey);
     return () => {
       leave();
@@ -60,7 +74,7 @@ export function Tooltips() {
       document.removeEventListener("focusout", leave);
       document.removeEventListener("pointerdown", leave);
       document.documentElement.removeEventListener("pointerleave", leave);
-      document.removeEventListener("scroll", leave, { capture: true });
+      document.removeEventListener("scroll", onScroll, { capture: true });
       document.removeEventListener("keydown", onKey);
     };
   }, []);
