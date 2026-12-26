@@ -62,8 +62,9 @@ dump() {
   say "Dumping the platform database"
   rm -rf "$WORK"; mkdir -p "$WORK"
   cli db dump --remote="$OLD_DB_URL" -f roles.sql --role-only
-  # `freeze` leaves this setting on the old side; it must not come along.
-  sed -i '/tss_frozen/d' "$WORK/roles.sql"
+  # `freeze` leaves its setting on the old side, and only a superuser may change
+  # Supabase's own roles; the new stack sets those itself.
+  sed -i '/tss_frozen/d;/^ALTER ROLE "supabase_/d' "$WORK/roles.sql"
   cli db dump --remote="$OLD_DB_URL" -f schema.sql
   cli db dump --remote="$OLD_DB_URL" -f data.sql --use-copy --data-only \
     -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics \

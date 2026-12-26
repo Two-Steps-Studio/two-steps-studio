@@ -75,8 +75,11 @@ Jeśli w Cloudflare jest włączony Bot Fight Mode (Security > Bots), wyłącz g
 
 ## 5. Kopia próbna i kopie zapasowe
 
+`copy` uruchamiaj zalogowany jako `root`, **bez `sudo`**: na TrueNAS `sudo`
+przerywa je błędem `envp mismatch`.
+
 ```bash
-sudo sh tss-supabase/migrate.sh copy
+sh tss-supabase/migrate.sh copy
 ```
 
 Za pierwszym razem skrypt utworzy `/mnt/Main/tss/supabase/migrate.env` i napisze, co w nim uzupełnić. Potem ta sama komenda kopiuje konta z hasłami, tabele, uprawnienia i pliki, poprawia zapisane linki i porównuje obie bazy. Na końcu ma być `OK: identical`. Różnica kilku wierszy przy działającej stronie jest normalna.
@@ -147,7 +150,7 @@ Zatrzymaj bota tam, gdzie działa. Potem na NAS-ie, po jednej komendzie:
 docker compose --env-file tss-website/.env.production stop tss-website
 sudo sh tss-supabase/migrate.sh freeze   # stara baza przestaje przyjmować zapisy
 sudo sh tss-supabase/migrate.sh reset    # czyści kopię próbną
-sudo sh tss-supabase/migrate.sh copy     # teraz musi być OK: identical
+sh tss-supabase/migrate.sh copy          # teraz musi być OK: identical
 sudo sh tss-supabase/backup.sh run
 sudo sh tss-supabase/migrate.sh live     # nowy adres i klucze w .env.production
 sudo bash scripts/nas-setup.sh           # buduje stronę z nowym adresem
