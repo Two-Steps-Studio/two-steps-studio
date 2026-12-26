@@ -1,6 +1,6 @@
 # Two Steps Studio desktop app - changelog
 
-## Unreleased
+## 2.3.0
 
 - Updates are offered in the app's own look. Before the site has loaded, or without internet, the system window still does it.
 - Downloaded files are announced by the app, without the browser's download panel.
