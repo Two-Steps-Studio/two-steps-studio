@@ -165,3 +165,15 @@ test("a sign-in that did not finish is explained on the login page", async ({ pa
   await page.goto("/pl/login?error=oauth_failed");
   await expect(page.getByText("Logowanie nie zostało dokończone. Spróbuj jeszcze raz.")).toBeVisible();
 });
+
+// tss-desktop/src-tauri/src/titlebar.js draws them over the header on Windows.
+test("the app's window buttons do not cover the header", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await page.addInitScript({ path: "../tss-desktop/src-tauri/src/titlebar.js" });
+  await page.goto("/pl/games");
+  const buttons = await page.locator("tss-window-buttons").boundingBox();
+  const last = await page.locator(".window-bar-content:visible a").last().boundingBox();
+  expect(buttons).toMatchObject({ y: 0, height: 64 });
+  expect(last!.x + last!.width).toBeLessThanOrEqual(buttons!.x);
+  expect(last!.y + last!.height).toBeLessThanOrEqual(64);
+});

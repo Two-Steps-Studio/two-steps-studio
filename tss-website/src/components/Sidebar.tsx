@@ -144,7 +144,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
   const SidebarContent = (
     <div className="flex flex-col h-full py-4 bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
-      <div className="px-5 mb-6 flex items-center justify-center relative">
+      <div className="window-drag px-5 mb-6 flex items-center justify-center relative">
         <Link href="/" onClick={close} className="block w-full h-[84px]" aria-label={t.nav.homeAriaLabel}>
           {mounted && (
             <Image

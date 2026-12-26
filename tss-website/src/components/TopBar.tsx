@@ -120,12 +120,12 @@ export function TopBar({ className }: { className?: string }) {
 
   return (
       <header className={cn(
-          "fixed top-0 right-0 left-0 lg:left-[240px] z-[40] transition-all duration-500 px-4 pt-4",
+          "window-bar fixed top-0 right-0 left-0 lg:left-[240px] z-[40] transition-all duration-500 px-4 pt-4",
           isScrolled ? "h-[70px]" : "h-[80px]",
           className
       )}>
         <div className={cn(
-            "h-full w-full glass rounded-2xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
+            "window-bar-content h-full w-full glass rounded-2xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
             isScrolled ? "shadow-2xl shadow-black/10 translate-y-[-4px]" : ""
         )}>
           {/* Left side: search (TopBar only renders from lg up; phones use MobileHeader) */}
