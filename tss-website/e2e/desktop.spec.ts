@@ -1,7 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
+import { logIn } from "./session";
 
 // The site as the desktop app shows it: <html data-desktop="tauri"> and a
 // stand-in for the app's game manager (tss-desktop/src-tauri/src/games.rs).
+
+/** Signed in, with an account that remembers what is added to it. */
+async function withAccount(page: Page, gameIds: number[]) {
+  await logIn(page);
+  await page.route("**/api/user/games*", (r) => {
+    const { method, url, body } = { method: r.request().method(), url: new URL(r.request().url()), body: r.request().postDataJSON() };
+    if (method === "POST") gameIds.push(body.gameId);
+    if (method === "DELETE") gameIds.splice(gameIds.indexOf(Number(url.searchParams.get("gameId"))), 1);
+    return r.fulfill({ json: { available: true, gameIds } });
+  });
+}
 
 async function asDesktopApp(page: Page, options: { release: boolean }) {
   await page.addInitScript(() => {
@@ -44,6 +56,7 @@ const calls = (page: Page) => page.evaluate(() => (window as unknown as { calls:
 
 test("a failed install says why and retries in the same folder", async ({ page }) => {
   await asDesktopApp(page, { release: true });
+  await withAccount(page, [7]);
   await page.goto("/pl/games/pixel-courier");
   await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
   await expect.poll(async () => (await calls(page)).filter(([c]) => c === "game_sync_start").length).toBe(1);
@@ -60,6 +73,7 @@ test("a failed install says why and retries in the same folder", async ({ page }
 
 test("uninstalling asks first", async ({ page }) => {
   await asDesktopApp(page, { release: true });
+  await withAccount(page, [7]);
   await page.goto("/pl/games/pixel-courier");
   await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
   await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
@@ -75,11 +89,51 @@ test("a signed-out player is sent to sign in, not to pick a folder", async ({ pa
   await asDesktopApp(page, { release: true });
   await page.route("**/api/games/*/releases/current*", (r) => r.fulfill({ status: 401, json: { error: "Wymagane logowanie" } }));
   await page.goto("/pl/games/pixel-courier");
-  await expect(page.getByRole("link", { name: "Zaloguj się, żeby zainstalować" })).toHaveAttribute("href", "/pl/login?next=%2Fpl%2Fgames%2Fpixel-courier");
+  await expect(page.getByRole("link", { name: "Zaloguj się, żeby dodać" })).toHaveAttribute("href", "/pl/login?next=%2Fpl%2Fgames%2Fpixel-courier");
+});
+
+test("a game goes on the account first, then installs", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await withAccount(page, []);
+  await page.goto("/pl/games/pixel-courier");
+  const install = page.getByRole("button", { name: "Pobierz i zainstaluj" });
+  await expect(page.getByRole("button", { name: "Dodaj do konta" })).toBeEnabled();
+  await expect(install).toHaveCount(0);
+  await page.getByRole("button", { name: "Dodaj do konta" }).click();
+  await expect(page.getByText("Masz tę grę na koncie")).toBeVisible();
+  await install.click();
+  await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
+});
+
+test("a game that could not be added says so and stays off the account", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await withAccount(page, []);
+  await page.route("**/api/user/games", (r) => (r.request().method() === "POST" ? r.fulfill({ status: 500, json: { error: "x" } }) : r.fallback()));
+  await page.goto("/pl/games/pixel-courier");
+  await page.getByRole("button", { name: "Dodaj do konta" }).click();
+  await expect(page.getByText("Nie udało się dodać gry. Spróbuj ponownie.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dodaj do konta" })).toBeEnabled();
+});
+
+test("without the account list games install as before", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await logIn(page);
+  await page.route("**/api/user/games", (r) => r.fulfill({ json: { available: false, gameIds: [] } }));
+  await page.goto("/pl/games/pixel-courier");
+  await expect(page.getByRole("button", { name: "Pobierz i zainstaluj" })).toBeEnabled();
+});
+
+test("the library shows the account's games in a browser too, and lets them go", async ({ page }) => {
+  await withAccount(page, [7]);
+  await page.goto("/pl/games/library");
+  await expect(page.getByText("Pixel Courier")).toBeVisible();
+  await page.getByRole("button", { name: "Usuń z konta" }).click();
+  await expect(page.getByText("Nie masz jeszcze żadnej gry")).toBeVisible();
 });
 
 test("a game with no version for this system says so", async ({ page }) => {
   await asDesktopApp(page, { release: false });
+  await withAccount(page, [7]);
   await page.goto("/pl/games/pixel-courier");
   await expect(page.getByText("Ta gra nie ma jeszcze wersji na Twój system.")).toBeVisible();
 });
