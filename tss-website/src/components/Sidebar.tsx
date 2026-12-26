@@ -15,7 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { useMounted } from "@/hooks/use-mounted";
 import { getProfileId } from "@/lib/profile-id";
 import { useAuth } from "@/hooks/use-auth";
-import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, isActivePath, type NavItem } from "@/lib/navigation";
+import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, ISLAND_SECTIONS, isActivePath, type NavItem } from "@/lib/navigation";
 
 export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const pathname = usePathname();
@@ -118,6 +118,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const renderItem = (item: NavItem) => {
     const active = isActivePath(pathname, item.href);
     const island = item.island ? ISLAND_CLASSES[item.island] : null;
+    const sections = item.island ? ISLAND_SECTIONS[item.island] : [];
     return (
       <li key={item.href}>
         <Link
@@ -136,6 +137,32 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
           <span className="truncate">{t.nav[item.labelKey]}</span>
           {island && <span className={cn("ml-auto w-2 h-2 rounded-full", island.dot)} aria-hidden />}
         </Link>
+        {/* Two columns: always in view without pushing Community and the Journal off the screen. */}
+        {sections.length > 0 && (
+          <ul className="ml-[1.1875rem] mt-0.5 mb-1.5 grid grid-cols-2 gap-x-1 border-l-2 border-[var(--border-color)] pl-2">
+            {sections.map((section) => {
+              const current = isActivePath(pathname, section.href);
+              return (
+                <li key={section.href} className="min-w-0">
+                  <Link
+                    href={section.href}
+                    onClick={close}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "block truncate rounded-lg px-2 py-1.5 text-[0.8125rem] font-medium transition-colors",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]",
+                      current
+                        ? cn("font-semibold", island?.active)
+                        : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                    )}
+                  >
+                    {section.label(t)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </li>
     );
   };
@@ -163,18 +190,20 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
         </button>
       </div>
 
-      <SidebarStats translations={t} stats={stats} />
+      {/* The menu comes before the numbers, so every link fits on a normal screen; the thin scrollbar shows when it doesn't. */}
+      <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin]">
+        <nav className="px-3 pb-6" aria-label={t.nav.mainMenu}>
+          <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
 
-      <nav className="flex-1 px-3 overflow-y-auto no-scrollbar pb-6" aria-label={t.nav.mainMenu}>
-        <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
+          <h2 className="mt-4 mb-1 px-3 text-xs font-semibold text-[var(--text-muted)]">
+            {t.nav.islands}
+          </h2>
+          <ul className="space-y-1">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
 
-        <h2 className="mt-6 mb-2 px-3 text-xs font-semibold text-[var(--text-muted)]">
-          {t.nav.islands}
-        </h2>
-        <ul className="space-y-1">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
-
-        <ul className="mt-6 space-y-1">{SECONDARY_NAV.map(renderItem)}</ul>
-      </nav>
+          <ul className="mt-4 space-y-1">{SECONDARY_NAV.map(renderItem)}</ul>
+        </nav>
+        <SidebarStats translations={t} stats={stats} />
+      </div>
 
       <div className="px-3 pt-4 border-t border-[var(--border-color)] space-y-1">
         {mounted && (

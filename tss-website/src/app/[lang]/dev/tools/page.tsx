@@ -9,6 +9,7 @@ import { GraphicsTools } from "@/components/dev-tools/GraphicsTools";
 import { MusicTools } from "@/components/dev-tools/MusicTools";
 import { useToolsRoute } from "@/components/dev-tools/ToolGroups";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 // Explicit colors (the dev accent) rather than the generic shadcn tokens.
 // On phones the list is a 2-column grid, so labels may wrap inside their cell.
@@ -34,6 +35,7 @@ export default function DevToolsPage() {
   return (
     <div className="container mx-auto max-w-7xl">
       <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devTools.title} lead={t.devTools.subtitle} className="mb-10" />
+      <IslandSubnav island="dev" className="mb-10" />
 
       <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-6">
         <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] p-1 sm:flex sm:w-fit sm:flex-wrap">

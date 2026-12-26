@@ -11,9 +11,7 @@ export default function AboutPage() {
         <div className="container mx-auto max-w-7xl">
             <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devAbout.title} className="mb-10" />
 
-            <IslandSubnav island="dev" label={t.islandPage.sections} items={[
-              { name: t.devAbout.navRecruitment, href: "/recruitment" },
-            ]} />
+            <IslandSubnav island="dev" className="mb-10" />
 
             {/* Main Content */}
             <div className="space-y-8">

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { withLocale, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import type { Island, Project } from "@/lib/projects";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
@@ -8,38 +7,12 @@ import { artSrc } from "@/lib/art";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 import { IslandEmpty } from "./IslandEmpty";
-
-type M = (typeof messages)[Locale];
-
-// Island sections that already exist as their own pages. They stay
-// reachable from the island until each one is rebuilt.
-const SECTIONS: Record<Island, { href: string; label: (m: M) => string }[]> = {
-  studio: [],
-  games: [
-    { href: "/games/library", label: (m) => m.gamesPage.navLibrary },
-    { href: "/games/about", label: (m) => m.gamesShopPage.navAbout },
-  ],
-  records: [
-    { href: "/records/music", label: (m) => m.recordsPage.navMusic },
-    { href: "/records/podcasts", label: (m) => m.recordsPage.navPodcasts },
-    { href: "/records/beats", label: (m) => m.recordsPage.navBeats },
-    { href: "/records/plugins", label: (m) => m.recordsPage.navPlugins },
-  ],
-  films: [],
-  dev: [
-    { href: "/dev/tools", label: (m) => m.devPage.navTools },
-    // /dev/services is hidden for now (kenic, 2026-12-09); the page and its
-    // code stay for later.
-    { href: "/recruitment", label: (m) => m.devPage.navRecruitment },
-    { href: "/dev/about", label: (m) => m.devPage.navAbout },
-  ],
-};
+import { IslandSubnav } from "./IslandSubnav";
 
 export function IslandPage({ island, lang, projects }: { island: Island; lang: Locale; projects: Project[] }) {
   const m = messages[lang];
   const copy = m.islandPage[island];
   const theme = ISLAND_THEME[island];
-  const sections = SECTIONS[island];
 
   return (
     <div className={cn("flex flex-col gap-10 md:gap-14", theme.accent)}>
@@ -52,19 +25,7 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
         <div className="flex flex-col gap-4">
           <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-7xl">{copy.title}</h1>
           <p className="max-w-md text-base text-[var(--text)] md:text-lg">{copy.lead}</p>
-          {sections.length > 0 && (
-            <nav aria-label={m.islandPage.sections} className="flex flex-wrap gap-2 pt-2">
-              {sections.map((s) => (
-                <Link
-                  key={s.href}
-                  href={withLocale(s.href, lang)}
-                  className="inline-flex items-center rounded-full border-2 border-[var(--text)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_var(--accent)] transition-transform hover:-translate-y-0.5"
-                >
-                  {s.label(m)}
-                </Link>
-              ))}
-            </nav>
-          )}
+          <IslandSubnav island={island} className="pt-2" />
         </div>
         {/* Decorative: the island's line art. */}
         <img

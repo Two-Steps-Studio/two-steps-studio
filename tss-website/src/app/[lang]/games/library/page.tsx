@@ -12,6 +12,7 @@ import type { Game } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHero } from "@/components/projects/SectionHero";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 
 export default function GameLibraryPage() {
@@ -43,6 +44,7 @@ export default function GameLibraryPage() {
     return (
       <div className="container mx-auto max-w-7xl">
         <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
+        <IslandSubnav island="games" className="mb-10" />
         <IslandEmpty island="games" title={t.gamesLibrary.desktopOnly}>
           <Button asChild size="lg" className="mt-2">
             <Link href="/download">{t.gamesLibrary.downloadDesktop}</Link>
@@ -55,6 +57,7 @@ export default function GameLibraryPage() {
   return (
     <div className="container mx-auto max-w-7xl">
       <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
+      <IslandSubnav island="games" className="mb-10" />
 
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">

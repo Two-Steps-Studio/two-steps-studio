@@ -7,7 +7,7 @@ import { Map as MapIcon, User } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "../lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
-import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, isActivePath, type NavItem } from "@/lib/navigation";
+import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, ISLAND_SECTIONS, isActivePath, type NavItem } from "@/lib/navigation";
 
 // Mobile tab bar, five items: Discover, Islands (a list of the island
 // sub-sites, which no longer fit one per tab), Community, Journal and the
@@ -60,7 +60,7 @@ export function BottomNavigation() {
               <MapIcon size={18} strokeWidth={2.25} aria-hidden />
               <span className={tabLabel}>{t.bottomNav.islands}</span>
             </PopoverTrigger>
-            <PopoverContent side="top" sideOffset={12} className="w-56 bg-[var(--card-bg)] p-2">
+            <PopoverContent side="top" sideOffset={12} collisionPadding={8} className="max-h-[var(--radix-popover-content-available-height)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto bg-[var(--card-bg)] p-2 supports-[backdrop-filter]:bg-[var(--card-bg)]">
               <ul className="flex flex-col gap-1">
                 {ISLAND_NAV.map((item) => {
                   const active = isActivePath(pathname, item.href);
@@ -80,6 +80,28 @@ export function BottomNavigation() {
                         <span className="flex-1">{t.nav[item.labelKey]}</span>
                         {colors && <span aria-hidden className={cn("size-2 rounded-full", colors.dot)} />}
                       </Link>
+                      {item.island && ISLAND_SECTIONS[item.island].length > 0 && (
+                        <ul className="ml-5 mb-1 grid grid-cols-2 gap-x-1 border-l-2 border-[var(--border-color)] pl-2">
+                          {ISLAND_SECTIONS[item.island].map((section) => {
+                            const current = isActivePath(pathname, section.href);
+                            return (
+                              <li key={section.href} className="min-w-0">
+                                <Link
+                                  href={section.href}
+                                  aria-current={current ? "page" : undefined}
+                                  onClick={() => setIslandsOpen(false)}
+                                  className={cn(
+                                    "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium",
+                                    current && colors ? colors.active : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+                                  )}
+                                >
+                                  {section.label(t)}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </li>
                   );
                 })}

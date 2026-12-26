@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ISLAND_THEME } from "@/components/projects/island-theme";
 import { InstalledSummary, PluginControls, PluginManager } from "@/components/plugins/PluginManager";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
+import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 const OS_ORDER: PluginOs[] = ["windows", "macos", "linux", "other"];
 const NOTES_SHOWN = 4;
@@ -46,6 +47,8 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
         <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-6xl">{t.title}</h1>
         <p className="max-w-2xl text-base text-[var(--text)] md:text-lg">{t.lead}</p>
       </header>
+
+      <IslandSubnav island="records" />
 
       {plugins.length === 0 ? (
         <IslandEmpty island="records" title={failed ? t.error : t.empty} hint={failed ? undefined : t.emptyHint} />
