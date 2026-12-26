@@ -10,19 +10,16 @@ export interface LegalSection {
 export function LegalDocument({
   title,
   lastUpdated,
-  draftNote,
   sections,
 }: {
   title: string;
   lastUpdated: string;
-  draftNote?: string;
   sections: LegalSection[];
 }) {
   return (
     <article className="mx-auto max-w-3xl px-6 py-12 text-left leading-relaxed">
       <h1 className="mb-3 text-4xl font-bold text-balance text-[var(--text)]">{title}</h1>
-      <p className="mb-2 text-[var(--text-muted)]">{lastUpdated}</p>
-      {draftNote && <p className="mb-10 text-sm text-[var(--text-muted)]">{draftNote}</p>}
+      <p className="mb-10 text-[var(--text-muted)]">{lastUpdated}</p>
 
       {sections.map((section) => (
         <section key={section.title} className="mb-8">

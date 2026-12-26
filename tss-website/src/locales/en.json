@@ -1111,14 +1111,13 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "lastUpdated": "Last updated: [TO FILL IN: publication date]",
-    "draftNote": "Fields in square brackets must be filled in before publishing.",
+    "lastUpdated": "Last updated: 26 December 2026",
     "sections": [
       {
         "title": "1. Who is responsible for your data",
         "p": [
-          "The controller of your personal data is [TO FILL IN: full name or company name], [TO FILL IN: address], tax ID (NIP) [TO FILL IN], REGON [TO FILL IN], \"Two Steps Studio\" or \"we\".",
-          "For anything about personal data, write to [TO FILL IN: privacy e-mail]."
+          "The controller of your personal data is Marcin Machał, a private individual running the project, \"Two Steps Studio\" or \"we\".",
+          "For anything about personal data, write to support@twostepsstudio.gg."
         ]
       },
       {
@@ -1147,16 +1146,15 @@
       {
         "title": "4. Who we share data with",
         "p": [
-          "We use providers that process data on our behalf:"
+          "The site and the Discord bot run on our own servers in Poland. Beyond that we use these providers:"
         ],
         "items": [
-          "Supabase - database and sign-in, region [TO FILL IN: Supabase project region].",
-          "[TO FILL IN: VPS provider] - the server the site runs on, in the EU.",
+          "Supabase - database and sign-in, servers in Frankfurt (Germany).",
           "Cloudflare - connection to the site and attack protection.",
           "PostHog (EU servers) - visit statistics.",
           "Resend - sending e-mails.",
           "Stripe - payments.",
-          "Discord and Google - when you sign in with them or use our Discord server."
+          "Discord and Google - when you sign in with them or use our Discord server. Recruitment applications are also posted to our team channel on Discord."
         ],
         "after": [
           "We don't sell data and don't use it for advertising."
@@ -1172,11 +1170,11 @@
         "title": "6. How long we keep data",
         "items": [
           "Account and activity data - until you delete your account.",
-          "Contact form messages - [TO FILL IN: e.g. 12 months] after our last reply.",
-          "Recruitment applications - [TO FILL IN: e.g. 6 months] after the recruitment ends.",
+          "Contact form messages - 12 months after our last reply.",
+          "Recruitment applications and collaboration proposals - 12 months after we decide on them.",
           "Newsletter - until you unsubscribe.",
           "Payment records - 5 years from the end of the tax year (tax law).",
-          "Server logs - [TO FILL IN: e.g. 30 days]."
+          "Website server logs - until the next site update, which clears them. They contain an IP address only for blocked requests."
         ]
       },
       {
@@ -1212,7 +1210,7 @@
       {
         "title": "9. Children",
         "p": [
-          "You can create an account from the age of [TO FILL IN: e.g. 16]. Younger users need a parent's or guardian's consent. If we learn that a younger person created an account without it, we will delete it."
+          "You can create an account from the age of 16. Younger users need a parent's or guardian's consent. If we learn that a younger person created an account without it, we will delete it."
         ]
       },
       {
@@ -1224,20 +1222,19 @@
       {
         "title": "11. Contact",
         "p": [
-          "[TO FILL IN: privacy e-mail] or the form on the contact page."
+          "support@twostepsstudio.gg or the form on the contact page."
         ]
       }
     ]
   },
   "termsPage": {
     "title": "Terms of service",
-    "lastUpdated": "Last updated: [TO FILL IN: publication date]",
-    "draftNote": "Fields in square brackets must be filled in before publishing.",
+    "lastUpdated": "Last updated: 26 December 2026",
     "sections": [
       {
         "title": "1. Service provider",
         "p": [
-          "The site, accounts and community are run by [TO FILL IN: full name or company name], [TO FILL IN: address], tax ID (NIP) [TO FILL IN], REGON [TO FILL IN], e-mail [TO FILL IN: contact e-mail], \"Two Steps Studio\" or \"we\".",
+          "The site, accounts and community are run by Marcin Machał, a private individual, e-mail support@twostepsstudio.gg, \"Two Steps Studio\" or \"we\".",
           "These terms cover the Two Steps Studio website, games, apps and Discord server. By using them you accept these terms and the privacy policy."
         ]
       },
@@ -1250,7 +1247,7 @@
       {
         "title": "3. Account",
         "items": [
-          "You can create an account from the age of [TO FILL IN: e.g. 16]; younger users need a parent's or guardian's consent.",
+          "You can create an account from the age of 16; younger users need a parent's or guardian's consent.",
           "You are responsible for keeping your password safe and for what happens on your account.",
           "You can delete your account at any time in Settings → Delete account.",
           "We may block or delete an account that breaks these terms, and we will tell you why."
@@ -1273,13 +1270,13 @@
         "items": [
           "You are responsible for what you post (posts, comments, projects). It stays yours; you give us a non-exclusive, free licence to show it within our services until you remove it.",
           "You can report any content with the \"Report\" button. Content reported by several people is hidden automatically until a moderator decides.",
-          "If we remove your content, we tell you why. You can appeal by writing to [TO FILL IN: contact e-mail]."
+          "If we remove your content, we tell you why. You can appeal by writing to support@twostepsstudio.gg."
         ]
       },
       {
         "title": "6. Payments",
         "items": [
-          "Prices on the site are final prices in Polish złoty and include taxes [TO FILL IN: VAT status].",
+          "Prices on the site are final prices in Polish złoty and include any taxes due.",
           "Payments are handled by Stripe. A purchase is concluded once the payment is confirmed.",
           "There are no hidden fees and no auto-renewing subscriptions unless clearly stated on the product."
         ]
@@ -1287,7 +1284,7 @@
       {
         "title": "7. Withdrawal and refunds",
         "items": [
-          "As a consumer you can withdraw from an online purchase within 14 days without giving a reason by writing to [TO FILL IN: contact e-mail]. You get your money back by the same payment method within 14 days.",
+          "As a consumer you can withdraw from an online purchase within 14 days without giving a reason by writing to support@twostepsstudio.gg. You get your money back by the same payment method within 14 days.",
           "For digital content (e.g. beats, downloads) the right of withdrawal ends once, at your explicit request, we start delivery within the 14 days and you confirm you know this.",
           "For services the right of withdrawal ends once the service is fully performed, if you agreed to it starting within the 14 days.",
           "Virtual coins and items earned in the community have no monetary value and cannot be exchanged for money."
@@ -1296,7 +1293,7 @@
       {
         "title": "8. Complaints",
         "p": [
-          "Send complaints about services or purchases to [TO FILL IN: contact e-mail], describing the problem. We reply within 14 days. As a consumer you can also use out-of-court dispute resolution, e.g. a consumer ombudsman or the EU ODR platform (ec.europa.eu/consumers/odr)."
+          "Send complaints about services or purchases to support@twostepsstudio.gg, describing the problem. We reply within 14 days. As a consumer you can also use out-of-court dispute resolution, e.g. contact a consumer ombudsman."
         ]
       },
       {
@@ -1320,7 +1317,7 @@
       {
         "title": "12. Contact",
         "p": [
-          "[TO FILL IN: contact e-mail] or the form on the contact page. Polish law applies to matters not covered here; this does not take away the protection consumers have under the law of their own country."
+          "support@twostepsstudio.gg or the form on the contact page. Polish law applies to matters not covered here; this does not take away the protection consumers have under the law of their own country."
         ]
       }
     ]
