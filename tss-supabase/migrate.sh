@@ -118,6 +118,8 @@ files() {
   gw=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase-envoy)
   trap 'stack up -d --wait --no-deps storage 2>/dev/null' EXIT
   (export SUPABASE_PUBLIC_URL="http://$gw:8000"; stack up -d --wait --no-deps storage) 2>/dev/null
+  # The platform's CDN compresses text files on the way out; without the two
+  # gzip lines they would be stored compressed and unreadable.
   cat > "$WORK/rclone.conf" <<EOF
 [old]
 type = s3
@@ -126,6 +128,8 @@ access_key_id = $key
 secret_access_key = $(env_get "$CONF" OLD_S3_SECRET)
 endpoint = $OLD_URL/storage/v1/s3
 region = $(env_get "$CONF" OLD_S3_REGION)
+use_accept_encoding_gzip = false
+decompress = true
 
 [new]
 type = s3
