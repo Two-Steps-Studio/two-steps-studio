@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { JournalCard } from "@/components/journal/JournalCard";
 import { formatDate, type JournalEntry } from "@/lib/journal";
 import type { GithubUpdate } from "@/lib/github-devlog";
-import { GameSection } from "./GameSection";
+import { GamePlay, GameSection } from "./GameSection";
 import { RecordsSection } from "./RecordsSection";
 import { ISLAND_THEME } from "./island-theme";
 import { ProjectCover } from "./ProjectCover";
@@ -44,6 +44,7 @@ export function ProjectPage({
   const t = m.projectPage;
   const text = localizeProject(project, lang);
   const theme = ISLAND_THEME[project.island];
+  const hasAside = authors.length > 0 || !!game;
   const islandName = m.islandPage[project.island].title;
 
   return (
@@ -76,13 +77,17 @@ export function ProjectPage({
         </div>
       </header>
 
-      <div className={cn("grid gap-8", authors.length > 0 && "lg:grid-cols-[1fr_18rem]")}>
-        <div className="flex min-w-0 flex-col gap-8">
+      <div className={cn("grid gap-8 lg:gap-x-12", hasAside && "lg:grid-cols-[1fr_20rem] lg:grid-rows-[auto_1fr]")}>
+        {/* On a phone playing comes right after the header, the authors last. */}
+        {game && (
+          <div className="lg:col-start-2">
+            <GamePlay game={game} lang={lang} />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {text.body && (
             // Plain text for now: line breaks kept, nothing rendered as HTML.
-            <div className="glass whitespace-pre-line rounded-[var(--radius-card)] p-6 leading-relaxed md:p-8">
-              {text.body}
-            </div>
+            <p className="max-w-[42rem] whitespace-pre-line text-pretty text-lg leading-relaxed">{text.body}</p>
           )}
           {game && <GameSection game={game} lang={lang} />}
           {records && <RecordsSection tracks={records.tracks} podcasts={records.podcasts} lang={lang} />}
@@ -125,7 +130,7 @@ export function ProjectPage({
         </div>
 
         {authors.length > 0 && (
-          <aside className="glass h-fit rounded-[var(--radius-card)] p-6">
+          <aside className="glass h-fit rounded-[var(--radius-card)] p-6 lg:col-start-2">
             <h2 className="mb-4 text-lg">{t.authors}</h2>
             <ul className="flex flex-col gap-3">
               {authors.map((a) => {

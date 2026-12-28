@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, Bell, Briefcase, LogIn, Search } from "lucide-react";
+import { Moon, Sun, Bell, Briefcase, Search } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { useSectionTheme } from "@/hooks/use-section-theme";
@@ -76,7 +76,7 @@ export function MobileHeader() {
   }, []);
 
   return (
-    <header className="window-bar lg:hidden fixed top-0 left-0 right-0 z-40 glass border-b border-[var(--border-color)]">
+    <header className="window-bar lg:hidden fixed top-0 left-0 right-0 z-40 bg-[var(--bg)] border-b border-[var(--border-color)]">
       <div className="window-bar-content h-16 flex items-center justify-between gap-2 px-3 min-[360px]:px-4">
         {/* Lewa strona: Logo */}
         <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ export function MobileHeader() {
           {/* Tryb + powiadomienia trzymane razem, ciaśniej niż reszta */}
           <div className="flex items-center gap-0.5">
             {/* The top bar's search box is desktop-only; on a phone the search page has its own field. */}
-            <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5">
+            <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10">
               <Link href="/search" aria-label={t.nav.searchPlaceholder}>
                 <Search size={20} />
               </Link>
@@ -114,7 +114,7 @@ export function MobileHeader() {
               aria-label={t.nav.darkMode}
               // Team members have one more icon, which leaves no room for this
               // one on 320 px phones; the theme is in Settings too.
-              className={(teamMember ? "max-[359px]:hidden " : "") + "window-bar-extra " + "rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5"}
+              className={(teamMember ? "max-[359px]:hidden " : "") + "window-bar-extra " + "rounded-xl w-9 h-10 min-[360px]:w-10"}
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
               <AnimatePresence mode="wait">
@@ -131,7 +131,7 @@ export function MobileHeader() {
             </Button>
 
             {teamMember && (
-              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 relative">
                 <Link href="/team" aria-label={t.nav.team}>
                   <Briefcase size={20} className="text-[var(--text)]" />
                 </Link>
@@ -139,7 +139,7 @@ export function MobileHeader() {
             )}
 
             {user && (
-              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative">
+              <Button asChild variant="ghost" size="icon" className="rounded-xl w-9 h-10 min-[360px]:w-10 relative">
                 <Link href="/notifications" aria-label={t.nav.notifications}>
                   <Bell size={20} className="text-[var(--text)]" />
                   {unread > 0 && (
@@ -169,11 +169,8 @@ export function MobileHeader() {
               </Link>
             </Button>
           ) : !loading ? (
-            <Button asChild variant="ghost" className="rounded-xl h-10 px-3 gap-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
-              <Link href={headerLoginHref(pathname)}>
-                <LogIn size={18} className="text-[var(--text)]" />
-                <span className="text-sm font-bold text-[var(--text)]">{t.nav.login}</span>
-              </Link>
+            <Button asChild className="h-10 bg-[var(--text)] px-4 text-[var(--bg)] shadow-none hover:bg-[var(--text)]/85">
+              <Link href={headerLoginHref(pathname)}>{t.nav.login}</Link>
             </Button>
           ) : null}
         </div>

@@ -54,19 +54,20 @@ export function SubmissionForm({ initialKind = "collaboration" }: { initialKind?
       <h2 className="text-2xl">{tc.formTitle}</h2>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{tc.kindLabel}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-3 md:grid-cols-3">
           {SUBMISSION_KINDS.map((k) => (
             <label
               key={k}
               className={cn(
-                "cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ocean-ink",
+                "flex cursor-pointer flex-col gap-1 rounded-xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ocean-ink",
                 kind === k
-                  ? "border-transparent bg-[var(--text)] text-[var(--bg)]"
+                  ? "border-ocean-ink bg-ocean-bg"
                   : "border-[var(--border-color)] hover:bg-[var(--surface-hover)]"
               )}
             >
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-              {tc.kinds[k].title}
+              <span className="font-semibold">{tc.kinds[k].title}</span>
+              <span className="text-sm text-muted-foreground">{tc.kinds[k].text}</span>
             </label>
           ))}
         </div>

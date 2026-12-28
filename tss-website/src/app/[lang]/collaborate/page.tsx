@@ -1,16 +1,15 @@
 import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Handshake, Lightbulb, Briefcase, UserPlus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SubmissionForm } from "@/components/collaborate/SubmissionForm";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
-import { SUBMISSION_KINDS } from "@/lib/submissions";
 import { messages } from "@/locales";
 
 type Props = { params: Promise<{ lang: string }> };
 
 const langOf = (lang: string): Locale => (isLocale(lang) ? lang : DEFAULT_LOCALE);
-const ICONS = { collaboration: Handshake, idea: Lightbulb, business: Briefcase } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = langOf((await params).lang);
@@ -32,28 +31,21 @@ export default async function CollaboratePage({ params }: Props) {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
       <PageHeader title={t.title} lead={t.lead} sprite="dev" />
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {SUBMISSION_KINDS.map((k) => {
-          const Icon = ICONS[k];
-          return (
-            <li key={k} className="glass flex flex-col gap-2 rounded-[var(--radius-card)] p-5">
-              <Icon className="size-6 text-ocean-ink" aria-hidden />
-              <h2 className="text-lg">{t.kinds[k].title}</h2>
-              <p className="text-sm text-muted-foreground">{t.kinds[k].text}</p>
-            </li>
-          );
-        })}
-        <li className="glass flex flex-col gap-2 rounded-[var(--radius-card)] p-5">
-          <UserPlus className="size-6 text-ocean-ink" aria-hidden />
-          <h2 className="text-lg">{t.join.title}</h2>
-          <p className="text-sm text-muted-foreground">{t.join.text}</p>
-          <Link href={withLocale("/recruitment", lang)} className="mt-auto text-sm font-semibold text-ocean-ink hover:underline">
-            {t.join.cta} →
-          </Link>
-        </li>
-      </ul>
-
       <SubmissionForm />
+
+      {/* Joining the team has its own form. */}
+      <section className="flex flex-col gap-x-8 gap-y-3 border-t border-[var(--border-color)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg">{t.join.title}</h2>
+          <p className="text-muted-foreground">{t.join.text}</p>
+        </div>
+        <Button asChild variant="outline" className="h-11 shrink-0 self-start px-5 sm:self-auto">
+          <Link href={withLocale("/recruitment", lang)}>
+            {t.join.cta}
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+      </section>
     </div>
   );
 }

@@ -1,11 +1,9 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { Moon, Sun, User as UserIcon, Bell, Briefcase, LogIn, Languages, Upload } from "lucide-react";
+import { Bell, Briefcase } from "lucide-react";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import Link from "@/components/locale-link";
-import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/use-translation";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,23 +12,18 @@ import { headerLoginHref } from "@/lib/safe-next";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { useIsTeamMember } from "@/hooks/use-is-team-member";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { LanguageSelect } from "./LanguageSelect";
 import { SearchBox } from "./SearchBox";
 import { supabase } from "@/lib/supabase";
 import { loadHeaderProfile } from "@/lib/header-profile";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
-import { useMounted } from "@/hooks/use-mounted";
 
 export function TopBar({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
-  const { t, language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const unread = useUnreadNotifications(user);
   const teamMember = useIsTeamMember(user);
-  const mounted = useMounted();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
   // null = unknown: the balance is hidden rather than showing a made-up 0,00 zł.
@@ -50,13 +43,6 @@ export function TopBar({ className }: { className?: string }) {
       }
     } catch {}
   }, []);
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -118,104 +104,65 @@ export function TopBar({ className }: { className?: string }) {
     };
   }, []);
 
+  const iconLink = "relative flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-ring)]";
+
   return (
-      <header className={cn(
-          "window-bar fixed top-0 right-0 left-0 lg:left-[240px] z-[40] transition-all duration-500 px-4 pt-4",
-          isScrolled ? "h-[70px]" : "h-[80px]",
-          className
-      )}>
-        <div className={cn(
-            "window-bar-content h-full w-full glass rounded-2xl px-4 md:px-6 flex items-center justify-between transition-all duration-500",
-            isScrolled ? "shadow-2xl shadow-black/10 translate-y-[-4px]" : ""
-        )}>
-          {/* Left side: search (TopBar only renders from lg up; phones use MobileHeader) */}
-          <div className="flex items-center gap-4 flex-1">
-            <SearchBox />
-          </div>
+    // One surface with the page: a line under it, no boxes inside a box.
+    <header className={cn("window-bar fixed top-0 right-0 left-0 z-40 h-16 border-b border-[var(--border-color)] bg-[var(--bg)] lg:left-[240px]", className)}>
+      <div className="window-bar-content mx-auto flex h-full w-full max-w-[1400px] items-center justify-between gap-6 px-4 md:px-6 lg:px-8">
+        {/* TopBar only renders from lg up; phones use MobileHeader. */}
+        <SearchBox />
 
-          {/* Right Side: Actions */}
-          <div className="flex items-center gap-2 md:gap-4">
-            <div className="flex items-center gap-1.5">
-              {mounted && (
-                  <LanguageSelect />
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageSelect />
+
+          {teamMember && (
+            <Link href="/team" aria-label={t.nav.team} className={iconLink}>
+              <Briefcase size={20} aria-hidden />
+            </Link>
+          )}
+
+          {user && (
+            <Link href="/notifications" aria-label={t.nav.notifications} className={iconLink}>
+              <Bell size={20} aria-hidden />
+              {unread > 0 && (
+                <span className="absolute right-0 top-0 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[var(--color-general)] px-1 text-[0.625rem] font-bold text-on-accent">
+                  {unread}
+                </span>
               )}
+            </Link>
+          )}
 
-              {teamMember && (
-                <Button asChild variant="ghost" size="icon" className="rounded-2xl w-11 h-11 relative bg-[var(--bg)] border border-[var(--border-color)] transition-all hover:scale-105 active:scale-95 cursor-pointer">
-                  <Link href="/team" aria-label={t.nav.team}>
-                    <Briefcase size={20} className="text-[var(--text)]" />
-                  </Link>
-                </Button>
-              )}
+          {/* Guests have no balance. */}
+          {user && plnBalance !== null && (
+            <span className="ml-2 whitespace-nowrap text-sm font-semibold tabular-nums">
+              <span className="sr-only">{t.nav.balance}: </span>
+              {plnBalance} zł
+            </span>
+          )}
 
-              {user && (
-                <Button asChild variant="ghost" size="icon" className="rounded-2xl w-11 h-11 relative bg-[var(--bg)] border border-[var(--border-color)] transition-all hover:scale-105 active:scale-95 cursor-pointer">
-                  <Link href="/notifications" aria-label={t.nav.notifications}>
-                    <Bell size={20} />
-                    {unread > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-general)] text-on-accent text-[0.625rem] font-black flex items-center justify-center border-2 border-[var(--bg)]">
-                        {unread}
-                      </span>
-                    )}
-                  </Link>
-                </Button>
-              )}
-            </div>
-
-            <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
-            
-                  {/* Balans PLN - tylko dla zalogowanych, gość nie ma salda */}
-                  {user && plnBalance !== null && (
-                    <>
-                      <div className="hidden md:flex flex-col items-end mr-2">
-                        <span className="text-xs text-muted-foreground font-medium">{t.nav.balance}</span>
-                        <span className="text-sm font-black tabular-nums text-ocean-ink">
-                          {plnBalance} zł
-                        </span>
-                      </div>
-                      <div className="w-px h-8 bg-[var(--border-color)] mx-1" />
-                    </>
-                  )}
-            
-                  {!loading && user ? (
-                      <div className="flex items-center gap-1">
-                        {/* Nazwa użytkownika */}
-                        <div className="hidden sm:flex flex-col items-end mr-1">
-                          <span className="text-xs text-muted-foreground font-medium text-[var(--text)]">{t.nav.greeting}</span>
-                          <span className="text-sm font-black text-ocean-ink truncate max-w-[160px]">
-                            {displayName || t.nav.userFallback}
-                          </span>
-                        </div>
-
-                  <Link href="/profile" aria-label={t.nav.profile}>
-                    <m.div
-                        whileHover={{ scale: 1.05, borderColor: "var(--color-general)" }}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-11 h-11 rounded-full border-2 border-[var(--border-color)] overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5 cursor-pointer transition-all relative group"
-                    >
-                      <Avatar className="w-11 h-11">
-                        {avatarUrl ? (
-                            <AvatarImage src={toProxiedAvatarUrl(avatarUrl)} alt="Avatar" onError={() => setAvatarUrl(null)} />
-                        ) : (
-                            <AvatarFallback className=" font-bold">
-                              {(displayName?.[0] || "U").toUpperCase()}
-                            </AvatarFallback>
-                        )}
-                      </Avatar>
-                      <div className="absolute inset-0 bg-[var(--color-general)] opacity-0 group-hover:opacity-10 transition-opacity" />
-                    </m.div>
-                  </Link>
-                </div>
-            ) : (
-                <Button asChild variant="outline" className="rounded-2xl h-11 px-4 border-[var(--border-color)] font-bold flex items-center gap-2">
-                  <Link href={headerLoginHref(pathname)}>
-                    <LogIn size={18} />
-                    <span className="hidden sm:inline">{t.nav.login}</span>
-                  </Link>
-                </Button>
-            )}
-          </div>
+          {!loading && user ? (
+            <Link
+              href="/profile"
+              aria-label={t.nav.profile}
+              className="ml-2 flex items-center gap-2.5 rounded-xl py-1 pl-3 pr-1 transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-ring)]"
+            >
+              <span className="max-w-[160px] truncate text-sm font-semibold">{displayName || t.nav.userFallback}</span>
+              <Avatar className="size-9">
+                {avatarUrl ? (
+                  <AvatarImage src={toProxiedAvatarUrl(avatarUrl)} alt="" onError={() => setAvatarUrl(null)} />
+                ) : (
+                  <AvatarFallback className="font-bold">{(displayName?.[0] || "U").toUpperCase()}</AvatarFallback>
+                )}
+              </Avatar>
+            </Link>
+          ) : (
+            <Button asChild className="ml-2 h-10 bg-[var(--text)] px-5 text-[var(--bg)] shadow-none hover:bg-[var(--text)]/85">
+              <Link href={headerLoginHref(pathname)}>{t.nav.login}</Link>
+            </Button>
+          )}
         </div>
-      </header>
+      </div>
+    </header>
   );
 }

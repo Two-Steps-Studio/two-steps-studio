@@ -128,7 +128,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
           onClick={close}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors",
+            "flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]",
             active
               ? island?.active ?? "bg-ocean-bg text-ocean-ink"
@@ -141,7 +141,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
         </Link>
         {/* Two columns: always in view without pushing Community and the Journal off the screen. */}
         {sections.length > 0 && (
-          <ul className="ml-[1.1875rem] mt-0.5 mb-1.5 grid grid-cols-2 gap-x-1 border-l-2 border-[var(--border-color)] pl-2">
+          <ul className="ml-[1.1875rem] mb-1 grid grid-cols-2 gap-x-1 border-l-2 border-[var(--border-color)] pl-2">
             {sections.map((section) => {
               const current = isActivePath(pathname, section.href);
               return (
@@ -151,7 +151,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
                     onClick={close}
                     aria-current={current ? "page" : undefined}
                     className={cn(
-                      "block truncate rounded-lg px-2 py-1.5 text-[0.8125rem] font-medium transition-colors",
+                      "block truncate rounded-lg px-2 py-1 text-[0.8125rem] font-medium transition-colors",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]",
                       current
                         ? cn("font-semibold", island?.active)
@@ -170,16 +170,16 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   };
 
   const SidebarContent = (
-    <div className="flex flex-col h-full py-4 bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
-      <div className="window-drag px-5 mb-6 flex items-center justify-center relative">
-        <Link href="/" onClick={close} className="block w-full h-[84px]" aria-label={t.nav.homeAriaLabel}>
+    <div className="flex flex-col h-full py-3 bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
+      <div className="window-drag px-5 mb-3 flex items-center justify-center relative">
+        <Link href="/" onClick={close} className="block w-full h-14" aria-label={t.nav.homeAriaLabel}>
           {mounted && (
             <Image
               src={logo}
               alt="Two Steps Studio"
               width={240}
               height={140}
-              className="object-contain w-auto h-full max-h-[84px] mx-auto"
+              className="object-contain w-auto h-full max-h-14 mx-auto scale-[1.4]"
             />
           )}
         </Link>
@@ -194,27 +194,27 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
       {/* The menu comes before the numbers, so every link fits on a normal screen; the thin scrollbar shows when it doesn't. */}
       <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin]">
-        <nav className="px-3 pb-6" aria-label={t.nav.mainMenu}>
-          <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
+        <nav className="px-3 pb-3" aria-label={t.nav.mainMenu}>
+          <ul className="space-y-0.5">{MAIN_NAV.map(renderItem)}</ul>
 
-          <h2 className="mt-4 mb-1 px-3 text-xs font-semibold text-[var(--text-muted)]">
+          <h2 className="mt-3 mb-1 px-3 text-xs font-semibold text-[var(--text-muted)]">
             {t.nav.islands}
           </h2>
-          <ul className="space-y-1">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
+          <ul className="space-y-0.5">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
 
-          <ul className="mt-4 space-y-1">{SECONDARY_NAV.map(renderItem)}</ul>
+          <ul className="mt-3 space-y-0.5">{SECONDARY_NAV.map(renderItem)}</ul>
         </nav>
         <SidebarStats translations={t} stats={stats} />
       </div>
 
-      <div className="px-3 pt-4 border-t border-[var(--border-color)] space-y-1">
+      <div className="px-3 pt-3 border-t border-[var(--border-color)] space-y-1">
         {isAdmin && (
           <Link
             href="/admin"
             onClick={close}
             aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors",
+              "flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
               isActivePath(pathname, "/admin")
                 ? "bg-ocean-bg text-ocean-ink"
                 : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
@@ -224,29 +224,32 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
             <span>{t.nav.adminPanel}</span>
           </Link>
         )}
-        {mounted && (
-          <button
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
+        <div className="flex items-center gap-1">
+          <Link
+            href="/settings"
+            onClick={close}
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            className={cn(
+              "flex flex-1 items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
+              pathname === "/settings"
+                ? "bg-ocean-bg text-ocean-ink"
+                : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            )}
           >
-            {resolvedTheme === "light" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
-            <span>{resolvedTheme === "light" ? t.nav.lightMode : t.nav.darkMode}</span>
-          </button>
-        )}
-        <Link
-          href="/settings"
-          onClick={close}
-          aria-current={pathname === "/settings" ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors",
-            pathname === "/settings"
-              ? "bg-ocean-bg text-ocean-ink"
-              : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            <Settings size={16} aria-hidden />
+            <span>{t.nav.settings}</span>
+          </Link>
+          {mounted && (
+            <button
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              aria-label={t.nav.darkMode}
+              aria-pressed={resolvedTheme === "dark"}
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
+            >
+              {resolvedTheme === "dark" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+            </button>
           )}
-        >
-          <Settings size={16} aria-hidden />
-          <span>{t.nav.settings}</span>
-        </Link>
+        </div>
       </div>
     </div>
   );

@@ -19,17 +19,17 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
   return (
     <div className={cn("flex flex-col gap-14 md:gap-20", theme.accent)}>
       <section className="@container relative">
-        <div className={cn("h-[108cqw] rounded-[1.75rem] px-[5cqw] pt-[7cqw] md:h-[33cqw] md:px-[4cqw] md:pt-[5cqw]", theme.poster)}>
+        <div className={cn("rounded-[1.75rem] px-[5cqw] pb-8 pt-[7cqw] md:min-h-[29cqw] md:px-[4cqw] md:pb-[4cqw] md:pt-[4.5cqw]", theme.poster)}>
           <h1 className="text-[19.5cqw] leading-[0.9] md:text-[13.5cqw]">{copy.title}</h1>
+          <p className="mt-[90cqw] max-w-[34rem] text-pretty text-xl font-medium leading-snug md:mt-[2.5cqw] md:max-w-[50cqw] md:text-2xl">{copy.lead}</p>
         </div>
         {/* Decorative: the island's art. */}
         <img
           src={islandArt(island)}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[20cqw] w-[84cqw] max-w-none -translate-x-1/2 md:left-auto md:right-0 md:top-[2cqw] md:w-[35cqw] md:translate-x-0"
+          className="pointer-events-none absolute left-1/2 top-[20cqw] w-[84cqw] max-w-none -translate-x-1/2 md:left-auto md:right-0 md:top-[-1.5cqw] md:w-[33cqw] md:translate-x-0"
         />
-        <p className="mt-6 max-w-[34rem] text-pretty text-xl font-medium leading-snug md:mt-8 md:w-[52cqw] md:text-2xl">{copy.lead}</p>
       </section>
 
       <IslandDoors island={island} lang={lang} />
