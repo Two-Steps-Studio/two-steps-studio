@@ -3,7 +3,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
-import { useRouter } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,6 @@ import { Loader2, Send } from "lucide-react";
 
 export default function RekrutacjaPage() {
   const { t } = useLanguage();
-  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     type: "dev" as "dev" | "discord_admin",
@@ -69,9 +67,9 @@ export default function RekrutacjaPage() {
                     type="button"
                     aria-pressed={formData.type === type}
                     onClick={() => setFormData((prev) => ({ ...prev, type }))}
-                    className={`min-h-11 rounded-xl px-2 py-2 text-sm font-bold leading-tight border transition-colors ${
+                    className={`min-h-11 rounded-xl px-2 py-2 text-sm font-semibold leading-tight border transition-colors ${
                       formData.type === type
-                        ? "bg-[var(--color-general)] text-on-accent border-[var(--color-general)]"
+                        ? "border-ocean-ink bg-ocean-bg"
                         : "border-[var(--border-color)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
                     }`}
                   >
@@ -118,7 +116,7 @@ export default function RekrutacjaPage() {
               <Label htmlFor="portfolio">{t.rekrutacja.portfolio}</Label>
               <Input id="portfolio" name="portfolio" value={formData.portfolio} onChange={handleChange} maxLength={200} placeholder={t.rekrutacja.portfolioPlaceholder} />
             </div>
-            <Button type="submit" disabled={isSubmitting} className="w-full h-12 rounded-2xl font-bold gap-2">
+            <Button type="submit" disabled={isSubmitting} className="h-12 px-6">
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> {t.rekrutacja.submitting}
@@ -131,16 +129,6 @@ export default function RekrutacjaPage() {
             </Button>
             <FormPrivacyNote />
           </form>
-
-          <div className="flex flex-col gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => router.push("/")}
-              className="w-full h-12 rounded-2xl font-bold"
-            >
-              {t.rekrutacja.backToHome}
-            </Button>
-          </div>
 
           <div className="border-t border-[var(--border-color)] pt-4 text-center text-sm text-muted-foreground">
             <p>

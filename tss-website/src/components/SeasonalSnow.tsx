@@ -466,5 +466,7 @@ export default function SeasonalSnow({ settle }: { settle: boolean }) {
     };
   }, [settle]);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[60] h-full w-full" />;
+  // Falling flakes pass behind the header and the menu (z-40/50), where they
+  // looked like dirt on small text. Settled snow lies on them, so it is on top.
+  return <canvas ref={ref} aria-hidden className={`pointer-events-none fixed inset-0 h-full w-full ${settle ? "z-[60]" : "z-30"}`} />;
 }

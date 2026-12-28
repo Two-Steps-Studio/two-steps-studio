@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BarChart3, Users, Clock } from "lucide-react";
+import { Activity, Users, Clock } from "lucide-react";
 
 interface SidebarStatsProps {
   translations: any;
@@ -31,29 +31,15 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
   if (rows.length === 0) return null;
 
   return (
-    // Only where it fits whole under the menu: half a card looks broken.
-    <div className="px-4 mb-6 [@media(max-height:1099px)]:hidden">
-      <div className="glass rounded-2xl p-5 overflow-hidden relative group border border-[var(--border-color)]">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[0.6875rem] font-black tracking-[0.2em] opacity-40 flex items-center gap-2 text-[var(--text)]">
-            <BarChart3 size={12} className="text-ocean-ink shrink-0" /> {translations.nav.stats}
-          </h2>
+    // Only where it fits whole under the menu: half a list looks broken.
+    <dl className="mx-3 mb-4 space-y-2 border-t border-[var(--border-color)] px-3 pt-4 [@media(max-height:1099px)]:hidden">
+      {rows.map(({ icon: Icon, label, value }) => (
+        <div key={label} className="flex items-center gap-3 text-[0.8125rem]">
+          <Icon size={14} className="shrink-0 text-[var(--text-muted)]" aria-hidden />
+          <dt className="min-w-0 flex-1 truncate text-[var(--text-muted)]">{label}</dt>
+          <dd className="font-semibold tabular-nums">{value}</dd>
         </div>
-
-        <div className="space-y-4">
-          {rows.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-8 h-8 rounded-lg glass flex items-center justify-center border border-[var(--border-color)]">
-                  <Icon size={14} className="opacity-70 text-[var(--text)]" />
-                </div>
-                <span className="text-xs font-bold opacity-60 text-[var(--text)] truncate">{label}</span>
-              </div>
-              <span className="text-xs font-black tabular-nums text-[var(--text)] whitespace-nowrap shrink-0">{value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      ))}
+    </dl>
   );
 }

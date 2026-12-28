@@ -3,28 +3,16 @@
 import { PageHeader } from "@/components/PageHeader";
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
-import { useRouter } from "@/lib/locale-navigation";
 import { useLanguage } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { DISCORD_URL } from "@/lib/links";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Send, Mail, Phone, MapPin, CheckCircle } from "lucide-react";
-
-interface Message {
-  id: string;
-  email: string;
-  subject: string;
-  message: string;
-  status: "sent" | "failed";
-  timestamp: string;
-}
 
 export default function ContactPage() {
   const { t } = useLanguage();
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
@@ -48,24 +36,10 @@ export default function ContactPage() {
       }
 
       setSent(true);
-      toast.success(t.contact.successTitle, {
-        description: t.contact.successDesc,
-      });
-
-      // Czyść formularz po sukcesie
-      setEmail("");
-      setMessage("");
-      setSubject(t.contact.defaultSubject);
-
-      // Wróć po 3 sekundach
-      setTimeout(() => {
-        router.push("/");
-      }, 3000);
     } catch (err) {
       toast.error(t.contact.errorTitle, {
         description: err instanceof Error ? err.message : t.contact.errorDesc,
       });
-      setSent(false);
     } finally {
       setLoading(false);
     }
@@ -74,109 +48,54 @@ export default function ContactPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <PageHeader title={t.contact.title} lead={t.contact.subtitle} sprite="plain" />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Contact Info */}
-        <div className="space-y-6">
-          <Card className="glass rounded-2xl p-6 border border-[var(--border-color)]">
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <Mail className="w-6 h-6 text-ocean-ink flex-shrink-0" />
-                <div className="min-w-0">
-                  <h2 className="mb-1 text-lg">{t.contact.emailLabel}</h2>
-                  <p className="break-all text-[var(--text-muted)]">
-                    <a href="mailto:two.steps.studio.contact@gmail.com" className="hover:text-[var(--text)]">two.steps.studio.contact@gmail.com</a>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
+      <div className="grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16">
+        <dl className="flex flex-col divide-y divide-[var(--border-color)] self-start [&>div]:py-4 [&>div:first-child]:pt-0">
+          <div>
+            <dt className="text-sm text-muted-foreground">{t.contact.emailLabel}</dt>
+            <dd className="mt-1 break-words font-semibold">
+              <a href="mailto:two.steps.studio.contact@gmail.com" className="hover:underline">two.steps.studio.contact<wbr />@gmail.com</a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">Discord</dt>
+            <dd className="mt-1 font-semibold">
+              <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">{DISCORD_URL.replace("https://", "")}</a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">{t.contact.responseTimeLabel}</dt>
+            <dd className="mt-1 font-semibold">{t.contact.responseTimeValue}</dd>
+          </div>
+        </dl>
 
-          <Card className="glass rounded-2xl p-6 border border-[var(--color-general)]/20">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[var(--text)]">{t.contact.responseTimeLabel}</span>
-                <Badge className="bg-green-500/15 text-green-800 border-green-600/30 dark:text-green-300">
-                  {t.contact.responseTimeValue}
-                </Badge>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Contact Form */}
-        <Card className="glass rounded-2xl py-6 md:p-8 h-fit">
-          <CardHeader className="pb-4">
+        {sent ? (
+          <div role="status" className="glass flex flex-col gap-1 self-start rounded-[var(--radius-card)] p-6 md:p-8">
+            <h2 className="text-2xl">{t.contact.successTitle}</h2>
+            <p className="text-muted-foreground">{t.contact.successDesc}</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="glass flex flex-col gap-5 rounded-[var(--radius-card)] p-5 md:p-8">
             <h2 className="text-2xl">{t.contact.formTitle}</h2>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {sent && (
-              <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-4 text-center">
-                <CheckCircle className="w-12 h-12 mx-auto text-films-ink mb-2" />
-                <p className="text-films-ink font-bold">{t.contact.successTitle}</p>
-                <p className="text-sm">{t.contact.successDesc}</p>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="contact-email">{t.contact.emailLabel}</Label>
+                <Input id="contact-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.auth.emailPlaceholder} required />
               </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="contact-email" className="block text-sm font-medium mb-2">{t.contact.emailLabel}</label>
-                <Input
-                  id="contact-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.auth.emailPlaceholder}
-                  className="bg-[var(--surface)] border-[var(--border-color)]"
-                  required
-                />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="contact-subject">{t.contact.subjectLabel}</Label>
+                <Input id="contact-subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t.contact.subjectPlaceholder} required />
               </div>
-
-              <div>
-                <label htmlFor="contact-subject" className="block text-sm font-medium mb-2">{t.contact.subjectLabel}</label>
-                <Input
-                  id="contact-subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder={t.contact.subjectPlaceholder}
-                  className="bg-[var(--surface)] border-[var(--border-color)]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="contact-message" className="block text-sm font-medium mb-2">{t.contact.messageLabel}</label>
-                <Textarea
-                  id="contact-message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder={t.contact.messagePlaceholder}
-                  className="bg-[var(--surface)] border-[var(--border-color)] min-h-[150px] resize-none"
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading || sent}
-                className="w-full bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 rounded-2xl flex items-center justify-center gap-2"
-              >
-                {loading ? t.contact.sending : sent ? (
-                  <>
-                    <CheckCircle className="w-5 h-5" />
-                    {t.contact.sent}
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5" />
-                    {t.contact.send}
-                  </>
-                )}
-              </Button>
-              <FormPrivacyNote />
-            </form>
-          </CardContent>
-        </Card>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="contact-message">{t.contact.messageLabel}</Label>
+              <Textarea id="contact-message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.contact.messagePlaceholder} className="min-h-40" required />
+            </div>
+            <Button type="submit" size="lg" disabled={loading} className="self-start">
+              {loading ? t.contact.sending : t.contact.send}
+            </Button>
+            <FormPrivacyNote />
+          </form>
+        )}
       </div>
     </div>
   );

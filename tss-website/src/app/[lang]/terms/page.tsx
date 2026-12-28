@@ -10,6 +10,7 @@ export default function TermsOfServicePage() {
     <LegalDocument
       title={page.title}
       lastUpdated={page.lastUpdated}
+      contents={t.legal.contents}
       sections={page.sections}
     />
   );

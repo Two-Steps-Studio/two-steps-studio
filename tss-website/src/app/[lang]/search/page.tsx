@@ -49,9 +49,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
           autoFocus={!term}
           maxLength={SEARCH_MAX_LENGTH}
           aria-label={t.title}
-          className="min-w-0 flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--color-general)]/20"
+          className="min-w-0 h-12 flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] px-4 text-base outline-none focus:border-ocean-ink"
         />
-        <Button type="submit">{t.title}</Button>
+        <Button type="submit" size="lg">{t.title}</Button>
       </Form>
 
       {term && !found && <IslandEmpty island="studio" title={failed ? t.failed : t.empty.replace("{q}", term)} hint={failed ? messages[lang].pageError.lead : t.emptyHint} />}

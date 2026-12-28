@@ -2,10 +2,11 @@
 
 import Form from "next/form";
 import { useEffect, useId, useRef, useState } from "react";
-import { Command, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { withLocale } from "@/lib/i18n";
 import { SEARCH_MAX_LENGTH } from "@/lib/search";
 import { useLanguage } from "@/hooks/use-translation";
+import { useMounted } from "@/hooks/use-mounted";
 import { usePathname, useRouter } from "@/lib/locale-navigation";
 import { matchPanels } from "@/lib/admin-panels";
 import type { QuickHit } from "@/app/api/search/route";
@@ -21,6 +22,7 @@ type Hit = Omit<QuickHit, "kind"> & { kind: QuickHit["kind"] | "panel" | "action
 export function SearchBox() {
   const { t, language } = useLanguage();
   const router = useRouter();
+  const mounted = useMounted();
   const inAdmin = usePathname().startsWith("/admin");
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -110,7 +112,7 @@ export function SearchBox() {
       className="hidden md:flex items-center relative max-w-md w-full group"
       onSubmit={() => setOpen(false)}
     >
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-ocean-ink" size={18} aria-hidden="true" />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-ocean-ink" size={18} aria-hidden="true" />
       <input
         ref={input}
         name="q"
@@ -134,11 +136,13 @@ export function SearchBox() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-2xl py-2.5 pl-12 pr-12 text-sm font-medium focus:ring-2 focus:ring-[var(--color-general)]/20 transition-all outline-none bg-[var(--bg)] border border-[var(--border-color)]"
+        className="h-10 w-full rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] pl-10 pr-16 text-sm font-medium outline-none transition-colors focus:border-ocean-ink"
       />
-      <div aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 border border-[var(--border-color)] opacity-50 group-focus-within:opacity-100 transition-opacity">
-        <Command size={10} className="font-bold" />
-      </div>
+      {mounted && !query && (
+        <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-xs font-medium text-muted-foreground">
+          {/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"}
+        </kbd>
+      )}
       {open && shown && (
         <ul
           id={listId}

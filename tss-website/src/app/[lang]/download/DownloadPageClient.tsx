@@ -1,16 +1,9 @@
 'use client';
 
 import { PageHeader } from "@/components/PageHeader";
-import {
-  Download,
-  Monitor,
-  CheckCircle2,
-  Clock,
-  HardDrive,
-  AlertCircle,
-} from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Download } from "lucide-react";
+import { SplitSection } from "@/components/SplitSection";
+import { Button } from "@/components/ui/button";
 import { formatBytes, type DesktopOs, type DesktopRelease } from '@/lib/desktop-release';
 import { useLanguage } from '@/hooks/use-translation';
 
@@ -47,187 +40,100 @@ export default function DownloadPageClient({
   ];
 
   return (
-    <div className="min-h-screen">
-      <div className="mx-auto max-w-4xl">
-        <PageHeader title={t.download.title} lead={t.download.subtitle} className="mb-10" />
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-14 md:gap-16">
+      <PageHeader title={t.download.title} lead={t.download.subtitle} />
 
-        <div className="mx-auto mb-12 max-w-4xl">
-          <Card className="border-[var(--border-color)] bg-[var(--card-bg)]">
-            <CardHeader>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <CardTitle className="mb-2 text-2xl text-[var(--text)]">
-                    {t.download.cardTitle}
-                  </CardTitle>
-                  <CardDescription className="text-[var(--text)]/70">
-                    {status === 'ready' && release
-                      ? `${t.download.versionWord} ${release.version}${t.download.releasedWord}${formatDate(release.releasedAt, language)}`
-                      : t.download.fallbackDesc}
-                  </CardDescription>
-                </div>
-                {status === 'ready' && (
-                  <Badge
-                    variant="secondary"
-                    className="border-green-500/30 bg-green-500/15 text-green-700 dark:text-green-300"
-                  >
-                    <CheckCircle2 className="mr-1 h-3 w-3" />
-                    {t.download.latestBadge}
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-
-            <CardContent className="space-y-6">
-              {(status === 'empty' || status === 'error') && (
-                <div
-                  role="status"
-                  className="flex items-start gap-3 rounded-xl border border-[var(--border-color)] p-4"
-                >
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-                  <div>
-                    <p className="font-medium text-[var(--text)]">
-                      {status === 'empty'
-                        ? t.download.noRelease
-                        : t.download.fetchError}
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--text)]/70">
-                      {status === 'empty'
-                        ? t.download.emptySubtext
-                        : t.download.errorSubtext}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {status === 'ready' && release && (
-                <div className="grid gap-6 md:grid-cols-2">
-                  {OS_ORDER.map((os) => {
-                    const downloads = release.downloads.filter((d) => d.os === os);
-                    if (downloads.length === 0) return null;
-                    return (
-                      <div key={os} className="space-y-3">
-                        <h2 className="font-semibold text-[var(--text)]">{t.download.os[os]}</h2>
-                        {downloads.map((d, i) => (
-                          <a
-                            key={d.format}
-                            href={d.url}
-                            className={`flex h-14 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-general)] ${
-                              i === 0
-                                ? 'bg-[var(--color-general)] text-black hover:opacity-90'
-                                : 'border border-[var(--border-color)] text-[var(--text)] hover:border-[var(--color-general)]'
-                            }`}
-                          >
-                            <Download className="h-5 w-5 shrink-0" />
-                            <span>{t.download.formats[d.format]}</span>
-                            <span className={`rounded-md px-2 py-0.5 text-sm font-medium ${i === 0 ? 'bg-black/15' : 'bg-[var(--text)]/10'}`}>
-                              {formatBytes(d.sizeBytes)}
-                            </span>
-                          </a>
-                        ))}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="space-y-3 rounded-lg border border-[var(--border-color)] p-4">
-                <h2 className="flex items-center gap-2 font-semibold text-[var(--text)]">
-                  <HardDrive className="h-4 w-4" />
-                  {t.download.systemReqTitle}
-                </h2>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--text)]/75">
-                  {SYSTEM_REQUIREMENTS.map((requirement) => (
-                    <li key={requirement}>{requirement}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {FEATURES.map(({ heading, items }) => (
-                  <div key={heading} className="space-y-2">
-                    <h2 className="font-semibold text-[var(--text)]">{heading}</h2>
-                    <ul className="space-y-1 text-sm text-[var(--text)]/75">
-                      {items.map((item) => (
-                        <li key={item} className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+      <section aria-labelledby="download-app" className="glass -mt-4 flex flex-col gap-6 rounded-[var(--radius-card)] p-6 md:-mt-6 md:p-8">
+        <div>
+          <h2 id="download-app" className="text-2xl">{t.download.cardTitle}</h2>
+          <p className="mt-1 text-muted-foreground">
+            {release ? `${t.download.versionWord} ${release.version}, ${t.download.releasedWord} ${formatDate(release.releasedAt, language)}` : t.download.fallbackDesc}
+          </p>
         </div>
 
-        {status === 'ready' && release && release.notes.length > 0 && (
-          <div className="mx-auto mb-8 max-w-4xl">
-            <Card className="border-[var(--border-color)] bg-[var(--card-bg)]">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-xl text-[var(--text)]">
-                  <Clock className="h-5 w-5" />
-                  {t.download.changelogPrefix}{release.version}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2">
-                  {release.notes.map((note) => (
-                    <li key={note} className="flex items-start gap-2 text-[var(--text)]/85">
-                      <span className="mt-1 text-ocean-ink">•</span>
-                      {note}
-                    </li>
+        {release ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            {OS_ORDER.map((os) => {
+              const downloads = release.downloads.filter((d) => d.os === os);
+              if (downloads.length === 0) return null;
+              return (
+                <div key={os} className="flex flex-col gap-3">
+                  <h3 className="text-base">{t.download.os[os]}</h3>
+                  {downloads.map((d, i) => (
+                    <Button key={d.format} asChild size="lg" variant={i === 0 ? "default" : "outline"} className="justify-between">
+                      <a href={d.url}>
+                        <span className="flex items-center gap-2">
+                          <Download aria-hidden />
+                          {t.download.formats[d.format]}
+                        </span>
+                        <span className="text-sm font-medium tabular-nums opacity-75">{formatBytes(d.sizeBytes)}</span>
+                      </a>
+                    </Button>
                   ))}
-                </ul>
-              </CardContent>
-            </Card>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div role="status" className="border-t border-[var(--border-color)] pt-5">
+            <p className="font-semibold">{status === "empty" ? t.download.noRelease : t.download.fetchError}</p>
+            <p className="mt-1 text-muted-foreground">{status === "empty" ? t.download.emptySubtext : t.download.errorSubtext}</p>
           </div>
         )}
+      </section>
 
-        <div className="mx-auto max-w-4xl">
-          <Card className="border-[var(--border-color)] bg-[var(--card-bg)]">
-            <CardHeader>
-              <CardTitle className="text-xl text-[var(--text)]">{t.download.installGuideTitle}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <h3 className="font-semibold text-[var(--text)]">{t.download.installerTitle}</h3>
-                <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--text)]/75">
-                  <li>{t.download.installStep1}</li>
-                  <li>{t.download.installStep2}</li>
-                  <li>
-                    {t.download.installStep3}
-                  </li>
-                  <li>{t.download.installStep4}</li>
-                  <li>{t.download.installStep5}</li>
-                </ol>
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-semibold text-[var(--text)]">{t.download.linuxTitle}</h3>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--text)]/75">
-                  <li>{t.download.linuxStep1}</li>
-                  <li>{t.download.linuxStep2}</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
+      <SplitSection id="download-features" title={t.download.featuresTitle}>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {FEATURES.map(({ heading, items }) => (
+            <div key={heading}>
+              <h3 className="text-lg">{heading}</h3>
+              <ul className="mt-2 divide-y divide-[var(--border-color)]">
+                {items.map((item) => <li key={item} className="py-2.5">{item}</li>)}
+              </ul>
+            </div>
+          ))}
         </div>
+      </SplitSection>
 
-        <footer className="mx-auto mt-8 max-w-4xl text-center text-sm text-[var(--text)]/70">
-          <p>
-            {t.download.footerNote}
+      <SplitSection id="download-requirements" title={t.download.systemReqTitle}>
+        <ul className="divide-y divide-[var(--border-color)]">
+          {SYSTEM_REQUIREMENTS.map((requirement) => <li key={requirement} className="py-2.5 first:pt-0">{requirement}</li>)}
+        </ul>
+      </SplitSection>
+
+      <SplitSection id="download-guide" title={t.download.installGuideTitle}>
+        <div className="flex flex-col gap-8">
+          <div>
+            <h3 className="text-lg">{t.download.installerTitle}</h3>
+            <ol className="mt-3 list-decimal space-y-2 pl-6 marker:font-semibold">
+              <li>{t.download.installStep1}</li>
+              <li>{t.download.installStep2}</li>
+              <li>{t.download.installStep3}</li>
+              <li>{t.download.installStep4}</li>
+              <li>{t.download.installStep5}</li>
+            </ol>
+          </div>
+          <div>
+            <h3 className="text-lg">{t.download.linuxTitle}</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-6">
+              <li>{t.download.linuxStep1}</li>
+              <li>{t.download.linuxStep2}</li>
+            </ul>
+          </div>
+          <p className="text-muted-foreground">
+            {t.download.footerNote} {t.download.footerContactPrefix}{" "}
+            <a href="mailto:support@twostepsstudio.gg" className="font-semibold text-ocean-ink underline underline-offset-4">support@twostepsstudio.gg</a>.
           </p>
-          <p className="mt-2">
-            {t.download.footerContactPrefix}{' '}
-            <a
-              href="mailto:support@twostepsstudio.gg"
-              className="font-medium text-ocean-ink underline underline-offset-4"
-            >
-              support@twostepsstudio.gg
-            </a>
-          </p>
-        </footer>
-      </div>
+        </div>
+      </SplitSection>
+
+      {release && release.notes.length > 0 && (
+        <SplitSection id="download-changes" title={t.download.changelogTitle} lead={`${t.download.versionWord} ${release.version}`}>
+          <ul className="list-disc space-y-2 pl-6">
+            {release.notes.map((note) => <li key={note}>{note}</li>)}
+          </ul>
+        </SplitSection>
+      )}
     </div>
   );
 }

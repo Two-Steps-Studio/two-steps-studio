@@ -3,7 +3,7 @@
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "@/hooks/use-translation";
 
@@ -43,36 +43,21 @@ export function NewsletterForm() {
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto">
-      <form onSubmit={handleSubmit} className="relative group">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={t.home.emailPlaceholder}
-          aria-label={t.home.emailPlaceholder}
-          required
-          disabled={status === "success"}
-          className="w-full h-16 md:h-20 pl-8 pr-8 md:pr-40 rounded-2xl bg-[var(--card-bg)] border-2 border-[var(--text)] text-[var(--text)] placeholder:text-zinc-500 focus:outline-none focus:border-[var(--color-general)] focus:ring-4 focus:ring-[var(--color-general)]/10 transition-all text-lg font-medium backdrop-blur-md"
-        />
-        <div className="mt-3 h-14 md:absolute md:right-2 md:top-2 md:mt-0 md:h-16">
-          <Button
-            type="submit"
-            disabled={status === "loading" || status === "success"}
-            className="h-full w-full md:w-auto px-8 rounded-2xl bg-ocean-ink text-[var(--bg)] hover:bg-[var(--text)] hover:text-[var(--bg)] font-black transition-all disabled:opacity-50 cursor-pointer"
-          >
-            {status === "loading" ? (
-              <m.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-              >
-                <Send size={20} />
-              </m.div>
-            ) : status === "success" ? (
-              <CheckCircle2 size={20} />
-            ) : (
-              t.home.subscribe
-            )}
+    <div className="w-full max-w-xl">
+      <form onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t.home.emailPlaceholder}
+            aria-label={t.home.emailPlaceholder}
+            required
+            disabled={status === "success"}
+            className="h-12 w-full min-w-0 shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg)] px-4 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-ocean-ink focus:ring-[3px] focus:ring-ring/50 sm:w-auto sm:flex-1"
+          />
+          <Button type="submit" size="lg" disabled={status === "loading" || status === "success"}>
+            {status === "loading" ? <Loader2 className="animate-spin" aria-label={t.home.subscribe} /> : t.home.subscribe}
           </Button>
         </div>
         <div className="mt-2"><FormPrivacyNote kind="newsletter" /></div>
@@ -84,7 +69,7 @@ export function NewsletterForm() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-4 text-ocean-ink font-bold flex items-center justify-center gap-2"
+            className="mt-4 text-ocean-ink font-semibold flex items-center gap-2"
           >
             <CheckCircle2 size={16} />
             {t.home.subscribeSuccess}
@@ -95,7 +80,7 @@ export function NewsletterForm() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-4 text-games-ink font-bold flex items-center justify-center gap-2"
+            className="mt-4 text-games-ink font-semibold flex items-center gap-2"
           >
             <AlertCircle size={16} />
             {message}

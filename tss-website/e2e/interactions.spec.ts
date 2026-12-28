@@ -38,7 +38,6 @@ test.describe("desktop top bar", () => {
 
   test("language switch keeps the page and changes the language", async ({ page }) => {
     await page.goto("/pl/journal");
-    await page.getByRole("button", { name: /Język/ }).click();
     await page.getByRole("button", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === "/en/journal");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
