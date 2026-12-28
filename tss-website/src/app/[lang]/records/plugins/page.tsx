@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ISLAND_THEME } from "@/components/projects/island-theme";
 import { InstalledSummary, PluginControls, PluginManager } from "@/components/plugins/PluginManager";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
+import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 const OS_ORDER: PluginOs[] = ["windows", "macos", "linux", "other"];
@@ -43,10 +44,7 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div className={cn("flex flex-col gap-10", theme.accent)}>
-      <header className={cn("flex flex-col gap-3 rounded-[var(--radius-card)] px-6 py-8 md:px-10", theme.bg)}>
-        <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-6xl">{t.title}</h1>
-        <p className="max-w-2xl text-base text-[var(--text)] md:text-lg">{t.lead}</p>
-      </header>
+      <SectionHero island="records" islandName={messages[lang].islandPage.records.title} title={t.title} lead={t.lead} />
 
       <IslandSubnav island="records" />
 
@@ -76,7 +74,7 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
   const hasSetup = windowsFiles.some((d) => isInstaller(d.filename));
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border-2 border-[var(--text)] bg-[var(--card-bg)] p-6 shadow-[4px_4px_0_var(--accent)]">
+    <article className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-[var(--shadow-card)]">
       {info && (
         <Image
           src={info.image}
@@ -84,7 +82,7 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
           height={info.height}
           sizes="(min-width: 768px) 50vw, 100vw"
           alt={`${t.windowAlt} ${plugin.name}`}
-          className="h-auto w-full rounded-xl border-2 border-[var(--text)]"
+          className="h-auto w-full rounded-xl "
         />
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">

@@ -51,3 +51,23 @@ export function JournalCard({
     </Link>
   );
 }
+
+/** One entry as a line in a list (Discover). */
+export function JournalRow({ entry, lang }: { entry: JournalEntry; lang: Locale }) {
+  const text = localizeEntry(entry, lang);
+  return (
+    <Link
+      href={withLocale(`/journal/${entry.slug}`, lang)}
+      className="group grid gap-x-6 gap-y-2 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-ink sm:grid-cols-[9rem_minmax(0,1fr)]"
+    >
+      <span className="flex items-center gap-3 text-sm text-muted-foreground sm:flex-col sm:items-start sm:gap-2">
+        <time dateTime={entry.published_at}>{formatDate(entry.published_at, lang)}</time>
+        <KindTag kind={entry.kind} lang={lang} />
+      </span>
+      <span className="flex flex-col gap-1.5">
+        <h3 className="text-xl leading-tight group-hover:text-ocean-ink md:text-2xl">{text.title}</h3>
+        {text.content && <span className="line-clamp-2 text-muted-foreground">{excerpt(text.content)}</span>}
+      </span>
+    </Link>
+  );
+}

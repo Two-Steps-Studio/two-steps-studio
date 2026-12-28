@@ -1,53 +1,64 @@
+import Link from "@/components/locale-link";
 import type { Locale } from "@/lib/i18n";
 import type { Island, Project } from "@/lib/projects";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
-import { ProjectCard } from "./ProjectCard";
-import { artSrc } from "@/lib/art";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ISLAND_THEME, islandArt } from "./island-theme";
+import { IslandDoors } from "./IslandDoors";
 import { IslandEmpty } from "./IslandEmpty";
-import { IslandSubnav } from "./IslandSubnav";
+import { ProjectGrid } from "./ProjectGrid";
 
+// An island opens like a poster: its name across a flat field of its colour,
+// with the island itself standing in front and hanging over the edge.
 export function IslandPage({ island, lang, projects }: { island: Island; lang: Locale; projects: Project[] }) {
   const m = messages[lang];
   const copy = m.islandPage[island];
   const theme = ISLAND_THEME[island];
 
   return (
-    <div className={cn("flex flex-col gap-10 md:gap-14", theme.accent)}>
-      <section
-        className={cn(
-          "grid items-center gap-6 overflow-hidden rounded-[var(--radius-card)] px-6 pt-8 md:grid-cols-[1fr_1.1fr] md:px-10 md:py-6",
-          theme.bg
-        )}
-      >
-        <div className="flex flex-col gap-4">
-          <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-7xl">{copy.title}</h1>
-          <p className="max-w-md text-base text-[var(--text)] md:text-lg">{copy.lead}</p>
-          <IslandSubnav island={island} className="pt-2" />
+    <div className={cn("flex flex-col gap-14 md:gap-20", theme.accent)}>
+      <section className="@container relative">
+        <div className={cn("h-[108cqw] rounded-[1.75rem] px-[5cqw] pt-[7cqw] md:h-[33cqw] md:px-[4cqw] md:pt-[5cqw]", theme.poster)}>
+          <h1 className="text-[19.5cqw] leading-[0.9] md:text-[13.5cqw]">{copy.title}</h1>
         </div>
-        {/* Decorative: the island's line art. */}
+        {/* Decorative: the island's art. */}
         <img
           src={islandArt(island)}
           alt=""
           aria-hidden="true"
-          className="mx-auto -mb-4 h-60 w-auto md:mb-0 md:h-auto md:max-h-[30rem] md:w-full md:object-contain"
+          className="pointer-events-none absolute left-1/2 top-[20cqw] w-[84cqw] max-w-none -translate-x-1/2 md:left-auto md:right-0 md:top-[2cqw] md:w-[35cqw] md:translate-x-0"
         />
+        <p className="mt-6 max-w-[34rem] text-pretty text-xl font-medium leading-snug md:mt-8 md:w-[52cqw] md:text-2xl">{copy.lead}</p>
       </section>
 
-      <section aria-labelledby="island-projects" className="flex flex-col gap-5">
-        <SectionTitle id="island-projects" tone={theme.ink} accent={theme.accent} sprite={island} className="mb-2">
-          {m.islandPage.projects}
-        </SectionTitle>
-        {projects.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} lang={lang} />
+      <IslandDoors island={island} lang={lang} />
+
+      {/* The studio island is about how the work gets done. */}
+      {island === "studio" && (
+        <section aria-labelledby="island-process" className="flex flex-col gap-8">
+          <SectionTitle id="island-process">{m.islandPage.processTitle}</SectionTitle>
+          <ol className="grid gap-x-8 gap-y-10 md:grid-cols-3">
+            {m.islandPage.process.map((step) => (
+              <li key={step.title} className="flex flex-col gap-3 border-t-4 border-ocean-art pt-5">
+                <h3 className="font-display text-3xl font-normal">{step.title}</h3>
+                <p className="text-muted-foreground">{step.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
+        </section>
+      )}
+
+      <section aria-labelledby="island-projects" className="flex flex-col gap-8">
+        <SectionTitle id="island-projects">{m.islandPage.projects}</SectionTitle>
+        {projects.length > 0 ? (
+          <ProjectGrid projects={projects} lang={lang} />
         ) : (
-          <IslandEmpty island={island} title={m.islandPage.empty} hint={m.islandPage.emptyHint} />
+          <IslandEmpty island={island} title={m.islandPage.empty}>
+            <Link href="/collaborate" className={cn("font-semibold underline underline-offset-4", theme.ink)}>
+              {m.islandPage.emptyCta}
+            </Link>
+          </IslandEmpty>
         )}
       </section>
     </div>

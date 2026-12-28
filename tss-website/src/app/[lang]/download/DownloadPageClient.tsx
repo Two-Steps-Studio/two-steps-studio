@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from "@/components/PageHeader";
 import {
   Download,
   Monitor,
@@ -47,18 +48,8 @@ export default function DownloadPageClient({
 
   return (
     <div className="min-h-screen">
-      <div className="container mx-auto px-4 py-16">
-        <header className="mb-12 text-center">
-          <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] shadow-lg">
-            <Monitor className="h-10 w-10 text-ocean-ink" />
-          </div>
-          <h1 className="title-pop mb-4 text-4xl sm:text-5xl">
-            {t.download.title}
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg text-[var(--text)]/70">
-            {t.download.subtitle}
-          </p>
-        </header>
+      <div className="mx-auto max-w-4xl">
+        <PageHeader title={t.download.title} lead={t.download.subtitle} className="mb-10" />
 
         <div className="mx-auto mb-12 max-w-4xl">
           <Card className="border-[var(--border-color)] bg-[var(--card-bg)]">

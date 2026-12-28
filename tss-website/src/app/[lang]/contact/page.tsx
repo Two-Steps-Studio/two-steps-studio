@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
@@ -71,19 +72,11 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 md:mt-6 max-w-6xl">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <PageHeader title={t.contact.title} lead={t.contact.subtitle} sprite="plain" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Contact Info */}
         <div className="space-y-6">
-          <div>
-            <h1 className="title-pop text-4xl md:text-6xl text-[var(--text)] mb-4">
-              {t.contact.title}
-            </h1>
-            <p className="text-xl text-[var(--text-muted)]">
-              {t.contact.subtitle}
-            </p>
-          </div>
-
           <Card className="glass rounded-2xl p-6 border border-[var(--border-color)]">
             <div className="space-y-4">
               <div className="flex items-start gap-4">

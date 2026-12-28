@@ -105,9 +105,7 @@ export default function DashboardPage() {
     };
   }, []);
 
-  // site-stats-history's `total` is website sessions only (its other
-  // consumer, the homepage's online-chart.tsx, needs that exact meaning
-  // kept intact) - add discord_online here so this chart's "Online" line
+  // site-stats-history's `total` is website sessions only - add discord_online here so this chart's "Online" line
   // matches the same Discord + website definition the top stat tile uses,
   // instead of only ever showing website traffic and looking disconnected
   // from a much higher number above it.

@@ -1,5 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
-import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { artSrc } from "@/lib/art";
 import Link from "next/link";
 import { JournalCard } from "@/components/journal/JournalCard";
@@ -44,11 +44,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3 pt-4 md:pt-8">
-        <SectionTitle as="h1" sprite="studio" subtitle={t.lead}>
-          {t.title}
-        </SectionTitle>
-      </header>
+      <PageHeader title={t.title} lead={t.lead} />
 
       <nav aria-label={t.filterLabel} className="flex flex-wrap gap-2">
         {filters.map((f) => (

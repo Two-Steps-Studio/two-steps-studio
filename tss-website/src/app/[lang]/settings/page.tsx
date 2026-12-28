@@ -322,7 +322,7 @@ export default function SettingsPage() {
       <div className="relative overflow-hidden rounded-xl glass p-6 md:p-8 border-2 border-[var(--color-general)]/30">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="title-pop font-display break-words text-3xl font-normal sm:text-4xl md:text-6xl">{t.settings.title}</h1>
+            <h1 className="headline font-display break-words text-3xl font-normal sm:text-4xl md:text-6xl">{t.settings.title}</h1>
             <p className="mt-2 text-[var(--text-muted)]">{t.settings.subtitle}</p>
           </div>
         </div>

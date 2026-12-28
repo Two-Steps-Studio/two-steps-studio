@@ -21,6 +21,9 @@ const PUBLIC_PAGES: [string, RegExp][] = [
   ["/pl/games/skyward-isles", /Skyward Isles/],
   ["/pl/records", /Records/],
   ["/pl/records/plugins", /Wtyczki/],
+  ["/pl/records/beats", /Beaty/],
+  ["/pl/studio", /Studio/],
+  ["/pl/contact", /Kontakt/],
   ["/pl/community", /Społeczność/],
   ["/pl/u/kenic", /kenic/],
   ["/pl/search?q=mosty", /Szukaj|Wyniki/],
@@ -109,6 +112,23 @@ test("the menu opens an island's page directly", async ({ page, isMobile }) => {
   // The page transition shows the old and the new copy together for a moment.
   await expect(pill).toHaveCount(1);
   await expect(pill).toHaveAttribute("aria-current", "page");
+});
+
+test("a beat shows the price of the licence that is picked", async ({ page }) => {
+  await page.goto("/pl/records/beats");
+  const beat = page.locator("article").first();
+  await expect(beat).toContainText("DARMOWY");
+  await beat.getByRole("button", { name: "Premium" }).click();
+  await expect(beat).toContainText("59.99 PLN");
+  await expect(beat).not.toContainText("DARMOWY");
+});
+
+test("the list beside the map points out its island", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a mouse");
+  await page.goto("/pl");
+  await page.getByRole("navigation", { name: "Wyspy studia" }).getByRole("link", { name: /Games/ }).hover();
+  await expect(page.locator("[data-island][data-dimmed]")).toHaveCount(4);
+  await expect(page.locator('[data-island="1"]')).not.toHaveAttribute("data-dimmed");
 });
 
 test("the footer ends above the phone's bottom navigation", async ({ page, isMobile }) => {

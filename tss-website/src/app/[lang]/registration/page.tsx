@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthCard } from "@/components/AuthCard";
 import { useState } from "react";
 import { useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
@@ -12,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { toast } from "sonner";
 import { Loader2, MailCheck } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
+import { CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default function RegisterPage() {
   const { t, language } = useLanguage();
@@ -94,10 +95,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden relative">
+    <AuthCard>
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <h1 className="title-pop font-display text-4xl font-normal leading-none">
+          <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.auth.registerTitle}
           </h1>
           <CardDescription className="text-[var(--text-muted)]">
@@ -193,7 +193,6 @@ export default function RegisterPage() {
             </p>
           </form>
         </CardContent>
-      </Card>
-    </div>
+    </AuthCard>
   );
 }

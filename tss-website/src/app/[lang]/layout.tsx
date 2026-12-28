@@ -20,6 +20,7 @@ import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import Analytics from "@/components/Analytics";
+import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 
 // Metropolis (Chris M. Simpson) - self-hosted from the @typehaus/metropolis
@@ -123,8 +124,9 @@ export function generateJsonLd() {
     logo: 'https://twostepsstudio.gg/icon-512.png',
     description: DESCRIPTIONS.en,
     sameAs: [
-      'https://discord.gg/twostepsstudio',
-      'https://github.com/Two-Steps-Studio',
+      DISCORD_URL,
+      YOUTUBE_URL,
+      GITHUB_URL,
     ],
     // The address shown on /contact.
     contactPoint: {
