@@ -67,10 +67,10 @@ export function isActivePath(pathname: string, href: string): boolean {
 }
 
 /** Tailwind classes for an island's active nav item / chip. */
-export const ISLAND_CLASSES: Record<Island, { dot: string; active: string }> = {
-  studio: { dot: "bg-ocean-art", active: "bg-ocean-bg text-ocean-ink" },
-  games: { dot: "bg-games-art", active: "bg-games-bg text-games-ink" },
-  records: { dot: "bg-records-art", active: "bg-records-bg text-records-ink" },
-  films: { dot: "bg-films-art", active: "bg-films-bg text-films-ink" },
-  dev: { dot: "bg-dev-art", active: "bg-dev-bg text-dev-ink" },
+export const ISLAND_CLASSES: Record<Island, { dot: string; active: string; poster: string }> = {
+  studio: { dot: "bg-ocean-art", active: "bg-ocean-bg text-ocean-ink", poster: "bg-ocean-art text-on-accent" },
+  games: { dot: "bg-games-art", active: "bg-games-bg text-games-ink", poster: "bg-games-art text-white" },
+  records: { dot: "bg-records-art", active: "bg-records-bg text-records-ink", poster: "bg-records-art text-on-accent" },
+  films: { dot: "bg-films-art", active: "bg-films-bg text-films-ink", poster: "bg-films-art text-on-accent" },
+  dev: { dot: "bg-dev-art", active: "bg-dev-bg text-dev-ink", poster: "bg-dev-art text-on-accent" },
 };

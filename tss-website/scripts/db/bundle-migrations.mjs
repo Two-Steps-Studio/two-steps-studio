@@ -32,6 +32,7 @@ export const ORDER = [
   "add-scheduled-announcements.sql",
   "add-economy-adjustments.sql",
   "add-game-library.sql",
+  "add-community-any-account.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");

@@ -276,7 +276,7 @@ export default function ProfileForm({
                 background is now a shop_items purchase, same restriction as
                 frames/nick colors. */}
             {ownedBackgrounds.length === 0 && (
-              <p className="text-xs text-[var(--text)] opacity-60">
+              <p className="text-xs text-[var(--text-muted)]">
                 {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             )}
@@ -291,7 +291,7 @@ export default function ProfileForm({
                   className={`relative w-24 aspect-[2/1] rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                     background === bg
                       ? "border-[var(--color-general)] ring-2 ring-[var(--color-general)]/40"
-                      : "border-[var(--border-color)] opacity-70 hover:opacity-100"
+                      : "border-[var(--border-color)]"
                   }`}
                 >
                   <NextImage
@@ -316,7 +316,7 @@ export default function ProfileForm({
               <Frame size={14} /> {t.profileForm.frameLabel}
             </Label>
             {ownedFrames.length === 0 ? (
-              <p className="text-xs text-[var(--text)] opacity-60">
+              <p className="text-xs text-[var(--text-muted)]">
                 {t.profileForm.noFramesOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
@@ -328,7 +328,7 @@ export default function ProfileForm({
                   className={`h-12 w-12 rounded-full border-2 flex items-center justify-center text-[0.625rem] font-bold shrink-0 cursor-pointer ${
                     equippedFrame === null
                       ? "border-[var(--color-general)] ring-2 ring-[var(--color-general)]/40"
-                      : "border-[var(--border-color)] opacity-70 hover:opacity-100"
+                      : "border-[var(--border-color)]"
                   }`}
                   title={t.profileForm.noFrame}
                 >
@@ -359,7 +359,7 @@ export default function ProfileForm({
               <Palette size={14} /> {t.profileForm.nickColorLabel}
             </Label>
             {ownedNickColors.length === 0 ? (
-              <p className="text-xs text-[var(--text)] opacity-60">
+              <p className="text-xs text-[var(--text-muted)]">
                 {t.profileForm.noColorsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
@@ -371,7 +371,7 @@ export default function ProfileForm({
                   className={`h-9 w-9 rounded-full border-2 bg-white flex items-center justify-center shrink-0 cursor-pointer ${
                     equippedNickColor === null
                       ? "border-[var(--color-general)] ring-2 ring-[var(--color-general)]/40"
-                      : "border-[var(--border-color)] opacity-70 hover:opacity-100"
+                      : "border-[var(--border-color)]"
                   }`}
                   title={t.profileForm.defaultColor}
                 />

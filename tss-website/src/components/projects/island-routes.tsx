@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { localizeProject, projectJsonLd, projectPath, type Island } from "@/lib/projects";
 import {
@@ -11,6 +13,7 @@ import {
   getProjectRecords,
   getSlugForGameId,
   listIslandProjects,
+  listRecentProjects,
 } from "@/lib/projects-data";
 import { listJournal } from "@/lib/journal-data";
 import { getGithubUpdates } from "@/lib/github-devlog-server";
@@ -50,7 +53,9 @@ export function islandRoute(island: Island) {
   async function Page({ params }: LangParams) {
     const lang = langOf((await params).lang);
     const projects = await listIslandProjects(island);
-    return <IslandPage island={island} lang={lang} projects={projects} />;
+    // The studio is behind every island: without projects of its own it shows theirs.
+    const elsewhere = island === "studio" && projects.length === 0 ? await listRecentProjects(3) : [];
+    return <IslandPage island={island} lang={lang} projects={projects} elsewhere={elsewhere} />;
   }
 
   return { generateMetadata, Page };
@@ -90,7 +95,7 @@ export function projectRoute(island: Island) {
     // The project moved to another island: keep old links working.
     if (project.island !== island) permanentRedirect(withLocale(projectPath(project), lang));
 
-    const [authors, game, records, devlog, follow, viewerId, githubUpdates] = await Promise.all([
+    const [authors, game, records, devlog, follow, viewerId, githubUpdates, sameIsland, recent] = await Promise.all([
       getProjectAuthors(project.id),
       project.island === "games" ? getProjectGame(project.id) : Promise.resolve(null),
       project.island === "records" ? getProjectRecords(project.id) : Promise.resolve(undefined),
@@ -98,7 +103,14 @@ export function projectRoute(island: Island) {
       getFollowState({ projectId: project.id }),
       getViewerId(),
       getProjectGithubRepo(project.id).then((repo) => getGithubUpdates(repo ?? null)),
+      listIslandProjects(project.island),
+      listRecentProjects(),
     ]);
+    // Its own island first, then the newest from the others.
+    const more = [...new Map([...sameIsland, ...recent].map((p) => [p.id, p])).values()]
+      .filter((p) => p.id !== project.id)
+      .slice(0, 3);
+    const release = githubUpdates.find((u) => u.kind === "release");
     const isMember = !!viewerId && authors.some((a) => a.id === viewerId);
     const jsonLd = JSON.stringify(projectJsonLd(project, lang)).replace(/</g, "\\u003c");
     return (
@@ -112,6 +124,7 @@ export function projectRoute(island: Island) {
           records={records}
           devlog={devlog}
           githubUpdates={githubUpdates}
+          more={more}
           lang={lang}
           actions={
             <div className="flex flex-wrap items-center gap-3">
@@ -121,6 +134,14 @@ export function projectRoute(island: Island) {
                 initialCount={follow.count}
                 signedIn={!!viewerId}
               />
+              {release && (
+                <Button asChild variant="outline">
+                  <a href={release.url} target="_blank" rel="noopener noreferrer">
+                    {messages[lang].projectPage.latestRelease}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
               {isMember && (
                 <Link
                   href={withLocale(`/projects/${project.id}/edit`, lang)}

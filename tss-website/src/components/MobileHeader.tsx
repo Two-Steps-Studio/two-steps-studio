@@ -18,6 +18,7 @@ import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { m, AnimatePresence } from "framer-motion";
 import { useMounted } from "@/hooks/use-mounted";
+import { getProfileId } from "@/lib/profile-id";
 
 export function MobileHeader() {
   const { setTheme, resolvedTheme } = useTheme();
@@ -53,10 +54,10 @@ export function MobileHeader() {
       const metaAvatar = (user.user_metadata as any)?.avatar_url || (user.user_metadata as any)?.picture || null;
       if (metaAvatar) setAvatarUrl(metaAvatar);
 
-      // profiles.id is the Discord snowflake (user_metadata.provider_id),
+      // profiles.id is the Discord snowflake (its Discord identity),
       // not the Supabase Auth UUID (user.id) — querying by user.id matched
       // a different, empty row instead of the real profile.
-      const discordId = (user.user_metadata as any)?.provider_id || user.id;
+      const discordId = getProfileId(user);
       const data = await loadHeaderProfile(discordId);
       if (data?.avatar_url) setAvatarUrl(data.avatar_url);
       if (data?.username) setDisplayName(data.username);

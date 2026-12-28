@@ -56,7 +56,7 @@ export function ReactionBar({ postId, initialCounts, initialMine, signedIn }: Pr
             key={kind}
             type="button"
             aria-pressed={active}
-            aria-label={t.community.react.replace("{name}", kind)}
+            aria-label={t.community.react.replace("{name}", kind).replace("{count}", String(counts[kind]))}
             onClick={() => toggle(kind)}
             className={cn(
               "flex min-h-9 items-center gap-1 rounded-full border px-3 text-sm transition-colors",

@@ -18,7 +18,6 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
   const islands = ISLANDS.map((kind) => ({
     kind,
     label: m.islandPage[kind].title,
-    lead: m.islandPage[kind].lead,
     href: withLocale(`/${kind}`, lang),
     poster: ISLAND_THEME[kind].poster,
   }));

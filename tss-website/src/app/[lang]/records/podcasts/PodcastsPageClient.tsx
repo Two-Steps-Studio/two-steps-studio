@@ -74,7 +74,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
         <IslandEmpty
           island="records"
           title={t.recordsPodcasts.emptyTitle}
-          hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : t.recordsPodcasts.emptyNone}
+          hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : undefined}
         />
       ) : (
         <ul className="-mt-4">

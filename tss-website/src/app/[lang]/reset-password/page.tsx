@@ -103,11 +103,6 @@ export default function ResetPasswordPage() {
           <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.resetPassword.title}
           </h1>
-          {status === "valid" && !done && (
-            <CardDescription className="text-[var(--text-muted)]">
-              {t.resetPassword.subtitle}
-            </CardDescription>
-          )}
         </CardHeader>
         <CardContent className="relative z-10">
           {status === "checking" && (

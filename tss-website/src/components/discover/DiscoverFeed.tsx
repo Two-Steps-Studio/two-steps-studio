@@ -32,15 +32,13 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
     <div className="flex flex-col gap-20 md:gap-28">
       {projects.length > 0 && (
         <section aria-labelledby="discover-projects" className="flex flex-col gap-8">
-          <SectionTitle id="discover-projects" subtitle={t.projectsLead}>
-            {t.projects}
-          </SectionTitle>
+          <SectionTitle id="discover-projects">{t.projects}</SectionTitle>
           <ProjectGrid projects={projects} lang={lang} showIsland />
         </section>
       )}
 
       {journal.length > 0 && (
-        <SplitSection id="discover-journal" title={t.journal} lead={t.journalLead} action={<MoreLink href={withLocale("/journal", lang)}>{t.journalAll}</MoreLink>}>
+        <SplitSection id="discover-journal" title={t.journal} action={<MoreLink href={withLocale("/journal", lang)}>{t.journalAll}</MoreLink>}>
           <ul className="border-t-2 border-[var(--text)]">
             {journal.map((e) => (
               <li key={e.id} className="border-b border-[var(--border-color)]">
@@ -51,7 +49,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
         </SplitSection>
       )}
 
-      <SplitSection id="discover-community" title={t.community} lead={t.communityLead} action={<MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>}>
+      <SplitSection id="discover-community" title={t.community} action={<MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>}>
         {posts.length > 0 ? (
           <div className="flex flex-col gap-4">
             {posts.slice(0, 3).map((p) => (
@@ -64,10 +62,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
       </SplitSection>
 
       <section className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-dev-art p-8 text-on-accent md:flex-row md:items-end md:justify-between md:p-12">
-        <div className="flex max-w-xl flex-col gap-3">
-          <h2 className="headline text-4xl md:text-6xl">{t.collaborate}</h2>
-          <p className="text-lg font-medium">{t.collaborateLead}</p>
-        </div>
+        <h2 className="headline text-4xl md:text-6xl">{t.collaborate}</h2>
         <Button asChild size="lg" className="bg-on-accent text-white hover:bg-on-accent/85">
           <Link href={withLocale("/collaborate", lang)}>{t.collaborateCta}</Link>
         </Button>

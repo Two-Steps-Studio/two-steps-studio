@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
 import { getGamesApi } from '@/lib/desktop-games';
 import type {
@@ -145,7 +146,15 @@ export function useGameDownload(gameId: number) {
   // the files that are already complete).
   const installDirRef = useRef<string | null>(null);
 
+  const { user, loading: authLoading } = useAuth();
+  const isGuest = !authLoading && !user;
+
   const fetchCurrentRelease = useCallback(async (): Promise<string | null> => {
+    // The answer to a guest is known: do not ask for a 401.
+    if (isGuest) {
+      setNeedsLogin(true);
+      return null;
+    }
     try {
       const res = await fetch(`/api/games/${gameId}/releases/current?platform=${encodeURIComponent(platform)}`);
       setNeedsLogin(res.status === 401);
@@ -164,11 +173,11 @@ export function useGameDownload(gameId: number) {
       console.error('Failed to fetch current release:', err);
       return null;
     }
-  }, [gameId, platform]);
+  }, [gameId, platform, isGuest]);
 
   useEffect(() => {
-    fetchCurrentRelease();
-  }, [fetchCurrentRelease]);
+    if (!authLoading) fetchCurrentRelease();
+  }, [fetchCurrentRelease, authLoading]);
 
   // The main process already tracks running/syncing state independently of
   // any particular component instance (games.rs's running/syncing

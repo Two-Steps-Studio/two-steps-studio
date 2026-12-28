@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t.lead,
     alternates: {
       canonical: withLocale("/community", lang),
-      languages: { pl: "/pl/community", en: "/en/community", "x-default": "/pl/community" },
+      languages: { pl: "/pl/community", en: "/en/community", "x-default": "/en/community" },
     },
   };
 }
@@ -54,7 +54,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title={t.title} lead={t.lead} sprite="records" />
+      <PageHeader title={t.title} sprite="records" />
 
       {viewerId ? (
         <>

@@ -1,7 +1,6 @@
 {
   "settings": {
     "title": "Settings",
-    "subtitle": "Personalize your Two Steps Studio interface.",
     "appearance": "Appearance",
     "light": "Light",
     "dark": "Dark",
@@ -16,9 +15,6 @@
     "readLabel": "Mark as read",
     "testNotifTitle": "New update",
     "testNotifDesc": "Test notification",
-    "lightDesc": "Full light",
-    "darkDesc": "Eye comfort",
-    "systemDesc": "Match system",
     "interface": "Interface",
     "animations": "Animations",
     "seasonal": "Seasonal effects (snow in winter)",
@@ -31,7 +27,6 @@
     "connected": "Connected",
     "syncData": "Sync data",
     "syncing": "Syncing...",
-    "connectDiscordDesc": "Connect your Discord account",
     "connectDiscord": "Connect Discord",
     "connecting": "Connecting...",
     "categoryVisibility": "Category visibility",
@@ -116,7 +111,8 @@
     "close": "Close",
     "skipToContent": "Skip to content",
     "team": "Team",
-    "adminPanel": "Admin panel"
+    "adminPanel": "Admin panel",
+    "islandPages": "Pages in {island}"
   },
   "sections": {
     "games": {
@@ -171,7 +167,6 @@
   },
   "auth": {
     "registerTitle": "Join us",
-    "registerSubtitle": "Create an account at Two Steps Studio.",
     "fullName": "Nickname or name",
     "fullNamePlaceholder": "Your nickname",
     "email": "Email",
@@ -205,7 +200,6 @@
     },
     "emailConfirmedSuccess": "Email confirmed! You can now log in.",
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Log in to your profile, cosmetics and the community.",
     "loginButton": "Log in",
     "forgotPassword": "Forgot?",
     "noAccount": "Don't have an account yet?",
@@ -286,7 +280,6 @@
   },
   "rekrutacja": {
     "title": "Studio recruitment",
-    "subtitle": "Join our team!",
     "email": "Email",
     "name": "Name",
     "emailPlaceholder": "your@email.com",
@@ -327,10 +320,7 @@
     "whatWeBuildP2": "We care about the whole process - from concept and first prototype, through development and testing, to the finished product.",
     "howWeWorkTitle": "How do we work?",
     "howWeWorkP1": "We take a practical approach to building things. We start with an idea, test its potential, build a first version, and gradually develop it further.",
-    "howWeWorkP2": "We're not afraid to experiment. If something doesn't work, we look for a better solution. When a new technology comes along, we check whether it can genuinely improve the project.",
-    "approachTitle": "Our approach",
-    "approachTagline": "Create. Build. Inspire.",
-    "approachP1": "We create to test new ideas. We build to turn them into reality. We draw inspiration from what already exists while searching for our own path."
+    "howWeWorkP2": "We're not afraid to experiment. If something doesn't work, we look for a better solution. When a new technology comes along, we check whether it can genuinely improve the project."
   },
   "devRecruitmentPage": {
     "title": "Join Two Steps Studio",
@@ -373,7 +363,7 @@
   },
   "devTools": {
     "title": "Tools",
-    "subtitle": "Tools for the Two Steps Studio community - players, musicians, graphic designers and developers. Everything runs in your browser - nothing you enter here is sent to any server.",
+    "subtitle": "They run in your browser. Nothing you type here reaches a server.",
     "tabDiscord": "Discord & community",
     "copy": "Copy",
     "copied": "Copied",
@@ -393,14 +383,12 @@
     "snowflakeIncrement": "Increment",
     "snowflakeInvalid": "That doesn't look like a Discord ID (17-20 digits).",
     "colorTitle": "Color converter",
-    "colorDesc": "Convert between HEX, RGB and HSL and check WCAG contrast against white and black text.",
     "colorContrast": "Contrast",
     "colorOnWhite": "White text",
     "colorOnBlack": "Black text",
     "colorLarge": "AA large text",
     "colorFail": "Fail",
     "aspectTitle": "Aspect ratio",
-    "aspectDesc": "Get the ratio of a resolution, or scale a ratio to your target size.",
     "aspectWidth": "Width",
     "aspectHeight": "Height",
     "aspectLock": "Keep ratio when resizing",
@@ -412,14 +400,12 @@
     "colorSwatches": "Two Steps Studio colors",
     "colorEyedropper": "Pick from screen",
     "tzTitle": "Time zone converter",
-    "tzDesc": "Planning a game night with friends abroad? See what time it is for everyone.",
     "tzFrom": "Your time zone",
     "tzAdd": "Add time zone",
     "tzRemove": "Remove",
     "tzDiscord": "Share on Discord:",
     "unitSwap": "Swap units",
     "diceTitle": "Dice & coin",
-    "diceDesc": "Fair rolls from the browser's secure random generator - for tabletop games, giveaways or settling arguments.",
     "diceSides": "Die type",
     "diceCount": "Dice",
     "diceRoll": "Roll",
@@ -451,7 +437,6 @@
     "paletteScale": "Shade scale",
     "paletteHint": "Copy the scale as CSS variables",
     "contrastTitle": "Contrast checker",
-    "contrastDesc": "WCAG 2 contrast between any text and background color.",
     "contrastText": "Text",
     "contrastBackground": "Background",
     "contrastSample": "The quick brown fox jumps over the lazy dog.",
@@ -476,7 +461,6 @@
     "delayDotted": "Dotted",
     "delayTriplet": "Triplet",
     "metronomeTitle": "Metronome",
-    "metronomeDesc": "Sample-accurate click with an accented first beat.",
     "metronomeBeats": "Beats per bar",
     "tunerTitle": "Tuner",
     "tunerDesc": "Tune a guitar, bass, voice or any instrument with your microphone. Audio stays on your device.",
@@ -505,7 +489,6 @@
     "sensValue": "Sensitivity",
     "sensNote": "Assumes raw input, no mouse acceleration and a 1:1 hipfire (unscoped) sensitivity.",
     "fpsTitle": "FPS & frame time",
-    "fpsDesc": "How many milliseconds each frame gets at a given frame rate or refresh rate.",
     "fpsFrameTime": "Frame time",
     "tunerReload": "Reload this page once to enable the microphone for the tuner.",
     "tunerReloadButton": "Reload page",
@@ -763,12 +746,11 @@
   },
   "recordsPlugins": {
     "title": "Plugins",
-    "lead": "Audio plugins we make at Records. For now they are all free - download and use them in your DAW.",
+    "lead": "All of them are free for now.",
     "free": "Free",
     "version": "Version",
     "downloads": "downloads",
     "empty": "The first plugins are on their way.",
-    "emptyHint": "Check back soon or follow the Journal.",
     "error": "Could not load the plugins. Try again in a moment.",
     "moreNotes": "Full changelog",
     "filesLabel": "Downloads",
@@ -823,7 +805,6 @@
     "allGenres": "All",
     "emptyTitle": "No tracks",
     "emptyFiltered": "No tracks match the selected filters.",
-    "emptyNone": "No tracks available yet.",
     "details": "Details",
     "fetchError": "Failed to fetch track data",
     "notFound": "Track not found",
@@ -850,7 +831,6 @@
     "seasonPrefix": "Season ",
     "emptyTitle": "No podcasts",
     "emptyFiltered": "No podcasts match the selected filters.",
-    "emptyNone": "No podcasts available yet.",
     "featuredBadge": "Featured",
     "episodePrefix": "Episode ",
     "recentlyFallback": "Recently",
@@ -904,9 +884,6 @@
     "filterLabel": "Filter:",
     "allTiers": "All",
     "emptyTitle": "No beats here yet",
-    "emptyNone": "The first beats will show up here soon.",
-    "emptyCategoryPrefix": "No beats in the ",
-    "emptyCategorySuffix": " category.",
     "addedLabel": "Added: ",
     "recentlyFallback": "Recently",
     "bpmUnit": "BPM",
@@ -916,7 +893,8 @@
     "buyPaid": "Buy now",
     "licenseInfoTitle": "License types",
     "loadError": "Failed to load beats",
-    "heroTitle": "Beats"
+    "heroTitle": "Beats",
+    "upcomingTitle": "In the works"
   },
   "news": {
     "title": "News",
@@ -929,7 +907,6 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Have questions? Want to suggest something new? Write to us!",
     "emailLabel": "Email",
     "responseTimeLabel": "Response time",
     "responseTimeValue": "Within 24 hours",
@@ -1065,8 +1042,7 @@
     "checkConnection": "Check your internet connection or try again shortly.",
     "googleErrorTitle": "Google login error",
     "oauthFailed": "The sign-in was not completed. Please try again.",
-    "orWithEmail": "or with e-mail",
-    "discordNote": "Only accounts made with Discord can post, comment, react and follow."
+    "orWithEmail": "or with e-mail"
   },
   "registrationExtra": {
     "termsRequiredTitle": "You must accept the terms",
@@ -1077,7 +1053,7 @@
     "termsLinkText": "terms",
     "acceptSuffix": " and the ",
     "privacyLinkText": "privacy policy",
-    "providerTerms": "By signing up with Discord you accept the "
+    "providerTerms": "By signing up with Discord or Google you accept the "
   },
   "forgotPassword": {
     "title": "Forgot your password?",
@@ -1093,7 +1069,6 @@
   },
   "resetPassword": {
     "title": "Set a new password",
-    "subtitle": "Enter a new password for your account.",
     "newPasswordLabel": "New password",
     "confirmPasswordLabel": "Confirm new password",
     "passwordPlaceholder": "••••••••",
@@ -1679,7 +1654,6 @@
     "loginRequired": "Log in to order a service.",
     "successTitle": "Thank you for your order!",
     "successMessage": "Your payment was received. We will contact you shortly about the details.",
-    "backToServices": "Back to services",
     "emptyTitle": "No ready-made packages right now.",
     "emptyHint": "Tell us what you need and we will reply with an offer.",
     "emptyCta": "Write to us"
@@ -1692,7 +1666,7 @@
   },
   "discoverHero": {
     "title": "Two Steps Studio",
-    "lead": "Games, music and tools, made by a small studio and its community. Each island is one department - pick one to go in.",
+    "lead": "Games, music and tools, made by a small studio and its community.",
     "cityLabel": "A city of Two Steps Studio islands: Studio, Games, Records, Films and Dev joined by bridges, with sprites walking around",
     "ctaDownload": "Download the app",
     "ctaJoin": "Join us",
@@ -1726,17 +1700,6 @@
     "empty": "No projects on this island yet.",
     "emptyHint": "The first ones will show up here soon.",
     "metaDescription": "{island} - an island of Two Steps Studio. {lead}",
-    "sectionLeads": {
-      "/games/library": "Games added to your account, ready to install in the app.",
-      "/games/about": "How our games are made and what matters in them.",
-      "/records/music": "Tracks and albums recorded in the studio.",
-      "/records/podcasts": "Talks and series to listen to.",
-      "/records/beats": "Licensed beats, free and paid.",
-      "/records/plugins": "Audio plugins for your DAW, free for now.",
-      "/dev/tools": "Free tools for players, musicians and makers. They run in your browser.",
-      "/recruitment": "Join the team or help run the Discord.",
-      "/dev/about": "What we build and how we work."
-    },
     "processTitle": "How we work",
     "process": [
       {
@@ -1796,7 +1759,9 @@
     },
     "github": "From GitHub",
     "githubRelease": "Release",
-    "githubCommit": "Commit"
+    "githubCommit": "Commit",
+    "more": "More projects",
+    "latestRelease": "Latest release"
   },
   "gameReports": {
     "heading": "Report a bug / feedback",
@@ -1855,7 +1820,6 @@
     },
     "filterLabel": "Kind of entries",
     "empty": "No entries yet.",
-    "emptyHint": "The first ones will show up here. Until then, most of it happens in the Community.",
     "back": "Back to the Journal",
     "more": "More from the Journal",
     "project": "Project",
@@ -1903,7 +1867,6 @@
     "empty": "Nothing here yet. Write the first post.",
     "emptyFollowing": "You don't follow anyone yet. Follow people and projects and their posts show up here.",
     "noFollowedPosts": "The people and projects you follow have no posts yet.",
-    "followNeedsDiscord": "Following works when you sign in with Discord.",
     "more": "Older posts",
     "comments": "Comments",
     "commentCount": "Comments: {count}",
@@ -1935,11 +1898,11 @@
     "rateLimited": "Too much at once. Try again in a moment.",
     "error": "Something went wrong. Try again.",
     "back": "Back to Community",
-    "react": "Reaction: {name}",
+    "react": "Reaction: {name}, count: {count}",
     "posts": "Posts",
     "noPosts": "No posts.",
-    "needDiscord": "Posting needs a Discord-linked account.",
-    "postBy": "Post by {name}"
+    "postBy": "Post by {name}",
+    "notAllowed": "This account can't do that yet. Confirm your e-mail address from our message, then sign in again."
   },
   "projectForm": {
     "newTitle": "New project",
@@ -2005,7 +1968,7 @@
   },
   "collaborate": {
     "title": "Collaborate",
-    "lead": "Got a project, an idea or a business proposal? Write to us and we will get back by e-mail or on Discord.",
+    "lead": "We'll reply by email or on Discord.",
     "kinds": {
       "collaboration": {
         "title": "Project together",
@@ -2040,11 +2003,11 @@
     "rateLimited": "Too many submissions at once. Try tomorrow or write on Discord.",
     "invalid": "Check the form: the e-mail and link must be valid.",
     "error": "Could not send. Try again.",
-    "privacy": "We keep submissions for 12 months after they are closed, then delete them."
+    "privacy": "We keep submissions for 12 months after they are closed, then delete them.",
+    "metaDescription": "Got a project, an idea or a business proposal? Write to us and we will get back by e-mail or on Discord."
   },
   "inbox": {
     "title": "Notifications",
-    "lead": "Replies, reactions, new followers and posts in projects you follow.",
     "empty": "No notifications yet. Follow people and projects in Community and something will show up here.",
     "markAll": "Mark all as read",
     "someone": "Someone",
@@ -2083,20 +2046,15 @@
   },
   "discover": {
     "projects": "New on the islands",
-    "projectsLead": "The latest projects from every island: games, music, films and tools.",
     "journal": "Journal",
-    "journalLead": "News, devlogs and announcements from the studio.",
     "journalAll": "The whole Journal",
     "community": "Community",
-    "communityLead": "What people at TSS are posting.",
     "communityAll": "Go to Community",
     "communityEmpty": "Nobody has posted yet. Sign in and be the first.",
     "collaborate": "Let's make something together",
-    "collaborateLead": "Got a project, an idea or a business proposal? Write to us.",
     "collaborateCta": "Collaborate",
     "discordTitle": "TSS on Discord",
-    "discordCta": "Join the Discord",
-    "discordLead": "Where we talk live, play and test new things."
+    "discordCta": "Join the Discord"
   },
   "offline": {
     "title": "You are offline.",
@@ -2208,6 +2166,10 @@
     "plugins": {
       "title": "Audio plugins",
       "description": "Free audio plugins from Two Steps Studio Records: download builds for Windows and macOS."
+    },
+    "devGames": {
+      "title": "Game management",
+      "description": "Dev panel for adding, editing and removing games."
     }
   },
   "pageError": {

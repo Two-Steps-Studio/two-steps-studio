@@ -20,7 +20,8 @@ test("wrong password shows an error and stays on login", async ({ page }) => {
   await page.getByLabel("Email").fill("kenic@example.com");
   await page.getByLabel(/Hasło/).fill("wrong");
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByText(/Nieprawidłowy|niepoprawn|Błąd logowania/i).first()).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Nieprawidłowy e-mail lub hasło." })).toBeVisible();
+  await expect(page.getByLabel(/Hasło/)).toHaveAttribute("aria-invalid", "true");
   await expect(page).toHaveURL((url) => url.pathname === "/pl/login");
 });
 

@@ -107,7 +107,7 @@ function FpsTool() {
   };
 
   return (
-    <ToolCard title={t.devTools.fpsTitle} description={t.devTools.fpsDesc}>
+    <ToolCard title={t.devTools.fpsTitle}>
       <div className="grid grid-cols-2 gap-3">
         <div className="min-w-0 space-y-2">
           <Label htmlFor="dt-fps">FPS / Hz</Label>

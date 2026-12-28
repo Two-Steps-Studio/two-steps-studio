@@ -176,7 +176,7 @@ function MetronomeTool({ bpm, setBpm }: { bpm: number; setBpm: (n: number) => vo
   };
 
   return (
-    <ToolCard title={t.devTools.metronomeTitle} description={t.devTools.metronomeDesc}>
+    <ToolCard title={t.devTools.metronomeTitle}>
       <div className="flex justify-center gap-2" aria-hidden>
         {Array.from({ length: Number(beats) }, (_, i) => (
           <span

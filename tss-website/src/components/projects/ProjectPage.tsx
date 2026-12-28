@@ -14,6 +14,7 @@ import type { GithubUpdate } from "@/lib/github-devlog";
 import { GamePlay, GameSection } from "./GameSection";
 import { RecordsSection } from "./RecordsSection";
 import { ISLAND_THEME } from "./island-theme";
+import { ProjectCard } from "./ProjectCard";
 import { ProjectCover } from "./ProjectCover";
 
 export function ProjectPage({
@@ -23,6 +24,7 @@ export function ProjectPage({
   records,
   devlog,
   githubUpdates = [],
+  more = [],
   lang,
   actions,
   children,
@@ -34,6 +36,8 @@ export function ProjectPage({
   devlog: JournalEntry[];
   /** Releases or commits from the project's GitHub repository. */
   githubUpdates?: GithubUpdate[];
+  /** Other projects to go on to, at the bottom. */
+  more?: Project[];
   lang: Locale;
   /** Header buttons for the visitor (follow, edit). */
   actions?: ReactNode;
@@ -137,8 +141,16 @@ export function ProjectPage({
           )}
           {children}
         </div>
-
       </div>
+
+      {more.length > 0 && (
+        <section aria-labelledby="project-more" className="mt-8 flex flex-col gap-6">
+          <h2 id="project-more" className="headline text-3xl md:text-4xl">{t.more}</h2>
+          <div className={cn("grid gap-5 sm:grid-cols-2", more.length > 2 && "lg:grid-cols-3")}>
+            {more.map((p) => <ProjectCard key={p.id} project={p} lang={lang} showIsland />)}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

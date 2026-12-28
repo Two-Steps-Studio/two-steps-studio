@@ -15,10 +15,8 @@ const PROVIDERS = [
 ] as const;
 
 /** Sign in or sign up with one tap, above the e-mail form. Discord comes
- *  first: the database lets only Discord accounts post, comment, react, report
- *  and follow (community_before_write). So a new account is offered Discord
- *  only; Google stays for people who already sign in with it. */
-export function ProviderLogin({ next, divider, signUp = false, children }: { next: string; divider: string; signUp?: boolean; children?: ReactNode }) {
+ *  first: levels, coins and projects need it. */
+export function ProviderLogin({ next, divider, children }: { next: string; divider: string; children?: ReactNode }) {
   const { t } = useLanguage();
   const isDesktopApp = useIsDesktopApp();
   const [loading, setLoading] = useState(false);
@@ -56,8 +54,8 @@ export function ProviderLogin({ next, divider, signUp = false, children }: { nex
 
   return (
     <div className="mb-5">
-      <div className="grid auto-cols-fr grid-flow-col gap-3">
-        {PROVIDERS.filter(({ id }) => !signUp || id === "discord").map((provider) => (
+      <div className="grid grid-cols-2 gap-3">
+        {PROVIDERS.map((provider) => (
           <Button
             key={provider.id}
             type="button"
@@ -77,7 +75,6 @@ export function ProviderLogin({ next, divider, signUp = false, children }: { nex
           </Button>
         ))}
       </div>
-      <p className="mt-3 text-pretty text-center text-sm text-muted-foreground">{t.loginExtra.discordNote}</p>
       {children}
       <div className="mt-5 flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-[var(--border-color)] after:h-px after:flex-1 after:bg-[var(--border-color)]">
         {divider}

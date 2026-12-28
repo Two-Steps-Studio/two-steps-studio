@@ -110,7 +110,8 @@ test("a profile that fails to load shows retry, never an empty form", async ({ p
 
 test("the menu opens an island's page directly", async ({ page, isMobile }) => {
   await page.goto("/pl");
-  if (isMobile) await page.getByRole("button", { name: "Wyspy" }).click();
+  // Beside the menu on a big screen, in the "Islands" panel on a phone.
+  await page.getByRole("button", { name: isMobile ? "Wyspy" : "Podstrony: Records" }).click();
   await page.getByRole("link", { name: "Wtyczki", exact: true }).first().click();
   await expect(page).toHaveURL(/\/pl\/records\/plugins$/);
   const pill = page.getByRole("navigation", { name: "Na wyspie" }).getByRole("link", { name: "Wtyczki" });
@@ -126,6 +127,21 @@ test("a beat shows the price of the licence that is picked", async ({ page }) =>
   await beat.getByRole("button", { name: "Premium" }).click();
   await expect(beat).toContainText("59.99 PLN");
   await expect(beat).not.toContainText("DARMOWY");
+});
+
+test("a beat without a recording is announced, not sold", async ({ page }) => {
+  await page.goto("/pl/records/beats");
+  await expect(page.locator("article")).toHaveCount(1);
+  const upcoming = page.getByRole("listitem").filter({ hasText: "Summer Vibes" });
+  await expect(upcoming).toBeVisible();
+  await expect(upcoming.getByRole("button")).toHaveCount(0);
+});
+
+test("a project page leads on to other projects, never to itself", async ({ page }) => {
+  await page.goto("/pl/games/pixel-courier");
+  const more = page.getByRole("region", { name: "Zobacz też" });
+  await expect(more.getByRole("link")).toHaveCount(3);
+  await expect(more.getByRole("link", { name: /Pixel Courier/ })).toHaveCount(0);
 });
 
 test("the list beside the map points out its island", async ({ page, isMobile }) => {

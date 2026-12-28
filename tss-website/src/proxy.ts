@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseFetch } from "@/lib/supabase-fetch";
 import { sharedCache } from "@/lib/shared-cache";
 import { SITE_MARKDOWN, wantsMarkdown } from "@/lib/agent-markdown";
+import { tooManyRequestsPage } from "@/lib/too-many-requests-page";
 import { LOCALE_COOKIE, localeFromPath, preferredLocale, stripLocale, withLocale } from "@/lib/i18n";
 
 // --- Rate Limiting & Security ---
@@ -37,18 +38,30 @@ function sweepRateLimits(now: number) {
   if (rateLimitStore.size > MAX_TRACKED_IPS) rateLimitStore.clear();
 }
 
-function checkRateLimit(ip: string): boolean {
+// Next.js loads the links in view in the background, about 40 requests for one
+// page on a computer. They count separately, so that reading the site never
+// uses up what page views and the API have. The browser sets Sec-Fetch-Dest
+// itself; a script that fakes it only gets this second allowance.
+const MAX_BACKGROUND_REQUESTS = 3000;
+
+function checkRateLimit(request: NextRequest, ip: string): boolean {
+  const background =
+    request.headers.get("sec-fetch-dest") === "empty" && request.method === "GET" && !request.nextUrl.pathname.startsWith("/api/");
+  return countRequest(background ? `background:${ip}` : ip, background ? MAX_BACKGROUND_REQUESTS : MAX_REQUESTS);
+}
+
+function countRequest(key: string, max: number): boolean {
   const now = Date.now();
   sweepRateLimits(now);
-  const record = rateLimitStore.get(ip);
+  const record = rateLimitStore.get(key);
 
   // No record yet, or the previous window expired: start a fresh window.
   if (!record || now >= record.resetTime) {
-    rateLimitStore.set(ip, { count: 1, resetTime: now + WINDOW_MS });
+    rateLimitStore.set(key, { count: 1, resetTime: now + WINDOW_MS });
     return true;
   }
 
-  if (record.count >= MAX_REQUESTS) {
+  if (record.count >= max) {
     return false;
   }
 
@@ -117,12 +130,15 @@ export async function proxy(request: NextRequest) {
   }
 
   // Check request rate limit
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(request, ip)) {
     securityLog(request.url, "RATE_LIMIT_EXCEEDED", undefined, ip);
-    return NextResponse.json(
-      { error: "Too many requests. Please try again later." },
-      { status: 429, headers: { "Retry-After": "60" } }
-    );
+    const limited = { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } };
+    if (request.headers.get("sec-fetch-dest") === "document") {
+      const lang = localeFromPath(request.nextUrl.pathname)
+        ?? preferredLocale(request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
+      return new NextResponse(tooManyRequestsPage(lang), { ...limited, headers: { ...limited.headers, "Content-Type": "text/html; charset=utf-8" } });
+    }
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, limited);
   }
 
   // The homepage has a markdown twin for AI agents: /index.md, or the
@@ -148,7 +164,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Locale prefix (/pl, /en). Pages without one get redirected to the
-  // visitor's language: cookie, then Accept-Language, then Polish. API
+  // visitor's language: cookie, then Accept-Language (see preferredLocale). API
   // routes, the OAuth callback and files (anything with an extension) have
   // no language and pass through.
   const hasNoLocaleScope =

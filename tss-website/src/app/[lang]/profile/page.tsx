@@ -26,6 +26,7 @@ import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { Achievement, RARITY_COLOR, achievementText, fetchAchievements, statForRequirement } from "@/lib/achievements";
 import { intlLocale } from "@/lib/i18n";
+import { getProfileId } from "@/lib/profile-id";
 
 interface RankedUser {
     id: string;
@@ -97,7 +98,7 @@ export default function ProfilePage() {
         const fetchData = async (currentUser: any) => {
             if (fetchStarted) return;
             fetchStarted = true;
-            const discordId = currentUser.user_metadata?.provider_id || currentUser.id;
+            const discordId = getProfileId(currentUser);
 
             // Get profile with fallback
             const { data: initialProfile, error: profileError } = await client
@@ -295,7 +296,7 @@ export default function ProfilePage() {
         );
     }
 
-    const discordId = user?.user_metadata?.provider_id || user?.id;
+    const discordId = user ? getProfileId(user) : "";
     const isDiscordLinked = user?.app_metadata?.provider === 'discord' || user?.identities?.some((id: any) => id.provider === 'discord');
     const discordName = user?.user_metadata?.global_name || user?.user_metadata?.full_name || user?.email?.split("@")[0];
     // Real effects the shop's VIP/SVIP/MVIP/X2/X3 items grant (see
@@ -515,14 +516,14 @@ export default function ProfilePage() {
                                             title={text.description}
                                             className={cn(
                                                 "flex items-center gap-3 p-4 rounded-2xl border transition-all",
-                                                unlocked ? "bg-[var(--card-bg)]" : "bg-[var(--card-bg)] opacity-40 grayscale"
+                                                unlocked ? "bg-[var(--card-bg)]" : "bg-[var(--surface)]"
                                             )}
                                             style={{ borderColor: unlocked ? color : "var(--border-color)" }}
                                         >
                                             <div
                                                 className={cn(
                                                     "h-11 w-11 rounded-full flex items-center justify-center text-lg shrink-0 overflow-hidden",
-                                                    !unlocked && !a.image_url && "grayscale"
+                                                    !unlocked && "opacity-40 grayscale"
                                                 )}
                                                 style={a.image_url ? undefined : { backgroundColor: unlocked ? `${color}22` : "transparent", color: unlocked ? color : "var(--text)" }}
                                             >
@@ -535,11 +536,11 @@ export default function ProfilePage() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5">
                                                     <span className="font-bold text-sm text-[var(--text)] truncate">{text.name}</span>
-                                                    {!unlocked && <Lock size={11} className="text-[var(--text)] opacity-50 shrink-0" />}
+                                                    {!unlocked && <Lock size={11} className="text-[var(--text-muted)] shrink-0" />}
                                                 </div>
-                                                <p className="text-xs text-[var(--text)] opacity-60 truncate">{text.description}</p>
+                                                <p className="text-xs text-[var(--text-muted)] truncate">{text.description}</p>
                                                 {!unlocked && (
-                                                    <p className="text-[0.625rem] font-bold opacity-50 text-[var(--text)] mt-0.5">
+                                                    <p className="text-[0.625rem] font-bold text-[var(--text-muted)] mt-0.5">
                                                         {Math.min(current, target).toLocaleString(intlLocale(language))} / {target.toLocaleString(intlLocale(language))}
                                                     </p>
                                                 )}

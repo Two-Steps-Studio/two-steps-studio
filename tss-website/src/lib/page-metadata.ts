@@ -6,7 +6,7 @@ import { messages } from "@/locales";
 export function localeAlternates(path: string, lang: Locale): Metadata["alternates"] {
   return {
     canonical: withLocale(path, lang),
-    languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, DEFAULT_LOCALE) },
+    languages: { pl: withLocale(path, "pl"), en: withLocale(path, "en"), "x-default": withLocale(path, "en") },
   };
 }
 

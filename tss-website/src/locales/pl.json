@@ -1,7 +1,6 @@
 {
   "settings": {
     "title": "Ustawienia",
-    "subtitle": "Spersonalizuj swój interfejs Two Steps Studio.",
     "appearance": "Wygląd",
     "light": "Jasny",
     "dark": "Ciemny",
@@ -16,9 +15,6 @@
     "readLabel": "Przeczytane",
     "testNotifTitle": "Nowa aktualizacja",
     "testNotifDesc": "Testowe powiadomienie",
-    "lightDesc": "Pełne światło",
-    "darkDesc": "Komfort oczu",
-    "systemDesc": "Zgodnie z sys.",
     "interface": "Interfejs",
     "animations": "Animacje",
     "seasonal": "Efekty pór roku (śnieg zimą)",
@@ -31,7 +27,6 @@
     "connected": "Połączono",
     "syncData": "Zsynchronizuj dane",
     "syncing": "Synchronizowanie...",
-    "connectDiscordDesc": "Połącz konto Discord",
     "connectDiscord": "Połącz Discord",
     "connecting": "Łączenie...",
     "categoryVisibility": "Widoczność kategorii",
@@ -116,7 +111,8 @@
     "close": "Zamknij",
     "skipToContent": "Przejdź do treści",
     "team": "Zespół",
-    "adminPanel": "Panel admina"
+    "adminPanel": "Panel admina",
+    "islandPages": "Podstrony: {island}"
   },
   "sections": {
     "games": {
@@ -171,7 +167,6 @@
   },
   "auth": {
     "registerTitle": "Dołącz do nas",
-    "registerSubtitle": "Stwórz konto w Two Steps Studio.",
     "fullName": "Nick albo imię",
     "fullNamePlaceholder": "Twój nick",
     "email": "Email",
@@ -205,7 +200,6 @@
     },
     "emailConfirmedSuccess": "Email potwierdzony! Możesz się teraz zalogować.",
     "loginTitle": "Witaj ponownie",
-    "loginSubtitle": "Zaloguj się do swojego profilu, kosmetyków i społeczności.",
     "loginButton": "Zaloguj się",
     "forgotPassword": "Nie pamiętasz?",
     "noAccount": "Nie masz jeszcze konta?",
@@ -286,7 +280,6 @@
   },
   "rekrutacja": {
     "title": "Rekrutacja do studia",
-    "subtitle": "Dołącz do naszego zespołu!",
     "email": "Email",
     "name": "Imię i nazwisko",
     "emailPlaceholder": "twój@email.com",
@@ -327,10 +320,7 @@
     "whatWeBuildP2": "Interesuje nas cały proces - od koncepcji i pierwszego prototypu, przez rozwój i testowanie, aż po gotowy produkt.",
     "howWeWorkTitle": "Jak pracujemy?",
     "howWeWorkP1": "Stawiamy na praktyczne podejście do tworzenia. Zaczynamy od pomysłu, sprawdzamy jego potencjał, budujemy pierwszą wersję i stopniowo ją rozwijamy.",
-    "howWeWorkP2": "Nie boimy się eksperymentować. Jeśli coś nie działa, szukamy lepszego rozwiązania. Jeśli pojawia się nowa technologia, sprawdzamy, czy może realnie usprawnić projekt.",
-    "approachTitle": "Nasze podejście",
-    "approachTagline": "Create. Build. Inspire.",
-    "approachP1": "Tworzymy, aby sprawdzać nowe pomysły. Budujemy, aby zamieniać je w rzeczywistość. Inspirujemy się tym, co już istnieje, jednocześnie szukając własnej drogi."
+    "howWeWorkP2": "Nie boimy się eksperymentować. Jeśli coś nie działa, szukamy lepszego rozwiązania. Jeśli pojawia się nowa technologia, sprawdzamy, czy może realnie usprawnić projekt."
   },
   "devRecruitmentPage": {
     "title": "Dołącz do Two Steps Studio",
@@ -373,7 +363,7 @@
   },
   "devTools": {
     "title": "Narzędzia",
-    "subtitle": "Narzędzia dla społeczności Two Steps Studio - graczy, muzyków, grafików i deweloperów. Wszystko działa w Twojej przeglądarce - nic, co tu wpiszesz, nie trafia na żaden serwer.",
+    "subtitle": "Działają w przeglądarce. Nic, co tu wpiszesz, nie trafia na żaden serwer.",
     "tabDiscord": "Discord i społeczność",
     "copy": "Kopiuj",
     "copied": "Skopiowano",
@@ -393,14 +383,12 @@
     "snowflakeIncrement": "Licznik",
     "snowflakeInvalid": "To nie wygląda na ID Discorda (17-20 cyfr).",
     "colorTitle": "Konwerter kolorów",
-    "colorDesc": "Konwertuj między HEX, RGB i HSL oraz sprawdzaj kontrast WCAG z białym i czarnym tekstem.",
     "colorContrast": "Kontrast",
     "colorOnWhite": "Biały tekst",
     "colorOnBlack": "Czarny tekst",
     "colorLarge": "AA duży tekst",
     "colorFail": "Za niski",
     "aspectTitle": "Proporcje obrazu",
-    "aspectDesc": "Sprawdź proporcje rozdzielczości albo przeskaluj je do docelowego rozmiaru.",
     "aspectWidth": "Szerokość",
     "aspectHeight": "Wysokość",
     "aspectLock": "Zachowaj proporcje przy zmianie",
@@ -412,14 +400,12 @@
     "colorSwatches": "Kolory Two Steps Studio",
     "colorEyedropper": "Pobierz z ekranu",
     "tzTitle": "Strefy czasowe",
-    "tzDesc": "Planujesz wieczór z grami ze znajomymi z zagranicy? Zobacz, która godzina jest u każdego.",
     "tzFrom": "Twoja strefa czasowa",
     "tzAdd": "Dodaj strefę",
     "tzRemove": "Usuń",
     "tzDiscord": "Udostępnij na Discordzie:",
     "unitSwap": "Zamień jednostki",
     "diceTitle": "Kości i moneta",
-    "diceDesc": "Uczciwe rzuty z bezpiecznego generatora losowego przeglądarki - do planszówek, konkursów albo rozstrzygania sporów.",
     "diceSides": "Rodzaj kości",
     "diceCount": "Kości",
     "diceRoll": "Rzuć",
@@ -451,7 +437,6 @@
     "paletteScale": "Skala odcieni",
     "paletteHint": "Skopiuj skalę jako zmienne CSS",
     "contrastTitle": "Sprawdzanie kontrastu",
-    "contrastDesc": "Kontrast WCAG 2 między dowolnym kolorem tekstu i tła.",
     "contrastText": "Tekst",
     "contrastBackground": "Tło",
     "contrastSample": "Pchnąć w tę łódź jeża lub ośm skrzyń fig.",
@@ -476,7 +461,6 @@
     "delayDotted": "Z kropką",
     "delayTriplet": "Triola",
     "metronomeTitle": "Metronom",
-    "metronomeDesc": "Precyzyjne kliknięcia z akcentem na pierwszą miarę.",
     "metronomeBeats": "Metrum",
     "tunerTitle": "Stroik",
     "tunerDesc": "Nastrój gitarę, bas, głos lub dowolny instrument przez mikrofon. Dźwięk nie opuszcza Twojego urządzenia.",
@@ -505,7 +489,6 @@
     "sensValue": "Czułość",
     "sensNote": "Zakłada raw input, brak akceleracji myszy i czułość bez przybliżenia (hipfire).",
     "fpsTitle": "FPS i czas klatki",
-    "fpsDesc": "Ile milisekund dostaje każda klatka przy danej liczbie FPS lub odświeżaniu monitora.",
     "fpsFrameTime": "Czas klatki",
     "tunerReload": "Odśwież tę stronę raz, żeby włączyć mikrofon dla stroika.",
     "tunerReloadButton": "Odśwież stronę",
@@ -763,12 +746,11 @@
   },
   "recordsPlugins": {
     "title": "Wtyczki",
-    "lead": "Wtyczki audio, które robimy w Records. Na razie wszystkie są za darmo - pobierz i używaj w swoim DAW.",
+    "lead": "Na razie wszystkie są za darmo.",
     "free": "Za darmo",
     "version": "Wersja",
     "downloads": "pobrań",
     "empty": "Pierwsze wtyczki są w drodze.",
-    "emptyHint": "Zajrzyj tu wkrótce albo śledź Journal.",
     "error": "Nie udało się wczytać wtyczek. Spróbuj za chwilę.",
     "moreNotes": "Pełna lista zmian",
     "filesLabel": "Pliki do pobrania",
@@ -823,7 +805,6 @@
     "allGenres": "Wszystkie",
     "emptyTitle": "Brak utworów",
     "emptyFiltered": "Nie znaleziono utworów pasujących do filtrów.",
-    "emptyNone": "Pierwsze utwory pojawią się tutaj.",
     "details": "Szczegóły",
     "fetchError": "Błąd pobierania danych utworu",
     "notFound": "Utwór nie został znaleziony",
@@ -850,7 +831,6 @@
     "seasonPrefix": "Sezon ",
     "emptyTitle": "Brak podcastów",
     "emptyFiltered": "Nie znaleziono podcastów pasujących do filtrów.",
-    "emptyNone": "Pierwsze odcinki pojawią się tutaj.",
     "featuredBadge": "Polecane",
     "episodePrefix": "Odcinek ",
     "recentlyFallback": "Niedawno",
@@ -904,9 +884,6 @@
     "filterLabel": "Filtruj:",
     "allTiers": "Wszystkie",
     "emptyTitle": "Jeszcze nie ma tu beatów",
-    "emptyNone": "Pierwsze beaty pojawią się tu wkrótce.",
-    "emptyCategoryPrefix": "Brak beatów w kategorii ",
-    "emptyCategorySuffix": ".",
     "addedLabel": "Dodano: ",
     "recentlyFallback": "Niedawno",
     "bpmUnit": "BPM",
@@ -916,7 +893,8 @@
     "buyPaid": "Kup teraz",
     "licenseInfoTitle": "Rodzaje licencji",
     "loadError": "Nie udało się załadować beatów",
-    "heroTitle": "Beaty"
+    "heroTitle": "Beaty",
+    "upcomingTitle": "W przygotowaniu"
   },
   "news": {
     "title": "Aktualności",
@@ -929,7 +907,6 @@
   },
   "contact": {
     "title": "Kontakt",
-    "subtitle": "Masz pytania? Chcesz zaproponować coś nowego? Napisz do nas!",
     "emailLabel": "Email",
     "responseTimeLabel": "Czas odpowiedzi",
     "responseTimeValue": "Do 24 godzin",
@@ -1065,8 +1042,7 @@
     "checkConnection": "Sprawdź połączenie internetowe lub spróbuj za chwilę.",
     "googleErrorTitle": "Błąd logowania Google",
     "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz.",
-    "orWithEmail": "albo e-mailem",
-    "discordNote": "Pisać, komentować, reagować i obserwować można tylko z konta założonego przez Discord."
+    "orWithEmail": "albo e-mailem"
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
@@ -1077,7 +1053,7 @@
     "termsLinkText": "regulamin",
     "acceptSuffix": " i ",
     "privacyLinkText": "politykę prywatności",
-    "providerTerms": "Zakładając konto przez Discord, akceptujesz "
+    "providerTerms": "Zakładając konto przez Discord lub Google, akceptujesz "
   },
   "forgotPassword": {
     "title": "Nie pamiętasz hasła?",
@@ -1093,7 +1069,6 @@
   },
   "resetPassword": {
     "title": "Ustaw nowe hasło",
-    "subtitle": "Wpisz nowe hasło do swojego konta.",
     "newPasswordLabel": "Nowe hasło",
     "confirmPasswordLabel": "Powtórz nowe hasło",
     "passwordPlaceholder": "••••••••",
@@ -1679,7 +1654,6 @@
     "loginRequired": "Zaloguj się, aby zamówić usługę.",
     "successTitle": "Dziękujemy za zamówienie!",
     "successMessage": "Płatność została przyjęta. Skontaktujemy się z Tobą wkrótce w sprawie szczegółów realizacji.",
-    "backToServices": "Wróć do usług",
     "emptyTitle": "Nie mamy teraz gotowych pakietów.",
     "emptyHint": "Napisz, czego potrzebujesz, a odpowiemy z propozycją.",
     "emptyCta": "Napisz do nas"
@@ -1692,7 +1666,7 @@
   },
   "discoverHero": {
     "title": "Two Steps Studio",
-    "lead": "Gry, muzyka i narzędzia, robione przez małe studio i jego społeczność. Każda wyspa to jeden dział - wybierz, dokąd wchodzisz.",
+    "lead": "Gry, muzyka i narzędzia, robione przez małe studio i jego społeczność.",
     "cityLabel": "Miasto z wysp Two Steps Studio: Studio, Games, Records, Films i Dev połączone mostami, po których chodzą duszki",
     "ctaDownload": "Pobierz aplikację",
     "ctaJoin": "Dołącz do nas",
@@ -1726,17 +1700,6 @@
     "empty": "Na tej wyspie nie ma jeszcze projektów.",
     "emptyHint": "Pierwsze pojawią się tu wkrótce.",
     "metaDescription": "{island} - wyspa Two Steps Studio. {lead}",
-    "sectionLeads": {
-      "/games/library": "Gry dodane do Twojego konta, gotowe do instalacji w aplikacji.",
-      "/games/about": "Jak powstają nasze gry i co jest w nich ważne.",
-      "/records/music": "Utwory i albumy nagrane w studiu.",
-      "/records/podcasts": "Rozmowy i serie do słuchania.",
-      "/records/beats": "Beaty z licencją: darmowe i płatne.",
-      "/records/plugins": "Wtyczki audio do Twojego DAW, na razie za darmo.",
-      "/dev/tools": "Darmowe narzędzia dla graczy, muzyków i twórców. Działają w przeglądarce.",
-      "/recruitment": "Dołącz do zespołu albo pomóż prowadzić Discorda.",
-      "/dev/about": "Co budujemy i jak pracujemy."
-    },
     "processTitle": "Jak pracujemy",
     "process": [
       {
@@ -1796,7 +1759,9 @@
     },
     "github": "Z GitHuba",
     "githubRelease": "Wydanie",
-    "githubCommit": "Zmiana"
+    "githubCommit": "Zmiana",
+    "more": "Zobacz też",
+    "latestRelease": "Najnowsze wydanie"
   },
   "gameReports": {
     "heading": "Zgłoś błąd / opinię",
@@ -1855,7 +1820,6 @@
     },
     "filterLabel": "Rodzaj wpisów",
     "empty": "Nie ma jeszcze wpisów.",
-    "emptyHint": "Pierwsze pojawią się tutaj. Do tego czasu najwięcej dzieje się w Społeczności.",
     "back": "Wróć do Journala",
     "more": "Więcej z Journala",
     "project": "Projekt",
@@ -1903,7 +1867,6 @@
     "empty": "Nic tu jeszcze nie ma. Napisz pierwszy wpis.",
     "emptyFollowing": "Nie obserwujesz jeszcze nikogo. Obserwuj ludzi i projekty, a ich wpisy pojawią się tutaj.",
     "noFollowedPosts": "Osoby i projekty, które obserwujesz, nie mają jeszcze wpisów.",
-    "followNeedsDiscord": "Obserwowanie działa po zalogowaniu przez Discord.",
     "more": "Starsze wpisy",
     "comments": "Komentarze",
     "commentCount": "Komentarze: {count}",
@@ -1935,11 +1898,11 @@
     "rateLimited": "Za dużo naraz. Spróbuj za chwilę.",
     "error": "Coś poszło nie tak. Spróbuj ponownie.",
     "back": "Wróć do Społeczności",
-    "react": "Reakcja: {name}",
+    "react": "Reakcja: {name}, liczba: {count}",
     "posts": "Wpisy",
     "noPosts": "Brak wpisów.",
-    "needDiscord": "Pisanie wymaga konta połączonego z Discordem.",
-    "postBy": "Wpis: {name}"
+    "postBy": "Wpis: {name}",
+    "notAllowed": "Nie udało się z tego konta. Potwierdź adres e-mail z wiadomości od nas i zaloguj się ponownie."
   },
   "projectForm": {
     "newTitle": "Nowy projekt",
@@ -2005,7 +1968,7 @@
   },
   "collaborate": {
     "title": "Współpraca",
-    "lead": "Masz projekt, pomysł albo propozycję biznesową? Napisz, a odezwiemy się mailowo albo na Discordzie.",
+    "lead": "Odezwiemy się mailowo albo na Discordzie.",
     "kinds": {
       "collaboration": {
         "title": "Wspólny projekt",
@@ -2040,11 +2003,11 @@
     "rateLimited": "Za dużo zgłoszeń naraz. Spróbuj jutro albo napisz na Discordzie.",
     "invalid": "Sprawdź pola formularza: e-mail i link muszą być poprawne.",
     "error": "Nie udało się wysłać. Spróbuj ponownie.",
-    "privacy": "Zgłoszenia trzymamy 12 miesięcy od zamknięcia, potem je usuwamy."
+    "privacy": "Zgłoszenia trzymamy 12 miesięcy od zamknięcia, potem je usuwamy.",
+    "metaDescription": "Masz projekt, pomysł albo propozycję biznesową? Napisz, a odezwiemy się mailowo albo na Discordzie."
   },
   "inbox": {
     "title": "Powiadomienia",
-    "lead": "Odpowiedzi, reakcje, nowi obserwujący i wpisy w projektach, które obserwujesz.",
     "empty": "Nie masz jeszcze powiadomień. Obserwuj ludzi i projekty w Społeczności, a coś się tu pojawi.",
     "markAll": "Oznacz wszystkie jako przeczytane",
     "someone": "Ktoś",
@@ -2083,20 +2046,15 @@
   },
   "discover": {
     "projects": "Nowe na wyspach",
-    "projectsLead": "Najświeższe projekty ze wszystkich wysp: gry, muzyka, filmy i narzędzia.",
     "journal": "Journal",
-    "journalLead": "Wiadomości, devlogi i ogłoszenia ze studia.",
     "journalAll": "Cały Journal",
     "community": "Społeczność",
-    "communityLead": "Co piszą ludzie z TSS.",
     "communityAll": "Przejdź do Społeczności",
     "communityEmpty": "Jeszcze nikt nic nie napisał. Zaloguj się i bądź pierwszy.",
     "collaborate": "Zróbmy coś razem",
-    "collaborateLead": "Masz projekt, pomysł albo propozycję biznesową? Napisz do nas.",
     "collaborateCta": "Współpraca",
     "discordTitle": "TSS na Discordzie",
-    "discordCta": "Dołącz na Discordzie",
-    "discordLead": "Tu rozmawiamy na żywo, gramy i testujemy nowe rzeczy."
+    "discordCta": "Dołącz na Discordzie"
   },
   "offline": {
     "title": "Jesteś offline.",
@@ -2208,6 +2166,10 @@
     "plugins": {
       "title": "Wtyczki audio",
       "description": "Darmowe wtyczki audio od Two Steps Studio Records: pobierz wersje na Windows i macOS."
+    },
+    "devGames": {
+      "title": "Zarządzanie grami",
+      "description": "Panel Dev do dodawania, edycji i usuwania gier."
     }
   },
   "pageError": {

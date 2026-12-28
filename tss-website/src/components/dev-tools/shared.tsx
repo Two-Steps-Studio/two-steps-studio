@@ -25,7 +25,7 @@ export function ToolCard({
   className,
 }: {
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -34,7 +34,7 @@ export function ToolCard({
       <CardContent className="space-y-4 p-6">
         <div>
           <h3 className="text-xl font-bold text-[var(--text)] font-[family-name:var(--font-space)]">{title}</h3>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">{description}</p>
+          {description && <p className="mt-1 text-sm text-[var(--text-muted)]">{description}</p>}
         </div>
         {children}
       </CardContent>

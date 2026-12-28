@@ -6,6 +6,7 @@ import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
 import { SettingsRow } from "@/components/SettingsSection";
 import { Switch } from "@/components/ui/switch";
+import { getProfileId } from "@/lib/profile-id";
 
 // Writes profiles.discord_avatar_sync directly (column GRANT + own-row
 // policy, add-discord-avatar-sync.sql). The bot reads it before touching
@@ -23,7 +24,7 @@ export function DiscordAvatarSyncSwitch() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       // profiles.id is the Discord snowflake, not the Supabase Auth UUID.
-      const id = (user.user_metadata as { provider_id?: string })?.provider_id || user.id;
+      const id = getProfileId(user);
       const { data, error } = await supabase
         .from("profiles").select("discord_avatar_sync").eq("id", id).maybeSingle();
       if (error || !data) return;

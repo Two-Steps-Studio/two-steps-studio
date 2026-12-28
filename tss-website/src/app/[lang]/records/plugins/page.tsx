@@ -49,7 +49,7 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
       <IslandSubnav island="records" />
 
       {plugins.length === 0 ? (
-        <IslandEmpty island="records" title={failed ? t.error : t.empty} hint={failed ? undefined : t.emptyHint} />
+        <IslandEmpty island="records" title={failed ? t.error : t.empty} />
       ) : (
         <PluginManager plugins={plugins.map((p) => ({ slug: p.slug, name: p.name, version: p.version, installable: windowsInstaller(p) !== null }))}>
           <InstalledSummary />

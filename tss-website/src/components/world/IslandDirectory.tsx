@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 export interface DirectoryIsland {
   href: string;
   label: string;
-  lead: string;
   /** Flat department colour with readable text on it (ISLAND_THEME.poster). */
   poster: string;
 }
@@ -63,12 +62,11 @@ export function IslandDirectory({ islands, label, children }: { islands: Directo
                 onFocus={() => setPointed(i)}
                 onBlur={() => setPointed(-1)}
                 className={cn(
-                  "flex flex-col gap-1.5 px-4 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]",
+                  "block px-4 py-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]",
                   i === active && s.poster
                 )}
               >
                 <span className="font-display text-3xl leading-none">{s.label}</span>
-                <span className={cn("text-sm font-medium", i !== active && "text-muted-foreground")}>{s.lead}</span>
               </Link>
             </li>
           ))}

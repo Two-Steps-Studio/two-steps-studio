@@ -84,7 +84,7 @@ export function TimeZoneTool() {
   };
 
   return (
-    <ToolCard title={t.devTools.tzTitle} description={t.devTools.tzDesc}>
+    <ToolCard title={t.devTools.tzTitle}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
         <div className="min-w-0 space-y-2">
           <Label htmlFor="dt-tz-time">{t.devTools.timestampDate}</Label>

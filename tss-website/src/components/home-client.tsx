@@ -23,7 +23,6 @@ export function HomeClient() {
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-records-art p-8 text-on-accent md:p-12">
         <h2 className="headline text-4xl md:text-5xl">{t.discover.discordTitle}</h2>
-        <p className="max-w-md text-lg font-medium">{t.discover.discordLead}</p>
         <DiscordStatsLive />
         <Button asChild size="lg" className="mt-auto bg-on-accent text-white hover:bg-on-accent/85">
           <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">{t.discover.discordCta}</a>

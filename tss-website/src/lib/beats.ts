@@ -89,29 +89,7 @@ export async function getBeats(): Promise<Beat[]> {
       }));
     }
 
-    // Brak danych - zwróć przykładowe beaty
-    return [
-      {
-        id: "sample-1",
-        title: "Night Drive",
-        description: "Mroczny beat w stylu trap",
-        bpm: 140,
-        key: "Cm",
-        status: "available" as const,
-        upload_date: new Date().toISOString(),
-        packages: defaultPackagesFor({ basic: 29.99, premium: 59.99, unlimited: 99.99, exclusive: 199.99 }),
-      },
-      {
-        id: "sample-2",
-        title: "Summer Vibes",
-        description: "Letni beat popowy",
-        bpm: 120,
-        key: "Gm",
-        status: "available" as const,
-        upload_date: new Date().toISOString(),
-        packages: defaultPackagesFor({ basic: 39.99, premium: 69.99, unlimited: 119.99, exclusive: 249.99 }),
-      },
-    ];
+    return [];
   }
 
   // Formatuj beaty z pakietami

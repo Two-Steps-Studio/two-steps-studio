@@ -65,7 +65,7 @@ export function ColorTool() {
   ];
 
   return (
-    <ToolCard title={t.devTools.colorTitle} description={t.devTools.colorDesc}>
+    <ToolCard title={t.devTools.colorTitle}>
       <ColorPicker value={hsv} onChange={setFromPicker} areaLabel={t.devTools.colorArea} hueLabel={t.devTools.colorHue} />
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.devTools.colorSwatches}>
@@ -176,7 +176,7 @@ export function AspectRatioTool() {
   const applyPreset = (rw: number, rh: number) => setHeight(Math.round((width * rh) / rw));
 
   return (
-    <ToolCard title={t.devTools.aspectTitle} description={t.devTools.aspectDesc}>
+    <ToolCard title={t.devTools.aspectTitle}>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="dt-ar-w">{t.devTools.aspectWidth}</Label>

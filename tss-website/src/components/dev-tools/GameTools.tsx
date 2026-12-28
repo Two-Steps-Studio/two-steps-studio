@@ -45,7 +45,7 @@ function DiceTool() {
   };
 
   return (
-    <ToolCard title={t.devTools.diceTitle} description={t.devTools.diceDesc}>
+    <ToolCard title={t.devTools.diceTitle}>
       <Segmented options={DICE.map((d) => ({ value: d, label: `d${d}` }))} value={sides} onChange={setSides} label={t.devTools.diceSides} />
       <div className="space-y-2">
         <Label>{t.devTools.diceCount}: {count}</Label>

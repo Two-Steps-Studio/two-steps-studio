@@ -27,7 +27,9 @@ describe("i18n paths", () => {
   it("picks cookie, then Accept-Language, then Polish", () => {
     expect(preferredLocale("en", "pl-PL")).toBe("en");
     expect(preferredLocale(undefined, "de-DE,en;q=0.8")).toBe("en");
-    expect(preferredLocale("de", "fr-FR")).toBe("pl");
+    expect(preferredLocale("de", "fr-FR")).toBe("en");
+    expect(preferredLocale(undefined, "de-DE,pl;q=0.5")).toBe("pl");
+    expect(preferredLocale(undefined, "*")).toBe("pl");
     expect(preferredLocale(undefined, null)).toBe("pl");
   });
 });
