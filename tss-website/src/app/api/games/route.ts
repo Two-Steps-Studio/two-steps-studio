@@ -3,6 +3,7 @@ import { serverError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import { deleteGame } from "@/lib/delete-game";
+import { syncGamePage, type GameRow } from "@/lib/game-page";
 import type { Game, GameCategory, GameStatus, GameWithDetails } from "@/types/games-records";
 
 const VALID_CATEGORIES: GameCategory[] = ['action', 'adventure', 'rpg', 'strategy', 'simulation', 'sports', 'racing', 'puzzle', 'horror', 'indie', 'other'];
@@ -260,6 +261,14 @@ export async function POST(request: Request) {
       );
     }
 
+    try {
+      await syncGamePage(serviceClient, data as GameRow);
+    } catch (pageError) {
+      // Without this, saving again would add the same game twice.
+      await serviceClient.from("games").delete().eq("id", data.id);
+      throw pageError;
+    }
+
     return NextResponse.json({
       success: true,
       data: data as Game,
@@ -355,6 +364,16 @@ export async function PUT(request: Request) {
       console.error("[API] Games PUT error:", error);
       return NextResponse.json(
         { error: error.message },
+        { status: 500 }
+      );
+    }
+
+    try {
+      await syncGamePage(serviceClient, data as GameRow);
+    } catch (pageError) {
+      console.error("[API] Games PUT page sync error:", pageError);
+      return NextResponse.json(
+        { error: "Gra zapisana, ale jej strona nie. Zapisz jeszcze raz." },
         { status: 500 }
       );
     }
