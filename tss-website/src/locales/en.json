@@ -284,12 +284,6 @@
     "retry": "Try again",
     "leaderboardEmpty": "The leaderboard is empty for now."
   },
-  "regulamin": {
-    "title": "Regulations",
-    "subtitle": "Read carefully before registering.",
-    "accepted": "Regulations accepted!",
-    "acceptError": "Error accepting regulations"
-  },
   "rekrutacja": {
     "title": "Studio recruitment",
     "subtitle": "Join our team!",
@@ -318,7 +312,6 @@
     "submitError": "Failed to submit application. Please try again.",
     "or": "or",
     "discordRoles": "Required Discord roles:",
-    "backToHome": "Back to home",
     "loginErrorTitle": "Login error",
     "loginErrorRetry": "Please try again later",
     "connectingDiscord": "Connecting to Discord...",
@@ -938,8 +931,8 @@
     "title": "Contact",
     "subtitle": "Have questions? Want to suggest something new? Write to us!",
     "emailLabel": "Email",
-    "responseTimeLabel": "Response time:",
-    "responseTimeValue": "24h",
+    "responseTimeLabel": "Response time",
+    "responseTimeValue": "Within 24 hours",
     "formTitle": "Send a message",
     "successTitle": "Message sent!",
     "successDesc": "We'll respond within 24h.",
@@ -962,8 +955,7 @@
     "cardTitle": "Two Steps Studio Desktop",
     "fallbackDesc": "Windows 10/11 and Linux (64-bit)",
     "versionWord": "Version",
-    "releasedWord": " • released ",
-    "latestBadge": "Latest version",
+    "releasedWord": "released",
     "noRelease": "No version has been published yet",
     "fetchError": "Failed to fetch release information",
     "emptySubtext": "The first release of the new app is on its way. Check back soon.",
@@ -984,7 +976,6 @@
     "feature6": "Game installs and updates",
     "feature7": "Play without internet",
     "feature8": "One-click uninstall",
-    "changelogPrefix": "Changelog - version ",
     "installGuideTitle": "Installation Guide",
     "installerTitle": "Windows",
     "installStep1": "Download the installer (.exe)",
@@ -1007,7 +998,9 @@
       "appimage": "AppImage",
       "deb": ".deb package",
       "rpm": ".rpm package"
-    }
+    },
+    "featuresTitle": "What it does",
+    "changelogTitle": "What's new"
   },
   "shopPage": {
     "title": "Cosmetics",
@@ -1321,61 +1314,98 @@
       }
     ]
   },
-  "regulaminBody": {
-    "heading": "TWO STEPS STUDIO REGULATIONS",
-    "s1Title": "§ 1 - General Provisions",
-    "s1Item1": "These Regulations define the rules for using the Two Steps Studio website and official Discord server.",
-    "s1Item2": "By using the website or Discord server, you accept the rules below.",
-    "s1Item3": "The administration has the right to update these Regulations at any time.",
-    "s1Item4": "Not knowing these Regulations does not exempt you from following them.",
-    "s2Title": "§ 2 - General Rules",
-    "s2Item1": "Unlawful activity is prohibited.",
-    "s2Item2": "Attempting unauthorized access to accounts, the admin panel, databases, or other Two Steps Studio resources is prohibited.",
-    "s2Item3": "Spamming forms, comments, messages, and Two Steps Studio systems is prohibited.",
-    "s2Item4": "The user is responsible for the security of their account and login credentials.",
-    "s2Item5": "Impersonating the administration, creators, or other users is prohibited.",
-    "s2Item6": "Technical bugs must be reported to the administration - they may not be exploited for personal gain.",
-    "s2Item7Intro": "Publishing content containing the following is prohibited:",
-    "s2Item7a": "hate speech",
-    "s2Item7b": "offensive or NSFW content",
-    "s2Item7c": "advertising without the administration's consent",
-    "s2Item7d": "phishing links",
-    "s2Item7e": "viruses or malware",
-    "s3Title": "§ 3 - Discord Community Rules",
-    "s3Item1": "Respect all community members.",
-    "s3Item2": "Insulting, offending, harassing, and provoking are prohibited.",
-    "s3Item3": "Spam, flooding, excessive pinging, and emoji abuse are prohibited.",
-    "s3Item4": "Advertising other servers, websites, or projects without the administration's consent is prohibited.",
-    "s3Item5": "NSFW, violent, or inappropriate content is prohibited.",
-    "s3Item6": "Sharing your own or other people's private data is prohibited.",
-    "s3Item7": "Using cheats, exploits, and bots to unfairly obtain rewards, levels, or server currency is prohibited.",
-    "s3Item8": "Circumventing penalties using multiple accounts is prohibited.",
-    "s3Item9": "Voice channels require good conduct - no loud noises, trolling, or disrupting others.",
-    "s3Item10": "The administration has the right to delete messages, mute, or ban users who violate these Regulations.",
-    "s4Title": "§ 4 - Account, Level, and Economy System",
-    "s4Item1": "Points, levels, achievements, and Two Steps Studio currency are entertainment features.",
-    "s4Item2": "Exploiting system bugs to gain an advantage is prohibited.",
-    "s4Item3": "The administration may reset levels, balance, or achievements in cases of abuse.",
-    "s4Item4": "Purchased digital items, ranks, and add-ons are tied to the user's account.",
-    "s4Item5": "Attempted payment fraud results in a permanent ban.",
-    "s5Title": "§ 5 - Penalties",
-    "s5Intro": "The type of penalty depends on the severity of the violation:",
-    "s5P1": "Notice",
-    "s5P2": "Warning",
-    "s5P3": "Mute / Timeout",
-    "s5P4": "Feature restriction",
-    "s5P5": "Progress reset",
-    "s5P6": "Temporary ban",
-    "s5P7": "Permanent ban",
-    "s6Title": "§ 6 - Administration Rights",
-    "s6Item1": "The administration has the final say in disputed matters.",
-    "s6Item2": "The administration may remove content harmful to the community or the project.",
-    "s6Item3": "In exceptional situations, the administration may make decisions outside these Regulations for the good of Two Steps Studio.",
-    "s7Title": "§ 7 - Contact",
-    "s7P1": "For appeals, bug reports, or questions, contact the Two Steps Studio administration through the available contact channels on the server.",
-    "acceptButton": "I accept the Regulations",
-    "backButton": "Back to registration",
-    "lastUpdatedFooter": "Last updated: 2026-04-02"
+  "legal": {
+    "contents": "Contents"
+  },
+  "regulationsPage": {
+    "title": "Regulations",
+    "lastUpdated": "Last updated: 2 April 2026",
+    "sections": [
+      {
+        "title": "§ 1 - General Provisions",
+        "items": [
+          "These Regulations define the rules for using the Two Steps Studio website and official Discord server.",
+          "By using the website or Discord server, you accept the rules below.",
+          "The administration has the right to update these Regulations at any time.",
+          "Not knowing these Regulations does not exempt you from following them."
+        ]
+      },
+      {
+        "title": "§ 2 - General Rules",
+        "items": [
+          "Unlawful activity is prohibited.",
+          "Attempting unauthorized access to accounts, the admin panel, databases, or other Two Steps Studio resources is prohibited.",
+          "Spamming forms, comments, messages, and Two Steps Studio systems is prohibited.",
+          "The user is responsible for the security of their account and login credentials.",
+          "Impersonating the administration, creators, or other users is prohibited.",
+          "Technical bugs must be reported to the administration - they may not be exploited for personal gain.",
+          {
+            "text": "Publishing content containing the following is prohibited:",
+            "items": [
+              "hate speech",
+              "offensive or NSFW content",
+              "advertising without the administration's consent",
+              "phishing links",
+              "viruses or malware"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "§ 3 - Discord Community Rules",
+        "items": [
+          "Respect all community members.",
+          "Insulting, offending, harassing, and provoking are prohibited.",
+          "Spam, flooding, excessive pinging, and emoji abuse are prohibited.",
+          "Advertising other servers, websites, or projects without the administration's consent is prohibited.",
+          "NSFW, violent, or inappropriate content is prohibited.",
+          "Sharing your own or other people's private data is prohibited.",
+          "Using cheats, exploits, and bots to unfairly obtain rewards, levels, or server currency is prohibited.",
+          "Circumventing penalties using multiple accounts is prohibited.",
+          "Voice channels require good conduct - no loud noises, trolling, or disrupting others.",
+          "The administration has the right to delete messages, mute, or ban users who violate these Regulations."
+        ]
+      },
+      {
+        "title": "§ 4 - Account, Level, and Economy System",
+        "items": [
+          "Points, levels, achievements, and Two Steps Studio currency are entertainment features.",
+          "Exploiting system bugs to gain an advantage is prohibited.",
+          "The administration may reset levels, balance, or achievements in cases of abuse.",
+          "Purchased digital items, ranks, and add-ons are tied to the user's account.",
+          "Attempted payment fraud results in a permanent ban."
+        ]
+      },
+      {
+        "title": "§ 5 - Penalties",
+        "p": [
+          "The type of penalty depends on the severity of the violation:"
+        ],
+        "items": [
+          "Notice",
+          "Warning",
+          "Mute / Timeout",
+          "Feature restriction",
+          "Progress reset",
+          "Temporary ban",
+          "Permanent ban"
+        ]
+      },
+      {
+        "title": "§ 6 - Administration Rights",
+        "items": [
+          "The administration has the final say in disputed matters.",
+          "The administration may remove content harmful to the community or the project.",
+          "In exceptional situations, the administration may make decisions outside these Regulations for the good of Two Steps Studio."
+        ]
+      },
+      {
+        "title": "§ 7 - Contact",
+        "p": [
+          "For appeals, bug reports, or questions, contact the Two Steps Studio administration through the available contact channels on the server."
+        ]
+      }
+    ]
   },
   "adminGames": {
     "title": "Game releases",
@@ -1817,6 +1847,7 @@
     },
     "filterLabel": "Kind of entries",
     "empty": "No entries yet.",
+    "emptyHint": "The first ones will show up here. Until then, most of it happens in the Community.",
     "back": "Back to the Journal",
     "more": "More from the Journal",
     "project": "Project",

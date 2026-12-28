@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Music, Pause, Play, VolumeX } from "lucide-react";
+import { Check, Loader2, Pause, Play } from "lucide-react";
+import { MiniSprite } from "@/components/doodles/Doodles";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-translation";
 import type { Beat, BeatPackage, BeatTier } from "@/lib/beats";
@@ -55,24 +56,25 @@ export function BeatCard({ beat, tierLabel, initialTier, playing, onPlay, buying
           {beat.cover_image ? (
             <img src={beat.cover_image} alt="" className="h-full w-full object-cover" />
           ) : (
-            <Music className="absolute right-2 top-2 size-6 text-on-accent/50" aria-hidden="true" />
+            <MiniSprite look="records" className="h-full w-full scale-90" />
           )}
-          {/* Beats can be published with no audio: say so instead of a play
-              button that only answers with an error. */}
-          <Button
-            size="icon"
-            disabled={!playable}
-            onClick={onPlay}
-            aria-label={playable ? `${playing ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}` : tb.noPreviewAvailable}
-            className="absolute bottom-2 left-2 size-12 rounded-full bg-on-accent p-0 text-white hover:bg-on-accent/85"
-          >
-            {!playable ? <VolumeX className="size-5" /> : playing ? <Pause className="size-5" /> : <Play className="size-5" />}
-          </Button>
+          {playable && (
+            <Button
+              size="icon"
+              onClick={onPlay}
+              aria-label={`${playing ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}`}
+              className="absolute bottom-2 left-2 size-12 rounded-full bg-on-accent p-0 text-white hover:bg-on-accent/85"
+            >
+              {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
+            </Button>
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="font-display break-words text-2xl leading-none md:text-3xl">{beat.title}</h2>
           <p className="text-sm tabular-nums text-[var(--text-muted)]">{facts.join(", ")}</p>
           {beat.description && <p className="text-sm">{beat.description}</p>}
+          {/* Beats can be published with no audio: say so. */}
+          {!playable && <p className="text-sm text-[var(--text-muted)]">{tb.noPreviewAvailable}</p>}
         </div>
       </div>
 

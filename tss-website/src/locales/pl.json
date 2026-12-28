@@ -284,12 +284,6 @@
     "retry": "Spróbuj ponownie",
     "leaderboardEmpty": "Ranking jest na razie pusty."
   },
-  "regulamin": {
-    "title": "Regulamin Two Steps Studio",
-    "subtitle": "Przeczytaj uważnie przed rejestracją konta.",
-    "accepted": "Regulamin zaakceptowany!",
-    "acceptError": "Błąd akceptacji regulaminu"
-  },
   "rekrutacja": {
     "title": "Rekrutacja do studia",
     "subtitle": "Dołącz do naszego zespołu!",
@@ -318,7 +312,6 @@
     "submitError": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
     "or": "lub",
     "discordRoles": "Wymagane role na Discordzie:",
-    "backToHome": "Wróć na stronę główną",
     "loginErrorTitle": "Błąd logowania",
     "loginErrorRetry": "Spróbuj ponownie później",
     "connectingDiscord": "Łączenie z Discordem...",
@@ -693,7 +686,7 @@
     "sortDownloads": "Pobrania",
     "emptyTitle": "Brak gier",
     "emptyFiltered": "Nie znaleziono gier pasujących do filtrów.",
-    "emptyNone": "Brak dostępnych gier w bazie.",
+    "emptyNone": "Pierwsze gry pojawią się tutaj.",
     "details": "Szczegóły",
     "loadError": "Nie udało się załadować gier",
     "fetchError": "Błąd pobierania danych gry",
@@ -830,7 +823,7 @@
     "allGenres": "Wszystkie",
     "emptyTitle": "Brak utworów",
     "emptyFiltered": "Nie znaleziono utworów pasujących do filtrów.",
-    "emptyNone": "Brak dostępnych utworów w bazie.",
+    "emptyNone": "Pierwsze utwory pojawią się tutaj.",
     "details": "Szczegóły",
     "fetchError": "Błąd pobierania danych utworu",
     "notFound": "Utwór nie został znaleziony",
@@ -857,7 +850,7 @@
     "seasonPrefix": "Sezon ",
     "emptyTitle": "Brak podcastów",
     "emptyFiltered": "Nie znaleziono podcastów pasujących do filtrów.",
-    "emptyNone": "Brak dostępnych podcastów w bazie.",
+    "emptyNone": "Pierwsze odcinki pojawią się tutaj.",
     "featuredBadge": "Polecane",
     "episodePrefix": "Odcinek ",
     "recentlyFallback": "Niedawno",
@@ -938,8 +931,8 @@
     "title": "Kontakt",
     "subtitle": "Masz pytania? Chcesz zaproponować coś nowego? Napisz do nas!",
     "emailLabel": "Email",
-    "responseTimeLabel": "Czas odpowiedzi:",
-    "responseTimeValue": "24h",
+    "responseTimeLabel": "Czas odpowiedzi",
+    "responseTimeValue": "Do 24 godzin",
     "formTitle": "Wyślij wiadomość",
     "successTitle": "Wiadomość wysłana!",
     "successDesc": "Odpowiemy w ciągu 24h.",
@@ -962,8 +955,7 @@
     "cardTitle": "Two Steps Studio Desktop",
     "fallbackDesc": "Windows 10/11 i Linux (64-bit)",
     "versionWord": "Wersja",
-    "releasedWord": " • wydana ",
-    "latestBadge": "Najnowsza wersja",
+    "releasedWord": "wydana",
     "noRelease": "Żadna wersja nie została jeszcze opublikowana",
     "fetchError": "Nie udało się pobrać informacji o wydaniu",
     "emptySubtext": "Pierwsze wydanie nowej aplikacji jest w przygotowaniu. Zajrzyj tu wkrótce.",
@@ -984,7 +976,6 @@
     "feature6": "Instalacja i aktualizacje gier",
     "feature7": "Granie bez internetu",
     "feature8": "Odinstalowanie jednym kliknięciem",
-    "changelogPrefix": "Lista zmian - wersja ",
     "installGuideTitle": "Instrukcja instalacji",
     "installerTitle": "Windows",
     "installStep1": "Pobierz instalator (.exe)",
@@ -1007,7 +998,9 @@
       "appimage": "AppImage",
       "deb": "Pakiet .deb",
       "rpm": "Pakiet .rpm"
-    }
+    },
+    "featuresTitle": "Co potrafi",
+    "changelogTitle": "Co nowego"
   },
   "shopPage": {
     "title": "Kosmetyki",
@@ -1321,61 +1314,98 @@
       }
     ]
   },
-  "regulaminBody": {
-    "heading": "REGULAMIN TWO STEPS STUDIO",
-    "s1Title": "§ 1 - Postanowienia ogólne",
-    "s1Item1": "Regulamin określa zasady korzystania ze strony internetowej oraz oficjalnego serwera Discord Two Steps Studio.",
-    "s1Item2": "Korzystając ze strony lub serwera Discord, akceptujesz poniższe zasady.",
-    "s1Item3": "Administracja ma prawo do aktualizacji regulaminu w dowolnym momencie.",
-    "s1Item4": "Nieznajomość regulaminu nie zwalnia z jego przestrzegania.",
-    "s2Title": "§ 2 - Zasady ogólne",
-    "s2Item1": "Zakaz działań niezgodnych z prawem.",
-    "s2Item2": "Zakaz prób uzyskania nieautoryzowanego dostępu do kont, panelu administracyjnego, baz danych lub innych zasobów Two Steps Studio.",
-    "s2Item3": "Zakaz spamowania formularzy, komentarzy, wiadomości i systemów Two Steps Studio.",
-    "s2Item4": "Użytkownik odpowiada za bezpieczeństwo swojego konta i danych logowania.",
-    "s2Item5": "Zakaz podszywania się pod administrację, twórców lub innych użytkowników.",
-    "s2Item6": "Błędy techniczne należy zgłaszać administracji - nie wolno wykorzystywać ich dla własnych korzyści.",
-    "s2Item7Intro": "Zakaz publikowania treści zawierających:",
-    "s2Item7a": "mowę nienawiści",
-    "s2Item7b": "treści obraźliwe lub NSFW",
-    "s2Item7c": "reklamy bez zgody administracji",
-    "s2Item7d": "linki phishingowe",
-    "s2Item7e": "wirusy lub szkodliwe oprogramowanie",
-    "s3Title": "§ 3 - Zasady społeczności Discord",
-    "s3Item1": "Szanuj wszystkich członków społeczności.",
-    "s3Item2": "Zakaz wyzywania, obrażania, nękania i prowokowania.",
-    "s3Item3": "Zakaz spamu, floodu, nadmiernego pingowania i nadużywania emoji.",
-    "s3Item4": "Zakaz reklamowania innych serwerów, stron i projektów bez zgody administracji.",
-    "s3Item5": "Zakaz treści NSFW, brutalnych lub nieodpowiednich.",
-    "s3Item6": "Zakaz udostępniania danych prywatnych swoich lub innych osób.",
-    "s3Item7": "Zakaz używania cheatów, exploitów i botów do nieuczciwego zdobywania nagród, poziomów lub waluty serwerowej.",
-    "s3Item8": "Zakaz obchodzenia kar poprzez multikonta.",
-    "s3Item9": "Na kanałach głosowych obowiązuje kultura - bez głośnych dźwięków, trollowania i przeszkadzania innym.",
-    "s3Item10": "Administracja ma prawo usuwać wiadomości, wyciszać lub banować użytkowników łamiących regulamin.",
-    "s4Title": "§ 4 - System kont, poziomów i ekonomii",
-    "s4Item1": "Punkty, poziomy, osiągnięcia i waluta Two Steps Studio są elementem rozrywki.",
-    "s4Item2": "Zakaz wykorzystywania bugów systemu do zdobywania przewagi.",
-    "s4Item3": "Administracja może resetować poziomy, saldo lub osiągnięcia w przypadku nadużyć.",
-    "s4Item4": "Zakupione przedmioty cyfrowe, rangi i dodatki są przypisane do konta użytkownika.",
-    "s4Item5": "Próby oszustwa przy płatnościach skutkują permanentną blokadą.",
-    "s5Title": "§ 5 - Kary",
-    "s5Intro": "Rodzaj kary zależy od skali naruszenia:",
-    "s5P1": "Upomnienie",
-    "s5P2": "Ostrzeżenie",
-    "s5P3": "Mute / Timeout",
-    "s5P4": "Blokada funkcji",
-    "s5P5": "Reset postępów",
-    "s5P6": "Ban czasowy",
-    "s5P7": "Ban permanentny",
-    "s6Title": "§ 6 - Prawa administracji",
-    "s6Item1": "Administracja ma ostateczne zdanie w sprawach spornych.",
-    "s6Item2": "Administracja może usuwać treści szkodliwe dla społeczności lub projektu.",
-    "s6Item3": "W wyjątkowych sytuacjach administracja może podjąć decyzję poza regulaminem dla dobra Two Steps Studio.",
-    "s7Title": "§ 7 - Kontakt",
-    "s7P1": "W sprawach odwołań, zgłoszeń błędów lub pytań skontaktuj się z administracją Two Steps Studio przez dostępne kanały kontaktowe na serwerze.",
-    "acceptButton": "Akceptuję regulamin",
-    "backButton": "Powrót do rejestracji",
-    "lastUpdatedFooter": "Ostatnia aktualizacja: 2026-04-02"
+  "legal": {
+    "contents": "Spis treści"
+  },
+  "regulationsPage": {
+    "title": "Regulamin Two Steps Studio",
+    "lastUpdated": "Ostatnia aktualizacja: 2 kwietnia 2026",
+    "sections": [
+      {
+        "title": "§ 1 - Postanowienia ogólne",
+        "items": [
+          "Regulamin określa zasady korzystania ze strony internetowej oraz oficjalnego serwera Discord Two Steps Studio.",
+          "Korzystając ze strony lub serwera Discord, akceptujesz poniższe zasady.",
+          "Administracja ma prawo do aktualizacji regulaminu w dowolnym momencie.",
+          "Nieznajomość regulaminu nie zwalnia z jego przestrzegania."
+        ]
+      },
+      {
+        "title": "§ 2 - Zasady ogólne",
+        "items": [
+          "Zakaz działań niezgodnych z prawem.",
+          "Zakaz prób uzyskania nieautoryzowanego dostępu do kont, panelu administracyjnego, baz danych lub innych zasobów Two Steps Studio.",
+          "Zakaz spamowania formularzy, komentarzy, wiadomości i systemów Two Steps Studio.",
+          "Użytkownik odpowiada za bezpieczeństwo swojego konta i danych logowania.",
+          "Zakaz podszywania się pod administrację, twórców lub innych użytkowników.",
+          "Błędy techniczne należy zgłaszać administracji - nie wolno wykorzystywać ich dla własnych korzyści.",
+          {
+            "text": "Zakaz publikowania treści zawierających:",
+            "items": [
+              "mowę nienawiści",
+              "treści obraźliwe lub NSFW",
+              "reklamy bez zgody administracji",
+              "linki phishingowe",
+              "wirusy lub szkodliwe oprogramowanie"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "§ 3 - Zasady społeczności Discord",
+        "items": [
+          "Szanuj wszystkich członków społeczności.",
+          "Zakaz wyzywania, obrażania, nękania i prowokowania.",
+          "Zakaz spamu, floodu, nadmiernego pingowania i nadużywania emoji.",
+          "Zakaz reklamowania innych serwerów, stron i projektów bez zgody administracji.",
+          "Zakaz treści NSFW, brutalnych lub nieodpowiednich.",
+          "Zakaz udostępniania danych prywatnych swoich lub innych osób.",
+          "Zakaz używania cheatów, exploitów i botów do nieuczciwego zdobywania nagród, poziomów lub waluty serwerowej.",
+          "Zakaz obchodzenia kar poprzez multikonta.",
+          "Na kanałach głosowych obowiązuje kultura - bez głośnych dźwięków, trollowania i przeszkadzania innym.",
+          "Administracja ma prawo usuwać wiadomości, wyciszać lub banować użytkowników łamiących regulamin."
+        ]
+      },
+      {
+        "title": "§ 4 - System kont, poziomów i ekonomii",
+        "items": [
+          "Punkty, poziomy, osiągnięcia i waluta Two Steps Studio są elementem rozrywki.",
+          "Zakaz wykorzystywania bugów systemu do zdobywania przewagi.",
+          "Administracja może resetować poziomy, saldo lub osiągnięcia w przypadku nadużyć.",
+          "Zakupione przedmioty cyfrowe, rangi i dodatki są przypisane do konta użytkownika.",
+          "Próby oszustwa przy płatnościach skutkują permanentną blokadą."
+        ]
+      },
+      {
+        "title": "§ 5 - Kary",
+        "p": [
+          "Rodzaj kary zależy od skali naruszenia:"
+        ],
+        "items": [
+          "Upomnienie",
+          "Ostrzeżenie",
+          "Mute / Timeout",
+          "Blokada funkcji",
+          "Reset postępów",
+          "Ban czasowy",
+          "Ban permanentny"
+        ]
+      },
+      {
+        "title": "§ 6 - Prawa administracji",
+        "items": [
+          "Administracja ma ostateczne zdanie w sprawach spornych.",
+          "Administracja może usuwać treści szkodliwe dla społeczności lub projektu.",
+          "W wyjątkowych sytuacjach administracja może podjąć decyzję poza regulaminem dla dobra Two Steps Studio."
+        ]
+      },
+      {
+        "title": "§ 7 - Kontakt",
+        "p": [
+          "W sprawach odwołań, zgłoszeń błędów lub pytań skontaktuj się z administracją Two Steps Studio przez dostępne kanały kontaktowe na serwerze."
+        ]
+      }
+    ]
   },
   "adminGames": {
     "title": "Wydania gier",
@@ -1817,6 +1847,7 @@
     },
     "filterLabel": "Rodzaj wpisów",
     "empty": "Nie ma jeszcze wpisów.",
+    "emptyHint": "Pierwsze pojawią się tutaj. Do tego czasu najwięcej dzieje się w Społeczności.",
     "back": "Wróć do Journala",
     "more": "Więcej z Journala",
     "project": "Projekt",

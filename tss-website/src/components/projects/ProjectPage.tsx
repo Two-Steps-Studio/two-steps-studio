@@ -44,7 +44,6 @@ export function ProjectPage({
   const t = m.projectPage;
   const text = localizeProject(project, lang);
   const theme = ISLAND_THEME[project.island];
-  const hasAside = authors.length > 0 || !!game;
   const islandName = m.islandPage[project.island].title;
 
   return (
@@ -70,6 +69,15 @@ export function ProjectPage({
               {t.plOnly}
             </p>
           )}
+          {authors.length > 0 && (
+            <ul aria-label={t.authors} className="flex flex-wrap gap-x-5 gap-y-2">
+              {authors.map((a) => (
+                <li key={a.id}>
+                  <Author author={a} lang={lang} />
+                </li>
+              ))}
+            </ul>
+          )}
           {actions}
         </div>
         <div className="h-60 overflow-hidden md:h-auto md:max-h-[26rem] md:min-h-80">
@@ -77,15 +85,16 @@ export function ProjectPage({
         </div>
       </header>
 
-      <div className={cn("grid gap-8 lg:gap-x-12", hasAside && "lg:grid-cols-[1fr_20rem] lg:grid-rows-[auto_1fr]")}>
-        {/* On a phone playing comes right after the header, the authors last. */}
+      <div className={cn("grid gap-8 lg:gap-x-12", game && "lg:grid-cols-[1fr_20rem]")}>
+        {/* On a phone playing comes right after the header. */}
         {game && (
           <div className="lg:col-start-2">
             <GamePlay game={game} lang={lang} />
           </div>
         )}
-        <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {text.body && (
+        <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-start-1">
+          {/* Many projects have one sentence, saved in both fields. */}
+          {text.body && text.body.trim() !== text.summary?.trim() && (
             // Plain text for now: line breaks kept, nothing rendered as HTML.
             <p className="max-w-[42rem] whitespace-pre-line text-pretty text-lg leading-relaxed">{text.body}</p>
           )}
@@ -129,45 +138,28 @@ export function ProjectPage({
           {children}
         </div>
 
-        {authors.length > 0 && (
-          <aside className="glass h-fit rounded-[var(--radius-card)] p-6 lg:col-start-2">
-            <h2 className="mb-4 text-lg">{t.authors}</h2>
-            <ul className="flex flex-col gap-3">
-              {authors.map((a) => {
-                const body = (
-                  <>
-                    {a.avatar_url ? (
-                      <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
-                    ) : (
-                      <span className={cn("flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold", theme.bg, theme.ink)} aria-hidden="true">
-                        {(a.username ?? a.handle ?? "?").charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                    <span className="flex flex-col">
-                      <span className="text-sm font-semibold">{a.username ?? a.handle ?? a.id}</span>
-                      <span className="text-xs text-muted-foreground">{t[a.role]}</span>
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={a.id}>
-                    {a.handle ? (
-                      <Link
-                        href={withLocale(`/u/${a.handle}`, lang)}
-                        className="flex items-center gap-3 rounded-xl p-1 hover:bg-[var(--surface-hover)]"
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div className="flex items-center gap-3 p-1">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
-        )}
       </div>
     </article>
+  );
+}
+
+function Author({ author, lang }: { author: ProjectAuthor; lang: Locale }) {
+  const name = author.username ?? author.handle ?? author.id;
+  const body = (
+    <>
+      <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--surface-hover)] text-sm font-bold" aria-hidden="true">
+        {author.avatar_url ? <img src={author.avatar_url} alt="" className="size-full object-cover" /> : name.charAt(0).toUpperCase()}
+      </span>
+      <span className="text-sm">
+        <span className="font-semibold">{name}</span>
+        <span className="text-muted-foreground">, {messages[lang].projectPage[author.role].toLowerCase()}</span>
+      </span>
+    </>
+  );
+  if (!author.handle) return <span className="flex items-center gap-2.5">{body}</span>;
+  return (
+    <Link href={withLocale(`/u/${author.handle}`, lang)} className="flex items-center gap-2.5 rounded-xl underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--color-ring)]">
+      {body}
+    </Link>
   );
 }

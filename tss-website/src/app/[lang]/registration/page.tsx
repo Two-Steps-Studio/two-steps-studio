@@ -107,7 +107,7 @@ export default function RegisterPage() {
         <CardContent className="relative z-10">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="fullName" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.fullName}</Label>
+              <Label htmlFor="fullName">{t.auth.fullName}</Label>
               <Input
                 id="fullName"
                 name="fullName"
@@ -118,11 +118,11 @@ export default function RegisterPage() {
                 required
                 value={formData.fullName}
                 onChange={handleChange}
-                className="rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"
+                className="h-12"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.email}</Label>
+              <Label htmlFor="email">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -132,11 +132,11 @@ export default function RegisterPage() {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"
+                className="h-12"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 ml-1">{t.auth.password}</Label>
+              <Label htmlFor="password">{t.auth.password}</Label>
               <Input
                 id="password"
                 name="password"
@@ -148,12 +148,12 @@ export default function RegisterPage() {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"
+                className="h-12"
               />
             </div>
-            <p id="password-hint" className="-mt-2 ml-1 text-xs text-muted-foreground">{t.auth.passwordHint}</p>
+            <p id="password-hint" className="-mt-2 text-xs text-muted-foreground">{t.auth.passwordHint}</p>
             <div className="space-y-2">
-              <Label className="text-zinc-600 dark:text-zinc-300 ml-1">{t.settings.language}</Label>
+              <Label>{t.settings.language}</Label>
               <LanguageSelect />
             </div>
             <div className="flex items-start gap-2 py-2">

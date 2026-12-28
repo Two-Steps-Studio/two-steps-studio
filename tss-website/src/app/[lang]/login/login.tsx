@@ -122,18 +122,18 @@ export default function LoginPage() {
 
   return (
     <AuthCard>
-        <CardHeader className="space-y-2 relative z-10 text-center pb-8">
+        <CardHeader className="space-y-2 relative z-10 text-center pb-4">
           <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.auth.loginTitle}
           </h1>
-          <CardDescription className="text-[var(--text-muted)] font-medium text-lg">
+          <CardDescription className="text-[var(--text-muted)] text-pretty text-base">
             {t.auth.loginSubtitle}
           </CardDescription>
         </CardHeader>
         <CardContent className="relative z-10 px-6 sm:px-10">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-600 dark:text-zinc-300 ml-1 font-bold text-sm">{t.auth.email}</Label>
+              <Label htmlFor="email" className="text-sm">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -143,12 +143,12 @@ export default function LoginPage() {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="h-12 rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/20 text-[var(--text)] focus:border-[var(--color-general)] focus:ring-1 focus:ring-[var(--color-general)] transition-all"
+                className="h-12"
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between ml-1">
-                <Label htmlFor="password" className="text-zinc-600 dark:text-zinc-300 font-bold text-sm">{t.auth.password}</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-sm">{t.auth.password}</Label>
                 <Link
                   href="/forgot-password"
                   className="text-xs text-ocean-ink hover:underline font-bold"
@@ -164,7 +164,7 @@ export default function LoginPage() {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="h-12 rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/20 text-[var(--text)] focus:border-[var(--color-general)] focus:ring-1 focus:ring-[var(--color-general)] transition-all"
+                className="h-12"
               />
             </div>
             <Button
@@ -184,28 +184,28 @@ export default function LoginPage() {
             </Button>
           </form>
           
-          <div className="relative my-10">
+          <div className="relative my-7">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[var(--border-color)]"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="bg-[var(--card-bg)] px-3 text-[var(--text-muted)] font-bold">{t.loginExtra.orLoginWith}</span>
+              <span className="bg-[var(--card-bg)] px-3 text-[var(--text-muted)]">{t.loginExtra.orLoginWith}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Button
               onClick={handleGoogleLogin}
               disabled={loading}
               variant="outline"
-              className="h-12 rounded-2xl border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-[var(--text)] hover:bg-black/10 dark:hover:bg-white/10 font-bold text-sm tracking-tight transition-all flex items-center justify-center"
+              className="h-12"
             >
               <Image 
                 src="/assets/Logo/Google/google_logo.svg" 
                 alt="" 
                 width={20} 
                 height={20} 
-                className="mr-2"
+                className="size-5"
               />
               {t.loginExtra.google}
             </Button>
@@ -236,14 +236,14 @@ export default function LoginPage() {
                 }
               }}
               disabled={loading}
-              className="h-12 rounded-2xl bg-[#5865F2] text-white hover:bg-[#4752C4] font-bold text-sm tracking-tight transition-all shadow-lg shadow-[#5865F2]/20 flex items-center justify-center"
+              className="h-12 bg-[#5865F2] text-white hover:bg-[#4752C4]"
             >
               <Image 
                 src="/assets/Logo/Discord/discord_logo.svg" 
                 alt="" 
                 width={20} 
                 height={20} 
-                className="mr-2 brightness-0 invert"
+                className="size-5 brightness-0 invert"
               />
               {t.loginExtra.discord}
             </Button>

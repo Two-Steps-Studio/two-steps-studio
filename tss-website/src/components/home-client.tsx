@@ -31,7 +31,7 @@ export function HomeClient() {
       </section>
 
       {/* Newsletter: a letter on paper, with the city's ground under it */}
-      <section className="relative flex flex-col gap-6 overflow-hidden rounded-[1.75rem] border-2 border-[var(--text)] bg-[var(--card-bg)] p-8 pb-28 md:p-12 md:pb-32">
+      <section className="relative flex flex-col gap-6 overflow-hidden rounded-[1.75rem] border border-[var(--border-color)] bg-[var(--card-bg)] p-8 pb-28 md:p-12 md:pb-32">
         <h2 className="headline break-words text-4xl md:text-5xl">{t.home.newsletterTitle}</h2>
         <p className="max-w-md text-lg text-[var(--text-muted)]">{t.home.newsletterSubtitle}</p>
         <div className="relative z-10">
