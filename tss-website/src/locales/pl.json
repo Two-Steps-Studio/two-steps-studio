@@ -1862,6 +1862,8 @@
     "signIn": "Zaloguj się",
     "empty": "Nic tu jeszcze nie ma. Napisz pierwszy wpis.",
     "emptyFollowing": "Nie obserwujesz jeszcze nikogo. Obserwuj ludzi i projekty, a ich wpisy pojawią się tutaj.",
+    "noFollowedPosts": "Osoby i projekty, które obserwujesz, nie mają jeszcze wpisów.",
+    "followNeedsDiscord": "Obserwowanie działa po zalogowaniu przez Discord.",
     "more": "Starsze wpisy",
     "comments": "Komentarze",
     "commentCount": "Komentarze: {count}",

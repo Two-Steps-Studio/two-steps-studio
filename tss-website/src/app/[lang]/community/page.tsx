@@ -2,9 +2,10 @@ import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
+import { FollowingList } from "@/components/community/FollowingList";
 import { PostCard } from "@/components/community/PostCard";
 import { PostComposer } from "@/components/community/PostComposer";
-import { getViewerId, listMyProjects, listPosts } from "@/lib/community-data";
+import { getViewerId, listFollowing, listMyProjects, listPosts } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/locales";
 import { pillClass } from "@/lib/pill";
@@ -37,9 +38,10 @@ export default async function CommunityPage({ params, searchParams }: Props) {
   const following = feed === "following" && !!viewerId;
   const before = rawBefore && !Number.isNaN(Date.parse(rawBefore)) ? rawBefore : undefined;
 
-  const [posts, myProjects] = await Promise.all([
+  const [posts, myProjects, followed] = await Promise.all([
     listPosts(following ? { kind: "following", viewerId } : { kind: "all" }, before),
     viewerId ? listMyProjects(viewerId) : Promise.resolve([]),
+    following ? listFollowing(viewerId) : Promise.resolve(null),
   ]);
 
   const base = following ? "/community?feed=following" : "/community";
@@ -48,6 +50,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
     ...(viewerId ? [{ label: t.following, href: "/community?feed=following", active: following }] : []),
   ];
   const last = posts.at(-1);
+  const followsAny = !!followed && followed.people.length + followed.projects.length > 0;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -90,6 +93,8 @@ export default async function CommunityPage({ params, searchParams }: Props) {
         </nav>
       )}
 
+      {followed && followsAny && <FollowingList {...followed} lang={lang} />}
+
       {posts.length > 0 ? (
         <div className="flex flex-col gap-4">
           {posts.map((p) => (
@@ -98,7 +103,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
         </div>
       ) : (
         <p className="glass rounded-[var(--radius-card)] p-8 text-center text-muted-foreground">
-          {following ? t.emptyFollowing : t.empty}
+          {!following ? t.empty : followsAny ? t.noFollowedPosts : t.emptyFollowing}
         </p>
       )}
 

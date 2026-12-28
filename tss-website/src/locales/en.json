@@ -1862,6 +1862,8 @@
     "signIn": "Sign in",
     "empty": "Nothing here yet. Write the first post.",
     "emptyFollowing": "You don't follow anyone yet. Follow people and projects and their posts show up here.",
+    "noFollowedPosts": "The people and projects you follow have no posts yet.",
+    "followNeedsDiscord": "Following works when you sign in with Discord.",
     "more": "Older posts",
     "comments": "Comments",
     "commentCount": "Comments: {count}",
