@@ -905,8 +905,6 @@
     "allTiers": "Wszystkie",
     "emptyTitle": "Jeszcze nie ma tu beatów",
     "emptyNone": "Pierwsze beaty pojawią się tu wkrótce.",
-    "emptyCategoryPrefix": "Brak beatów w kategorii ",
-    "emptyCategorySuffix": ".",
     "addedLabel": "Dodano: ",
     "recentlyFallback": "Niedawno",
     "bpmUnit": "BPM",
@@ -916,7 +914,9 @@
     "buyPaid": "Kup teraz",
     "licenseInfoTitle": "Rodzaje licencji",
     "loadError": "Nie udało się załadować beatów",
-    "heroTitle": "Beaty"
+    "heroTitle": "Beaty",
+    "upcomingTitle": "W przygotowaniu",
+    "upcomingLead": "Nagrania są jeszcze w drodze. Gdy się pojawią, posłuchasz ich tutaj i wybierzesz licencję."
   },
   "news": {
     "title": "Aktualności",
@@ -1795,7 +1795,9 @@
     },
     "github": "Z GitHuba",
     "githubRelease": "Wydanie",
-    "githubCommit": "Zmiana"
+    "githubCommit": "Zmiana",
+    "more": "Zobacz też",
+    "latestRelease": "Najnowsze wydanie"
   },
   "gameReports": {
     "heading": "Zgłoś błąd / opinię",

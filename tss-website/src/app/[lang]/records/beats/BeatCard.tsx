@@ -41,7 +41,6 @@ export function BeatCard({ beat, tierLabel, initialTier, playing, onPlay, buying
   const tier = picked ?? initialTier ?? beat.packages[0]?.tier;
   const pkg = beat.packages.find((p) => p.tier === tier) ?? beat.packages[0];
   const available = beat.status === "available";
-  const playable = !!(beat.preview_url || beat.audio_url);
   const price = (p: BeatPackage) => (p.price === 0 ? tb.freePriceLabel : `${p.price} ${tb.currencySuffix}`);
   const facts = [
     beat.bpm && `${beat.bpm} ${tb.bpmUnit}`,
@@ -58,23 +57,19 @@ export function BeatCard({ beat, tierLabel, initialTier, playing, onPlay, buying
           ) : (
             <MiniSprite look="records" className="h-full w-full scale-90" />
           )}
-          {playable && (
-            <Button
-              size="icon"
-              onClick={onPlay}
-              aria-label={`${playing ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}`}
-              className="absolute bottom-2 left-2 size-12 rounded-full bg-on-accent p-0 text-white hover:bg-on-accent/85"
-            >
-              {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
-            </Button>
-          )}
+          <Button
+            size="icon"
+            onClick={onPlay}
+            aria-label={`${playing ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}`}
+            className="absolute bottom-2 left-2 size-12 rounded-full bg-on-accent p-0 text-white hover:bg-on-accent/85"
+          >
+            {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
+          </Button>
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="font-display break-words text-2xl leading-none md:text-3xl">{beat.title}</h2>
           <p className="text-sm tabular-nums text-[var(--text-muted)]">{facts.join(", ")}</p>
           {beat.description && <p className="text-sm">{beat.description}</p>}
-          {/* Beats can be published with no audio: say so. */}
-          {!playable && <p className="text-sm text-[var(--text-muted)]">{tb.noPreviewAvailable}</p>}
         </div>
       </div>
 

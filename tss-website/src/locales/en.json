@@ -905,8 +905,6 @@
     "allTiers": "All",
     "emptyTitle": "No beats here yet",
     "emptyNone": "The first beats will show up here soon.",
-    "emptyCategoryPrefix": "No beats in the ",
-    "emptyCategorySuffix": " category.",
     "addedLabel": "Added: ",
     "recentlyFallback": "Recently",
     "bpmUnit": "BPM",
@@ -916,7 +914,9 @@
     "buyPaid": "Buy now",
     "licenseInfoTitle": "License types",
     "loadError": "Failed to load beats",
-    "heroTitle": "Beats"
+    "heroTitle": "Beats",
+    "upcomingTitle": "In the works",
+    "upcomingLead": "The recordings are on their way. Once they are here, you can listen and pick a licence."
   },
   "news": {
     "title": "News",
@@ -1795,7 +1795,9 @@
     },
     "github": "From GitHub",
     "githubRelease": "Release",
-    "githubCommit": "Commit"
+    "githubCommit": "Commit",
+    "more": "More projects",
+    "latestRelease": "Latest release"
   },
   "gameReports": {
     "heading": "Report a bug / feedback",

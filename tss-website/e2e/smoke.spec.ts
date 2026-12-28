@@ -128,6 +128,21 @@ test("a beat shows the price of the licence that is picked", async ({ page }) =>
   await expect(beat).not.toContainText("DARMOWY");
 });
 
+test("a beat without a recording is announced, not sold", async ({ page }) => {
+  await page.goto("/pl/records/beats");
+  await expect(page.locator("article")).toHaveCount(1);
+  const upcoming = page.getByRole("listitem").filter({ hasText: "Summer Vibes" });
+  await expect(upcoming).toBeVisible();
+  await expect(upcoming.getByRole("button")).toHaveCount(0);
+});
+
+test("a project page leads on to other projects, never to itself", async ({ page }) => {
+  await page.goto("/pl/games/pixel-courier");
+  const more = page.getByRole("region", { name: "Zobacz też" });
+  await expect(more.getByRole("link")).toHaveCount(3);
+  await expect(more.getByRole("link", { name: /Pixel Courier/ })).toHaveCount(0);
+});
+
 test("the list beside the map points out its island", async ({ page, isMobile }) => {
   test.skip(isMobile, "needs a mouse");
   await page.goto("/pl");

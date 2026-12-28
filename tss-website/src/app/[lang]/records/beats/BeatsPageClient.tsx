@@ -11,6 +11,9 @@ import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
 import { BeatCard, FeatureList } from "./BeatCard";
+import { UpcomingBeats } from "./UpcomingBeats";
+
+const hasRecording = (beat: Beat) => !!(beat.audio_url || beat.preview_url);
 
 const TIERS: BeatTier[] = ["free", "basic", "premium", "unlimited", "exclusive"];
 
@@ -34,7 +37,15 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
     exclusive: [t.recordsBeats.featFullCopyright, t.recordsBeats.featRemovedFromStore, t.recordsBeats.featAllFormats, t.recordsBeats.featPrioritySupport],
   };
 
-  const beats = initialBeats;
+  // A beat can be published before its recording: nothing to play, download
+  // or license yet, so it is announced instead of sold.
+  const beats = initialBeats.filter(hasRecording);
+  const upcoming = initialBeats.filter((beat) => !hasRecording(beat));
+  // A licence every beat has would filter nothing.
+  const filterTiers = TIERS.filter((tier) => {
+    const count = beats.filter((beat) => beat.packages.some((p) => p.tier === tier)).length;
+    return count > 0 && count < beats.length;
+  });
   const [selectedTier, setSelectedTier] = useState<BeatTier | "all">("all");
   const [playingId, setPlayingId] = useState<string | null>(null);
   // One checkout at a time: a second click opened a second Stripe session.
@@ -132,8 +143,9 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       <IslandSubnav island="records" className="mb-10" />
 
       {/* Filtry tierów */}
+      {filterTiers.length > 0 && (
       <div role="group" aria-label={t.recordsBeats.filterLabel} className="mb-8 flex flex-wrap gap-2">
-        {(["all", ...TIERS] as const).map((tier) => (
+        {(["all", ...filterTiers] as const).map((tier) => (
           <button
             key={tier}
             type="button"
@@ -145,15 +157,14 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
           </button>
         ))}
       </div>
+      )}
 
       {/* Lista beatów */}
-      {filteredBeats.length === 0 ? (
+      {initialBeats.length === 0 ? (
         <IslandEmpty
           island="records"
           title={t.recordsBeats.emptyTitle}
-          hint={selectedTier === "all"
-            ? t.recordsBeats.emptyNone
-            : `${t.recordsBeats.emptyCategoryPrefix}${TIER_CONFIG[selectedTier].label}${t.recordsBeats.emptyCategorySuffix}`}
+          hint={t.recordsBeats.emptyNone}
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -172,7 +183,10 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         </div>
       )}
 
+      {upcoming.length > 0 && <UpcomingBeats beats={upcoming} className={beats.length > 0 ? "mt-20" : undefined} />}
+
       {/* Info o tierach */}
+      {beats.length > 0 && (
       <section className="mt-20 flex flex-col gap-8">
         <SectionTitle>{t.recordsBeats.licenseInfoTitle}</SectionTitle>
         <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
@@ -185,6 +199,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
           ))}
         </div>
       </section>
+      )}
     </div>
   );
 }
