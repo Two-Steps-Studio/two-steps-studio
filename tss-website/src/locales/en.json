@@ -1499,7 +1499,7 @@
     "statusLabel": "Status:",
     "noGames": "No games",
     "noGamesInDb": "No games in the database yet. Add your first game!",
-    "confirmDelete": "Are you sure you want to delete this game?",
+    "confirmDelete": "Are you sure you want to delete this game? Its page, the posts on it and its followers go with it.",
     "gameDeleted": "Game deleted",
     "gameCreated": "Game created",
     "gameUpdated": "Game updated",

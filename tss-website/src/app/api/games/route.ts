@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { serverError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
+import { deleteGame } from "@/lib/delete-game";
 import type { Game, GameCategory, GameStatus, GameWithDetails } from "@/types/games-records";
 
 const VALID_CATEGORIES: GameCategory[] = ['action', 'adventure', 'rpg', 'strategy', 'simulation', 'sports', 'racing', 'puzzle', 'horror', 'indie', 'other'];
@@ -393,25 +394,19 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
+    const id = Number(searchParams.get('id'));
 
-    if (!id) {
+    if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json(
         { error: "ID gry jest wymagane" },
         { status: 400 }
       );
     }
 
-    const { error } = await serviceClient
-      .from("games")
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      console.error("[API] Games DELETE error:", error);
+    if ((await deleteGame(serviceClient, id)) === "missing") {
       return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
+        { error: "Gra nie została znaleziona" },
+        { status: 404 }
       );
     }
 
