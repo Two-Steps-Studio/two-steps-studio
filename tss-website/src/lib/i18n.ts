@@ -37,14 +37,18 @@ export function withLocale(href: string, locale: Locale): string {
   return href === "/" ? `/${locale}` : `/${locale}${href.startsWith("/?") || href.startsWith("/#") ? href.slice(1) : href}`;
 }
 
-/** Pick a locale for a visitor without one in the URL. */
+/** Pick a locale for a visitor without one in the URL. A browser set to
+ *  neither language gets English (kenic, 2026-12-28); one that names no
+ *  language at all gets the default. */
 export function preferredLocale(cookie: string | undefined, acceptLanguage: string | null): Locale {
   if (isLocale(cookie)) return cookie;
+  let foreign = false;
   for (const part of (acceptLanguage ?? "").split(",")) {
-    const lang = part.split(";")[0].trim().slice(0, 2).toLowerCase();
+    const lang = part.split(/[;-]/)[0].trim().toLowerCase();
     if (isLocale(lang)) return lang;
+    if (/^[a-z]+$/.test(lang)) foreign = true;
   }
-  return DEFAULT_LOCALE;
+  return foreign ? "en" : DEFAULT_LOCALE;
 }
 
 /** Locale for Intl dates/numbers: British English on /en (day before month, as in the EU). */

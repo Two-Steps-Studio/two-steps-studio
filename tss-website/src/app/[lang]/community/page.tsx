@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t.lead,
     alternates: {
       canonical: withLocale("/community", lang),
-      languages: { pl: "/pl/community", en: "/en/community", "x-default": "/pl/community" },
+      languages: { pl: "/pl/community", en: "/en/community", "x-default": "/en/community" },
     },
   };
 }

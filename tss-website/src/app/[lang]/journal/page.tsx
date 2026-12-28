@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t.lead,
     alternates: {
       canonical: withLocale("/journal", lang),
-      languages: { pl: "/pl/journal", en: "/en/journal", "x-default": "/pl/journal" },
+      languages: { pl: "/pl/journal", en: "/en/journal", "x-default": "/en/journal" },
       types: { "application/rss+xml": `/${lang}/journal/feed.xml` },
     },
   };

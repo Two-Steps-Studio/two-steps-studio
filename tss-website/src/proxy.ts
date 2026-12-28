@@ -164,7 +164,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Locale prefix (/pl, /en). Pages without one get redirected to the
-  // visitor's language: cookie, then Accept-Language, then Polish. API
+  // visitor's language: cookie, then Accept-Language (see preferredLocale). API
   // routes, the OAuth callback and files (anything with an extension) have
   // no language and pass through.
   const hasNoLocaleScope =

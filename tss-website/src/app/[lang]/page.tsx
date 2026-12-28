@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     alternates: {
       canonical: `/${isLocale(lang) ? lang : DEFAULT_LOCALE}`,
-      languages: { pl: "/pl", en: "/en", "x-default": "/pl" },
+      languages: { pl: "/pl", en: "/en", "x-default": "/en" },
     },
   };
 }
