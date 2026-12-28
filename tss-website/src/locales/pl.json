@@ -1504,7 +1504,7 @@
     "statusLabel": "Status:",
     "noGames": "Brak gier",
     "noGamesInDb": "Brak gier w bazie danych. Dodaj pierwszą grę!",
-    "confirmDelete": "Czy na pewno chcesz usunąć tę grę?",
+    "confirmDelete": "Czy na pewno chcesz usunąć tę grę? Razem z nią zniknie jej strona, wpisy na tej stronie i obserwowanie.",
     "gameDeleted": "Gra usunięta",
     "gameCreated": "Gra utworzona",
     "gameUpdated": "Gra zaktualizowana",
