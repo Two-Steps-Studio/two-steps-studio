@@ -16,21 +16,21 @@ export function SectionHero({ island, islandName, title, lead, className }: {
 }) {
   const theme = ISLAND_THEME[island];
   return (
-    <section className={cn("relative overflow-hidden rounded-[var(--radius-card)] px-6 py-8 md:px-10 md:py-10", theme.bg, theme.accent, className)}>
+    <section className={cn("relative overflow-hidden rounded-[var(--radius-card)] px-6 py-8 md:px-10 md:py-10", theme.poster, theme.accent, className)}>
       <div className="relative z-10 flex max-w-2xl flex-col gap-3">
-        <Link href={`/${island}`} className={cn("inline-flex w-fit items-center gap-1 text-sm font-semibold hover:underline", theme.ink)}>
+        <Link href={`/${island}`} className="inline-flex w-fit items-center gap-1 text-sm font-semibold hover:underline">
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           {islandName}
         </Link>
-        <h1 className="title-pop break-words text-4xl sm:text-5xl tracking-tight md:text-6xl">{title}</h1>
-        {lead && <p className="text-base text-[var(--text)] md:text-lg">{lead}</p>}
+        <h1 className="headline break-words text-4xl sm:text-5xl md:text-7xl">{title}</h1>
+        {lead && <p className="max-w-xl text-base font-medium md:text-lg">{lead}</p>}
       </div>
       {/* Decorative: the island's line art, peeking in from the side. */}
       <img
         src={islandArt(island)}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -right-6 hidden h-64 w-auto md:block"
+        className="pointer-events-none absolute -bottom-28 right-2 hidden h-[22rem] w-auto lg:block"
       />
     </section>
   );

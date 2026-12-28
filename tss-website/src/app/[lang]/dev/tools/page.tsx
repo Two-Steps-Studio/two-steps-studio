@@ -11,10 +11,9 @@ import { useToolsRoute } from "@/components/dev-tools/ToolGroups";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
-// Explicit colors (the dev accent) rather than the generic shadcn tokens.
-// On phones the list is a 2-column grid, so labels may wrap inside their cell.
+// One tile per craft; the open one is filled with the Dev colour.
 const triggerClass =
-  "min-w-0 flex-none whitespace-normal rounded-xl px-4 py-2 text-center text-[var(--text-muted)] data-[state=active]:bg-[var(--color-dev)]/15 data-[state=active]:text-[var(--text)] data-[state=active]:shadow-none sm:whitespace-nowrap";
+  "h-auto min-w-0 flex-col items-start justify-between gap-6 whitespace-normal rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] p-4 text-left text-base font-bold leading-tight text-[var(--text)] hover:border-[var(--text)] data-[state=active]:border-dev-art data-[state=active]:bg-dev-art data-[state=active]:text-on-accent dark:text-[var(--text)] dark:data-[state=active]:border-dev-art dark:data-[state=active]:bg-dev-art dark:data-[state=active]:text-on-accent data-[state=active]:shadow-none md:p-5 md:text-lg [&_svg]:size-7!";
 
 export default function DevToolsPage() {
   const { t } = useLanguage();
@@ -37,8 +36,8 @@ export default function DevToolsPage() {
       <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devTools.title} lead={t.devTools.subtitle} className="mb-10" />
       <IslandSubnav island="dev" className="mb-10" />
 
-      <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-6">
-        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] p-1 sm:flex sm:w-fit sm:flex-wrap">
+      <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-8">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-3 bg-transparent p-0 lg:grid-cols-4">
           {tabs.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value} className={triggerClass}>
               <Icon /> {label}

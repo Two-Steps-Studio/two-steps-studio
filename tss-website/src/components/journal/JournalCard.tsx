@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { withLocale, type Locale } from "@/lib/i18n";
 import { excerpt, formatDate, localizeEntry, type JournalEntry } from "@/lib/journal";
+import type { Island } from "@/lib/projects";
+import { ProjectCover } from "@/components/projects/ProjectCover";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +12,9 @@ const KIND_CLASS: Record<JournalEntry["kind"], string> = {
   devlog: "bg-dev-bg text-dev-ink",
   announcement: "bg-games-bg text-games-ink",
 };
+
+// Whose colour and sprite stand in when an entry has no image.
+const KIND_ISLAND: Record<JournalEntry["kind"], Island> = { news: "studio", devlog: "dev", announcement: "games" };
 
 export function KindTag({ kind, lang }: { kind: JournalEntry["kind"]; lang: Locale }) {
   return (
@@ -48,6 +53,54 @@ export function JournalCard({
         <Heading className="text-xl leading-tight group-hover:text-ocean-ink">{text.title}</Heading>
         {text.content && <p className="line-clamp-3 text-sm text-muted-foreground">{excerpt(text.content)}</p>}
       </div>
+    </Link>
+  );
+}
+
+/** An entry's picture: its own image, or a scene in the colour of its kind. */
+export function JournalCover({ entry, className }: { entry: JournalEntry; className?: string }) {
+  return <ProjectCover project={{ slug: entry.slug, island: KIND_ISLAND[entry.kind], cover_url: entry.image_url }} className={className} />;
+}
+
+/** The newest entry, at the top of the Journal. */
+export function JournalLead({ entry, lang }: { entry: JournalEntry; lang: Locale }) {
+  const text = localizeEntry(entry, lang);
+  return (
+    <Link
+      href={withLocale(`/journal/${entry.slug}`, lang)}
+      className="group glass grid overflow-hidden rounded-[1.75rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-ink lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
+    >
+      <div className="aspect-[16/9] overflow-hidden lg:aspect-auto lg:min-h-[22rem]">
+        <JournalCover entry={entry} className="transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+      </div>
+      <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <KindTag kind={entry.kind} lang={lang} />
+          <time dateTime={entry.published_at}>{formatDate(entry.published_at, lang)}</time>
+        </div>
+        <h2 className="headline text-3xl group-hover:text-ocean-ink md:text-5xl">{text.title}</h2>
+        {text.content && <p className="line-clamp-4 text-muted-foreground md:text-lg">{excerpt(text.content)}</p>}
+      </div>
+    </Link>
+  );
+}
+
+/** One entry as a line in a list. headingAs: as in JournalCard. */
+export function JournalRow({ entry, lang, headingAs: Heading = "h3" }: { entry: JournalEntry; lang: Locale; headingAs?: "h2" | "h3" }) {
+  const text = localizeEntry(entry, lang);
+  return (
+    <Link
+      href={withLocale(`/journal/${entry.slug}`, lang)}
+      className="group grid gap-x-6 gap-y-2 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-ink sm:grid-cols-[9rem_minmax(0,1fr)]"
+    >
+      <span className="flex items-center gap-3 text-sm text-muted-foreground sm:flex-col sm:items-start sm:gap-2">
+        <time dateTime={entry.published_at}>{formatDate(entry.published_at, lang)}</time>
+        <KindTag kind={entry.kind} lang={lang} />
+      </span>
+      <span className="flex flex-col gap-1.5">
+        <Heading className="text-xl leading-tight group-hover:text-ocean-ink md:text-2xl">{text.title}</Heading>
+        {text.content && <span className="line-clamp-2 text-muted-foreground">{excerpt(text.content)}</span>}
+      </span>
     </Link>
   );
 }

@@ -1433,11 +1433,6 @@
     "onAccount": "This game is on your account",
     "loginToAdd": "Sign in to add"
   },
-  "compOnlineChart": {
-    "total": "Everyone",
-    "loggedIn": "Logged in",
-    "anonymous": "Anonymous"
-  },
   "compPWAController": {
     "installPrompt": "Install the app",
     "installDesc": "Install Two Steps Studio on your device",
@@ -1664,7 +1659,8 @@
     "cityLabel": "A city of Two Steps Studio islands: Studio, Games, Records, Films and Dev joined by bridges, with sprites walking around",
     "ctaDownload": "Download the app",
     "ctaJoin": "Join us",
-    "films": "Films"
+    "films": "Films",
+    "directoryLabel": "Studio islands"
   },
   "islandPage": {
     "studio": {
@@ -1691,7 +1687,34 @@
     "sections": "On this island",
     "empty": "No projects on this island yet.",
     "emptyHint": "The first ones will show up here soon.",
-    "metaDescription": "{island} - an island of Two Steps Studio. {lead}"
+    "metaDescription": "{island} - an island of Two Steps Studio. {lead}",
+    "sectionLeads": {
+      "/games/library": "Games added to your account, ready to install in the app.",
+      "/games/about": "How our games are made and what matters in them.",
+      "/records/music": "Tracks and albums recorded in the studio.",
+      "/records/podcasts": "Talks and series to listen to.",
+      "/records/beats": "Licensed beats, free and paid.",
+      "/records/plugins": "Audio plugins for your DAW, free for now.",
+      "/dev/tools": "Free tools for players, musicians and makers. They run in your browser.",
+      "/recruitment": "Join the team or help run the Discord.",
+      "/dev/about": "What we build and how we work."
+    },
+    "processTitle": "How we work",
+    "process": [
+      {
+        "title": "Create",
+        "text": "We collect ideas and find out which ones are worth growing. It starts with a sketch, not a promise."
+      },
+      {
+        "title": "Build",
+        "text": "We make a first version, test it and fix it until it works the way it should."
+      },
+      {
+        "title": "Inspire",
+        "text": "We show the results and how they were made, so others want to make something too."
+      }
+    ],
+    "emptyCta": "Have an idea for the first one? Write to us"
   },
   "projectPage": {
     "back": "Back to the {island} island",
@@ -1795,6 +1818,7 @@
     "filterLabel": "Kind of entries",
     "empty": "No entries yet.",
     "back": "Back to the Journal",
+    "more": "More from the Journal",
     "project": "Project",
     "devlogHeading": "Devlog",
     "by": "Author"
@@ -2031,7 +2055,9 @@
     "collaborate": "Let's make something together",
     "collaborateLead": "Got a project, an idea or a business proposal? Write to us.",
     "collaborateCta": "Collaborate",
-    "discordTitle": "TSS on Discord"
+    "discordTitle": "TSS on Discord",
+    "discordCta": "Join the Discord",
+    "discordLead": "Where we talk live, play and test new things."
   },
   "offline": {
     "title": "You are offline.",
@@ -2247,7 +2273,11 @@
     "contact": "Contact",
     "download": "Get the app",
     "terms": "Terms of service",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "islands": "Islands",
+    "studio": "Studio",
+    "help": "Help",
+    "recruitment": "Recruitment"
   },
   "nativeUi": {
     "cancel": "Cancel",

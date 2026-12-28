@@ -7,7 +7,11 @@ import { useLanguage } from "@/hooks/use-translation";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/hooks/use-mounted";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/PageHeader";
+import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
+import { Input } from "@/components/ui/input";
+import { pillClass } from "@/lib/pill";
+import type { Locale } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -15,7 +19,6 @@ import { Sun, Moon, MonitorSmartphone, Link2, Unlink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
-import { LanguageSelect } from "@/components/LanguageSelect";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
 import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
@@ -27,6 +30,9 @@ const discordLogo = (
     <Image src="/assets/Logo/Discord/discord_logo.svg" alt="" width={26} height={20} className="brightness-0 invert" />
   </div>
 );
+
+// Each language is named in itself, so it can be found from any other.
+const LANGUAGE_NAMES: Record<Locale, string> = { pl: "Polski", en: "English" };
 
 type Prefs = {
   animations: boolean;
@@ -48,7 +54,7 @@ type Integration = {
 };
 
 export default function SettingsPage() {
-  const { t } = useLanguage();
+  const { t, language, setLanguage, availableLanguages } = useLanguage();
   const { theme: appearance, setTheme } = useTheme();
   // next-themes only knows the stored theme in the browser: on the server
   // (and during hydration) no option may look selected, or React reports
@@ -307,7 +313,7 @@ export default function SettingsPage() {
       >
         <Icon className="text-ocean-ink shrink-0 size-8" />
         <div className="text-center mt-1">
-          <div className="text-sm font-black">{label}</div>
+          <div className="text-sm font-bold">{label}</div>
           {value === "light" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.lightDesc}</div>}
           {value === "dark" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.darkDesc}</div>}
           {value === "system" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.systemDesc}</div>}
@@ -317,217 +323,118 @@ export default function SettingsPage() {
   };
 
 
+  const discord = integrations.find((i) => i.provider === "discord");
+
   return (
-    <div className="container mx-auto max-w-7xl md:mt-6 md:p-6 transition-colors">
-      <div className="relative overflow-hidden rounded-xl glass p-6 md:p-8 border-2 border-[var(--color-general)]/30">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="title-pop font-display break-words text-3xl font-normal sm:text-4xl md:text-6xl">{t.settings.title}</h1>
-            <p className="mt-2 text-[var(--text-muted)]">{t.settings.subtitle}</p>
+    <div className="mx-auto w-full max-w-5xl">
+      {/* The first section draws the line under the title. */}
+      <PageHeader title={t.settings.title} lead={t.settings.subtitle} className="border-b-0" />
+
+      <SettingsSection title={t.settings.appearance}>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {renderAppearanceOption("light", Sun, t.settings.light)}
+          {renderAppearanceOption("dark", Moon, t.settings.dark)}
+          {renderAppearanceOption("system", MonitorSmartphone, t.settings.system)}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title={t.settings.language}>
+        <div role="group" aria-label={t.settings.language} className="flex flex-wrap gap-2">
+          {availableLanguages.map((lang) => (
+            <button key={lang} type="button" lang={lang} aria-pressed={lang === language} onClick={() => setLanguage(lang)} className={pillClass(lang === language)}>
+              {LANGUAGE_NAMES[lang]}
+            </button>
+          ))}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title={t.settings.interface}>
+        <SettingsRow label={t.settings.animations}>
+          <Switch aria-label={t.settings.animations} checked={prefs.animations} onCheckedChange={(v) => setPref("animations", v)} />
+        </SettingsRow>
+        <SettingsRow label={t.settings.seasonal}>
+          <Switch aria-label={t.settings.seasonal} checked={prefs.seasonal} onCheckedChange={(v) => setPref("seasonal", v)} />
+        </SettingsRow>
+        <SettingsRow label={t.settings.snowSettle}>
+          <Switch
+            aria-label={t.settings.snowSettle}
+            checked={prefs.snowSettle}
+            disabled={!prefs.seasonal}
+            onCheckedChange={(v) => setPref("snowSettle", v)}
+          />
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection title={t.settings.usernameTitle}>
+        <div className="flex max-w-md gap-2">
+          <Input
+            aria-label={t.settings.usernameTitle}
+            placeholder={t.settings.usernamePlaceholder}
+            className="h-11 bg-[var(--card-bg)]"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            disabled={loadingUsername}
+          />
+          <Button onClick={updateUsername} disabled={loadingUsername || !username.trim()} variant="outline" className="h-11">
+            {loadingUsername ? t.settings.saving : t.settings.save}
+          </Button>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection id="integrations" title={t.settings.integrations}>
+        <div className="flex flex-wrap items-center gap-4 border-b border-[var(--border-color)] pb-4 last:border-0 last:pb-0">
+          {discordLogo}
+          <div className="min-w-0 flex-1">
+            <div className="font-bold">Discord</div>
+            <div className="text-sm text-muted-foreground">{discord ? discord.username : t.settings.connectDiscordDesc}</div>
           </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--border-color)] ">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.appearance}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-2 sm:gap-3">
-            {renderAppearanceOption("light", Sun, t.settings.light)}
-            {renderAppearanceOption("dark", Moon, t.settings.dark)}
-            {renderAppearanceOption("system", MonitorSmartphone, t.settings.system)}
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.language}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <LanguageSelect />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.interface}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">{t.settings.animations}</div>
-              <Switch aria-label={t.settings.animations} checked={prefs.animations} onCheckedChange={(v) => setPref("animations", v)} />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">{t.settings.seasonal}</div>
-              <Switch aria-label={t.settings.seasonal} checked={prefs.seasonal} onCheckedChange={(v) => setPref("seasonal", v)} />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">{t.settings.snowSettle}</div>
-              <Switch
-                aria-label={t.settings.snowSettle}
-                checked={prefs.snowSettle}
-                disabled={!prefs.seasonal}
-                onCheckedChange={(v) => setPref("snowSettle", v)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <Card className="rounded-xl glass bg-[var(--card-bg)] border-2 border-[var(--border-color)]">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.usernameTitle}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                aria-label={t.settings.usernameTitle}
-                placeholder={t.settings.usernamePlaceholder}
-                className="min-w-0 flex-1 px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] placeholder:text-zinc-400/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-general)]"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                disabled={loadingUsername}
-              />
-              <Button
-                onClick={updateUsername}
-                disabled={loadingUsername || !username.trim()}
-                variant="outline"
-                className="px-4 py-3 border-[var(--border-color)] text-ocean-ink hover:bg-[var(--color-general)]/20 disabled:opacity-50"
-              >
-                {loadingUsername ? t.settings.saving : t.settings.save}
+          {discord ? (
+            <>
+              <Badge className="rounded-full border-0 bg-green-500/15 px-3 py-1 text-xs text-green-800 dark:text-green-300">{t.settings.connected}</Badge>
+              <Button onClick={syncDiscord} disabled={loadingIntegrations} variant="outline">
+                {loadingIntegrations ? t.settings.syncing : t.settings.syncData}
               </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card id="integrations" className="scroll-mt-24 rounded-xl glass bg-[var(--card-bg)] border-2 border-[var(--color-general)]/30">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.integrations}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {integrations.find((i) => i.provider === "discord") ? (
-              <div className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg)]/50 space-y-4">
-                <div className="flex items-center gap-4">
-                  {discordLogo}
-                  <div className="flex-1">
-                    <div className="font-bold text-[var(--text)]">Discord</div>
-                    <div className="text-sm opacity-60">{integrations.find((i) => i.provider === "discord")?.username}</div>
-                  </div>
-                  <Badge className="bg-green-500/15 text-green-800 dark:text-green-300 px-3 py-1 rounded-xl border-0 text-xs">
-                    {t.settings.connected}
-                  </Badge>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={syncDiscord}
-                    disabled={loadingIntegrations}
-                    variant="outline"
-                    className="flex-1 px-4 py-3 border-[var(--color-general)]/30 text-ocean-ink hover:bg-[var(--color-general)]/20 disabled:opacity-50"
-                  >
-                    {loadingIntegrations ? t.settings.syncing : t.settings.syncData}
-                  </Button>
-                  <Button
-                    onClick={disconnectDiscord}
-                    aria-label={t.settings.disconnectDiscord}
-                    title={t.settings.disconnectDiscord}
-                    disabled={loadingIntegrations}
-                    variant="outline"
-                    className="px-4 py-3 border-red-500/30 text-games-ink hover:bg-red-500/20 disabled:opacity-50"
-                  >
-                    <Unlink className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg)]/50">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {discordLogo}
-                    <div>
-                      <div className="font-bold text-[var(--text)]">Discord</div>
-                      <div className="text-sm opacity-60">{t.settings.connectDiscordDesc}</div>
-                    </div>
-                  </div>
-                  <Button
-                    onClick={connectDiscord}
-                    disabled={loadingIntegrations}
-                    variant="outline"
-                    className="px-4 py-3 border-[var(--border-color)] text-ocean-ink hover:bg-[var(--color-general)]/20 disabled:opacity-50"
-                  >
-                    <Link2 className="w-4 h-4 mr-2" />
-                    {loadingIntegrations ? t.settings.connecting : t.settings.connectDiscord}
-                  </Button>
-                </div>
-              </div>
-            )}
-            <DiscordAvatarSyncSwitch />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-          <CardHeader>
-            <CardTitle className="text-[var(--text)]">{t.settings.categoryVisibility}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">Games</div>
-              <Switch
-                aria-label="Games"
-                checked={categoryVisibility.games}
-                onCheckedChange={(v) => setCategoryVisibilityPref("games", v)}
-                disabled={loadingSettings}
-              />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">Records</div>
-              <Switch
-                aria-label="Records"
-                checked={categoryVisibility.records}
-                onCheckedChange={(v) => setCategoryVisibilityPref("records", v)}
-                disabled={loadingSettings}
-              />
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl border-[var(--border-color)] bg-[var(--bg)]/50">
-              <div className="font-medium">Dev</div>
-              <Switch
-                aria-label="Dev"
-                checked={categoryVisibility.dev}
-                onCheckedChange={(v) => setCategoryVisibilityPref("dev", v)}
-                disabled={loadingSettings}
-              />
-            </div>
-          </CardContent>
-        </Card>
-        <NotificationMutesCard />
-      </div>
-
-      <div className="mt-6">
-        <div className="mb-6">
-          <DeleteAccountCard />
+              <Button
+                onClick={disconnectDiscord}
+                aria-label={t.settings.disconnectDiscord}
+                title={t.settings.disconnectDiscord}
+                disabled={loadingIntegrations}
+                variant="outline"
+                size="icon"
+                className="text-games-ink"
+              >
+                <Unlink aria-hidden="true" />
+              </Button>
+            </>
+          ) : (
+            <Button onClick={connectDiscord} disabled={loadingIntegrations} variant="outline">
+              <Link2 aria-hidden="true" />
+              {loadingIntegrations ? t.settings.connecting : t.settings.connectDiscord}
+            </Button>
+          )}
         </div>
+        <DiscordAvatarSyncSwitch />
+      </SettingsSection>
 
-        <Card className="rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-          <CardContent className="flex items-center justify-between px-8 py-6">
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col">
-                <span className="text-xs font-mono text-[var(--text-muted)]">{t.settings.appVersion}</span>
-                <span className="text-2xl font-black font-mono text-[var(--text)]">
-                    <span className="text-ocean-ink">v{packageJson.version}</span>
-          </span>
-              </div>
-            </div>
+      <SettingsSection title={t.settings.categoryVisibility}>
+        {(["games", "records", "dev"] as const).map((category) => (
+          <SettingsRow key={category} label={t.islandPage[category].title}>
+            <Switch
+              aria-label={t.islandPage[category].title}
+              checked={categoryVisibility[category]}
+              onCheckedChange={(v) => setCategoryVisibilityPref(category, v)}
+              disabled={loadingSettings}
+            />
+          </SettingsRow>
+        ))}
+      </SettingsSection>
 
-          </CardContent>
-        </Card>
-      </div>
+      <NotificationMutesCard />
+      <DeleteAccountCard />
+
+      <p className="border-t border-[var(--border-color)] pt-5 text-sm text-muted-foreground">
+        {t.settings.appVersion} {packageJson.version}
+      </p>
     </div>
   );
 }

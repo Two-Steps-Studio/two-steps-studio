@@ -172,7 +172,7 @@ function ContrastTool() {
             <p className="text-2xl font-bold">Two Steps Studio</p>
             <p className="text-sm">{t.devTools.contrastSample}</p>
           </div>
-          <p className="text-center font-mono text-3xl font-bold text-[var(--text)]">{ratio.toFixed(2)}:1</p>
+          <p className="text-center font-display text-3xl text-[var(--text)]">{ratio.toFixed(2)}:1</p>
           <ul className="divide-y divide-[var(--border-color)] rounded-2xl border border-[var(--border-color)]">
             {checks.map((c) => (
               <li key={c.label} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">

@@ -155,7 +155,7 @@ export function AudioAnalyzerTool({ onUseBpm }: { onUseBpm: (bpm: number) => voi
             <p className="text-xs text-[var(--text-muted)]">BPM</p>
             {bpm ? (
               <>
-                <p className="font-mono text-4xl font-bold tabular-nums text-[var(--text)]">{rounded}</p>
+                <p className="font-display text-4xl text-[var(--text)]">{rounded}</p>
                 <p className="text-xs text-[var(--text-muted)]">
                   {bpm.bpm.toFixed(1)} · {t.devTools.analyzerAlt}: {Math.round(bpm.bpm / 2)} / {Math.round(bpm.bpm * 2)}
                 </p>

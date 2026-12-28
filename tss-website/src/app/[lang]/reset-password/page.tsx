@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthCard } from "@/components/AuthCard";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { authErrorText } from "@/lib/auth-error";
 import { Loader2, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 export default function ResetPasswordPage() {
   const { t } = useLanguage();
@@ -97,10 +98,9 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md border-black/10 dark:border-white/10 glass backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden relative">
+    <AuthCard>
         <CardHeader className="space-y-1 relative z-10 text-center">
-          <h1 className="title-pop font-display text-4xl font-normal leading-none">
+          <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.resetPassword.title}
           </h1>
           {status === "valid" && !done && (
@@ -186,7 +186,6 @@ export default function ResetPasswordPage() {
             </form>
           )}
         </CardContent>
-      </Card>
-    </div>
+    </AuthCard>
   );
 }

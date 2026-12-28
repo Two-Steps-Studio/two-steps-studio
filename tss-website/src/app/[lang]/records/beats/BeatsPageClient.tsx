@@ -2,60 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Loader2, Music, Calendar, Pause, Play, ShoppingCart, Filter, Check, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
-import { intlLocale } from "@/lib/i18n";
+import { pillClass } from "@/lib/pill";
 import type { Beat, BeatPackage, BeatTier } from "@/lib/beats";
+import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
+import { BeatCard, FeatureList } from "./BeatCard";
 
 const TIERS: BeatTier[] = ["free", "basic", "premium", "unlimited", "exclusive"];
 
 export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[] }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
 
-  const TIER_CONFIG: Record<BeatTier, { label: string; color: string; bgColor: string; description: string; borderColor: string }> = {
-    free: {
-      label: "Free",
-      color: "text-[var(--text-muted)]",
-      bgColor: "bg-zinc-500/10",
-      borderColor: "border-zinc-500/30",
-      description: t.recordsBeats.tierDescFree,
-    },
-    basic: {
-      label: "Basic",
-      color: "text-blue-800 dark:text-blue-300",
-      bgColor: "bg-blue-500/10",
-      borderColor: "border-blue-500/30",
-      description: t.recordsBeats.tierDescBasic,
-    },
-    premium: {
-      label: "Premium",
-      color: "text-records-ink",
-      bgColor: "bg-purple-500/10",
-      borderColor: "border-purple-500/30",
-      description: t.recordsBeats.tierDescPremium,
-    },
-    unlimited: {
-      label: "Unlimited",
-      color: "text-orange-800 dark:text-orange-300",
-      bgColor: "bg-orange-500/10",
-      borderColor: "border-orange-500/30",
-      description: t.recordsBeats.tierDescUnlimited,
-    },
-    exclusive: {
-      label: "Exclusive",
-      color: "text-dev-ink",
-      bgColor: "bg-yellow-500/10",
-      borderColor: "border-yellow-500/30",
-      description: t.recordsBeats.tierDescExclusive,
-    },
+  const TIER_CONFIG: Record<BeatTier, { label: string; description: string }> = {
+    free: { label: "Free", description: t.recordsBeats.tierDescFree },
+    basic: { label: "Basic", description: t.recordsBeats.tierDescBasic },
+    premium: { label: "Premium", description: t.recordsBeats.tierDescPremium },
+    unlimited: { label: "Unlimited", description: t.recordsBeats.tierDescUnlimited },
+    exclusive: { label: "Exclusive", description: t.recordsBeats.tierDescExclusive },
   };
 
   const DEFAULT_PACKAGES: Record<BeatTier, string[]> = {
@@ -164,37 +132,17 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
       <IslandSubnav island="records" className="mb-10" />
 
       {/* Filtry tierów */}
-      <div className="mb-8 flex flex-wrap gap-2">
-        <div className="flex items-center gap-2 text-[var(--text-muted)] text-sm mr-4">
-          <Filter size={16} />
-          <span>{t.recordsBeats.filterLabel}</span>
-        </div>
-        <Button
-          variant={selectedTier === "all" ? "default" : "outline"}
-          aria-pressed={selectedTier === "all"}
-          onClick={() => setSelectedTier("all")}
-          className={`rounded-full ${
-            selectedTier === "all"
-              ? "bg-[var(--color-records)] text-on-accent"
-              : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          {t.recordsBeats.allTiers}
-        </Button>
-        {TIERS.map((tier) => (
-          <Button
+      <div role="group" aria-label={t.recordsBeats.filterLabel} className="mb-8 flex flex-wrap gap-2">
+        {(["all", ...TIERS] as const).map((tier) => (
+          <button
             key={tier}
-            variant={selectedTier === tier ? "default" : "outline"}
+            type="button"
             aria-pressed={selectedTier === tier}
             onClick={() => setSelectedTier(tier)}
-            className={`rounded-full ${
-              selectedTier === tier
-                ? `${TIER_CONFIG[tier].bgColor} ${TIER_CONFIG[tier].color} border-0`
-                : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
-            }`}
+            className={pillClass(selectedTier === tier)}
           >
-            {TIER_CONFIG[tier].label}
-          </Button>
+            {tier === "all" ? t.recordsBeats.allTiers : TIER_CONFIG[tier].label}
+          </button>
         ))}
       </div>
 
@@ -208,164 +156,35 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
             : `${t.recordsBeats.emptyCategoryPrefix}${TIER_CONFIG[selectedTier].label}${t.recordsBeats.emptyCategorySuffix}`}
         />
       ) : (
-        <div className="space-y-8">
+        <div className="flex flex-col gap-4">
           {filteredBeats.map((beat) => (
-            <Card
+            <BeatCard
               key={beat.id}
-              className={`group relative overflow-hidden rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)] transition-all duration-500 ${
-                beat.status !== "available" ? "opacity-50 grayscale" : "hover:border-[var(--color-records)]"
-              }`}
-            >
-              {/* Header beatu */}
-              <CardHeader className="pb-4 border-b border-[var(--border-color)]">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {beat.cover_image ? (
-                      <img
-                        src={beat.cover_image}
-                        alt={beat.title}
-                        className="h-16 w-16 rounded-2xl object-cover border border-[var(--border-color)]"
-                      />
-                    ) : (
-                      <div className="h-16 w-16 rounded-2xl border border-[var(--border-color)] bg-[var(--color-records)]/10 flex items-center justify-center">
-                        <Music className="h-6 w-6 text-records-ink" />
-                      </div>
-                    )}
-                    {/* Was a fully-active-looking play button regardless of
-                        whether there's actually anything to play - clicking
-                        it just fired an error toast, which reads as broken
-                        rather than "no preview yet". Beats can be published
-                        with no audio attached (no upload requirement in the
-                        admin form), so this needs to look intentional. */}
-                    {beat.preview_url || beat.audio_url ? (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handlePlay(beat)}
-                        aria-label={`${playingId === beat.id ? t.audioPlayer.pause : t.audioPlayer.play}: ${beat.title}`}
-                        className="h-12 w-12 rounded-full bg-[var(--color-records)]/10 text-records-ink hover:bg-[var(--color-records)]/20"
-                      >
-                        {playingId === beat.id ? <Pause size={20} /> : <Play size={20} />}
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled
-                        title={t.recordsBeats.noPreviewAvailable}
-                        aria-label={t.recordsBeats.noPreviewAvailable}
-                        className="h-12 w-12 rounded-full bg-[var(--surface)] text-[var(--text-muted)] opacity-60"
-                      >
-                        <VolumeX size={20} />
-                      </Button>
-                    )}
-                    <div>
-                      <CardTitle className="text-2xl font-bold text-[var(--text)]">
-                        {beat.title}
-                      </CardTitle>
-                      <CardDescription className="flex items-center gap-2 text-[var(--text-muted)] text-sm mt-1">
-                        <Calendar size={14} />
-                        {t.recordsBeats.addedLabel}{beat.upload_date ? new Date(beat.upload_date).toLocaleDateString(intlLocale(language)) : t.recordsBeats.recentlyFallback}
-                        {beat.bpm && <span className="mx-2">•</span>}
-                        {beat.bpm && <span className="text-[var(--text-muted)]">{beat.bpm} {t.recordsBeats.bpmUnit}</span>}
-                        {beat.key && <span className="mx-2">•</span>}
-                        {beat.key && <span className="text-[var(--text-muted)]">{beat.key}</span>}
-                      </CardDescription>
-                    </div>
-                  </div>
-                  {beat.description && (
-                    <p className="text-[var(--text-muted)] text-sm max-w-md">
-                      {beat.description}
-                    </p>
-                  )}
-                </div>
-              </CardHeader>
-
-              {/* Pakiety */}
-              <CardContent className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                  {beat.packages.map((pkg) => {
-                    const config = TIER_CONFIG[pkg.tier];
-                    return (
-                      <div
-                        key={pkg.tier}
-                        className={`relative rounded-2xl border p-4 transition-all hover:scale-[1.02] ${config.bgColor} ${config.borderColor}`}
-                      >
-                        {/* Label */}
-                        <div className={`text-sm font-bold ${config.color} mb-1`}>{config.label}</div>
-
-                        {/* Cena */}
-                        <div className="text-2xl font-black text-[var(--text)] mb-2">
-                          {pkg.price === 0 ? t.recordsBeats.freePriceLabel : `${pkg.price} ${t.recordsBeats.currencySuffix}`}
-                        </div>
-
-                        {/* Opis */}
-                        <p className="text-xs text-[var(--text-muted)] mb-3">{pkg.description}</p>
-
-                        {/* Features */}
-                        <ul className="space-y-1.5 mb-4">
-                          {pkg.features.map((feature, idx) => (
-                            <li key={idx} className="flex items-start gap-2 text-xs text-[var(--text-muted)]">
-                              <Check size={12} className={`shrink-0 mt-0.5 ${config.color}`} />
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {/* Przycisk */}
-                        <Button
-                          onClick={() => handleBuy(beat, pkg)}
-                          disabled={beat.status !== "available" || buying !== null}
-                          variant={pkg.tier === "free" ? "outline" : "default"}
-                          className={`w-full rounded-xl font-bold ${
-                            pkg.tier === "free" ? "" : "bg-[var(--color-records)] text-on-accent hover:bg-[var(--color-records)]/80"
-                          }`}
-                          size="sm"
-                        >
-                          {buying === `${beat.id}:${pkg.tier}` && <Loader2 className="animate-spin" aria-hidden="true" />}
-                          {pkg.tier === "free" ? t.recordsBeats.buyFree : t.recordsBeats.buyPaid}
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+              beat={beat}
+              tierLabel={(tier) => TIER_CONFIG[tier].label}
+              initialTier={selectedTier === "all" ? undefined : selectedTier}
+              playing={playingId === beat.id}
+              onPlay={() => handlePlay(beat)}
+              buying={buying}
+              onBuy={(pkg) => handleBuy(beat, pkg)}
+            />
           ))}
         </div>
       )}
 
       {/* Info o tierach */}
-      <div className="mt-12 p-8 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)]">
-        <h2 className="text-2xl font-bold text-[var(--text)] mb-6">
-          {t.recordsBeats.licenseInfoTitle}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {TIERS.map((tier) => {
-            const config = TIER_CONFIG[tier];
-            const features = DEFAULT_PACKAGES[tier];
-            return (
-              <div
-                key={tier}
-                className={`p-4 rounded-xl ${config.bgColor} border border-[var(--border-color)]`}
-              >
-                <h3 className={`font-bold mb-2 ${config.color}`}>
-                  {config.label}
-                </h3>
-                <p className="text-xs text-[var(--text-muted)] mb-3">{config.description}</p>
-                <ul className="space-y-1">
-                  {features.map((f, i) => (
-                    <li key={i} className="text-xs text-[var(--text-muted)] flex items-start gap-1.5">
-                      <Check size={10} className={`shrink-0 mt-0.5 ${config.color}`} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+      <section className="mt-20 flex flex-col gap-8">
+        <SectionTitle>{t.recordsBeats.licenseInfoTitle}</SectionTitle>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          {TIERS.map((tier) => (
+            <div key={tier} className="border-t-4 border-records-art pt-4">
+              <h3 className="text-xl">{TIER_CONFIG[tier].label}</h3>
+              <p className="mb-4 mt-1 text-sm text-[var(--text-muted)]">{TIER_CONFIG[tier].description}</p>
+              <FeatureList features={DEFAULT_PACKAGES[tier]} />
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

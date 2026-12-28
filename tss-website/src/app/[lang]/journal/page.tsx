@@ -1,8 +1,8 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
-import { SectionTitle } from "@/components/doodles/SectionTitle";
-import { artSrc } from "@/lib/art";
 import Link from "next/link";
-import { JournalCard } from "@/components/journal/JournalCard";
+import { JournalLead, JournalRow } from "@/components/journal/JournalCard";
+import { IslandEmpty } from "@/components/projects/IslandEmpty";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { JOURNAL_KINDS, isJournalKind } from "@/lib/journal";
 import { listJournal } from "@/lib/journal-data";
@@ -35,7 +35,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
   const { kind: rawKind } = await searchParams;
   const kind = isJournalKind(rawKind) ? rawKind : undefined;
   const t = messages[lang].journal;
-  const entries = await listJournal({ kind });
+  const [latest, ...older] = await listJournal({ kind });
 
   const filters = [
     { label: t.all, href: "/journal", active: !kind },
@@ -44,11 +44,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3 pt-4 md:pt-8">
-        <SectionTitle as="h1" sprite="studio" subtitle={t.lead}>
-          {t.title}
-        </SectionTitle>
-      </header>
+      <PageHeader title={t.title} lead={t.lead} />
 
       <nav aria-label={t.filterLabel} className="flex flex-wrap gap-2">
         {filters.map((f) => (
@@ -63,17 +59,21 @@ export default async function JournalPage({ params, searchParams }: Props) {
         ))}
       </nav>
 
-      {entries.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {entries.map((e) => (
-            <JournalCard key={e.id} entry={e} lang={lang} headingAs="h2" />
-          ))}
+      {latest ? (
+        <div className="flex flex-col gap-4">
+          <JournalLead entry={latest} lang={lang} />
+          {older.length > 0 && (
+            <ul>
+              {older.map((e) => (
+                <li key={e.id} className="border-b border-[var(--border-color)]">
+                  <JournalRow entry={e} lang={lang} headingAs="h2" />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-ocean-art bg-ocean-bg px-6 py-10 text-center">
-          <img src={artSrc("empty-nothing-here")} alt="" aria-hidden="true" className="h-40 w-auto" />
-          <p className="text-lg font-semibold">{t.empty}</p>
-        </div>
+        <IslandEmpty island="studio" title={t.empty} />
       )}
     </div>
   );

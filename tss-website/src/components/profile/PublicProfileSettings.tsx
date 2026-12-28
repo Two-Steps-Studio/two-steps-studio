@@ -75,8 +75,6 @@ export function PublicProfileSettings({ profileId }: { profileId: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-muted-foreground">{tp.settingsLead}</p>
-
       <div className="flex flex-col gap-2">
         <Label htmlFor="profile-handle">{tp.handle}</Label>
         <div className="flex items-center gap-2">
@@ -99,7 +97,7 @@ export function PublicProfileSettings({ profileId }: { profileId: string }) {
           id="profile-island"
           value={settings.profile_island}
           onChange={(e) => update("profile_island", e.target.value as Island)}
-          className="h-10 rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-3 text-sm"
+          className="h-10 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] px-3 text-sm"
         >
           {ISLANDS.map((island) => (
             <option key={island} value={island}>

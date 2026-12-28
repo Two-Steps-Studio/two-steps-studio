@@ -13,7 +13,8 @@ import { formatDate, type JournalEntry } from "@/lib/journal";
 import type { GithubUpdate } from "@/lib/github-devlog";
 import { GameSection } from "./GameSection";
 import { RecordsSection } from "./RecordsSection";
-import { ISLAND_THEME, islandArt } from "./island-theme";
+import { ISLAND_THEME } from "./island-theme";
+import { ProjectCover } from "./ProjectCover";
 
 export function ProjectPage({
   project,
@@ -61,7 +62,7 @@ export function ProjectPage({
             <StatusBadge status={project.status} label={m.projectStatus[project.status]} />
             <span className="text-xs font-medium text-muted-foreground">{t.relation[project.relation]}</span>
           </div>
-          <h1 className="text-4xl tracking-tight md:text-6xl">{text.title}</h1>
+          <h1 className="headline text-4xl md:text-6xl">{text.title}</h1>
           {text.summary && <p className="text-base text-muted-foreground md:text-lg">{text.summary}</p>}
           {text.fallback && (
             <p className="text-xs text-muted-foreground">
@@ -70,12 +71,8 @@ export function ProjectPage({
           )}
           {actions}
         </div>
-        <div className={cn("h-60 md:h-auto md:max-h-[26rem] md:min-h-48", theme.bg)}>
-          {project.cover_url ? (
-            <img src={project.cover_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <img src={islandArt(project.island)} alt="" aria-hidden="true" className="h-full w-full object-contain p-6" />
-          )}
+        <div className="h-60 overflow-hidden md:h-auto md:max-h-[26rem] md:min-h-80">
+          <ProjectCover project={project} />
         </div>
       </header>
 

@@ -16,7 +16,7 @@ export default function NotFound() {
       <Cloud className="absolute left-8 top-8 h-10 w-20 text-ocean-art" />
       <Cloud className="absolute right-10 top-20 hidden h-8 w-16 text-records-art md:block" />
       <p className="mb-2 font-display text-7xl tabular-nums text-ocean-ink md:text-8xl">404</p>
-      <h1 className="title-pop mb-4 text-4xl md:text-5xl">{t.notFound.title}</h1>
+      <h1 className="headline mb-4 text-4xl md:text-5xl">{t.notFound.title}</h1>
       <p className="mx-auto mb-8 max-w-xl text-lg text-[var(--text-muted)]">{t.notFound.lead}</p>
       <div className="relative z-10 flex flex-wrap justify-center gap-3">
         <Button asChild size="lg">

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
@@ -62,16 +63,13 @@ export default async function NotificationsPage({ params }: Props) {
   const unread = items.filter((n) => !n.read_at).length;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pt-4 md:pt-8">
-      <header className="flex flex-col gap-3">
-        <h1 className="break-words text-4xl tracking-tight sm:text-5xl md:text-7xl">{t.title}</h1>
-        <p className="text-muted-foreground">{t.lead}</p>
-        {viewerId && (
-          <Link href={withLocale("/settings#notifications", lang)} className="w-fit text-sm font-semibold text-ocean-ink hover:underline">
-            {t.settingsLink}
-          </Link>
-        )}
-      </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageHeader title={t.title} lead={t.lead} />
+      {viewerId && (
+        <Link href={withLocale("/settings#notifications", lang)} className="w-fit text-sm font-semibold text-ocean-ink hover:underline">
+          {t.settingsLink}
+        </Link>
+      )}
       {!viewerId ? (
         <Link href={withLocale(loginHref("/notifications"), lang)} className="glass rounded-[var(--radius-card)] p-6 font-semibold hover:underline">
           {t.signIn}

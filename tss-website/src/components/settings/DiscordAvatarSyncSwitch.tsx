@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
+import { SettingsRow } from "@/components/SettingsSection";
 import { Switch } from "@/components/ui/switch";
 
 // Writes profiles.discord_avatar_sync directly (column GRANT + own-row
@@ -46,12 +47,8 @@ export function DiscordAvatarSyncSwitch() {
   };
 
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[var(--bg)]/50">
-      <div>
-        <div className="font-medium">{s.discordAvatarSync}</div>
-        <p className="text-sm text-[var(--text-muted)]">{s.discordAvatarSyncHint}</p>
-      </div>
+    <SettingsRow label={s.discordAvatarSync} hint={s.discordAvatarSyncHint}>
       <Switch aria-label={s.discordAvatarSync} checked={on} onCheckedChange={toggle} disabled={saving} />
-    </div>
+    </SettingsRow>
   );
 }

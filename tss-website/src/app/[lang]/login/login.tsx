@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthCard } from "@/components/AuthCard";
 import { safeNextPath } from "@/lib/safe-next";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "@/lib/locale-navigation";
@@ -14,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { authErrorText } from "@/lib/auth-error";
 import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
+import { CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -120,17 +121,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4">
-      <Card className="w-full max-w-lg glass rounded-2xl shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
+    <AuthCard>
         <CardHeader className="space-y-2 relative z-10 text-center pb-8">
-          <div className="w-20 h-20 bg-[var(--surface-hover)] rounded-2xl mx-auto flex items-center justify-center mb-6 border border-[var(--border-color)] shadow-inner group">
-             <Image 
-               src="/assets/Logo/Glowne/Two Steps Studio Bez Tła.png" 
-               alt="TSS" width={50} height={50} 
-               className="group-hover:scale-110 transition-transform duration-500"
-             />
-          </div>
-          <h1 className="title-pop font-display text-4xl font-normal leading-none">
+          <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.auth.loginTitle}
           </h1>
           <CardDescription className="text-[var(--text-muted)] font-medium text-lg">
@@ -267,7 +260,6 @@ export default function LoginPage() {
           </div>
           
         </CardFooter>
-      </Card>
-    </div>
+    </AuthCard>
   );
 }

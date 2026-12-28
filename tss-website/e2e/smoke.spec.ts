@@ -21,6 +21,14 @@ const PUBLIC_PAGES: [string, RegExp][] = [
   ["/pl/games/skyward-isles", /Skyward Isles/],
   ["/pl/records", /Records/],
   ["/pl/records/plugins", /Wtyczki/],
+  ["/pl/records/beats", /Beaty/],
+  ["/pl/records/music", /Muzyka/],
+  ["/pl/records/podcasts", /Podcasty/],
+  ["/pl/games/about", /O grach/],
+  ["/pl/dev/about", /O nas/],
+  ["/pl/dev/tools", /Narzędzia/],
+  ["/pl/studio", /Studio/],
+  ["/pl/contact", /Kontakt/],
   ["/pl/community", /Społeczność/],
   ["/pl/u/kenic", /kenic/],
   ["/pl/search?q=mosty", /Szukaj|Wyniki/],
@@ -111,6 +119,23 @@ test("the menu opens an island's page directly", async ({ page, isMobile }) => {
   await expect(pill).toHaveAttribute("aria-current", "page");
 });
 
+test("a beat shows the price of the licence that is picked", async ({ page }) => {
+  await page.goto("/pl/records/beats");
+  const beat = page.locator("article").first();
+  await expect(beat).toContainText("DARMOWY");
+  await beat.getByRole("button", { name: "Premium" }).click();
+  await expect(beat).toContainText("59.99 PLN");
+  await expect(beat).not.toContainText("DARMOWY");
+});
+
+test("the list beside the map points out its island", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a mouse");
+  await page.goto("/pl");
+  await page.getByRole("navigation", { name: "Wyspy studia" }).getByRole("link", { name: /Games/ }).hover();
+  await expect(page.locator("[data-island][data-dimmed]")).toHaveCount(4);
+  await expect(page.locator('[data-island="1"]')).not.toHaveAttribute("data-dimmed");
+});
+
 test("the footer ends above the phone's bottom navigation", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the bottom navigation is phone-only");
   await page.goto("/pl/contact");
@@ -135,3 +160,11 @@ for (const path of ["/pl/records/plugins", "/pl/records/beats"]) {
     expect(response.headers()["x-nextjs-prerender"]).toBeUndefined();
   });
 }
+
+test("the language can be changed in settings", async ({ page }) => {
+  await logIn(page);
+  await page.goto("/pl/settings");
+  await page.getByRole("group", { name: "Język / Language" }).getByRole("button", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/settings/);
+  await expect(page.locator("h1").first()).toContainText("Settings");
+});

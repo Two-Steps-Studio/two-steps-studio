@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import Form from "next/form";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -5,7 +6,6 @@ import { SEARCH_MAX_LENGTH, searchTerm } from "@/lib/search";
 import { searchPodcasts, searchProjects, searchTracks } from "@/lib/projects-data";
 import { searchJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
-import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { JournalCard } from "@/components/journal/JournalCard";
 import { RecordsSection } from "@/components/projects/RecordsSection";
@@ -36,11 +36,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3 pt-4 md:pt-8">
-        <SectionTitle as="h1" sprite="studio" subtitle={term ? t.resultsFor.replace("{q}", term) : t.prompt}>
-          {t.title}
-        </SectionTitle>
-      </header>
+      <PageHeader title={t.title} lead={term ? t.resultsFor.replace("{q}", term) : t.prompt} sprite="plain" />
 
       {/* Refine the query here; on a phone this is the only search field. */}
       <Form action={withLocale("/search", lang)} role="search" aria-label={t.title} className="flex max-w-xl gap-2">

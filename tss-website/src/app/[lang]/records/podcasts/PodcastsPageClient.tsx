@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Mic2, Calendar, Search, Filter, Play } from "lucide-react";
-import Link from "@/components/locale-link";
+import { Search } from "lucide-react";
 import type { Podcast } from "@/types/games-records";
 import { useLanguage } from "@/hooks/use-translation";
 import { intlLocale } from "@/lib/i18n";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
+import { ReleaseRow } from "@/components/records/ReleaseRow";
+import { pillClass } from "@/lib/pill";
+
+const SEARCH_FROM = 5;
 
 export default function PodcastsPageClient({ initialPodcasts }: { initialPodcasts: Podcast[] }) {
   const { t, language } = useLanguage();
@@ -42,58 +42,34 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
 
       <IslandSubnav island="records" className="mb-10" />
 
-      {/* Search and Filters */}
-      <div className="mb-8 space-y-4">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
-          <Input
-            type="search"
-            aria-label={t.recordsPodcasts.searchPlaceholder}
-            placeholder={t.recordsPodcasts.searchPlaceholder}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 h-12 rounded-2xl bg-[var(--card-bg)] border-[var(--border-color)] text-[var(--text)] placeholder:text-zinc-500"
-          />
-        </div>
-
-        {seasons.length > 0 && (
-          <div className="flex flex-wrap gap-2 items-center">
-            <div className="flex items-center gap-2 text-[var(--text-muted)] text-sm mr-4">
-              <Filter size={16} />
-              <span>{t.recordsPodcasts.seasonLabel}</span>
+      {/* A search box over three episodes only takes their place. */}
+      {(podcasts.length > SEARCH_FROM || seasons.length > 1) && (
+        <div className="mb-8 flex flex-col gap-4">
+          {podcasts.length > SEARCH_FROM && (
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
+              <Input
+                type="search"
+                aria-label={t.recordsPodcasts.searchPlaceholder}
+                placeholder={t.recordsPodcasts.searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-12 rounded-xl bg-[var(--card-bg)] pl-12"
+              />
             </div>
-            <Button
-              variant={selectedSeason === "all" ? "default" : "outline"}
-              aria-pressed={selectedSeason === "all"}
-              onClick={() => setSelectedSeason("all")}
-              className={`rounded-full ${
-                selectedSeason === "all"
-                  ? "bg-[var(--color-records)] text-on-accent"
-                  : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              {t.recordsPodcasts.allSeasons}
-            </Button>
-            {seasons.map((season) => (
-              <Button
-                key={season}
-                variant={selectedSeason === season ? "default" : "outline"}
-                aria-pressed={selectedSeason === season}
-                onClick={() => setSelectedSeason(season)}
-                className={`rounded-full ${
-                  selectedSeason === season
-                    ? "bg-[var(--color-records)] text-on-accent"
-                    : "border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text)]"
-                }`}
-              >
-                {`${t.recordsPodcasts.seasonPrefix}${season}`}
-              </Button>
-            ))}
-          </div>
-        )}
-      </div>
+          )}
+          {seasons.length > 1 && (
+            <div role="group" aria-label={t.recordsPodcasts.seasonLabel} className="flex flex-wrap gap-2">
+              {(["all", ...seasons] as const).map((season) => (
+                <button key={season} type="button" aria-pressed={selectedSeason === season} onClick={() => setSelectedSeason(season)} className={pillClass(selectedSeason === season)}>
+                  {season === "all" ? t.recordsPodcasts.allSeasons : `${t.recordsPodcasts.seasonPrefix}${season}`}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* Podcasts List */}
       {filteredPodcasts.length === 0 ? (
         <IslandEmpty
           island="records"
@@ -101,84 +77,24 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
           hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : t.recordsPodcasts.emptyNone}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ul className="-mt-4">
           {filteredPodcasts.map((podcast) => (
-            <Card
+            <ReleaseRow
               key={podcast.id}
-              className="group relative overflow-hidden rounded-2xl bg-[var(--card-bg)] border border-[var(--border-color)] hover:border-[var(--color-records)] transition-all duration-300 hover:-translate-y-1"
-            >
-              {podcast.thumbnail_url && (
-                <div className="h-48 overflow-hidden bg-[var(--surface)]">
-                  <img
-                    src={podcast.thumbnail_url}
-                    alt={podcast.title}
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              )}
-
-              <CardHeader className="pb-4">
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-xl font-bold text-[var(--text)] line-clamp-2">
-                    {podcast.title}
-                  </CardTitle>
-                  {podcast.featured && (
-                    <Badge variant="secondary" className="bg-yellow-500/20 text-dev-ink border border-yellow-500/30 text-xs shrink-0">
-                      {t.recordsPodcasts.featuredBadge}
-                    </Badge>
-                  )}
-                </div>
-                {podcast.host && (
-                  <CardDescription className="text-[var(--text-muted)] text-sm">
-                    {podcast.host}
-                  </CardDescription>
-                )}
-              </CardHeader>
-
-              <CardContent className="pt-0 space-y-3">
-                {podcast.description && (
-                  <p className="text-sm text-[var(--text-muted)] line-clamp-2">
-                    {podcast.description}
-                  </p>
-                )}
-
-                <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                  {podcast.season && (
-                    <Badge variant="secondary" className="bg-[var(--color-records)]/10 text-records-ink border border-[var(--color-records)]/20 text-xs">
-                      {`${t.recordsPodcasts.seasonPrefix}${podcast.season}`}
-                    </Badge>
-                  )}
-                  {podcast.episode_number && (
-                    <span>{`${t.recordsPodcasts.episodePrefix}${podcast.episode_number}`}</span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <div className="flex items-center gap-2">
-                    <Calendar size={12} />
-                    <span>
-                      {podcast.published_date
-                        ? new Date(podcast.published_date).toLocaleDateString(intlLocale(language))
-                        : t.recordsPodcasts.recentlyFallback}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Play size={12} />
-                    <span>{podcast.plays || 0}</span>
-                  </div>
-                </div>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="flex-1 w-full border-[var(--color-records)]/30 text-records-ink hover:bg-[var(--color-records)]/10 rounded-xl"
-                >
-                  <Link href={`/records/podcasts/${podcast.id}`}>{t.recordsPodcasts.play}</Link>
-                </Button>
-              </CardContent>
-            </Card>
+              href={`/records/podcasts/${podcast.id}`}
+              cover={podcast.thumbnail_url}
+              title={podcast.title}
+              subtitle={podcast.host}
+              description={podcast.description}
+              facts={[
+                podcast.featured && t.recordsPodcasts.featuredBadge,
+                podcast.season && `${t.recordsPodcasts.seasonPrefix}${podcast.season}`,
+                podcast.episode_number && `${t.recordsPodcasts.episodePrefix}${podcast.episode_number}`,
+                podcast.published_date ? new Date(podcast.published_date).toLocaleDateString(intlLocale(language)) : t.recordsPodcasts.recentlyFallback,
+              ].filter(Boolean)}
+            />
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

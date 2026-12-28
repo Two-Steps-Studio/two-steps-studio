@@ -27,10 +27,6 @@
   --color-records: #ad83f8;
   --color-dev: #ffcb2f;
   --color-films: #3f9d4a;
-  /* Referenced by home-site-stats.tsx / online-chart.tsx (var(--color-e-sport))
-     and documented in CLAUDE.md's theme table, but never actually defined
-     here like its siblings above - those two components rendered with an
-     invalid/undefined color instead of this green. */
   --color-e-sport: #06e402;
   --color-light: #e6e6e6;
   --color-dark: #000000;
@@ -212,6 +208,14 @@ h1, h2, h3, h4, h5, h6 {
   font-synthesis-weight: none;
 }
 
+/* Titan One is a poster face: under about 24px its heavy letters clog up and
+   read as childish. Small headings use the text font, bold. */
+h3:not(.font-display), h4, h5, h6, h2:is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl) {
+  font-family: var(--font-space);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
 /* Reduced motion doesn't mean *no* feedback - it means dropping slides,
    springs, parallax and elastic overshoot in favor of a short cross-fade.
    This is the CSS-level fallback for anything that isn't already gated by
@@ -386,10 +390,10 @@ picture:has(img[src$=".avif"]) {
 }
 
 /* Footer: one walker strolls along the ground strip. */
-/* Bubbly display titles get a solid offset shadow in the section's colour
-   (set --accent on the title or a parent; ocean by default). */
-.title-pop {
-  text-shadow: 0.035em 0.035em 0 var(--accent, var(--color-ocean-art));
+/* Page and section titles in Titan One: tight lines, no lone last word. */
+.headline {
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 @keyframes footer-stroll {
@@ -426,6 +430,14 @@ picture:has(img[src$=".avif"]) {
   stroke: #2b1d32;
   stroke-width: 1.5px;
   paint-order: stroke;
+}
+/* The list of islands beside the map (IslandDirectory) points one out by
+   dimming the others. */
+[data-island] {
+  transition: opacity 0.25s ease-out;
+}
+[data-island][data-dimmed] {
+  opacity: 0.3;
 }
 .city-island:focus-visible {
   outline: 3px solid var(--color-primary);

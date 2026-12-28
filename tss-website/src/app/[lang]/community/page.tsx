@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import { loginHref } from "@/lib/safe-next";
 import Link from "next/link";
@@ -52,11 +53,8 @@ export default async function CommunityPage({ params, searchParams }: Props) {
   const followsAny = !!followed && followed.people.length + followed.projects.length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-3 pt-4 md:pt-8">
-        <h1 className="break-words text-4xl sm:text-5xl tracking-tight md:text-7xl">{t.title}</h1>
-        <p className="text-base text-muted-foreground md:text-lg">{t.lead}</p>
-      </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageHeader title={t.title} lead={t.lead} sprite="records" />
 
       {viewerId ? (
         <>

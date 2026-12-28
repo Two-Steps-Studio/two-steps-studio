@@ -1,29 +1,49 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
+import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
+import { ISLAND_NAV, SECONDARY_NAV } from "@/lib/navigation";
 
-const LINKS = [
+const HELP = [
     { href: "/contact", key: "contact" },
     { href: "/download", key: "download" },
     { href: "/terms", key: "terms" },
     { href: "/privacy", key: "privacy" },
 ] as const;
 
+const PROFILES = [
+    { href: DISCORD_URL, label: "Discord" },
+    { href: YOUTUBE_URL, label: "YouTube" },
+    { href: GITHUB_URL, label: "GitHub" },
+];
+
+const LINK = "inline-block py-1 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink";
+
+function Column({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <div>
+            <h2 className="mb-2 text-sm">{title}</h2>
+            <ul>{children}</ul>
+        </div>
+    );
+}
+
 export function Footer() {
     const { t } = useLanguage();
     // The desktop app does not offer its own download.
     const inApp = useIsDesktopApp();
-    const links = inApp ? LINKS.filter(({ key }) => key !== "download") : LINKS;
+    const help = inApp ? HELP.filter(({ key }) => key !== "download") : HELP;
 
     return (
         // Below lg the bottom navigation floats over the last 76px of the page.
-        <footer className="mt-6 w-full px-4 pb-24 lg:pb-6">
+        <footer className="mx-auto mt-16 w-full max-w-[1400px] px-4 pb-24 md:px-6 lg:px-8 lg:pb-8">
             {/* The city's ground runs along the bottom of every page, and
                 someone is always on their way somewhere. */}
-            <div className="relative mb-6 h-24 overflow-hidden text-[var(--text)]" aria-hidden="true">
+            <div className="relative mb-10 h-24 overflow-hidden text-[var(--text)]" aria-hidden="true">
                 <Cloud className="absolute left-[8%] top-2 h-8 w-16 text-ocean-art" />
                 <Cloud className="absolute right-[18%] top-4 h-6 w-12 text-records-art" />
                 <MiniSprite look="studio" className="absolute bottom-1 left-[22%] h-12 w-12" />
@@ -33,20 +53,36 @@ export function Footer() {
                 <MiniSprite look="records" className="absolute bottom-1 right-[10%] h-11 w-11 -scale-x-100" />
                 <GrassLine className="absolute inset-x-0 bottom-0 h-7 w-full text-films-art" />
             </div>
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
-                <nav aria-label={t.footer.label} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-                    {links.map(({ href, key }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            className="text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink"
-                        >
-                            {t.footer[key]}
-                        </Link>
-                    ))}
+            <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
+                <div className="flex flex-col gap-2">
+                    <p className="font-display text-3xl leading-none">Two Steps Studio</p>
+                    <p className="text-[var(--text-muted)]">Create. Build. Inspire.</p>
+                </div>
+                <nav aria-label={t.footer.label} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+                    <Column title={t.footer.islands}>
+                        {ISLAND_NAV.map(({ href, labelKey }) => (
+                            <li key={href}><Link href={href} className={LINK}>{t.nav[labelKey]}</Link></li>
+                        ))}
+                    </Column>
+                    <Column title={t.footer.studio}>
+                        {SECONDARY_NAV.map(({ href, labelKey }) => (
+                            <li key={href}><Link href={href} className={LINK}>{t.nav[labelKey]}</Link></li>
+                        ))}
+                        <li><Link href="/recruitment" className={LINK}>{t.footer.recruitment}</Link></li>
+                    </Column>
+                    <Column title={t.footer.help}>
+                        {help.map(({ href, key }) => (
+                            <li key={href}><Link href={href} className={LINK}>{t.footer[key]}</Link></li>
+                        ))}
+                    </Column>
+                    <Column title="Social">
+                        {PROFILES.map(({ href, label }) => (
+                            <li key={href}><a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>{label}</a></li>
+                        ))}
+                    </Column>
                 </nav>
-                <p className="text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
             </div>
+            <p className="mt-10 border-t border-[var(--border-color)] pt-5 text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
         </footer>
     );
 }

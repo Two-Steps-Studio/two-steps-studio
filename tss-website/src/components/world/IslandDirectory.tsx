@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export interface DirectoryIsland {
+  href: string;
+  label: string;
+  lead: string;
+  /** Flat department colour with readable text on it (ISLAND_THEME.poster). */
+  poster: string;
+}
+
+// The list of departments beside the island map. The islands carry no names
+// (kenic, 2026-12-08), so this is where they are named: pointing at either
+// one marks the other, and while the map scrolls by, the list follows it.
+export function IslandDirectory({ islands, label, children }: { islands: DirectoryIsland[]; label: string; children: ReactNode }) {
+  const map = useRef<HTMLDivElement>(null);
+  const [pointed, setPointed] = useState(-1);
+  const [passing, setPassing] = useState(-1);
+  const active = pointed >= 0 ? pointed : passing;
+
+  // Which island crosses the middle of the screen. Only where the list stands
+  // beside the map; on a phone it comes after it.
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const els = [...(map.current?.querySelectorAll("[data-island]") ?? [])];
+    const seen = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).at(-1);
+        if (hit) setPassing(els.indexOf(hit.target));
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => seen.observe(el));
+    return () => seen.disconnect();
+  }, []);
+
+  useEffect(() => {
+    map.current?.querySelectorAll("[data-island]").forEach((el, i) => {
+      el.toggleAttribute("data-dimmed", pointed >= 0 && i !== pointed);
+    });
+  }, [pointed]);
+
+  const islandUnder = (target: EventTarget) => {
+    const el = target instanceof Element ? target.closest("[data-island]") : null;
+    return el ? Number(el.getAttribute("data-island")) : -1;
+  };
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div ref={map} onPointerOver={(e) => e.pointerType === "mouse" && setPointed(islandUnder(e.target))} onPointerLeave={() => setPointed(-1)}>
+        {children}
+      </div>
+      <nav aria-label={label} className="self-start lg:sticky lg:top-28" onPointerLeave={() => setPointed(-1)}>
+        <ul className="border-t-2 border-[var(--text)]">
+          {islands.map((s, i) => (
+            <li key={s.href} className="border-b-2 border-[var(--text)]">
+              <Link
+                href={s.href}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(i)}
+                onFocus={() => setPointed(i)}
+                onBlur={() => setPointed(-1)}
+                className={cn(
+                  "flex flex-col gap-1.5 px-4 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]",
+                  i === active && s.poster
+                )}
+              >
+                <span className="font-display text-3xl leading-none">{s.label}</span>
+                <span className={cn("text-sm font-medium", i !== active && "text-muted-foreground")}>{s.lead}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}

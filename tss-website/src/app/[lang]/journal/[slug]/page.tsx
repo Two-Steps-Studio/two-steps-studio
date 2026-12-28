@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { KindTag } from "@/components/journal/JournalCard";
+import { JournalCover, JournalRow, KindTag } from "@/components/journal/JournalCard";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { excerpt, formatDate, localizeEntry } from "@/lib/journal";
-import { getJournalEntry } from "@/lib/journal-data";
+import { cn } from "@/lib/utils";
+import { getJournalEntry, listJournal } from "@/lib/journal-data";
 import { getProjectById } from "@/lib/projects-data";
 import { messages } from "@/locales";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
@@ -47,7 +48,12 @@ export default async function JournalEntryPage({ params }: Props) {
   const lang = langOf(raw);
   const entry = await getJournalEntry(slug);
   if (!entry) notFound();
-  const project = entry.project_id ? await getProjectById(entry.project_id) : null;
+  // The entry itself must show even when the list of others can't be read.
+  const [project, latest] = await Promise.all([
+    entry.project_id ? getProjectById(entry.project_id) : null,
+    listJournal({ limit: 4 }).catch(() => []),
+  ]);
+  const more = latest.filter((e) => e.slug !== entry.slug).slice(0, 3);
   const t = messages[lang].journal;
   const text = localizeEntry(entry, lang);
 
@@ -90,17 +96,17 @@ export default async function JournalEntryPage({ params }: Props) {
             </span>
           )}
         </div>
-        <h1 className="text-4xl tracking-tight md:text-6xl">{text.title}</h1>
+        <h1 className="headline text-4xl md:text-6xl">{text.title}</h1>
         {text.fallback && <p className="text-xs text-muted-foreground">{messages[lang].projectPage.plOnly}</p>}
       </header>
 
-      {entry.image_url && (
-        <img src={entry.image_url} alt="" className="glass aspect-[16/9] w-full rounded-[var(--radius-card)] object-cover" />
-      )}
+      <div className={cn("overflow-hidden rounded-[1.75rem]", entry.image_url ? "aspect-[16/9]" : "aspect-[16/9] md:aspect-[21/9]")}>
+        <JournalCover entry={entry} />
+      </div>
 
       {text.content && (
         // Plain text: line breaks kept, nothing rendered as HTML.
-        <div className="whitespace-pre-line text-base leading-relaxed md:text-lg">{text.content}</div>
+        <div className="whitespace-pre-line text-lg leading-relaxed md:text-xl md:leading-relaxed">{text.content}</div>
       )}
 
       {project && (
@@ -109,6 +115,19 @@ export default async function JournalEntryPage({ params }: Props) {
           <div className="max-w-sm">
             <ProjectCard project={project} lang={lang} />
           </div>
+        </aside>
+      )}
+
+      {more.length > 0 && (
+        <aside aria-labelledby="journal-more" className="mt-10 flex flex-col gap-4">
+          <h2 id="journal-more" className="headline text-3xl">{t.more}</h2>
+          <ul className="border-t-2 border-[var(--text)]">
+            {more.map((e) => (
+              <li key={e.id} className="border-b border-[var(--border-color)]">
+                <JournalRow entry={e} lang={lang} />
+              </li>
+            ))}
+          </ul>
         </aside>
       )}
     </article>

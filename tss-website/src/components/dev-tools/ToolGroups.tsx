@@ -33,7 +33,7 @@ export function ToolGroups({ tab, groups }: { tab: string; groups: ToolGroup[] }
   const active = routeTab === tab && groups.some((g) => g.id === cat) ? cat : "all";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <Segmented
         options={[{ value: "all", label: t.devTools.catAll }, ...groups.map((g) => ({ value: g.id, label: g.title }))]}
         value={active}
@@ -42,10 +42,10 @@ export function ToolGroups({ tab, groups }: { tab: string; groups: ToolGroup[] }
       />
       {groups.map((g) => (
         <section key={g.id} aria-labelledby={`dt-group-${tab}-${g.id}`} hidden={active !== "all" && active !== g.id} className="space-y-4">
-          <h2 id={`dt-group-${tab}-${g.id}`} className="text-sm font-bold text-[var(--text-muted)]">
+          <h2 id={`dt-group-${tab}-${g.id}`} className="text-2xl">
             {g.title}
           </h2>
-          <div className="grid gap-6 lg:grid-cols-2">{g.content}</div>
+          <div className="grid items-start gap-6 lg:grid-cols-2">{g.content}</div>
         </section>
       ))}
     </div>

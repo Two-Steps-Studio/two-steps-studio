@@ -31,7 +31,8 @@ export function SidebarStats({ translations, stats }: SidebarStatsProps) {
   if (rows.length === 0) return null;
 
   return (
-    <div className="px-4 mb-6">
+    // Only where it fits whole under the menu: half a card looks broken.
+    <div className="px-4 mb-6 [@media(max-height:1099px)]:hidden">
       <div className="glass rounded-2xl p-5 overflow-hidden relative group border border-[var(--border-color)]">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[0.6875rem] font-black tracking-[0.2em] opacity-40 flex items-center gap-2 text-[var(--text)]">

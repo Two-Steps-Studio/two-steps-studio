@@ -1433,11 +1433,6 @@
     "onAccount": "Masz tę grę na koncie",
     "loginToAdd": "Zaloguj się, żeby dodać"
   },
-  "compOnlineChart": {
-    "total": "Wszyscy",
-    "loggedIn": "Zalogowani",
-    "anonymous": "Anonimowi"
-  },
   "compPWAController": {
     "installPrompt": "Zainstaluj aplikację",
     "installDesc": "Zainstaluj Two Steps Studio na swoim urządzeniu",
@@ -1664,7 +1659,8 @@
     "cityLabel": "Miasto z wysp Two Steps Studio: Studio, Games, Records, Films i Dev połączone mostami, po których chodzą duszki",
     "ctaDownload": "Pobierz aplikację",
     "ctaJoin": "Dołącz do nas",
-    "films": "Films"
+    "films": "Films",
+    "directoryLabel": "Wyspy studia"
   },
   "islandPage": {
     "studio": {
@@ -1691,7 +1687,34 @@
     "sections": "Na wyspie",
     "empty": "Na tej wyspie nie ma jeszcze projektów.",
     "emptyHint": "Pierwsze pojawią się tu wkrótce.",
-    "metaDescription": "{island} - wyspa Two Steps Studio. {lead}"
+    "metaDescription": "{island} - wyspa Two Steps Studio. {lead}",
+    "sectionLeads": {
+      "/games/library": "Gry dodane do Twojego konta, gotowe do instalacji w aplikacji.",
+      "/games/about": "Jak powstają nasze gry i co jest w nich ważne.",
+      "/records/music": "Utwory i albumy nagrane w studiu.",
+      "/records/podcasts": "Rozmowy i serie do słuchania.",
+      "/records/beats": "Beaty z licencją: darmowe i płatne.",
+      "/records/plugins": "Wtyczki audio do Twojego DAW, na razie za darmo.",
+      "/dev/tools": "Darmowe narzędzia dla graczy, muzyków i twórców. Działają w przeglądarce.",
+      "/recruitment": "Dołącz do zespołu albo pomóż prowadzić Discorda.",
+      "/dev/about": "Co budujemy i jak pracujemy."
+    },
+    "processTitle": "Jak pracujemy",
+    "process": [
+      {
+        "title": "Create",
+        "text": "Zbieramy pomysły i sprawdzamy, które warto rozwijać. Zaczyna się od szkicu, a nie od obietnicy."
+      },
+      {
+        "title": "Build",
+        "text": "Robimy pierwszą wersję, testujemy ją i poprawiamy, aż działa tak, jak powinna."
+      },
+      {
+        "title": "Inspire",
+        "text": "Pokazujemy efekty i kulisy pracy, żeby inni też chcieli coś zrobić."
+      }
+    ],
+    "emptyCta": "Masz pomysł na pierwszy? Napisz do nas"
   },
   "projectPage": {
     "back": "Wróć na wyspę {island}",
@@ -1795,6 +1818,7 @@
     "filterLabel": "Rodzaj wpisów",
     "empty": "Nie ma jeszcze wpisów.",
     "back": "Wróć do Journala",
+    "more": "Więcej z Journala",
     "project": "Projekt",
     "devlogHeading": "Devlog",
     "by": "Autor"
@@ -2031,7 +2055,9 @@
     "collaborate": "Zróbmy coś razem",
     "collaborateLead": "Masz projekt, pomysł albo propozycję biznesową? Napisz do nas.",
     "collaborateCta": "Współpraca",
-    "discordTitle": "TSS na Discordzie"
+    "discordTitle": "TSS na Discordzie",
+    "discordCta": "Dołącz na Discordzie",
+    "discordLead": "Tu rozmawiamy na żywo, gramy i testujemy nowe rzeczy."
   },
   "offline": {
     "title": "Jesteś offline.",
@@ -2247,7 +2273,11 @@
     "contact": "Kontakt",
     "download": "Pobierz aplikację",
     "terms": "Regulamin",
-    "privacy": "Polityka prywatności"
+    "privacy": "Polityka prywatności",
+    "islands": "Wyspy",
+    "studio": "Studio",
+    "help": "Pomoc",
+    "recruitment": "Rekrutacja"
   },
   "nativeUi": {
     "cancel": "Anuluj",

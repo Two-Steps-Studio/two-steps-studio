@@ -136,7 +136,7 @@ export default function CosmeticsPage() {
   return (
     <div className="container mx-auto p-6 md:mt-6 max-w-7xl pb-16">
       <div className="mb-8">
-        <h1 className="title-pop font-display text-4xl font-normal md:text-6xl">{t.shopPage.title}</h1>
+        <h1 className="headline font-display text-4xl font-normal md:text-6xl">{t.shopPage.title}</h1>
         <p className="mt-2 text-[var(--text-muted)]">{t.shopPage.subtitle}</p>
         {money !== null && (
           <Badge className="mt-4 bg-[var(--color-general)]/15 text-ocean-ink border border-[var(--color-general)]/30 px-4 py-1.5 text-sm gap-2">

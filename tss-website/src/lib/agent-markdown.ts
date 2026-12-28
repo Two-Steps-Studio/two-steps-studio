@@ -1,6 +1,8 @@
 // The site described in markdown for AI agents: served as /llms.txt
 // (llmstxt.org), as /index.md and as the homepage to a client that asks for
 // markdown (see proxy.ts). Static: it only names public sections.
+import { DISCORD_URL } from "./links";
+
 const BASE = "https://twostepsstudio.gg";
 
 export const SITE_MARKDOWN = `# Two Steps Studio
@@ -27,7 +29,7 @@ export const SITE_MARKDOWN = `# Two Steps Studio
 - [Download the desktop app](${BASE}/en/download)
 - [Privacy policy](${BASE}/en/privacy)
 - [Terms of service](${BASE}/en/terms)
-- [Discord](https://discord.gg/twostepsstudio)
+- [Discord](${DISCORD_URL})
 
 ## Optional
 - [Sitemap](${BASE}/sitemap.xml)

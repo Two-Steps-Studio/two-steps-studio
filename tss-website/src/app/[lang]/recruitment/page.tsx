@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
 import { useRouter } from "@/lib/locale-navigation";
@@ -9,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Users, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 
 export default function RekrutacjaPage() {
   const { t } = useLanguage();
@@ -54,15 +55,9 @@ export default function RekrutacjaPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-200px)] w-full items-center justify-center p-4 py-12">
-      <Card className="w-full max-w-2xl glass rounded-2xl shadow-2xl overflow-hidden relative border-black/10 dark:border-white/5">
-        <CardHeader className="text-center space-y-4 relative z-10">
-          <Users className="w-16 h-16 mx-auto text-ocean-ink opacity-80" />
-          <h1 data-slot="card-title" className="title-pop font-display text-4xl leading-none text-center">{t.rekrutacja.title}</h1>
-          <CardDescription className="text-center relative z-10 transition-colors">
-            {t.rekrutacja.subtitle}
-          </CardDescription>
-        </CardHeader>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <PageHeader title={t.rekrutacja.title} lead={t.rekrutacja.subtitle} sprite="dev" />
+      <Card className="glass w-full rounded-[var(--radius-card)]">
         <CardContent className="relative z-10 space-y-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
