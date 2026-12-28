@@ -61,7 +61,7 @@ export function ProfileHeader({
           />
         )}
       </div>
-      <div className="flex flex-col gap-5 px-6 pb-6 md:flex-row md:items-end md:px-10">
+      <div className="flex flex-col gap-5 px-6 pb-6 md:flex-row md:items-start md:px-10">
         <div className="relative -mt-14 h-28 w-28 shrink-0 md:-mt-16 md:h-32 md:w-32">
           <AvatarFrame frameId={profile.equipped_frame ?? undefined} />
           {profile.avatar_url ? (
@@ -92,7 +92,7 @@ export function ProfileHeader({
           {roles.length > 0 && <DiscordRolesPanel discordRoles={roles} />}
           {children && <div className="mt-2">{children}</div>}
         </div>
-        <div className="w-full md:w-64">
+        <div className="w-full md:w-64 md:self-end">
           <div className="mb-1 flex items-baseline justify-between text-sm">
             <span className="font-semibold">
               {t.level} {level}

@@ -283,7 +283,7 @@
     "email": "Email",
     "name": "Imię i nazwisko",
     "emailPlaceholder": "twój@email.com",
-    "namePlaceholder": "Twój nick",
+    "namePlaceholder": "Jan Kowalski",
     "discord": "Discord",
     "discordPlaceholder": "twoja_nazwa_użytkownika",
     "type": "Rodzaj zgłoszenia",
@@ -2334,5 +2334,35 @@
       "saved": "Zapisano w Pobranych",
       "saveFailed": "Nie udało się pobrać pliku"
     }
+  },
+  "dashboard": {
+    "members": "Członkowie",
+    "online": "Online",
+    "voice": "Czas głosowy",
+    "messagesToday": "Wiadomości dziś",
+    "botOnline": "Bot działa",
+    "botOffline": "Bot nie odpowiada",
+    "back": "Wróć na stronę",
+    "pause": "Zatrzymaj zmianę widoków",
+    "resume": "Zmieniaj widoki automatycznie",
+    "views": {
+      "chart": "Ostatnie 24 h",
+      "ranking": "Ranking",
+      "live": "Na żywo"
+    },
+    "topLevel": "Najwyższy poziom",
+    "topMoney": "Najwięcej monet",
+    "noData": "Brak danych",
+    "noActivity": "Na razie cisza",
+    "unknown": "Bez nazwy",
+    "attachment": "załącznik",
+    "events": {
+      "join": "dołącza do serwera",
+      "leave": "opuszcza serwer",
+      "level_up": "wchodzi na",
+      "purchase": "kupuje",
+      "message": "pisze na czacie"
+    },
+    "level": "poziom"
   }
 }

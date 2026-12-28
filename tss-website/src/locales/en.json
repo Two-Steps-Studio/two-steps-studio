@@ -2334,5 +2334,35 @@
       "saved": "Saved to Downloads",
       "saveFailed": "Couldn't download the file"
     }
+  },
+  "dashboard": {
+    "members": "Members",
+    "online": "Online",
+    "voice": "Voice time",
+    "messagesToday": "Messages today",
+    "botOnline": "Bot is running",
+    "botOffline": "Bot is not responding",
+    "back": "Back to the site",
+    "pause": "Stop changing views",
+    "resume": "Change views automatically",
+    "views": {
+      "chart": "Last 24 h",
+      "ranking": "Ranking",
+      "live": "Live"
+    },
+    "topLevel": "Highest level",
+    "topMoney": "Most coins",
+    "noData": "No data",
+    "noActivity": "Quiet for now",
+    "unknown": "No name",
+    "attachment": "attachment",
+    "events": {
+      "join": "joins the server",
+      "leave": "leaves the server",
+      "level_up": "reaches",
+      "purchase": "buys",
+      "message": "writes in the chat"
+    },
+    "level": "level"
   }
 }
