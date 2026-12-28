@@ -1100,7 +1100,7 @@
           "Account: e-mail address, username, avatar, password (stored only as a hash), and when you sign in with Discord or Google, your id and name from that service.",
           "Community activity: posts, comments, reactions, follows, reports, and the projects and entries you publish, and the games on your account.",
           "Data from our Discord bot: level, XP, coins, inventory, time in voice channels.",
-          "Activity entries from our Discord server: username, joining and leaving, a new level, a purchase in the bot's shop, and the start of a message (up to 120 characters, at most one every 2 minutes per person) from channels the bot can see. The latest 15 entries, including the message text, are publicly available through the /dashboard page, also without signing in.",
+          "Activity entries from our Discord server: username, joining and leaving, a new level, a purchase in the bot's shop, and the start of a message (up to 120 characters, at most one every 2 minutes per person) from channels every member of the server can see. The latest 15 entries, including the message text, are publicly available through the /dashboard page, also without signing in.",
           "Forms: messages from the contact form, recruitment applications, the e-mail address you sign up to the newsletter with.",
           "Payments: what you bought and the amount. Card details are handled by Stripe; we never see them.",
           "Technical data: IP address and browser details in server logs, used to protect against abuse.",
