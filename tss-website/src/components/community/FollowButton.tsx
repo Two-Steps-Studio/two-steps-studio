@@ -39,7 +39,7 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
     const already = !following && err?.code === "23505";
     if (err && !already) {
       console.error("[community] follow failed:", describeDbError(err));
-      setError(writeErrorText(err, { ...tc, needDiscord: tc.followNeedsDiscord }));
+      setError(writeErrorText(err, tc));
     } else {
       if (!already) setCount((c) => c + (following ? -1 : 1));
       setFollowing(!following);

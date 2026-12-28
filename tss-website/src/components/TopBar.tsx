@@ -17,6 +17,7 @@ import { SearchBox } from "./SearchBox";
 import { supabase } from "@/lib/supabase";
 import { loadHeaderProfile } from "@/lib/header-profile";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
+import { getProfileId } from "@/lib/profile-id";
 
 export function TopBar({ className }: { className?: string }) {
   const { t } = useLanguage();
@@ -51,13 +52,13 @@ export function TopBar({ className }: { className?: string }) {
       setDisplayName(user.user_metadata?.full_name || emailName);
       const metaAvatar = (user.user_metadata as any)?.avatar_url || (user.user_metadata as any)?.picture || null;
       if (metaAvatar) setAvatarUrl(metaAvatar);
-      // profiles.id is the Discord snowflake (user_metadata.provider_id),
+      // profiles.id is the Discord snowflake (its Discord identity),
       // not the Supabase Auth UUID (user.id) — those are two different
       // values for any Discord-linked account. Querying by user.id matched
       // a different, empty row instead of the real profile, so the avatar
       // set through the app's own upload (which writes to profiles.avatar_url
       // keyed by the Discord id) never showed here.
-      const discordId = (user.user_metadata as any)?.provider_id || user.id;
+      const discordId = getProfileId(user);
       const data = await loadHeaderProfile(discordId);
       // Use data if available, otherwise use fallbacks. A profile row with
       // no avatar_url (never uploaded a custom one) is still truthy, so only

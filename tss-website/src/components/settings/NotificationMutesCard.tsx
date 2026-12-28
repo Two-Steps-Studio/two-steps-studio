@@ -6,6 +6,7 @@ import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
 import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
 import { Switch } from "@/components/ui/switch";
+import { getProfileId } from "@/lib/profile-id";
 
 // Kinds a person may turn off; moderation notices always arrive (the
 // profiles_notifications_muted_kinds CHECK in add-notification-mutes.sql).
@@ -33,7 +34,7 @@ export function NotificationMutesCard() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       // profiles.id is the Discord snowflake, not the Supabase Auth UUID.
-      const id = (user.user_metadata as { provider_id?: string })?.provider_id || user.id;
+      const id = getProfileId(user);
       const { data, error } = await supabase
         .from("profiles").select("notifications_muted").eq("id", id).maybeSingle();
       if (error || !data) return;

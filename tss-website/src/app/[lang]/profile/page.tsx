@@ -26,6 +26,7 @@ import Link from "@/components/locale-link";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { Achievement, RARITY_COLOR, achievementText, fetchAchievements, statForRequirement } from "@/lib/achievements";
 import { intlLocale } from "@/lib/i18n";
+import { getProfileId } from "@/lib/profile-id";
 
 interface RankedUser {
     id: string;
@@ -97,7 +98,7 @@ export default function ProfilePage() {
         const fetchData = async (currentUser: any) => {
             if (fetchStarted) return;
             fetchStarted = true;
-            const discordId = currentUser.user_metadata?.provider_id || currentUser.id;
+            const discordId = getProfileId(currentUser);
 
             // Get profile with fallback
             const { data: initialProfile, error: profileError } = await client
@@ -295,7 +296,7 @@ export default function ProfilePage() {
         );
     }
 
-    const discordId = user?.user_metadata?.provider_id || user?.id;
+    const discordId = user ? getProfileId(user) : "";
     const isDiscordLinked = user?.app_metadata?.provider === 'discord' || user?.identities?.some((id: any) => id.provider === 'discord');
     const discordName = user?.user_metadata?.global_name || user?.user_metadata?.full_name || user?.email?.split("@")[0];
     // Real effects the shop's VIP/SVIP/MVIP/X2/X3 items grant (see

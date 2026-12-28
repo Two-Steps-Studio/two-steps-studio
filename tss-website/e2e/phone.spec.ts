@@ -29,8 +29,7 @@ test("a phone is offered the link instead of the installer", async ({ page, isMo
 
 test("signing up with Discord comes first and keeps the way back", async ({ page }) => {
   await page.goto("/pl/registration?next=/pl/community");
-  // A Google account could not post, comment or follow.
-  await expect(page.getByRole("button", { name: "Google" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
   const request = page.waitForRequest("**/auth/v1/authorize*");
   await page.route("**/auth/v1/authorize*", (route) => route.abort());
   await page.getByRole("button", { name: "Discord" }).click();

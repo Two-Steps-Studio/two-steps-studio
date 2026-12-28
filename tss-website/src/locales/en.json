@@ -1065,8 +1065,7 @@
     "checkConnection": "Check your internet connection or try again shortly.",
     "googleErrorTitle": "Google login error",
     "oauthFailed": "The sign-in was not completed. Please try again.",
-    "orWithEmail": "or with e-mail",
-    "discordNote": "Only accounts made with Discord can post, comment, react and follow."
+    "orWithEmail": "or with e-mail"
   },
   "registrationExtra": {
     "termsRequiredTitle": "You must accept the terms",
@@ -1077,7 +1076,7 @@
     "termsLinkText": "terms",
     "acceptSuffix": " and the ",
     "privacyLinkText": "privacy policy",
-    "providerTerms": "By signing up with Discord you accept the "
+    "providerTerms": "By signing up with Discord or Google you accept the "
   },
   "forgotPassword": {
     "title": "Forgot your password?",
@@ -1903,7 +1902,6 @@
     "empty": "Nothing here yet. Write the first post.",
     "emptyFollowing": "You don't follow anyone yet. Follow people and projects and their posts show up here.",
     "noFollowedPosts": "The people and projects you follow have no posts yet.",
-    "followNeedsDiscord": "Following works when you sign in with Discord.",
     "more": "Older posts",
     "comments": "Comments",
     "commentCount": "Comments: {count}",
@@ -1938,8 +1936,8 @@
     "react": "Reaction: {name}",
     "posts": "Posts",
     "noPosts": "No posts.",
-    "needDiscord": "Posting needs a Discord-linked account.",
-    "postBy": "Post by {name}"
+    "postBy": "Post by {name}",
+    "notAllowed": "This account can't do that yet. Confirm your e-mail address from our message, then sign in again."
   },
   "projectForm": {
     "newTitle": "New project",

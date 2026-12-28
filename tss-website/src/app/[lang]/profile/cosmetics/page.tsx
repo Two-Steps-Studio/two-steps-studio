@@ -13,6 +13,7 @@ import AvatarFrame from "@/components/AvatarFrame";
 import Link from "@/components/locale-link";
 import { intlLocale } from "@/lib/i18n";
 import { IslandEmpty } from "@/components/projects/IslandEmpty";
+import { getProfileId } from "@/lib/profile-id";
 
 interface Product {
   id: string;
@@ -42,7 +43,7 @@ export default function CosmeticsPage() {
       const { data: { user } } = await supabase.auth.getUser();
       // profiles.id is the Discord snowflake, not the Supabase Auth UUID -
       // same derivation used everywhere else (profile page, RLS policies).
-      const id: string | null = user?.user_metadata?.provider_id || user?.id || null;
+      const id: string | null = user ? getProfileId(user) : null;
       setDiscordId(id);
 
       const [itemsRes, ownedRes, profileRes] = await Promise.all([

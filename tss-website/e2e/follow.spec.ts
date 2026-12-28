@@ -31,7 +31,7 @@ test("a refused follow says why", async ({ page }) => {
   await answerFollow(page, 403, "42501");
   await page.goto("/pl/u/mira");
   await page.getByRole("button", { name: "Obserwuj", exact: true }).click();
-  await expect(page.getByText("Obserwowanie działa po zalogowaniu przez Discord.")).toBeVisible();
+  await expect(page.getByText("Nie udało się z tego konta. Potwierdź adres e-mail z wiadomości od nas i zaloguj się ponownie.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Obserwuj", exact: true })).toBeEnabled();
 });
 

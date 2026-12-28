@@ -1065,8 +1065,7 @@
     "checkConnection": "Sprawdź połączenie internetowe lub spróbuj za chwilę.",
     "googleErrorTitle": "Błąd logowania Google",
     "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz.",
-    "orWithEmail": "albo e-mailem",
-    "discordNote": "Pisać, komentować, reagować i obserwować można tylko z konta założonego przez Discord."
+    "orWithEmail": "albo e-mailem"
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
@@ -1077,7 +1076,7 @@
     "termsLinkText": "regulamin",
     "acceptSuffix": " i ",
     "privacyLinkText": "politykę prywatności",
-    "providerTerms": "Zakładając konto przez Discord, akceptujesz "
+    "providerTerms": "Zakładając konto przez Discord lub Google, akceptujesz "
   },
   "forgotPassword": {
     "title": "Nie pamiętasz hasła?",
@@ -1903,7 +1902,6 @@
     "empty": "Nic tu jeszcze nie ma. Napisz pierwszy wpis.",
     "emptyFollowing": "Nie obserwujesz jeszcze nikogo. Obserwuj ludzi i projekty, a ich wpisy pojawią się tutaj.",
     "noFollowedPosts": "Osoby i projekty, które obserwujesz, nie mają jeszcze wpisów.",
-    "followNeedsDiscord": "Obserwowanie działa po zalogowaniu przez Discord.",
     "more": "Starsze wpisy",
     "comments": "Komentarze",
     "commentCount": "Komentarze: {count}",
@@ -1938,8 +1936,8 @@
     "react": "Reakcja: {name}",
     "posts": "Wpisy",
     "noPosts": "Brak wpisów.",
-    "needDiscord": "Pisanie wymaga konta połączonego z Discordem.",
-    "postBy": "Wpis: {name}"
+    "postBy": "Wpis: {name}",
+    "notAllowed": "Nie udało się z tego konta. Potwierdź adres e-mail z wiadomości od nas i zaloguj się ponownie."
   },
   "projectForm": {
     "newTitle": "Nowy projekt",

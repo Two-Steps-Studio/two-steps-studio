@@ -24,6 +24,7 @@ import { NotificationMutesCard } from "@/components/settings/NotificationMutesCa
 import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
 import Image from "next/image";
 import packageJson from "../../../../package.json";
+import { getProfileId } from "@/lib/profile-id";
 
 const discordLogo = (
   <div className="w-12 h-12 rounded-full bg-[#5865F2] flex items-center justify-center shrink-0">
@@ -137,7 +138,7 @@ export default function SettingsPage() {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           // profiles.id is the Discord snowflake, not the Supabase Auth UUID.
-          const discordId = (user.user_metadata as any)?.provider_id || user.id;
+          const discordId = getProfileId(user);
           const { data: profile } = await supabase
             .from("profiles")
             .select("username")
