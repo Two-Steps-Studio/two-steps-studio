@@ -54,6 +54,7 @@ Run in `tss-website/`:
 - [tss-desktop/RELEASING.md](tss-desktop/RELEASING.md) - releasing the desktop app
 - [tss-website/DISCORD_SETUP.md](tss-website/DISCORD_SETUP.md) - Discord account linking
 - [tss-website/docs/badges.md](tss-website/docs/badges.md) - "Made by / Powered by Two Steps Studio" badges
+- [tss-website/docs/styl-3d-przyszlosc.md](tss-website/docs/styl-3d-przyszlosc.md) - future idea: the whole site as a cozy 3D diorama, only once there is a team
 - [CONTRIBUTING.md](CONTRIBUTING.md) - how to contribute
 - [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md) - reporting vulnerabilities, threat model
 
