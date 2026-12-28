@@ -33,7 +33,7 @@ const { handleTicketPanel, handleTicketOpen, handleTicketClose, createTicketPane
 const { handlePromoCreate, handleRedeemCode } = require('./promo');
 const { handleVoiceStateUpdate, adoptTempChannels } = require('./voiceChannels');
 const { handleTempPanel } = require('./tempChannelPanel');
-const { logActivity } = require('./activityLog');
+const { logActivity, isPublicChannel } = require('./activityLog');
 const { getSetting, ensureFresh: ensureFreshSettings } = require('./settings');
 const { getEarningsMultiplier } = require('./economyBonus');
 const { runPanelCommand } = require('./panelCommands');
@@ -1545,9 +1545,11 @@ client.on('messageCreate', async (message) => {
 
     // Activity feed entry - shows a trimmed preview of what was said (per
     // explicit request; this feeds the public TV dashboard, so keep it
-    // short and free of raw newlines/mentions clutter).
+    // short and free of raw newlines/mentions clutter). Only channels every
+    // member can read: team channels and tickets stay out.
     const lastActivityLog = messageActivityCooldowns.get(message.author.id) || 0;
-    if (Date.now() - lastActivityLog > MESSAGE_ACTIVITY_COOLDOWN_MS) {
+    if (Date.now() - lastActivityLog > MESSAGE_ACTIVITY_COOLDOWN_MS
+        && isPublicChannel(message.channel, getSetting('AUTO_ROLE_ID'))) {
         messageActivityCooldowns.set(message.author.id, Date.now());
         const preview = message.content.replace(/\s+/g, ' ').trim().slice(0, 120)
             || (message.attachments.size > 0 ? '[załącznik]' : null);
