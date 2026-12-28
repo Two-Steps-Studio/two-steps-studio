@@ -1,32 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { deleteGame } from "./delete-game";
-
-type Row = Record<string, unknown>;
-
-/** The real client over an in-memory PostgREST: eq / neq / is.null filters only. */
-function fakeDb(tables: Record<string, Row[]>, failDelete?: string) {
-  const fetchFake = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(String(input));
-    const table = url.pathname.split("/").pop()!;
-    const matches = (row: Row) =>
-      [...url.searchParams].every(([column, filter]) => {
-        if (column === "select" || column === "limit") return true;
-        const [op, value] = [filter.slice(0, filter.indexOf(".")), filter.slice(filter.indexOf(".") + 1)];
-        if (op === "eq") return String(row[column]) === value;
-        if (op === "neq") return String(row[column]) !== value;
-        if (op === "is" && value === "null") return row[column] === null;
-        throw new Error(`unexpected filter ${column}=${filter}`);
-      });
-    if (init?.method === "DELETE") {
-      if (table === failDelete) return Response.json({ message: "down" }, { status: 400 });
-      tables[table] = tables[table].filter((row) => !matches(row));
-      return new Response(null, { status: 204 });
-    }
-    return Response.json(tables[table].filter(matches));
-  };
-  return createClient("http://db.test", "key", { global: { fetch: fetchFake as typeof fetch } });
-}
+import { fakeDb, type Row } from "./fake-postgrest";
 
 const tables = () => ({
   games: [{ id: 8, project_id: "p8" }, { id: 10, project_id: "p10" }, { id: 11, project_id: null }] as Row[],
@@ -67,7 +41,7 @@ describe("deleteGame", () => {
 
   it("keeps the game in the panel when its page could not be deleted", async () => {
     const t = tables();
-    await expect(deleteGame(fakeDb(t, "projects"), 10)).rejects.toMatchObject({ message: "down" });
+    await expect(deleteGame(fakeDb(t, "DELETE projects"), 10)).rejects.toMatchObject({ message: "down" });
     expect(ids(t.games)).toEqual([8, 10, 11]);
   });
 });
