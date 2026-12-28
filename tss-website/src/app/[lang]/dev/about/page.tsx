@@ -26,11 +26,6 @@ export default function AboutPage() {
             <p>{c.howWeWorkP2}</p>
           </div>
         </SplitSection>
-        <section aria-labelledby="dev-approach" className="flex flex-col gap-5 rounded-[1.75rem] bg-dev-art p-8 text-on-accent md:p-12">
-          <h2 id="dev-approach" className="text-lg">{c.approachTitle}</h2>
-          <p className="headline font-display text-4xl md:text-6xl">{c.approachTagline}</p>
-          <p className="max-w-2xl text-lg font-medium">{c.approachP1}</p>
-        </section>
       </div>
     </div>
   );

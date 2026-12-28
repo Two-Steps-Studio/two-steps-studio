@@ -11,7 +11,13 @@ import { ProjectGrid } from "./ProjectGrid";
 
 // An island opens like a poster: its name across a flat field of its colour,
 // with the island itself standing in front and hanging over the edge.
-export function IslandPage({ island, lang, projects }: { island: Island; lang: Locale; projects: Project[] }) {
+export function IslandPage({ island, lang, projects, elsewhere = [] }: {
+  island: Island;
+  lang: Locale;
+  projects: Project[];
+  /** Projects of other islands, shown when this one has none. */
+  elsewhere?: Project[];
+}) {
   const m = messages[lang];
   const copy = m.islandPage[island];
   const theme = ISLAND_THEME[island];
@@ -52,6 +58,8 @@ export function IslandPage({ island, lang, projects }: { island: Island; lang: L
         <SectionTitle id="island-projects">{m.islandPage.projects}</SectionTitle>
         {projects.length > 0 ? (
           <ProjectGrid projects={projects} lang={lang} />
+        ) : elsewhere.length > 0 ? (
+          <ProjectGrid projects={elsewhere} lang={lang} showIsland />
         ) : (
           <IslandEmpty island={island} title={m.islandPage.empty}>
             <Link href="/collaborate" className={cn("font-semibold underline underline-offset-4", theme.ink)}>

@@ -53,7 +53,9 @@ export function islandRoute(island: Island) {
   async function Page({ params }: LangParams) {
     const lang = langOf((await params).lang);
     const projects = await listIslandProjects(island);
-    return <IslandPage island={island} lang={lang} projects={projects} />;
+    // The studio is behind every island: without projects of its own it shows theirs.
+    const elsewhere = island === "studio" && projects.length === 0 ? await listRecentProjects(3) : [];
+    return <IslandPage island={island} lang={lang} projects={projects} elsewhere={elsewhere} />;
   }
 
   return { generateMetadata, Page };
