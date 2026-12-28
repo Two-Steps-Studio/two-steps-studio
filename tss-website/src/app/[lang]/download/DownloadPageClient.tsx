@@ -1,7 +1,8 @@
 'use client';
 
 import { PageHeader } from "@/components/PageHeader";
-import { Download } from "lucide-react";
+import { Download, Send } from "lucide-react";
+import { toast } from "sonner";
 import { SplitSection } from "@/components/SplitSection";
 import { Button } from "@/components/ui/button";
 import { formatBytes, type DesktopOs, type DesktopRelease } from '@/lib/desktop-release';
@@ -26,6 +27,21 @@ export default function DownloadPageClient({
   const release = initialRelease;
   const status = initialStatus;
 
+  // The phone's own share sheet; a copied link where there is none.
+  const sendLink = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: t.download.cardTitle, url }).catch(() => {});
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t.download.linkCopied);
+    } catch {
+      toast.error(t.download.linkCopyFailed);
+    }
+  };
+
   const SYSTEM_REQUIREMENTS = [
     t.download.sysReq1,
     t.download.sysReq2,
@@ -43,7 +59,19 @@ export default function DownloadPageClient({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-14 md:gap-16">
       <PageHeader title={t.download.title} lead={t.download.subtitle} />
 
-      <section aria-labelledby="download-app" className="glass -mt-4 flex flex-col gap-6 rounded-[var(--radius-card)] p-6 md:-mt-6 md:p-8">
+      {/* On a phone the installers are of no use yet. */}
+      <section aria-labelledby="download-phone" className="-mt-6 hidden flex-col items-start gap-4 rounded-[var(--radius-card)] bg-ocean-bg p-6 pointer-coarse:flex">
+        <div>
+          <h2 id="download-phone" className="text-xl">{t.download.phoneTitle}</h2>
+          <p className="mt-1">{t.download.phoneText}</p>
+        </div>
+        <Button size="lg" onClick={sendLink}>
+          <Send aria-hidden />
+          {t.download.phoneSend}
+        </Button>
+      </section>
+
+      <section aria-labelledby="download-app" className="glass -mt-4 flex flex-col gap-6 rounded-[var(--radius-card)] p-6 md:-mt-6 md:p-8 pointer-coarse:-mt-8">
         <div>
           <h2 id="download-app" className="text-2xl">{t.download.cardTitle}</h2>
           <p className="mt-1 text-muted-foreground">

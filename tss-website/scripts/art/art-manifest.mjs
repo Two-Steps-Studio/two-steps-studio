@@ -22,7 +22,7 @@ const EXT = /\.(webp|png|svg)$/i;
 // Prefer the lightest format when the same drawing exists twice.
 const RANK = { webp: 0, svg: 1, png: 2 };
 // Widest the site ever draws a file (an island at 2x on a wide screen).
-const MAX_WIDTH = 1400;
+const MAX_WIDTH = 1100;
 
 let files = [];
 try {
@@ -37,8 +37,8 @@ for (const file of files) {
 const version = (name, ext) =>
   createHash("sha1").update(readFileSync(path.join(dir, `${name}.${ext}`))).digest("hex").slice(0, 8);
 
-// WebP copy of a PNG, named by the PNG's hash, so an unchanged PNG is not
-// converted again. Old copies are removed.
+// WebP copy of a PNG, named by the PNG's hash and the width, so an unchanged
+// PNG is not converted again. Old copies are removed.
 mkdirSync(webDir, { recursive: true });
 const keep = new Set();
 const manifest = {};
@@ -48,13 +48,13 @@ for (const [name, ext] of Object.entries(best).sort(([a], [b]) => a.localeCompar
     manifest[name] = { ext, v };
     continue;
   }
-  const webName = `${name}-${v}.webp`;
+  const webName = `${name}-${v}-${MAX_WIDTH}.webp`;
   keep.add(webName);
   const webPath = path.join(webDir, webName);
   if (!existsSync(webPath)) {
     await sharp(path.join(dir, `${name}.png`))
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-      .webp({ quality: 85, alphaQuality: 90, effort: 5 })
+      .webp({ quality: 80, alphaQuality: 90, effort: 5 })
       .toFile(webPath);
   }
   manifest[name] = { ext, v, web: webName };

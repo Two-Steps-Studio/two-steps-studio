@@ -1,16 +1,16 @@
 "use client";
 
 import { AuthCard } from "@/components/AuthCard";
+import { ProviderLogin } from "@/components/ProviderLogin";
 import { useState } from "react";
 import { useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
 import { useLanguage } from "@/hooks/use-translation";
-import { loginHref } from "@/lib/safe-next";
+import { loginHref, safeNextPath } from "@/lib/safe-next";
 import registerUser from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LanguageSelect } from "@/components/LanguageSelect";
 import { toast } from "sonner";
 import { Loader2, MailCheck } from "lucide-react";
 import { CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
@@ -94,6 +94,14 @@ export default function RegisterPage() {
     );
   }
 
+  const termsLinks = (
+    <>
+      <a href={`/${language}/terms`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.termsLinkText}</a>
+      {t.registrationExtra.acceptSuffix}
+      <a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.privacyLinkText}</a>
+    </>
+  );
+
   return (
     <AuthCard>
         <CardHeader className="space-y-1 relative z-10 text-center">
@@ -104,7 +112,15 @@ export default function RegisterPage() {
             {t.auth.registerSubtitle}
           </CardDescription>
         </CardHeader>
-        <CardContent className="relative z-10">
+        <CardContent className="relative z-10 px-6 sm:px-10">
+          {/* An invitation (?ref=) is counted only for accounts made with the form. */}
+          {!ref && (
+            <ProviderLogin signUp next={safeNextPath(next)} divider={t.loginExtra.orWithEmail}>
+              <p className="mt-2 text-pretty text-center text-sm text-muted-foreground">
+                {t.registrationExtra.providerTerms}{termsLinks}.
+              </p>
+            </ProviderLogin>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="fullName">{t.auth.fullName}</Label>
@@ -152,10 +168,6 @@ export default function RegisterPage() {
               />
             </div>
             <p id="password-hint" className="-mt-2 text-xs text-muted-foreground">{t.auth.passwordHint}</p>
-            <div className="space-y-2">
-              <Label>{t.settings.language}</Label>
-              <LanguageSelect />
-            </div>
             <div className="flex items-start gap-2 py-2">
               <input
                 id="terms"
@@ -167,7 +179,7 @@ export default function RegisterPage() {
               {/* Plain label: the ui Label is a flex row, which spread the words
                   and links of this sentence apart on phones. */}
               <label htmlFor="terms" className="text-sm text-[var(--text-muted)] leading-snug cursor-pointer">
-                {t.registrationExtra.acceptPrefix}<a href={`/${language}/terms`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.termsLinkText}</a>{t.registrationExtra.acceptSuffix}<a href={`/${language}/privacy`} target="_blank" className="text-ocean-ink underline">{t.registrationExtra.privacyLinkText}</a>
+                {t.registrationExtra.acceptPrefix}{termsLinks}
               </label>
             </div>
             <Button

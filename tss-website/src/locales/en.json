@@ -1000,7 +1000,12 @@
       "rpm": ".rpm package"
     },
     "featuresTitle": "What it does",
-    "changelogTitle": "What's new"
+    "changelogTitle": "What's new",
+    "phoneTitle": "This app is for computers",
+    "phoneText": "Send yourself the link and open it on Windows or Linux. On a phone, everything except installing games and plugins is right here on the site.",
+    "phoneSend": "Send the link",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Could not copy the link"
   },
   "shopPage": {
     "title": "Cosmetics",
@@ -1053,14 +1058,15 @@
     "connectionErrorTitle": "Server connection error",
     "supabaseNotConfigured": "Supabase is not configured",
     "loadingIn": "SIGNING IN...",
-    "orLoginWith": "or log in with",
     "google": "Google",
     "discord": "Discord",
     "discordErrorTitle": "Discord login error",
     "unexpectedErrorTitle": "An unexpected error occurred",
     "checkConnection": "Check your internet connection or try again shortly.",
     "googleErrorTitle": "Google login error",
-    "oauthFailed": "The sign-in was not completed. Please try again."
+    "oauthFailed": "The sign-in was not completed. Please try again.",
+    "orWithEmail": "or with e-mail",
+    "discordNote": "Only accounts made with Discord can post, comment, react and follow."
   },
   "registrationExtra": {
     "termsRequiredTitle": "You must accept the terms",
@@ -1070,7 +1076,8 @@
     "acceptPrefix": "I accept the ",
     "termsLinkText": "terms",
     "acceptSuffix": " and the ",
-    "privacyLinkText": "privacy policy"
+    "privacyLinkText": "privacy policy",
+    "providerTerms": "By signing up with Discord you accept the "
   },
   "forgotPassword": {
     "title": "Forgot your password?",
@@ -1685,12 +1692,13 @@
   },
   "discoverHero": {
     "title": "Two Steps Studio",
-    "lead": "Games, music and tools, made by a small studio and its community. Each island is one department - click one to go in.",
+    "lead": "Games, music and tools, made by a small studio and its community. Each island is one department - pick one to go in.",
     "cityLabel": "A city of Two Steps Studio islands: Studio, Games, Records, Films and Dev joined by bridges, with sprites walking around",
     "ctaDownload": "Download the app",
     "ctaJoin": "Join us",
     "films": "Films",
-    "directoryLabel": "Studio islands"
+    "directoryLabel": "Studio islands",
+    "ctaCommunity": "Community"
   },
   "islandPage": {
     "studio": {

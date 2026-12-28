@@ -71,7 +71,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
           <p className="text-sm">{t.signInToPost}</p>
           <Link
             href={withLocale(loginHref(withLocale("/community", lang)), lang)}
-            className="rounded-md bg-[var(--text)] px-4 py-2 text-sm font-semibold text-[var(--bg)]"
+            className="inline-flex min-h-10 items-center rounded-xl bg-[var(--text)] px-4 py-2 text-sm font-semibold text-[var(--bg)]"
           >
             {t.signIn}
           </Link>

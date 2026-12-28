@@ -1,13 +1,12 @@
 "use client";
 
 import { AuthCard } from "@/components/AuthCard";
+import { ProviderLogin } from "@/components/ProviderLogin";
 import { safeNextPath } from "@/lib/safe-next";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
-import Image from "next/image";
 import { useLanguage } from "@/hooks/use-translation";
-import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +22,6 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   // Back to the page that sent the visitor here (Follow, a protected page...).
   const next = safeNextPath(searchParams.get("next"));
-  const isDesktopApp = useIsDesktopApp();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -84,42 +82,6 @@ export default function LoginPage() {
     }
   };
   
-  const handleGoogleLogin = async () => {
-    try {
-      if (!supabase) {
-        toast.error(t.loginExtra.googleErrorTitle, {
-          description: t.loginExtra.supabaseNotConfigured
-        });
-      } else {
-        setLoading(true);
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            // In the desktop app (tss-desktop) the sign-in runs in the
-            // person's browser - Google refuses embedded windows - and the
-            // final redirect goes to tss://, which the OS hands back to the
-            // app. The app then opens /auth/callback with the code in its
-            // own window, where the sign-in started.
-            redirectTo: isDesktopApp
-              ? `tss://auth/callback?next=${encodeURIComponent(next)}`
-              : `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-          },
-        });
-        // signInWithOAuth returns {data, error} and doesn't throw - a
-        // provider-side failure (misconfigured/disabled) used to be
-        // completely silent: no toast, no log, the button just re-enabled.
-        if (error) {
-          console.error("Google login error:", error);
-          toast.error(t.loginExtra.googleErrorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
-        }
-      }
-    } catch (err) {
-      toast.error(t.loginExtra.googleErrorTitle);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <AuthCard>
         <CardHeader className="space-y-2 relative z-10 text-center pb-4">
@@ -131,7 +93,8 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="relative z-10 px-6 sm:px-10">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <ProviderLogin next={next} divider={t.loginExtra.orWithEmail} />
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-sm">{t.auth.email}</Label>
               <Input
@@ -151,7 +114,7 @@ export default function LoginPage() {
                 <Label htmlFor="password" className="text-sm">{t.auth.password}</Label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-ocean-ink hover:underline font-bold"
+                  className="py-2 text-sm font-semibold text-ocean-ink hover:underline"
                 >
                   {t.auth.forgotPassword}
                 </Link>
@@ -183,73 +146,8 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
-          
-          <div className="relative my-7">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[var(--border-color)]"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="bg-[var(--card-bg)] px-3 text-[var(--text-muted)]">{t.loginExtra.orLoginWith}</span>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              variant="outline"
-              className="h-12"
-            >
-              <Image 
-                src="/assets/Logo/Google/google_logo.svg" 
-                alt="" 
-                width={20} 
-                height={20} 
-                className="size-5"
-              />
-              {t.loginExtra.google}
-            </Button>
-            <Button
-              onClick={async () => {
-                if (!supabase) {
-                  toast.error(t.loginExtra.discordErrorTitle, {
-                    description: t.loginExtra.supabaseNotConfigured
-                  });
-                } else {
-                  setLoading(true);
-                  const { error } = await supabase.auth.signInWithOAuth({
-                    provider: "discord",
-                    options: {
-                      redirectTo: isDesktopApp
-                        ? `tss://auth/callback?next=${encodeURIComponent(next)}`
-                        : `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-                    },
-                  });
-                  // This didn't even read the returned error before - a
-                  // provider-side failure looked identical to nothing
-                  // happening at all when the button was clicked.
-                  if (error) {
-                    console.error("Discord login error:", error);
-                    toast.error(t.loginExtra.discordErrorTitle, { description: authErrorText(error, t.auth.supabaseErrors) });
-                  }
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-[#5865F2] text-white hover:bg-[#4752C4]"
-            >
-              <Image 
-                src="/assets/Logo/Discord/discord_logo.svg" 
-                alt="" 
-                width={20} 
-                height={20} 
-                className="size-5 brightness-0 invert"
-              />
-              {t.loginExtra.discord}
-            </Button>
-          </div>
         </CardContent>
-        <CardFooter className="relative z-10 flex flex-col gap-6 pt-6 pb-10">
+        <CardFooter className="relative z-10 flex flex-col">
           <div className="text-center text-sm">
             <p className="text-[var(--text-muted)]">
               {t.auth.noAccount}{" "}
