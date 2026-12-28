@@ -10,10 +10,7 @@ export function UpcomingBeats({ beats, className }: { beats: Beat[]; className?:
   const tb = t.recordsBeats;
   return (
     <section className={cn("flex flex-col gap-8", className)}>
-      <div className="flex flex-col gap-2">
-        <SectionTitle>{tb.upcomingTitle}</SectionTitle>
-        <p className="max-w-xl text-pretty text-lg text-muted-foreground">{tb.upcomingLead}</p>
-      </div>
+      <SectionTitle>{tb.upcomingTitle}</SectionTitle>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {beats.map((beat) => (
           <li key={beat.id} className="glass flex items-center gap-5 overflow-hidden rounded-[var(--radius-card)] p-5">

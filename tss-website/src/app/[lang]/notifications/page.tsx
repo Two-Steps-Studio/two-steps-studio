@@ -64,7 +64,7 @@ export default async function NotificationsPage({ params }: Props) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title={t.title} lead={t.lead} />
+      <PageHeader title={t.title} />
       {viewerId && (
         <Link href={withLocale("/settings#notifications", lang)} className="w-fit text-sm font-semibold text-ocean-ink hover:underline">
           {t.settingsLink}

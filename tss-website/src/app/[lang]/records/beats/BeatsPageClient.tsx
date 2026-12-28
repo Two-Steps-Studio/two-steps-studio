@@ -164,7 +164,6 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
         <IslandEmpty
           island="records"
           title={t.recordsBeats.emptyTitle}
-          hint={t.recordsBeats.emptyNone}
         />
       ) : (
         <div className="flex flex-col gap-4">

@@ -108,9 +108,6 @@ export default function RegisterPage() {
           <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.auth.registerTitle}
           </h1>
-          <CardDescription className="text-[var(--text-muted)]">
-            {t.auth.registerSubtitle}
-          </CardDescription>
         </CardHeader>
         <CardContent className="relative z-10 px-6 sm:px-10">
           {/* An invitation (?ref=) is counted only for accounts made with the form. */}

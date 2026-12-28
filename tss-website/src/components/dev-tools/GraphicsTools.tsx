@@ -158,7 +158,7 @@ function ContrastTool() {
   ];
 
   return (
-    <ToolCard title={t.devTools.contrastTitle} description={t.devTools.contrastDesc}>
+    <ToolCard title={t.devTools.contrastTitle}>
       <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
         <HexField id="dt-con-fg" label={t.devTools.contrastText} value={fg} onChange={setFg} />
         <Button type="button" variant="outline" size="icon" className={actionButton} aria-label={t.devTools.unitSwap} onClick={() => { setFg(bg); setBg(fg); }}>

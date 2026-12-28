@@ -315,9 +315,6 @@ export default function SettingsPage() {
         <Icon className="text-ocean-ink shrink-0 size-8" />
         <div className="text-center mt-1">
           <div className="text-sm font-bold">{label}</div>
-          {value === "light" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.lightDesc}</div>}
-          {value === "dark" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.darkDesc}</div>}
-          {value === "system" && <div className="mt-1 text-xs text-muted-foreground">{t.settings.systemDesc}</div>}
         </div>
       </button>
     );
@@ -329,7 +326,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl">
       {/* The first section draws the line under the title. */}
-      <PageHeader title={t.settings.title} lead={t.settings.subtitle} className="border-b-0" />
+      <PageHeader title={t.settings.title} className="border-b-0" />
 
       <SettingsSection title={t.settings.appearance}>
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -387,7 +384,7 @@ export default function SettingsPage() {
           {discordLogo}
           <div className="min-w-0 flex-1">
             <div className="font-bold">Discord</div>
-            <div className="text-sm text-muted-foreground">{discord ? discord.username : t.settings.connectDiscordDesc}</div>
+            {discord && <div className="text-sm text-muted-foreground">{discord.username}</div>}
           </div>
           {discord ? (
             <>

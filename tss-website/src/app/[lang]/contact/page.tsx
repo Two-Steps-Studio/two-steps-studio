@@ -47,7 +47,7 @@ export default function ContactPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
-      <PageHeader title={t.contact.title} lead={t.contact.subtitle} sprite="plain" />
+      <PageHeader title={t.contact.title} sprite="plain" />
       <div className="grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16">
         <dl className="flex flex-col divide-y divide-[var(--border-color)] self-start [&>div]:py-4 [&>div:first-child]:pt-0">
           <div>

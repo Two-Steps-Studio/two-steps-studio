@@ -4,19 +4,19 @@ import Link from "@/components/locale-link";
 import Image from "next/image";
 import { X, Sun, Moon, Settings, LayoutDashboard } from "lucide-react";
 import { usePathname } from "@/lib/locale-navigation";
-import { cn } from "../lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { useSectionTheme } from "../hooks/use-section-theme";
 import { useLanguage } from "../hooks/use-translation";
 import { useTheme } from "next-themes";
+import { SidebarItem, sidebarRow } from "./SidebarItem";
 import { SidebarStats } from "./SidebarStats";
 import { supabase } from "@/lib/supabase";
 import { useMounted } from "@/hooks/use-mounted";
 import { getProfileId } from "@/lib/profile-id";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, ISLAND_CLASSES, ISLAND_SECTIONS, isActivePath, type NavItem } from "@/lib/navigation";
+import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, isActivePath, type NavItem } from "@/lib/navigation";
 
 export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const pathname = usePathname();
@@ -83,11 +83,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
     };
   }, [user]);
 
-  const [stats, setStats] = useState({
-    total_members: 0,
-    online_users: 0,
-    total_voice_minutes: 0
-  });
+  const [stats, setStats] = useState<ComponentProps<typeof SidebarStats>["stats"]>(null);
 
   // Pobierz dane od razu, potem co 60 sekund
   useEffect(() => {
@@ -105,6 +101,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
         // surfacing as a hard error (Next's dev overlay treats console.error
         // as a reportable error even though this is already handled).
         console.warn('[Sidebar] Fetch stats failed:', error);
+        setStats((now) => now ?? { total_members: 0, online_users: 0, total_voice_minutes: 0 });
       }
     };
 
@@ -117,57 +114,28 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
   const isVisible = (item: NavItem) => !item.island || categoryVisibility[item.island];
 
-  const renderItem = (item: NavItem) => {
-    const active = isActivePath(pathname, item.href);
-    const island = item.island ? ISLAND_CLASSES[item.island] : null;
-    const sections = item.island ? ISLAND_SECTIONS[item.island] : [];
-    return (
-      <li key={item.href}>
-        <Link
-          href={item.href}
-          onClick={close}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]",
-            active
-              ? island?.active ?? "bg-ocean-bg text-ocean-ink"
-              : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-          )}
-        >
-          <item.icon className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden />
-          <span className="truncate">{t.nav[item.labelKey]}</span>
-          {island && <span className={cn("ml-auto w-2 h-2 rounded-full", island.dot)} aria-hidden />}
-        </Link>
-        {/* Two columns: always in view without pushing Community and the Journal off the screen. */}
-        {sections.length > 0 && (
-          <ul className="ml-[1.1875rem] mb-1 grid grid-cols-2 gap-x-1 border-l-2 border-[var(--border-color)] pl-2">
-            {sections.map((section) => {
-              const current = isActivePath(pathname, section.href);
-              return (
-                <li key={section.href} className="min-w-0">
-                  <Link
-                    href={section.href}
-                    onClick={close}
-                    aria-current={current ? "page" : undefined}
-                    className={cn(
-                      "block truncate rounded-lg px-2 py-1 text-[0.8125rem] font-medium transition-colors",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]",
-                      current
-                        ? cn("font-semibold", island?.active)
-                        : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                    )}
-                  >
-                    {section.label(t)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </li>
-    );
-  };
+  // The one island whose pages are open beside the menu.
+  const [openIsland, setOpenIsland] = useState<string | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(openTimer.current), []);
+
+  const renderItem = (item: NavItem) => (
+    <SidebarItem
+      key={item.href}
+      item={item}
+      pathname={pathname}
+      open={openIsland === item.href}
+      onOpen={(open, delay = 0) => {
+        clearTimeout(openTimer.current);
+        const apply = () => setOpenIsland((now) => (open ? item.href : now === item.href ? null : now));
+        if (delay) openTimer.current = setTimeout(apply, delay);
+        else apply();
+      }}
+      onNavigate={close}
+    />
+  );
+  const adminRow = sidebarRow(isActivePath(pathname, "/admin"));
+  const settingsRow = sidebarRow(pathname === "/settings");
 
   const SidebarContent = (
     <div className="flex flex-col h-full py-3 bg-[var(--sidebar-bg)] border-r border-[var(--border-color)]">
@@ -192,59 +160,34 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
         </button>
       </div>
 
-      {/* The menu comes before the numbers, so every link fits on a normal screen; the thin scrollbar shows when it doesn't. */}
-      <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin]">
-        <nav className="px-3 pb-3" aria-label={t.nav.mainMenu}>
-          <ul className="space-y-0.5">{MAIN_NAV.map(renderItem)}</ul>
+      <SidebarStats translations={t} stats={stats} />
 
-          <h2 className="mt-3 mb-1 px-3 text-xs font-semibold text-[var(--text-muted)]">
-            {t.nav.islands}
-          </h2>
-          <ul className="space-y-0.5">{ISLAND_NAV.filter(isVisible).map(renderItem)}</ul>
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]" aria-label={t.nav.mainMenu}>
+        <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
+        <ul aria-label={t.nav.islands} className="my-3 space-y-1 border-y border-[var(--border-color)] py-3">
+          {ISLAND_NAV.filter(isVisible).map(renderItem)}
+        </ul>
+        <ul className="space-y-1">{SECONDARY_NAV.map(renderItem)}</ul>
+      </nav>
 
-          <ul className="mt-3 space-y-0.5">{SECONDARY_NAV.map(renderItem)}</ul>
-        </nav>
-        <SidebarStats translations={t} stats={stats} />
-      </div>
-
-      <div className="px-3 pt-3 border-t border-[var(--border-color)] space-y-1">
+      <div className="space-y-1 border-t border-[var(--border-color)] px-3 pt-3">
         {isAdmin && (
-          <Link
-            href="/admin"
-            onClick={close}
-            aria-current={isActivePath(pathname, "/admin") ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
-              isActivePath(pathname, "/admin")
-                ? "bg-ocean-bg text-ocean-ink"
-                : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            )}
-          >
-            <LayoutDashboard size={16} aria-hidden />
-            <span>{t.nav.adminPanel}</span>
+          <Link href="/admin" onClick={close} aria-current={isActivePath(pathname, "/admin") ? "page" : undefined} className={adminRow.row}>
+            <span className={adminRow.tile}><LayoutDashboard size={16} aria-hidden /></span>
+            <span className="truncate">{t.nav.adminPanel}</span>
           </Link>
         )}
         <div className="flex items-center gap-1">
-          <Link
-            href="/settings"
-            onClick={close}
-            aria-current={pathname === "/settings" ? "page" : undefined}
-            className={cn(
-              "flex flex-1 items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
-              pathname === "/settings"
-                ? "bg-ocean-bg text-ocean-ink"
-                : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            )}
-          >
-            <Settings size={16} aria-hidden />
-            <span>{t.nav.settings}</span>
+          <Link href="/settings" onClick={close} aria-current={pathname === "/settings" ? "page" : undefined} className={settingsRow.row}>
+            <span className={settingsRow.tile}><Settings size={16} aria-hidden /></span>
+            <span className="truncate">{t.nav.settings}</span>
           </Link>
           {mounted && (
             <button
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
               aria-label={t.nav.darkMode}
               aria-pressed={resolvedTheme === "dark"}
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
             >
               {resolvedTheme === "dark" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
             </button>

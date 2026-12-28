@@ -88,9 +88,6 @@ export default function LoginPage() {
           <h1 className="headline font-display text-4xl font-normal leading-none">
             {t.auth.loginTitle}
           </h1>
-          <CardDescription className="text-[var(--text-muted)] text-pretty text-base">
-            {t.auth.loginSubtitle}
-          </CardDescription>
         </CardHeader>
         <CardContent className="relative z-10 px-6 sm:px-10">
           <ProviderLogin next={next} divider={t.loginExtra.orWithEmail} />

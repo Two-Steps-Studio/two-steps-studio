@@ -44,7 +44,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t.title} lead={t.lead} />
+      <PageHeader title={t.title} />
 
       {/* Nothing to filter in an empty Journal. */}
       {(latest || kind) && <nav aria-label={t.filterLabel} className="flex flex-wrap gap-2">
@@ -74,7 +74,7 @@ export default async function JournalPage({ params, searchParams }: Props) {
           )}
         </div>
       ) : (
-        <IslandEmpty island="studio" title={t.empty} hint={t.emptyHint}>
+        <IslandEmpty island="studio" title={t.empty}>
           <Link href={withLocale("/community", lang)} className="font-semibold text-ocean-ink underline underline-offset-4">
             {messages[lang].nav.community}
           </Link>

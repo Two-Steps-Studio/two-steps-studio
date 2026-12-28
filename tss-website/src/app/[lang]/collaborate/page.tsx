@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = messages[lang].collaborate;
   return {
     title: `${t.title} - Two Steps Studio`,
-    description: t.lead,
+    description: t.metaDescription,
     alternates: {
       canonical: withLocale("/collaborate", lang),
       languages: { pl: "/pl/collaborate", en: "/en/collaborate", "x-default": "/pl/collaborate" },

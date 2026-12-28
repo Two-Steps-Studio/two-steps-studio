@@ -110,7 +110,8 @@ test("a profile that fails to load shows retry, never an empty form", async ({ p
 
 test("the menu opens an island's page directly", async ({ page, isMobile }) => {
   await page.goto("/pl");
-  if (isMobile) await page.getByRole("button", { name: "Wyspy" }).click();
+  // Beside the menu on a big screen, in the "Islands" panel on a phone.
+  await page.getByRole("button", { name: isMobile ? "Wyspy" : "Podstrony: Records" }).click();
   await page.getByRole("link", { name: "Wtyczki", exact: true }).first().click();
   await expect(page).toHaveURL(/\/pl\/records\/plugins$/);
   const pill = page.getByRole("navigation", { name: "Na wyspie" }).getByRole("link", { name: "Wtyczki" });

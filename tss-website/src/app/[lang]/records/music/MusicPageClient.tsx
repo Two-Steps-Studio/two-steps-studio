@@ -96,7 +96,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
         <IslandEmpty
           island="records"
           title={t.recordsMusic.emptyTitle}
-          hint={searchQuery || selectedGenre !== "all" ? t.recordsMusic.emptyFiltered : t.recordsMusic.emptyNone}
+          hint={searchQuery || selectedGenre !== "all" ? t.recordsMusic.emptyFiltered : undefined}
         />
       ) : (
         <ul className="-mt-4">
