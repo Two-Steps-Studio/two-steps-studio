@@ -181,6 +181,36 @@ export async function getFollowState(target: FollowTarget): Promise<{ count: num
   }
 }
 
+/** Who and what the visitor follows, newest first; null when it could not be read. */
+export async function listFollowing(viewerId: string): Promise<{ people: Author[]; projects: PostProject[] } | null> {
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase
+      .from("follows")
+      .select("profile_id, project_id")
+      .eq("follower_id", viewerId)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const people = (data ?? []).flatMap((f) => (f.profile_id ? [f.profile_id as string] : []));
+    const projects = (data ?? []).flatMap((f) => (f.project_id ? [f.project_id as string] : []));
+    const [authors, projectRows] = await Promise.all([
+      authorsById(supabase, people),
+      projects.length
+        ? supabase.from("projects").select("id, slug, island, title_pl, title_en").in("id", projects)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (projectRows.error) throw projectRows.error;
+    const projectMap = new Map(((projectRows.data ?? []) as PostProject[]).map((p) => [p.id, p]));
+    return {
+      people: people.flatMap((id) => authors.get(id) ?? []),
+      projects: projects.flatMap((id) => projectMap.get(id) ?? []),
+    };
+  } catch (error) {
+    console.error("[community] list following failed:", describeDbError(error));
+    return null;
+  }
+}
+
 /** Projects the visitor is an active member of: the composer's "about a project" list. */
 export async function listMyProjects(viewerId: string): Promise<{ id: string; title: string }[]> {
   const supabase = await createClient();

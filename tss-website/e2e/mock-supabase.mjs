@@ -93,7 +93,7 @@ const notifications = [
   { id: 2, recipient_id: "111", kind: "invite", actor_id: "222", post_id: null, project_id: "p3", data: { role: "editor" }, read_at: "2026-12-08T08:00:00Z", created_at: "2026-12-07T18:00:00Z" },
   { id: 1, recipient_id: "111", kind: "project_post", actor_id: "222", post_id: posts[2].id, project_id: "p3", data: { excerpt: "Szukam kogoś do dźwięków do Nocy w lesie" }, read_at: "2026-12-08T08:00:00Z", created_at: "2026-12-07T18:02:00Z" },
 ];
-const follows = [{ id: 1, follower_id: "222", profile_id: "111", project_id: null }];
+const follows = [{ id: 1, follower_id: "222", profile_id: "111", project_id: null }, { id: 2, follower_id: "111", profile_id: null, project_id: "p2" }];
 const USER_ID = "00000000-0000-0000-0000-00000000000a";
 const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
 const JWKS = JSON.stringify({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: "e2e", alg: "ES256", use: "sig" }] });
