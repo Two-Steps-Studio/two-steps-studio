@@ -1085,7 +1085,7 @@
   },
   "privacyPage": {
     "title": "Polityka prywatności",
-    "lastUpdated": "Ostatnia aktualizacja: 26 grudnia 2026",
+    "lastUpdated": "Ostatnia aktualizacja: 28 grudnia 2026",
     "sections": [
       {
         "title": "1. Kto odpowiada za Twoje dane",
@@ -1100,6 +1100,7 @@
           "Konto: adres e-mail, nazwa użytkownika, awatar, hasło (przechowywane wyłącznie jako skrót), a przy logowaniu przez Discord lub Google także identyfikator i nazwa z tego serwisu.",
           "Aktywność w społeczności: posty, komentarze, reakcje, obserwowani, zgłoszenia, projekty i wpisy, które publikujesz, oraz gry dodane do konta.",
           "Dane z naszego bota na Discordzie: poziom, XP, monety, ekwipunek, czas na kanałach głosowych.",
+          "Wpisy o aktywności na naszym serwerze Discord: nazwa użytkownika, dołączenie i odejście, nowy poziom, zakup w sklepie bota oraz początek wiadomości (do 120 znaków, najwyżej jedna na 2 minuty od osoby) z kanałów, które widzi bot. Ostatnie 15 wpisów, razem z treścią wiadomości, jest publicznie dostępne przez stronę /dashboard, także bez logowania.",
           "Formularze: treść wiadomości z formularza kontaktowego, zgłoszenia rekrutacyjne, adres e-mail zapisany do newslettera.",
           "Płatności: informacja o zakupie i kwocie. Danymi karty zajmuje się Stripe, my ich nie widzimy.",
           "Dane techniczne: adres IP i informacje o przeglądarce w logach serwera, używane do ochrony przed nadużyciami.",
@@ -1110,6 +1111,7 @@
         "title": "3. Po co i na jakiej podstawie",
         "items": [
           "Prowadzenie konta i funkcji społeczności - umowa (art. 6 ust. 1 lit. b RODO).",
+          "Publiczne wpisy o aktywności na serwerze Discord - nasz prawnie uzasadniony interes w pokazywaniu życia społeczności (art. 6 ust. 1 lit. f RODO). Możesz się sprzeciwić, pisząc na support@twostepsstudio.gg.",
           "Odpowiedzi na wiadomości i rozpatrzenie zgłoszeń rekrutacyjnych - Twoja prośba i nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. b i f RODO).",
           "Newsletter - Twoja zgoda (art. 6 ust. 1 lit. a RODO), którą możesz wycofać w każdej chwili.",
           "Płatności i rozliczenia - obowiązki prawne, np. podatkowe (art. 6 ust. 1 lit. c RODO).",
@@ -1144,6 +1146,7 @@
         "title": "6. Jak długo przechowujemy dane",
         "items": [
           "Dane konta i aktywności - do usunięcia konta.",
+          "Wpisy o aktywności na serwerze Discord - do usunięcia na Twoją prośbę. Usunięcie konta na stronie ich nie kasuje, dlatego napisz na support@twostepsstudio.gg.",
           "Wiadomości z formularza kontaktowego - 12 miesięcy od ostatniej odpowiedzi.",
           "Zgłoszenia rekrutacyjne i propozycje współpracy - 12 miesięcy od ich rozpatrzenia.",
           "Newsletter - do wypisania się.",

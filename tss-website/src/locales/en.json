@@ -1085,7 +1085,7 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "lastUpdated": "Last updated: 26 December 2026",
+    "lastUpdated": "Last updated: 28 December 2026",
     "sections": [
       {
         "title": "1. Who is responsible for your data",
@@ -1100,6 +1100,7 @@
           "Account: e-mail address, username, avatar, password (stored only as a hash), and when you sign in with Discord or Google, your id and name from that service.",
           "Community activity: posts, comments, reactions, follows, reports, and the projects and entries you publish, and the games on your account.",
           "Data from our Discord bot: level, XP, coins, inventory, time in voice channels.",
+          "Activity entries from our Discord server: username, joining and leaving, a new level, a purchase in the bot's shop, and the start of a message (up to 120 characters, at most one every 2 minutes per person) from channels the bot can see. The latest 15 entries, including the message text, are publicly available through the /dashboard page, also without signing in.",
           "Forms: messages from the contact form, recruitment applications, the e-mail address you sign up to the newsletter with.",
           "Payments: what you bought and the amount. Card details are handled by Stripe; we never see them.",
           "Technical data: IP address and browser details in server logs, used to protect against abuse.",
@@ -1110,6 +1111,7 @@
         "title": "3. Why and on what legal basis",
         "items": [
           "Running your account and community features - contract (Art. 6(1)(b) GDPR).",
+          "Public activity entries from the Discord server - our legitimate interest in showing community life (Art. 6(1)(f) GDPR). You can object by writing to support@twostepsstudio.gg.",
           "Answering messages and reviewing recruitment applications - your request and our legitimate interest (Art. 6(1)(b) and (f) GDPR).",
           "Newsletter - your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time.",
           "Payments and accounting - legal obligations such as tax law (Art. 6(1)(c) GDPR).",
@@ -1144,6 +1146,7 @@
         "title": "6. How long we keep data",
         "items": [
           "Account and activity data - until you delete your account.",
+          "Activity entries from the Discord server - until you ask us to delete them. Deleting your account on the site does not remove them, so write to support@twostepsstudio.gg.",
           "Contact form messages - 12 months after our last reply.",
           "Recruitment applications and collaboration proposals - 12 months after we decide on them.",
           "Newsletter - until you unsubscribe.",
