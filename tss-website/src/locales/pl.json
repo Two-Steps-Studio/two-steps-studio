@@ -207,7 +207,7 @@
     "loginTitle": "Witaj ponownie",
     "loginSubtitle": "Zaloguj się do swojego profilu, kosmetyków i społeczności.",
     "loginButton": "Zaloguj się",
-    "forgotPassword": "Zapomniałeś?",
+    "forgotPassword": "Nie pamiętasz?",
     "noAccount": "Nie masz jeszcze konta?",
     "registerLink": "Zarejestruj się",
     "loginSuccess": "Zalogowano pomyślnie!",
@@ -1000,7 +1000,12 @@
       "rpm": "Pakiet .rpm"
     },
     "featuresTitle": "Co potrafi",
-    "changelogTitle": "Co nowego"
+    "changelogTitle": "Co nowego",
+    "phoneTitle": "Ta aplikacja jest na komputer",
+    "phoneText": "Wyślij sobie link i otwórz go na Windowsie albo Linuksie. Na telefonie wszystko poza instalowaniem gier i wtyczek masz tutaj, na stronie.",
+    "phoneSend": "Wyślij link",
+    "linkCopied": "Link skopiowany",
+    "linkCopyFailed": "Nie udało się skopiować linku"
   },
   "shopPage": {
     "title": "Kosmetyki",
@@ -1053,14 +1058,15 @@
     "connectionErrorTitle": "Błąd połączenia z serwerem",
     "supabaseNotConfigured": "Supabase nie jest skonfigurowany",
     "loadingIn": "WCHODZĘ...",
-    "orLoginWith": "albo zaloguj się przez",
     "google": "Google",
     "discord": "Discord",
     "discordErrorTitle": "Błąd logowania Discord",
     "unexpectedErrorTitle": "Wystąpił nieoczekiwany błąd",
     "checkConnection": "Sprawdź połączenie internetowe lub spróbuj za chwilę.",
     "googleErrorTitle": "Błąd logowania Google",
-    "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz."
+    "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz.",
+    "orWithEmail": "albo e-mailem",
+    "discordNote": "Pisanie, komentowanie i obserwowanie działa tylko na kontach z Discorda."
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
@@ -1070,7 +1076,8 @@
     "acceptPrefix": "Akceptuję ",
     "termsLinkText": "regulamin",
     "acceptSuffix": " i ",
-    "privacyLinkText": "politykę prywatności"
+    "privacyLinkText": "politykę prywatności",
+    "providerTerms": "Zakładając konto przez Discord albo Google, akceptujesz "
   },
   "forgotPassword": {
     "title": "Nie pamiętasz hasła?",
@@ -1685,12 +1692,13 @@
   },
   "discoverHero": {
     "title": "Two Steps Studio",
-    "lead": "Gry, muzyka i narzędzia, robione przez małe studio i jego społeczność. Każda wyspa to jeden dział - kliknij, żeby wejść.",
+    "lead": "Gry, muzyka i narzędzia, robione przez małe studio i jego społeczność. Każda wyspa to jeden dział - wybierz, dokąd wchodzisz.",
     "cityLabel": "Miasto z wysp Two Steps Studio: Studio, Games, Records, Films i Dev połączone mostami, po których chodzą duszki",
     "ctaDownload": "Pobierz aplikację",
     "ctaJoin": "Dołącz do nas",
     "films": "Films",
-    "directoryLabel": "Wyspy studia"
+    "directoryLabel": "Wyspy studia",
+    "ctaCommunity": "Społeczność"
   },
   "islandPage": {
     "studio": {

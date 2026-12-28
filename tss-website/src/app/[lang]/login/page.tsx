@@ -1,12 +1,9 @@
-import { Suspense } from "react";
+import { connection } from "next/server";
 import LoginPage from "./login";
 
-// LoginPage reads useSearchParams(), which needs a Suspense boundary
-// now that there is no route-wide loading.tsx.
-export default function Page() {
-  return (
-    <Suspense>
-      <LoginPage />
-    </Suspense>
-  );
+// Rendered per request, because LoginPage reads useSearchParams(): prerendered,
+// the page came without the card, which then pushed the footer down.
+export default async function Page() {
+  await connection();
+  return <LoginPage />;
 }

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
 import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
@@ -21,7 +22,7 @@ const PROFILES = [
     { href: GITHUB_URL, label: "GitHub" },
 ];
 
-const LINK = "inline-block py-1 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink";
+const LINK = "inline-block py-1 pointer-coarse:py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink";
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -82,7 +83,11 @@ export function Footer() {
                     </Column>
                 </nav>
             </div>
-            <p className="mt-10 border-t border-[var(--border-color)] pt-5 text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
+            <div className="mt-10 flex min-h-10 items-center justify-between gap-4 border-t border-[var(--border-color)] pt-4">
+                <p className="text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
+                {/* From lg up the header has the language buttons. */}
+                <div className="-mr-2.5 lg:hidden"><LanguageSelect /></div>
+            </div>
         </footer>
     );
 }

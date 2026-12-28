@@ -292,6 +292,11 @@ html[data-window-buttons] .window-bar-content {
     a {
       padding-inline: 0;
     }
+    /* Whole cards that are links bring their own spacing: this padding left
+       a white strip above their picture. */
+    a:has(> div) {
+      padding: 0;
+    }
     /* Not for links inside running text: the padding pushed the words of
        a sentence apart ("Akceptuję   regulamin   i   politykę"). */
     :where(p, label, li, span, small) a {

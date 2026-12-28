@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ISLAND_THEME } from "@/components/projects/island-theme";
+import { JoinButton } from "@/components/discover/JoinButton";
 import { IslandCity } from "@/components/world/IslandCity";
 import { IslandDirectory } from "@/components/world/IslandDirectory";
 import { withLocale, type Locale } from "@/lib/i18n";
@@ -27,15 +28,13 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
         <p className="max-w-[34rem] text-pretty text-lg font-medium leading-snug md:text-2xl">{t.lead}</p>
         <div className="flex shrink-0 flex-wrap gap-3">
-          <Button asChild size="lg" className="in-data-[desktop=tauri]:hidden">
+          <Button asChild size="lg" className="in-data-[desktop=tauri]:hidden pointer-coarse:hidden">
             <Link href={withLocale("/download", lang)}>
               <Download aria-hidden="true" />
               {t.ctaDownload}
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href={withLocale("/login", lang)}>{t.ctaJoin}</Link>
-          </Button>
+          <JoinButton />
         </div>
       </div>
       <IslandDirectory islands={islands} label={t.directoryLabel}>

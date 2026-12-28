@@ -15,7 +15,6 @@ import PWAController from "@/components/PWAController";
 import { PageTransition } from "@/components/PageTransition";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import InstallPrompt from "@/components/InstallPrompt";
 import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -184,7 +183,6 @@ export default async function RootLayout({
             <Footer />
           </div>
           <BottomNavigation />
-          <InstallPrompt />
         </Providers>
         <ServiceWorkerRegister />
         <Analytics />

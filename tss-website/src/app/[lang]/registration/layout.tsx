@@ -1,10 +1,10 @@
 import { pageMetadata } from "@/lib/page-metadata";
-import { Suspense } from "react";
+import { connection } from "next/server";
 
 export const generateMetadata = pageMetadata("registration", "/registration");
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  // The page reads useSearchParams(), which needs a Suspense boundary now that
-  // there is no route-wide loading.tsx.
-  return <Suspense>{children}</Suspense>;
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  // Rendered per request, because the page reads useSearchParams() - see login/page.tsx.
+  await connection();
+  return children;
 }
