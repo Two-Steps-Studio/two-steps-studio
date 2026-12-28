@@ -39,7 +39,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t.title} lead={term ? t.resultsFor.replace("{q}", term) : undefined} sprite="plain" />
+      <PageHeader title={t.title} lead={term ? t.resultsFor.replace("{q}", term) : undefined} scene="search" />
 
       {/* Refine the query here; on a phone this is the only search field. */}
       <Form action={withLocale("/search", lang)} role="search" aria-label={t.title} className="flex max-w-xl gap-2">
@@ -58,7 +58,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
         <Button type="submit" size="lg">{t.title}</Button>
       </Form>
 
-      {term && !found && <IslandEmpty island="studio" title={failed ? t.failed : t.empty.replace("{q}", term)} hint={failed ? messages[lang].pageError.lead : t.emptyHint} />}
+      {term && !found && <IslandEmpty island="studio" art="empty-no-results" title={failed ? t.failed : t.empty.replace("{q}", term)} hint={failed ? messages[lang].pageError.lead : t.emptyHint} />}
 
       {recent.length > 0 && (
         <section aria-labelledby="search-recent" className="flex flex-col gap-4 pt-4">

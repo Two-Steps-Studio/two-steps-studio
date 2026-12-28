@@ -50,7 +50,7 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div className={cn("flex flex-col gap-10", theme.accent)}>
-      <SectionHero island="records" islandName={messages[lang].islandPage.records.title} title={t.title} lead={t.lead} />
+      <SectionHero island="records" scene="plugins" islandName={messages[lang].islandPage.records.title} title={t.title} lead={t.lead} />
 
       <IslandSubnav island="records" />
 

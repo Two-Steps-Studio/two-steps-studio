@@ -57,7 +57,7 @@ export default function DownloadPageClient({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-14 md:gap-16">
-      <PageHeader title={t.download.title} lead={t.download.subtitle} />
+      <PageHeader title={t.download.title} lead={t.download.subtitle} scene="download" />
 
       {/* On a phone the installers are of no use yet. */}
       <section aria-labelledby="download-phone" className="-mt-6 hidden flex-col items-start gap-4 rounded-[var(--radius-card)] bg-ocean-bg p-6 pointer-coarse:flex">

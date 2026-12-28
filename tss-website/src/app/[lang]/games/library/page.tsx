@@ -45,7 +45,7 @@ export default function GameLibraryPage() {
 
   return (
     <div className="container mx-auto max-w-7xl">
-      <SectionHero island="games" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
+      <SectionHero island="games" scene="library" islandName={t.islandPage.games.title} title={t.gamesLibrary.title} className="mb-10" />
       <IslandSubnav island="games" className="mb-10" />
 
       {gameIds.length > 0 ? (

@@ -411,6 +411,19 @@ picture:has(img[src$=".avif"]) {
 
 /* Discover map (components/world): walkers bob a little as they walk.
    Islands float in city-life.ts, which moves bridges and walkers with them. */
+/* Page scenes (components/Scene.tsx) drift like the islands on the map. */
+@keyframes scene-float {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+.scene-float {
+  animation: scene-float 3.6s ease-in-out infinite alternate;
+}
+/* The drawings have black outlines: on a dark page they get a light edge. */
+.dark .art-outline {
+  filter: drop-shadow(2px 0 0 #f7f4ee) drop-shadow(-2px 0 0 #f7f4ee) drop-shadow(0 2px 0 #f7f4ee) drop-shadow(0 -2px 0 #f7f4ee);
+}
+
 @keyframes city-step {
   from { transform: translateY(0); }
   to { transform: translateY(-6px); }

@@ -29,7 +29,7 @@ export default async function CollaboratePage({ params }: Props) {
   const t = messages[lang].collaborate;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-      <PageHeader title={t.title} lead={t.lead} sprite="dev" />
+      <PageHeader title={t.title} lead={t.lead} scene="collaborate" />
 
       <SubmissionForm />
 

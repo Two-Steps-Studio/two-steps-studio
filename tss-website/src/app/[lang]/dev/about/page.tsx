@@ -16,7 +16,7 @@ export default function AboutPage() {
   const c = t.devAbout;
   return (
     <div className="container mx-auto max-w-7xl">
-      <SectionHero island="dev" islandName={t.islandPage.dev.title} title={c.title} className="mb-10" />
+      <SectionHero island="dev" scene="dev-about" islandName={t.islandPage.dev.title} title={c.title} className="mb-10" />
       <IslandSubnav island="dev" className="mb-14" />
       <SplitSection id="dev-build" title={c.whatWeBuildTitle}>
         <ul className="border-t-4 border-dev-art">

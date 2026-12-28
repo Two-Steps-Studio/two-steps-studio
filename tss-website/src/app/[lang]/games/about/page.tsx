@@ -15,7 +15,7 @@ export default function Page() {
   ];
   return (
     <div className="container mx-auto max-w-7xl">
-      <SectionHero island="games" islandName={t.islandPage.games.title} title={c.title} className="mb-10" />
+      <SectionHero island="games" scene="games-about" islandName={t.islandPage.games.title} title={c.title} className="mb-10" />
       <IslandSubnav island="games" className="mb-14" />
       <div className="flex flex-col gap-16 md:gap-24">
         <SplitSection id="games-prototype" title={c.prototypeTitle}>

@@ -38,7 +38,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
 
   return (
       <div className="container mx-auto max-w-7xl">
-        <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsPodcasts.title} className="mb-10" />
+        <SectionHero island="records" scene="podcasts" islandName={t.islandPage.records.title} title={t.recordsPodcasts.title} className="mb-10" />
 
       <IslandSubnav island="records" className="mb-10" />
 
@@ -75,6 +75,7 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
           island="records"
           title={t.recordsPodcasts.emptyTitle}
           hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : undefined}
+          art={searchQuery || selectedSeason !== "all" ? "empty-no-results" : undefined}
         />
       ) : (
         <ul className="-mt-4">

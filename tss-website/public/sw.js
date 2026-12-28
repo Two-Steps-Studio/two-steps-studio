@@ -24,7 +24,11 @@ const MAX_PAGES = 60;
 const MAX_MEDIA = 200;
 const CACHED_API = ['/api/games'];
 
+// The painted picture on offlinePage(), saved while there is a network.
+const OFFLINE_ART = '/art/color/empty-offline.png';
+
 self.addEventListener('install', (event) => {
+  caches.open(STATIC).then((cache) => cache.add(OFFLINE_ART)).catch(() => {});
   event.waitUntil(self.skipWaiting());
 });
 
@@ -86,7 +90,7 @@ function offlinePage(request) {
   const again = pl ? 'Spróbuj ponownie' : 'Try again';
   // The link matters in the desktop app, which has no reload button.
   return new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Steps Studio</title><body style="background:#0b0b10;color:#eee;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><main style="text-align:center;padding:24px"><p>${text}</p><a href="" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#1bbdbd;color:#1a1a1a;font-weight:700;text-decoration:none">${again}</a></main>`,
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Steps Studio</title><body style="background:#f7f4ee;color:#1a1a1a;font:18px system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><main style="text-align:center;padding:24px;max-width:28rem"><img src="${OFFLINE_ART}" alt="" width="800" height="600" style="width:100%;height:auto"><p>${text}</p><a href="" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#1bbdbd;color:#1a1a1a;font-weight:700;text-decoration:none">${again}</a></main>`,
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
   );
 }

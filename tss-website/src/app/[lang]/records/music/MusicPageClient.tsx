@@ -60,7 +60,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
 
   return (
     <div className="container mx-auto max-w-7xl">
-      <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsMusic.title} className="mb-10" />
+      <SectionHero island="records" scene="music" islandName={t.islandPage.records.title} title={t.recordsMusic.title} className="mb-10" />
 
       <IslandSubnav island="records" className="mb-10" />
 
@@ -97,6 +97,7 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
           island="records"
           title={t.recordsMusic.emptyTitle}
           hint={searchQuery || selectedGenre !== "all" ? t.recordsMusic.emptyFiltered : undefined}
+          art={searchQuery || selectedGenre !== "all" ? "empty-no-results" : undefined}
         />
       ) : (
         <ul className="-mt-4">
