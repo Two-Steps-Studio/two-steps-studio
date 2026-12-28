@@ -107,7 +107,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           className={cn(
             "rounded-xl border-[var(--border-color)]",
-            value === option.value && "border-[var(--color-dev)] bg-[var(--color-dev)]/15"
+            value === option.value && "border-[var(--color-dev)] bg-[var(--color-dev)]/15 dark:border-[var(--color-dev)] dark:bg-[var(--color-dev)]/15"
           )}
         >
           {option.label}

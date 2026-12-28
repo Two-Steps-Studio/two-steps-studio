@@ -14,9 +14,10 @@ export default function LogoutButton() {
       <Button
         onClick={signOut}
         disabled={loading}
-        className="rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold h-11 px-6"
+        variant="outline"
+        className="h-11 text-games-ink"
       >
-        <LogOut className="mr-2" size={16} />
+        <LogOut aria-hidden="true" />
         {t.profile.logout}
       </Button>
     </div>

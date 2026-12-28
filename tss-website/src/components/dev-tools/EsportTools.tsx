@@ -67,7 +67,7 @@ function SensitivityTool() {
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-dev)]/40 bg-[var(--color-dev)]/10 p-4">
             <div>
               <p className="text-xs text-[var(--text-muted)]">{GAMES.find((g) => g.id === to)!.name}</p>
-              <p className="font-mono text-3xl font-bold text-[var(--text)]">{convertedText}</p>
+              <p className="font-display text-3xl text-[var(--text)]">{convertedText}</p>
             </div>
             <CopyButton value={convertedText} />
           </div>

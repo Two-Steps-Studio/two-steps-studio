@@ -5,7 +5,6 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, User, Image as ImageIcon, Save, Check, Frame, Palette } from "lucide-react";
 import { useRouter } from "@/lib/locale-navigation";
 import Link from "@/components/locale-link";
@@ -232,19 +231,11 @@ export default function ProfileForm({
   };
 
   return (
-    <Card className="group relative flex flex-col overflow-hidden rounded-2xl bg-[var(--bg)] border border-[var(--border-color)] backdrop-blur-xl shadow-xl">
-
-      <CardHeader className="relative z-10 border-b border-[var(--border-color)] pb-6">
-        <CardTitle className="font-[family-name:var(--font-space)] text-xl flex items-center gap-2">
-          <User className="text-ocean-ink" /> {t.profileForm.editProfile}
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="relative z-10 pt-6">
+    <>
         <form onSubmit={handleUpdate} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="username" className="text-[var(--text)] ml-1 font-[family-name:var(--font-outfit)] flex items-center gap-2">
+              <Label htmlFor="username" className="text-[var(--text)] flex items-center gap-2">
                 <User size={14} /> {t.profileForm.usernameLabel}
               </Label>
               <Input
@@ -253,13 +244,13 @@ export default function ProfileForm({
                 maxLength={50}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="rounded-2xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] placeholder:text-zinc-500 focus:border-[var(--color-general)] focus:ring-[var(--color-general)]/20 transition-all duration-300 h-12"
+                className="rounded-xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] placeholder:text-zinc-500 h-12"
                 placeholder={t.profileForm.usernamePlaceholder}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="avatarFile" className="text-[var(--text)] ml-1 font-[family-name:var(--font-outfit)] flex items-center gap-2">
+              <Label htmlFor="avatarFile" className="text-[var(--text)] flex items-center gap-2">
                 <ImageIcon size={14} /> {t.profileForm.uploadFileLabel}
               </Label>
               <Input
@@ -267,17 +258,17 @@ export default function ProfileForm({
                 type="file"
                 accept="image/*"
                 onChange={onFileSelected}
-                className="rounded-2xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] file:text-[var(--text)] file:bg-[var(--color-general)] file:border-0 file:rounded-xl file:px-4 file:py-2 h-12"
+                className="rounded-xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] file:text-[var(--text)] file:bg-[var(--color-general)] file:border-0 file:rounded-xl file:px-4 file:py-2 h-12"
               />
-              <p className="text-xs text-[var(--text)] font-[family-name:var(--font-outfit)]">
+              <p className="text-xs text-[var(--text)]">
                 {uploading ? t.profileForm.uploading : t.profileForm.supportedFormats}
               </p>
-              {errorMsg && <p className="text-xs text-red-500 font-[family-name:var(--font-outfit)]">{errorMsg}</p>}
+              {errorMsg && <p className="text-xs text-red-500">{errorMsg}</p>}
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[var(--text)] ml-1 font-[family-name:var(--font-outfit)] flex items-center gap-2">
+            <Label className="text-[var(--text)] flex items-center gap-2">
               <ImageIcon size={14} /> {t.profileForm.backgroundLabel}
             </Label>
             {/* "Two Steps Studio" stays free/always-selectable (the shared
@@ -285,7 +276,7 @@ export default function ProfileForm({
                 background is now a shop_items purchase, same restriction as
                 frames/nick colors. */}
             {ownedBackgrounds.length === 0 && (
-              <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
+              <p className="text-xs text-[var(--text)] opacity-60">
                 {t.profileForm.noBackgroundsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             )}
@@ -321,11 +312,11 @@ export default function ProfileForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[var(--text)] ml-1 font-[family-name:var(--font-outfit)] flex items-center gap-2">
+            <Label className="text-[var(--text)] flex items-center gap-2">
               <Frame size={14} /> {t.profileForm.frameLabel}
             </Label>
             {ownedFrames.length === 0 ? (
-              <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
+              <p className="text-xs text-[var(--text)] opacity-60">
                 {t.profileForm.noFramesOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
@@ -364,11 +355,11 @@ export default function ProfileForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[var(--text)] ml-1 font-[family-name:var(--font-outfit)] flex items-center gap-2">
+            <Label className="text-[var(--text)] flex items-center gap-2">
               <Palette size={14} /> {t.profileForm.nickColorLabel}
             </Label>
             {ownedNickColors.length === 0 ? (
-              <p className="text-xs text-[var(--text)] opacity-60 font-[family-name:var(--font-outfit)]">
+              <p className="text-xs text-[var(--text)] opacity-60">
                 {t.profileForm.noColorsOwnedPrefix}<Link href="/profile/cosmetics" className="text-ocean-ink underline">{t.profileForm.visitShop}</Link>.
               </p>
             ) : (
@@ -404,14 +395,14 @@ export default function ProfileForm({
           </div>
 
           {saveErrorMsg && (
-            <p className="text-sm text-red-500 font-[family-name:var(--font-outfit)] text-center md:text-right">{saveErrorMsg}</p>
+            <p className="text-sm text-red-500 text-center md:text-right">{saveErrorMsg}</p>
           )}
 
-          <div className="flex justify-end pt-2">
+          <div className="pt-2">
             <Button
               type="submit"
               disabled={loading || uploading}
-              className="w-full md:w-auto px-8 rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent font-bold h-12 transition-colors"
+              className="h-11 w-full md:w-auto"
             >
               {loading ? (
                 <>
@@ -427,8 +418,7 @@ export default function ProfileForm({
             </Button>
           </div>
         </form>
-      </CardContent>
       <AvatarCropper file={pendingCropFile} onCancel={() => setPendingCropFile(null)} onCropped={handleCropped} />
-    </Card>
+    </>
   );
 }

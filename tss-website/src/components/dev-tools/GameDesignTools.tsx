@@ -39,7 +39,7 @@ export function DropChanceTool() {
         <>
           <div className="rounded-2xl bg-[var(--surface)] p-4">
             <p className="text-xs text-[var(--text-muted)]">{t.devTools.dropAtLeastOnce}</p>
-            <p className="font-mono text-3xl font-bold tabular-nums text-[var(--text)]">{pct.format(atLeastOnce)}</p>
+            <p className="font-display text-3xl text-[var(--text)]">{pct.format(atLeastOnce)}</p>
             <p className="text-xs text-[var(--text-muted)]">
               {t.devTools.dropNone}: {pct.format(1 - atLeastOnce)} · {t.devTools.dropExpected}: {nf.format(1 / p)}
             </p>

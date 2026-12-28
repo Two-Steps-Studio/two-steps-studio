@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
 import { Switch } from "@/components/ui/switch";
 
 // Kinds a person may turn off; moderation notices always arrive (the
@@ -58,24 +58,17 @@ export function NotificationMutesCard() {
   };
 
   return (
-    <Card id="notifications" className="scroll-mt-24 rounded-xl glass bg-white/0 dark:bg-black/40 border-2 border-[var(--color-general)]/30">
-      <CardHeader>
-        <CardTitle className="text-[var(--text)]">{s.notifications}</CardTitle>
-        <p className="text-sm text-[var(--text-muted)]">{s.notificationsHint}</p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {KINDS.map(([kind, label]) => (
-          <div key={kind} className="flex items-center justify-between px-4 py-3 rounded-xl bg-[var(--bg)]/50">
-            <div className="font-medium">{s[label]}</div>
-            <Switch
-              aria-label={s[label]}
-              checked={!muted.includes(kind)}
-              onCheckedChange={(v) => toggle(kind, v)}
-              disabled={saving}
-            />
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+    <SettingsSection id="notifications" title={s.notifications} hint={s.notificationsHint}>
+      {KINDS.map(([kind, label]) => (
+        <SettingsRow key={kind} label={s[label]}>
+          <Switch
+            aria-label={s[label]}
+            checked={!muted.includes(kind)}
+            onCheckedChange={(v) => toggle(kind, v)}
+            disabled={saving}
+          />
+        </SettingsRow>
+      ))}
+    </SettingsSection>
   );
 }

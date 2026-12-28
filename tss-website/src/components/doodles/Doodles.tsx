@@ -46,16 +46,19 @@ export function GrassLine({ className, ...p }: P) {
 export function MiniSprite({
   look = "plain",
   walk = false,
+  face,
   className,
 }: {
   look?: "plain" | "games" | "records" | "dev" | "studio" | "films";
   walk?: boolean;
+  /** One of FACE (WalkerArt); happy by default. */
+  face?: number;
   className?: string;
 }) {
   return (
     <svg viewBox="-50 -90 100 100" overflow="visible" aria-hidden="true" className={base(className)}>
       <g className={walk ? "city-walker" : undefined}>
-        <WalkerArt look={look} x={-50} y={-90} size={100} />
+        <WalkerArt look={look} x={-50} y={-90} size={100} face={face} />
       </g>
     </svg>
   );

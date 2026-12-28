@@ -8,14 +8,16 @@ import ProfileForm from "./profile-form";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { PublicProfileSettings } from "@/components/profile/PublicProfileSettings";
 import { ProjectInvitations } from "@/components/projects/ProjectInvitations";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { SettingsSection } from "@/components/SettingsSection";
+import { Input } from "@/components/ui/input";
+import { pillClass } from "@/lib/pill";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toProxiedAvatarUrl } from "@/lib/discord-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Mail, Shield, Trophy, Star, Bell, Link as LinkIcon, CheckCircle2, Coins, Award, Lock, MessageSquare, Mic, Copy, Check, Gift, ShoppingBag, Crown, Zap, Globe, LayoutDashboard } from "lucide-react";
+import { Mail, Shield, Trophy, Link as LinkIcon, CheckCircle2, Lock, MessageSquare, Mic, Copy, Check, ShoppingBag, Crown, Zap, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import LogoutButton from "./logout-button";
@@ -347,7 +349,7 @@ export default function ProfilePage() {
     };
 
     return (
-        <div className="container mx-auto p-6 space-y-8 md:mt-6 max-w-6xl pb-16" suppressHydrationWarning>
+        <div className="mx-auto w-full max-w-6xl space-y-10 pb-16" suppressHydrationWarning>
 
             {/* ── PROFIL ── the same header as /u/<handle>, with the owner's badges under the name. */}
             <ProfileHeader
@@ -394,168 +396,107 @@ export default function ProfilePage() {
                 </div>
             </ProfileHeader>
 
-            {/* ── PROGRAM POLECEŃ ── */}
-            <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                <Card className="bg-transparent border-0 shadow-none rounded-2xl">
-                    <CardContent className="p-6 flex flex-col md:flex-row items-center gap-4">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <div className="h-11 w-11 rounded-full bg-[var(--color-general)]/15 flex items-center justify-center shrink-0">
-                                <Gift size={20} className="text-ocean-ink" />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="font-bold text-sm text-[var(--text)]">{t.profile.referralTitle}</p>
-                                <p className="text-xs text-[var(--text)] opacity-60">{t.profile.referralDescription}</p>
-                            </div>
+            {/* One flat list of sections under the header: money, ranking,
+                achievements, then everything the owner can change. */}
+            <div>
+            <SettingsSection title={t.profile.statistics} className="border-t-0 pt-0 md:pt-0">
+                <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
+                    {[
+                        { label: t.profile.wallet, value: (profile?.money ?? 0).toLocaleString(intlLocale(language)), coin: true },
+                        { label: t.profile.bank, value: (profile?.bank ?? 0).toLocaleString(intlLocale(language)), coin: true },
+                        { label: t.profile.plnBalance, value: `${(profile?.pln_balance ?? 0).toLocaleString(intlLocale(language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`, coin: false },
+                    ].map((s) => (
+                        <div key={s.label} className="flex flex-col-reverse gap-1">
+                            <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                            <dd className="flex items-center gap-2 font-display text-3xl leading-none md:text-4xl">
+                                {s.value}
+                                {s.coin && <Image src="/assets/discord/coin/Coin_TSS.png" alt="" width={26} height={26} />}
+                            </dd>
                         </div>
-                        <div className="flex items-center gap-2 w-full md:w-auto">
-                            <input
-                                readOnly
-                                aria-label={t.profile.referralTitle}
-                                value={referralLink}
-                                onFocus={(e) => e.target.select()}
-                                className="min-w-0 flex-1 md:w-64 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] text-[var(--text)] text-xs px-3 h-10 truncate"
-                            />
-                            <Button type="button" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="rounded-2xl bg-[var(--color-general)] hover:bg-[var(--color-general)]/80 text-on-accent h-10 shrink-0">
-                                {refLinkCopied ? <Check size={16} /> : <Copy size={16} />}
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* ── STATYSTYKI + TOPKA ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-                {/* Statystyki */}
-                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)]  font-bold flex items-center">
-                            <Star size={18} className="mr-2 text-ocean-ink" /> {t.profile.statistics}
-                        </CardHeader>
-                        <CardContent className="p-6 space-y-4">
-                            <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.wallet}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-ocean-ink">{(profile?.money ?? 0).toLocaleString(intlLocale(language))}</span>
-                                    <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} />
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.bank}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-ocean-ink">{(profile?.bank ?? 0).toLocaleString(intlLocale(language))}</span>
-                                    <Image src="/assets/discord/coin/Coin_TSS.png" alt="C" width={24} height={24} className="opacity-80" />
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg)] border border-[var(--border-color)]">
-                                <span className="text-sm font-bold text-[var(--text-muted)]">{t.profile.plnBalance}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xl font-black text-ocean-ink">{profile?.pln_balance?.toFixed(2) || "0.00"} zł</span>
-                                </div>
-                            </div>
-                            <Button asChild className="w-full rounded-2xl font-bold gap-2">
-                                <Link href="/profile/cosmetics">
-                                    <ShoppingBag size={18} />
-                                    {t.profile.goToShop}
-                                </Link>
-                            </Button>
-                            <div className="flex gap-2">
-                                <input
-                                    type="text"
-                                    value={promoCode}
-                                    onChange={(e) => setPromoCode(e.target.value)}
-                                    onKeyDown={(e) => e.key === "Enter" && redeemPromoCode()}
-                                    placeholder={t.profile.promoCodePlaceholder}
-                                    aria-label={t.profile.promoCodePlaceholder}
-                                    className="min-w-0 flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--bg)] px-4 py-2 text-sm outline-none focus:border-[var(--color-general)] text-[var(--text)]"
-                                />
-                                <Button
-                                    variant="outline"
-                                    className="rounded-2xl font-bold shrink-0"
-                                    disabled={redeemingPromo || !promoCode.trim()}
-                                    onClick={redeemPromoCode}
-                                >
-                                    <Gift size={16} className="mr-1.5" />
-                                    {t.profile.redeemCode}
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    ))}
+                </dl>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Button asChild className="h-11">
+                        <Link href="/profile/cosmetics">
+                            <ShoppingBag aria-hidden="true" />
+                            {t.profile.goToShop}
+                        </Link>
+                    </Button>
+                    <div className="flex min-w-0 flex-1 gap-2 sm:max-w-sm">
+                        <Input
+                            value={promoCode}
+                            onChange={(e) => setPromoCode(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && redeemPromoCode()}
+                            placeholder={t.profile.promoCodePlaceholder}
+                            aria-label={t.profile.promoCodePlaceholder}
+                            className="h-11 bg-[var(--card-bg)]"
+                        />
+                        <Button variant="outline" className="h-11 shrink-0" disabled={redeemingPromo || !promoCode.trim()} onClick={redeemPromoCode}>
+                            {t.profile.redeemCode}
+                        </Button>
+                    </div>
                 </div>
+            </SettingsSection>
 
-                {/* Topka */}
-                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl flex flex-col h-[520px] overflow-hidden">
-                    <Card className="bg-transparent border-0 shadow-none rounded-2xl flex-1 flex flex-col min-h-0">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 flex flex-col gap-3 pb-4 flex-shrink-0">
-                            <div className="flex items-center text-[var(--text)] font-bold">
-                                <Trophy size={18} className="mr-2 text-ocean-ink" /> {t.profile.leaderboard}
-                            </div>
-                            <div className="flex gap-2 w-full">
-                                <button
-                                    type="button"
-                                    aria-pressed={topTab === "level"}
-                                    onClick={() => setTopTab("level")}
-                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "level" ? "bg-[var(--color-general)] text-on-accent" : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100 "}`}
-                                >
-                                    <Trophy size={14} className="inline mr-1.5 -mt-0.5" /> {t.profile.levels}
-                                </button>
-                                <button
-                                    type="button"
-                                    aria-pressed={topTab === "money"}
-                                    onClick={() => setTopTab("money")}
-                                    className={`flex-1 py-1.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${topTab === "money" ? "bg-[var(--color-general)] text-on-accent " : "bg-[var(--bg)] text-[var(--text)] opacity-60 border-[var(--border-color)] hover:opacity-100"}`}
-                                >
-                                    <Coins size={14} className="inline mr-1.5 -mt-0.5" /> {t.profile.money}
-                                </button>
-                            </div>
-                        </CardHeader>
-                        <div className="flex-1 overflow-y-auto min-h-0 p-4 space-y-2 no-scrollbar">
-                            {topList.length === 0 && (
-                                <p className="pt-8 text-center text-sm text-muted-foreground">{rankingLoaded ? t.profile.leaderboardEmpty : t.profile.loading}</p>
-                            )}
-                            {topList.map((u, idx) => (
-                                // Route by u.id (profiles.id, the Discord snowflake used
-                                // consistently everywhere else - proxy.ts, RLS, RPCs) rather
-                                // than the separate profiles.discord_id column, which can be
-                                // empty/stale and pointed the public profile lookup at nothing.
-                                <Link key={u.id} href={`/profile/${u.id}`} className={cn("w-full flex items-center justify-between p-4 rounded-xl border transition-colors hover:border-[var(--color-general)]/40",
-                                    u.id === discordId ? "bg-[var(--color-general)]/10 border-[var(--color-general)]/30" : "",
-                                    idx === 0 ? "bg-yellow-500/10" : "",
-                                    idx === 1 ? "bg-zinc-500/10" : "",
-                                    idx === 2 ? "bg-orange-600/10" : "",
-                                    idx > 2 ? "bg-[var(--bg)]" : ""
-                                )}>
-                                    <div className="flex items-center gap-4">
-                                        <span className="font-black w-6 text-center">{u.rank}</span>
-                                        <Avatar className="h-9 w-9 shrink-0">
-                                            <AvatarImage src={toProxiedAvatarUrl(u.avatar_url)} />
-                                            <AvatarFallback className="text-xs bg-[var(--bg)] text-ocean-ink font-bold">
-                                                {(u.username || u.discord_name || "?")[0]}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div className="flex-1 min-w-0">
-                                            <div className={cn("font-bold truncate text-sm", u.id === discordId ? "text-ocean-ink" : "")}>{u.username || u.discord_name || u.email?.split("@")[0] || (u.discord_id ? u.discord_id.slice(0, 14) : t.profile.unknown)}</div>
-                                            <div className="text-xs opacity-50">
-                                                {topTab === "level" ? `${t.profile.levelLabel} ${u.level ?? 1}` : `${(u.money / 1000).toFixed(1)}K ${t.profile.coinsShort}`}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    </Card>
+            <SettingsSection title={t.profile.referralTitle} hint={t.profile.referralDescription}>
+                <div className="flex max-w-xl gap-2">
+                    <Input
+                        readOnly
+                        aria-label={t.profile.referralTitle}
+                        value={referralLink}
+                        onFocus={(e) => e.target.select()}
+                        className="h-11 truncate bg-[var(--card-bg)]"
+                    />
+                    <Button type="button" size="icon" variant="outline" onClick={copyReferralLink} aria-label={t.profile.referralCopy} className="size-11 shrink-0">
+                        {refLinkCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                    </Button>
                 </div>
-            </div>
+            </SettingsSection>
+
+            <SettingsSection title={t.profile.leaderboard}>
+                <div className="mb-4 flex flex-wrap gap-2">
+                    {([["level", t.profile.levels], ["money", t.profile.money]] as const).map(([tab, label]) => (
+                        <button key={tab} type="button" aria-pressed={topTab === tab} onClick={() => setTopTab(tab)} className={pillClass(topTab === tab)}>
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                {topList.length === 0 ? (
+                    <p className="text-muted-foreground">{rankingLoaded ? t.profile.leaderboardEmpty : t.profile.loading}</p>
+                ) : (
+                    <ol className="max-h-[26rem] overflow-y-auto">
+                        {topList.map((u) => (
+                            // Route by u.id (profiles.id, the Discord snowflake used
+                            // consistently everywhere else - proxy.ts, RLS, RPCs) rather
+                            // than the separate profiles.discord_id column, which can be
+                            // empty/stale and pointed the public profile lookup at nothing.
+                            <li key={u.id} className="border-b border-[var(--border-color)] last:border-0">
+                                <Link
+                                    href={`/profile/${u.id}`}
+                                    className={cn("flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--surface-hover)]", u.id === discordId && "bg-ocean-bg text-ocean-ink")}
+                                >
+                                    <span className={cn("w-8 shrink-0 text-center tabular-nums", u.rank <= 3 ? "font-display text-2xl" : "font-semibold text-muted-foreground")}>{u.rank}</span>
+                                    <Avatar className="h-9 w-9 shrink-0">
+                                        <AvatarImage src={toProxiedAvatarUrl(u.avatar_url)} />
+                                        <AvatarFallback className="bg-[var(--surface-hover)] text-xs font-bold">
+                                            {(u.username || u.discord_name || "?")[0]}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <span className="min-w-0 flex-1 truncate font-semibold">{u.username || u.discord_name || (u.discord_id ? u.discord_id.slice(0, 14) : t.profile.unknown)}</span>
+                                    <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                                        {topTab === "level" ? `${t.profile.levelLabel} ${u.level ?? 1}` : `${((u.money ?? 0) / 1000).toFixed(1)}K ${t.profile.coinsShort}`}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </SettingsSection>
 
             {/* ── OSIĄGNIĘCIA ── */}
             {achievements.length > 0 && (
-                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] backdrop-blur-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
-                            <Award size={18} className="mr-2 text-ocean-ink" /> {t.profile.achievements}
-                        </CardHeader>
-                        <CardContent className="p-6">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <SettingsSection title={t.profile.achievements}>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {achievements.map((a) => {
                                     const current = statForRequirement(a.requirement_type, profile);
                                     const target = a.requirement_value || 1;
@@ -574,9 +515,9 @@ export default function ProfilePage() {
                                             title={text.description}
                                             className={cn(
                                                 "flex items-center gap-3 p-4 rounded-2xl border transition-all",
-                                                unlocked ? "bg-[var(--bg)]" : "bg-[var(--bg)] opacity-40 grayscale"
+                                                unlocked ? "bg-[var(--card-bg)]" : "bg-[var(--card-bg)] opacity-40 grayscale"
                                             )}
-                                            style={unlocked ? { borderColor: `${color}55`, boxShadow: `0 0 0 1px ${color}22` } : { borderColor: "var(--border-color)" }}
+                                            style={{ borderColor: unlocked ? color : "var(--border-color)" }}
                                         >
                                             <div
                                                 className={cn(
@@ -607,45 +548,31 @@ export default function ProfilePage() {
                                     );
                                 })}
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                </SettingsSection>
             )}
 
-            {/* ── USTAWIENIA ── */}
-            <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
-                <Card className="bg-transparent border-0 shadow-none rounded-2xl">
-                    <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
-                        <Bell size={18} className="mr-2 text-ocean-ink" /> {t.settings.title}
-                    </CardHeader>
-                    <CardContent className="p-8">
-                        <ProfileForm
-                            user={user}
-                            discordId={discordId}
-                            profile={profile}
-                            onUpdated={(p) => setProfile({ ...profile, ...p })}
-                        />
-                    </CardContent>
-                </Card>
-            </div>
+            <SettingsSection title={t.profileForm.editProfile}>
+                <ProfileForm
+                    user={user}
+                    discordId={discordId}
+                    profile={profile}
+                    onUpdated={(p) => setProfile({ ...profile, ...p })}
+                />
+            </SettingsSection>
 
             {discordId && <ProjectInvitations profileId={discordId} />}
 
-            {/* ── PROFIL PUBLICZNY (/u/<handle>) ── */}
+            {/* /u/<handle> */}
             {discordId && (
-                <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--card-bg)] shadow-xl">
-                    <Card className="bg-transparent border-0 shadow-none rounded-2xl">
-                        <CardHeader className="border-b border-black/10 dark:border-white/5 text-[var(--text)] font-bold flex items-center">
-                            <Globe size={18} className="mr-2 text-ocean-ink" /> {t.publicProfile.settingsTitle}
-                        </CardHeader>
-                        <CardContent className="p-8">
-                            <PublicProfileSettings profileId={discordId} />
-                        </CardContent>
-                    </Card>
-                </div>
+                <SettingsSection title={t.publicProfile.settingsTitle} hint={t.publicProfile.settingsLead}>
+                    <PublicProfileSettings profileId={discordId} />
+                </SettingsSection>
             )}
 
-            <LogoutButton />
+            <div className="border-t-2 border-[var(--text)] pt-8">
+                <LogoutButton />
+            </div>
+            </div>
             <BottomNavigation />
         </div>
     );

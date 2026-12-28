@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { PostCard } from "@/components/community/PostCard";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { JournalRow } from "@/components/journal/JournalCard";
+import { SplitSection } from "@/components/SplitSection";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { Button } from "@/components/ui/button";
 import { getViewerId, listPosts } from "@/lib/community-data";
@@ -39,7 +40,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
       )}
 
       {journal.length > 0 && (
-        <SplitSection id="discover-journal" title={t.journal} lead={t.journalLead} href={withLocale("/journal", lang)} more={t.journalAll}>
+        <SplitSection id="discover-journal" title={t.journal} lead={t.journalLead} action={<MoreLink href={withLocale("/journal", lang)}>{t.journalAll}</MoreLink>}>
           <ul className="border-t-2 border-[var(--text)]">
             {journal.map((e) => (
               <li key={e.id} className="border-b border-[var(--border-color)]">
@@ -50,7 +51,7 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
         </SplitSection>
       )}
 
-      <SplitSection id="discover-community" title={t.community} lead={t.communityLead} href={withLocale("/community", lang)} more={t.communityAll}>
+      <SplitSection id="discover-community" title={t.community} lead={t.communityLead} action={<MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>}>
         {posts.length > 0 ? (
           <div className="flex flex-col gap-4">
             {posts.slice(0, 3).map((p) => (
@@ -75,19 +76,11 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
   );
 }
 
-/** Title and link on the left, the list on the right: one entry looks as
- *  finished as ten. */
-function SplitSection({ id, title, lead, href, more, children }: { id: string; title: string; lead: string; href: string; more: string; children: ReactNode }) {
+function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-14">
-      <div className="flex flex-col items-start gap-5 self-start lg:sticky lg:top-28">
-        <SectionTitle id={id} subtitle={lead}>{title}</SectionTitle>
-        <Link href={href} className="group inline-flex items-center gap-2 font-semibold text-ocean-ink hover:underline">
-          {more}
-          <ArrowRight aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1" />
-        </Link>
-      </div>
+    <Link href={href} className="group inline-flex items-center gap-2 font-semibold text-ocean-ink hover:underline">
       {children}
-    </section>
+      <ArrowRight aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1" />
+    </Link>
   );
 }

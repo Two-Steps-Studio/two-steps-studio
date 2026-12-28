@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-translation";
 import { supabase } from "@/lib/supabase";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SettingsSection } from "@/components/SettingsSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,12 +53,9 @@ export function DeleteAccountCard() {
   };
 
   return (
-    <Card className="rounded-xl glass bg-[var(--card-bg)] border-2 border-red-500/40">
-      <CardHeader>
-        <CardTitle className="text-[var(--text)]">{d.title}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-[var(--text-muted)]">{d.description}</p>
+    <SettingsSection title={d.title}>
+      <div className="flex max-w-xl flex-col items-start gap-4">
+        <p className="text-sm text-muted-foreground">{d.description}</p>
         <AlertDialog onOpenChange={(open) => !open && setConfirm("")}>
           <AlertDialogTrigger asChild>
             <Button variant="destructive">{d.button}</Button>
@@ -86,7 +83,7 @@ export function DeleteAccountCard() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   );
 }

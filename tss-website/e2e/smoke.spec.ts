@@ -22,6 +22,11 @@ const PUBLIC_PAGES: [string, RegExp][] = [
   ["/pl/records", /Records/],
   ["/pl/records/plugins", /Wtyczki/],
   ["/pl/records/beats", /Beaty/],
+  ["/pl/records/music", /Muzyka/],
+  ["/pl/records/podcasts", /Podcasty/],
+  ["/pl/games/about", /O grach/],
+  ["/pl/dev/about", /O nas/],
+  ["/pl/dev/tools", /Narzędzia/],
   ["/pl/studio", /Studio/],
   ["/pl/contact", /Kontakt/],
   ["/pl/community", /Społeczność/],
@@ -155,3 +160,11 @@ for (const path of ["/pl/records/plugins", "/pl/records/beats"]) {
     expect(response.headers()["x-nextjs-prerender"]).toBeUndefined();
   });
 }
+
+test("the language can be changed in settings", async ({ page }) => {
+  await logIn(page);
+  await page.goto("/pl/settings");
+  await page.getByRole("group", { name: "Język / Language" }).getByRole("button", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/settings/);
+  await expect(page.locator("h1").first()).toContainText("Settings");
+});

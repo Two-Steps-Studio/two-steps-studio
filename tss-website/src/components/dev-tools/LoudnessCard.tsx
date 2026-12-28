@@ -33,7 +33,7 @@ export function LoudnessCard({ result }: { result: LoudnessResult }) {
         <div className="grid gap-4 md:grid-cols-[auto_1fr] md:gap-8">
           <div className="space-y-3">
             <div>
-              <p className="font-mono text-4xl font-bold tabular-nums text-[var(--text)]">
+              <p className="font-display text-4xl text-[var(--text)]">
                 {fmt(result.integrated)} <span className="text-base font-normal text-[var(--text-muted)]">LUFS</span>
               </p>
               <p className="text-xs text-[var(--text-muted)]">{t.devTools.loudnessIntegrated}</p>
