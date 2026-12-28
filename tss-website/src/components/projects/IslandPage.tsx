@@ -1,4 +1,5 @@
 import Link from "@/components/locale-link";
+import type { AudioPlugin } from "@/lib/audio-plugins";
 import type { Locale } from "@/lib/i18n";
 import type { Island, Project } from "@/lib/projects";
 import { messages } from "@/locales";
@@ -7,16 +8,19 @@ import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { ISLAND_THEME, islandArt } from "./island-theme";
 import { IslandDoors } from "./IslandDoors";
 import { IslandEmpty } from "./IslandEmpty";
+import { IslandPlugins } from "./IslandPlugins";
 import { ProjectGrid } from "./ProjectGrid";
 
 // An island opens like a poster: its name across a flat field of its colour,
 // with the island itself standing in front and hanging over the edge.
-export function IslandPage({ island, lang, projects, elsewhere = [] }: {
+export function IslandPage({ island, lang, projects, elsewhere = [], plugins = [] }: {
   island: Island;
   lang: Locale;
   projects: Project[];
   /** Projects of other islands, shown when this one has none. */
   elsewhere?: Project[];
+  /** The Records island's audio plugins. */
+  plugins?: AudioPlugin[];
 }) {
   const m = messages[lang];
   const copy = m.islandPage[island];
@@ -54,7 +58,9 @@ export function IslandPage({ island, lang, projects, elsewhere = [] }: {
         </section>
       )}
 
-      <section aria-labelledby="island-projects" className="flex flex-col gap-8">
+      {plugins.length > 0 && <IslandPlugins plugins={plugins} lang={lang} />}
+
+      {(projects.length > 0 || plugins.length === 0) && <section aria-labelledby="island-projects" className="flex flex-col gap-8">
         <SectionTitle id="island-projects">{m.islandPage.projects}</SectionTitle>
         {projects.length > 0 ? (
           <ProjectGrid projects={projects} lang={lang} />
@@ -67,7 +73,7 @@ export function IslandPage({ island, lang, projects, elsewhere = [] }: {
             </Link>
           </IslandEmpty>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

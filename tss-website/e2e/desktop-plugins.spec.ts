@@ -97,7 +97,7 @@ test("uninstalling a plugin asks first", async ({ page }) => {
 for (const [where, options] of [["an app without the plugin manager", { oldApp: true }], ["the app on Linux", { supported: false }]] as const) {
   test(`${where} keeps the download links`, async ({ page }) => {
     await asDesktopApp(page, options);
-    await expect(card(page, "CineView").getByRole("link", { name: /CineView-1.3.0-win64-setup.exe/ })).toBeVisible();
+    await expect(card(page, "CineView").getByRole("link", { name: /^Instalator CineView/ })).toBeVisible();
   });
 }
 

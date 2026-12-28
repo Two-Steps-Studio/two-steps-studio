@@ -55,7 +55,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
 
   const primaryClass = compact
     ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
-    : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors";
+    : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white";
 
   // A game goes on the account first and is installed from there. One that
   // is already on this computer keeps working either way, and without the
@@ -181,7 +181,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       ) : status === "error" ? (
         <Button
           onClick={retry}
-          className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"
+          className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white"
         >
           <RefreshCw size={18} className="mr-2" />
           {t.compGameInstall.retry}
@@ -189,18 +189,18 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       ) : status === "not-installed" ? (
         <Button
           onClick={() => install(title)}
-          className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"
+          className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white"
         >
           <Download size={18} className="mr-2" />
           {t.compGameInstall.downloadAndInstall}
         </Button>
       ) : isBusy ? (
-        <Button disabled className="w-full rounded-full font-medium">
+        <Button disabled className="w-full font-medium">
           <Loader2 size={18} className="mr-2 animate-spin" />
           {status === "updating" ? t.compGameInstall.updating : status === "repairing" ? t.compGameInstall.repairing : status === "verifying" || status === "checking" ? t.compGameInstall.verifying : t.compGameInstall.downloading}
         </Button>
       ) : status === "running" ? (
-        <Button disabled className="w-full rounded-full font-medium">
+        <Button disabled className="w-full font-medium">
           {t.compGameInstall.gameRunning}
         </Button>
       ) : (
@@ -208,7 +208,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           {status === "update-available" && (
             <Button
               onClick={update}
-              className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium transition-colors"
+              className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white"
             >
               <RefreshCw size={18} className="mr-2" />
               {t.compGameInstall.updateTo} {currentVersion}
@@ -218,19 +218,19 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
             onClick={launch}
             variant={status === "update-available" ? "outline" : "default"}
             className={status === "update-available"
-              ? "w-full border-[var(--color-games)]/30 text-[var(--color-games)] hover:bg-[var(--color-games)]/10 rounded-full font-medium"
-              : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white rounded-full font-medium"}
+              ? "w-full border-[var(--color-games)]/30 text-[var(--color-games)] hover:bg-[var(--color-games)]/10 font-medium"
+              : "w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white font-medium"}
           >
             <Play size={18} className="mr-2" />
             {t.compGameInstall.play}
           </Button>
           <div className="flex gap-2">
-            <Button onClick={repair} variant="outline" size="sm" className="flex-1 rounded-full text-xs">
+            <Button onClick={repair} variant="outline" size="sm" className="flex-1 text-xs">
               <ShieldCheck size={14} className="mr-1" /> {t.compGameInstall.verify}
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" className="flex-1 rounded-full text-xs text-red-700 dark:text-red-400 border-red-500/30">
+                <Button variant="outline" size="sm" className="flex-1 text-xs text-red-700 dark:text-red-400 border-red-500/30">
                   <Trash2 size={14} className="mr-1" /> {t.compGameInstall.uninstall}
                 </Button>
               </AlertDialogTrigger>

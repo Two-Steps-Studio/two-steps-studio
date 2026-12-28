@@ -16,6 +16,7 @@ import {
   listRecentProjects,
 } from "@/lib/projects-data";
 import { listJournal } from "@/lib/journal-data";
+import { getAudioPlugins } from "@/lib/audio-plugins-server";
 import { getGithubUpdates } from "@/lib/github-devlog-server";
 import { messages } from "@/locales";
 import { localeAlternates } from "@/lib/page-metadata";
@@ -55,7 +56,9 @@ export function islandRoute(island: Island) {
     const projects = await listIslandProjects(island);
     // The studio is behind every island: without projects of its own it shows theirs.
     const elsewhere = island === "studio" && projects.length === 0 ? await listRecentProjects(3) : [];
-    return <IslandPage island={island} lang={lang} projects={projects} elsewhere={elsewhere} />;
+    // A list that fails leaves the island without it; /records/plugins says why.
+    const plugins = island === "records" ? await getAudioPlugins().catch(() => null) : null;
+    return <IslandPage island={island} lang={lang} projects={projects} elsewhere={elsewhere} plugins={plugins ?? []} />;
   }
 
   return { generateMetadata, Page };

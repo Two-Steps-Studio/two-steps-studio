@@ -3,7 +3,7 @@ import Form from "next/form";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SEARCH_MAX_LENGTH, searchTerm } from "@/lib/search";
-import { searchPodcasts, searchProjects, searchTracks } from "@/lib/projects-data";
+import { listRecentProjects, searchPodcasts, searchProjects, searchTracks } from "@/lib/projects-data";
 import { searchJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
 import { ProjectCard } from "@/components/projects/ProjectCard";
@@ -34,9 +34,12 @@ export default async function SearchPage({ params, searchParams }: Props) {
     : [[], [], [], []];
   const found = projects.length + tracks.length + podcasts.length + entries.length > 0;
 
+  // Something to open when there is nothing to show.
+  const recent = found ? [] : await listRecentProjects(3);
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t.title} lead={term ? t.resultsFor.replace("{q}", term) : t.prompt} sprite="plain" />
+      <PageHeader title={t.title} lead={term ? t.resultsFor.replace("{q}", term) : undefined} sprite="plain" />
 
       {/* Refine the query here; on a phone this is the only search field. */}
       <Form action={withLocale("/search", lang)} role="search" aria-label={t.title} className="flex max-w-xl gap-2">
@@ -49,12 +52,24 @@ export default async function SearchPage({ params, searchParams }: Props) {
           autoFocus={!term}
           maxLength={SEARCH_MAX_LENGTH}
           aria-label={t.title}
+          placeholder={t.placeholder}
           className="min-w-0 h-12 flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] px-4 text-base outline-none focus:border-ocean-ink"
         />
         <Button type="submit" size="lg">{t.title}</Button>
       </Form>
 
       {term && !found && <IslandEmpty island="studio" title={failed ? t.failed : t.empty.replace("{q}", term)} hint={failed ? messages[lang].pageError.lead : t.emptyHint} />}
+
+      {recent.length > 0 && (
+        <section aria-labelledby="search-recent" className="flex flex-col gap-4 pt-4">
+          <h2 id="search-recent" className="text-2xl">{t.recent}</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recent.map((p) => (
+              <ProjectCard key={p.id} project={p} lang={lang} showIsland />
+            ))}
+          </div>
+        </section>
+      )}
 
       {projects.length > 0 && (
         <section aria-labelledby="search-projects" className="flex flex-col gap-4">

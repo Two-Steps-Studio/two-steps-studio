@@ -315,12 +315,25 @@
   "devAbout": {
     "title": "O nas",
     "subtitle": "DEV to część Two Steps Studio skupiona na tworzeniu oprogramowania, narzędzi i technologii. To tutaj rozwijamy pomysły, eksperymentujemy i zamieniamy koncepcje w działające projekty.",
-    "whatWeBuildTitle": "Co tworzymy?",
-    "whatWeBuildP1": "Nie ograniczamy się do jednego rodzaju projektów. Tworzymy oprogramowanie, narzędzia i systemy, które pozwalają nam realizować własne pomysły i rozwiązywać konkretne problemy.",
-    "whatWeBuildP2": "Interesuje nas cały proces - od koncepcji i pierwszego prototypu, przez rozwój i testowanie, aż po gotowy produkt.",
-    "howWeWorkTitle": "Jak pracujemy?",
-    "howWeWorkP1": "Stawiamy na praktyczne podejście do tworzenia. Zaczynamy od pomysłu, sprawdzamy jego potencjał, budujemy pierwszą wersję i stopniowo ją rozwijamy.",
-    "howWeWorkP2": "Nie boimy się eksperymentować. Jeśli coś nie działa, szukamy lepszego rozwiązania. Jeśli pojawia się nowa technologia, sprawdzamy, czy może realnie usprawnić projekt."
+    "whatWeBuildTitle": "Co tworzymy",
+    "products": [
+      {
+        "title": "Guidon",
+        "text": "Tablica zadań dla zespołów i ich agentów AI."
+      },
+      {
+        "title": "Aplikacja TSS",
+        "text": "Gry i wtyczki na komputerze: instalacja, aktualizacje i granie bez internetu."
+      },
+      {
+        "title": "Narzędzia",
+        "text": "Przeliczniki i generatory dla graczy, muzyków i grafików, prosto w przeglądarce."
+      },
+      {
+        "title": "Bot na Discordzie",
+        "text": "Poziomy, monety, łowienie ryb i wydarzenia na naszym serwerze."
+      }
+    ]
   },
   "devRecruitmentPage": {
     "title": "Dołącz do Two Steps Studio",
@@ -623,20 +636,15 @@
   "gamesAbout": {
     "title": "O grach",
     "subtitle": "Tworzymy gry, które łączą nasze pomysły, technologie i pasję do interaktywnej rozrywki. Od pierwszego prototypu po gotową grę - każdy projekt zaczyna się od pomysłu.",
-    "ourGamesTitle": "Nasze gry",
-    "ourGamesDesc": "Gry to jeden z głównych sposobów, w jaki Two Steps Studio realizuje kreatywne pomysły. Eksperymentujemy z różnymi gatunkami, mechanikami i stylami, tworząc projekty, które pozwalają nam rozwijać zarówno umiejętności, jak i własne uniwersa.",
     "prototypeTitle": "Od prototypu do gry",
-    "prototypeP1": "Każdy projekt zaczyna się od prostego pytania: „A co, gdyby…?”",
-    "prototypeP2": "Potem budujemy prototyp, sprawdzamy mechaniki i rozwijamy te pomysły, które mają największy potencjał. Proces może się zmieniać wraz z projektem - czasem prowadzi do małej gry, a czasem do znacznie większej produkcji.",
     "importantTitle": "Co jest dla nas ważne?",
     "gameplayFirstTitle": "Gameplay first",
-    "gameplayFirstDesc": "Dobra gra powinna przede wszystkim sprawiać przyjemność. Mechaniki i systemy projektujemy z myślą o doświadczeniu gracza.",
+    "gameplayFirstDesc": "Liczy się, czy dobrze się gra. Reszta przychodzi później.",
     "experimentingTitle": "Eksperymentowanie",
-    "experimentingDesc": "Nie chcemy tworzyć ciągle tego samego. Testujemy nowe pomysły i szukamy własnych sposobów na podejście do znanych gatunków.",
+    "experimentingDesc": "Nie robimy dwa razy tego samego, nawet w znanym gatunku.",
     "growthTitle": "Rozwój",
-    "growthDesc": "Każdy projekt daje nam nowe doświadczenia. To, czego uczymy się podczas jednej gry, wykorzystujemy przy kolejnych.",
-    "ctaButton": "Poznaj nasze projekty",
-    "ctaDesc": "Zobacz gry, nad którymi pracujemy, i sprawdź, co aktualnie tworzymy."
+    "growthDesc": "To, czego nauczyła nas jedna gra, trafia do następnej.",
+    "prototypeText": "Każda gra zaczyna się od pytania: „A co, gdyby…?”. Robimy mały prototyp, gramy w niego i rozwijamy tylko to, co naprawdę wciąga."
   },
   "gamesCatalog": {
     "categories": {
@@ -752,7 +760,6 @@
     "downloads": "pobrań",
     "empty": "Pierwsze wtyczki są w drodze.",
     "error": "Nie udało się wczytać wtyczek. Spróbuj za chwilę.",
-    "moreNotes": "Pełna lista zmian",
     "filesLabel": "Pliki do pobrania",
     "windowAlt": "Okno wtyczki",
     "setupWindows": "Uruchom instalator, a potem przeskanuj wtyczki w swoim DAW. Zip jest dla osób, które wolą skopiować folder .vst3 same do C:\\Program Files\\Common Files\\VST3.",
@@ -793,7 +800,9 @@
         "not-installed": "Tej wtyczki nie ma już na tym komputerze.",
         "failed": "Coś poszło nie tak i wtyczka się nie zmieniła. Spróbuj ponownie."
       }
-    }
+    },
+    "whatsNew": "Co nowego w {version}",
+    "installer": "Instalator"
   },
   "recordsMusic": {
     "genreOther": "Inne",
@@ -2189,7 +2198,6 @@
   },
   "searchPage": {
     "title": "Szukaj",
-    "prompt": "Wpisz w polu wyszukiwania, czego szukasz: nazwę gry, projektu, utworu albo odcinka podcastu.",
     "resultsFor": "Wyniki dla „{q}”",
     "projects": "Projekty",
     "journal": "Journal",
@@ -2199,7 +2207,9 @@
     "tracks": "Utwory",
     "podcasts": "Podcasty",
     "seeAll": "Wszystkie wyniki dla „{q}”",
-    "liveEmpty": "Brak szybkich wyników - Enter szuka wszędzie."
+    "liveEmpty": "Brak szybkich wyników - Enter szuka wszędzie.",
+    "placeholder": "Gra, projekt, utwór, podcast...",
+    "recent": "Najnowsze projekty"
   },
   "newsletterPage": {
     "confirmed": "Zapis potwierdzony. Dzięki - pierwszy newsletter przyjdzie z najbliższym wpisem w Journalu.",
