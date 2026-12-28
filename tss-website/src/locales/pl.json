@@ -1066,7 +1066,7 @@
     "googleErrorTitle": "Błąd logowania Google",
     "oauthFailed": "Logowanie nie zostało dokończone. Spróbuj jeszcze raz.",
     "orWithEmail": "albo e-mailem",
-    "discordNote": "Pisanie, komentowanie i obserwowanie działa tylko na kontach z Discorda."
+    "discordNote": "Pisać, komentować, reagować i obserwować można tylko z konta założonego przez Discord."
   },
   "registrationExtra": {
     "termsRequiredTitle": "Musisz zaakceptować regulamin",
@@ -1077,7 +1077,7 @@
     "termsLinkText": "regulamin",
     "acceptSuffix": " i ",
     "privacyLinkText": "politykę prywatności",
-    "providerTerms": "Zakładając konto przez Discord albo Google, akceptujesz "
+    "providerTerms": "Zakładając konto przez Discord, akceptujesz "
   },
   "forgotPassword": {
     "title": "Nie pamiętasz hasła?",

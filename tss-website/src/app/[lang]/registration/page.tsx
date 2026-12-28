@@ -115,7 +115,7 @@ export default function RegisterPage() {
         <CardContent className="relative z-10 px-6 sm:px-10">
           {/* An invitation (?ref=) is counted only for accounts made with the form. */}
           {!ref && (
-            <ProviderLogin next={safeNextPath(next)} divider={t.loginExtra.orWithEmail}>
+            <ProviderLogin signUp next={safeNextPath(next)} divider={t.loginExtra.orWithEmail}>
               <p className="mt-2 text-pretty text-center text-sm text-muted-foreground">
                 {t.registrationExtra.providerTerms}{termsLinks}.
               </p>

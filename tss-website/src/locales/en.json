@@ -1066,7 +1066,7 @@
     "googleErrorTitle": "Google login error",
     "oauthFailed": "The sign-in was not completed. Please try again.",
     "orWithEmail": "or with e-mail",
-    "discordNote": "Posting, commenting and following only work on accounts made with Discord."
+    "discordNote": "Only accounts made with Discord can post, comment, react and follow."
   },
   "registrationExtra": {
     "termsRequiredTitle": "You must accept the terms",
@@ -1077,7 +1077,7 @@
     "termsLinkText": "terms",
     "acceptSuffix": " and the ",
     "privacyLinkText": "privacy policy",
-    "providerTerms": "By signing up with Discord or Google you accept the "
+    "providerTerms": "By signing up with Discord you accept the "
   },
   "forgotPassword": {
     "title": "Forgot your password?",
