@@ -1654,7 +1654,6 @@
     "loginRequired": "Zaloguj się, aby zamówić usługę.",
     "successTitle": "Dziękujemy za zamówienie!",
     "successMessage": "Płatność została przyjęta. Skontaktujemy się z Tobą wkrótce w sprawie szczegółów realizacji.",
-    "backToServices": "Wróć do usług",
     "emptyTitle": "Nie mamy teraz gotowych pakietów.",
     "emptyHint": "Napisz, czego potrzebujesz, a odpowiemy z propozycją.",
     "emptyCta": "Napisz do nas"
@@ -1899,7 +1898,7 @@
     "rateLimited": "Za dużo naraz. Spróbuj za chwilę.",
     "error": "Coś poszło nie tak. Spróbuj ponownie.",
     "back": "Wróć do Społeczności",
-    "react": "Reakcja: {name}",
+    "react": "Reakcja: {name}, liczba: {count}",
     "posts": "Wpisy",
     "noPosts": "Brak wpisów.",
     "postBy": "Wpis: {name}",
@@ -2167,6 +2166,10 @@
     "plugins": {
       "title": "Wtyczki audio",
       "description": "Darmowe wtyczki audio od Two Steps Studio Records: pobierz wersje na Windows i macOS."
+    },
+    "devGames": {
+      "title": "Zarządzanie grami",
+      "description": "Panel Dev do dodawania, edycji i usuwania gier."
     }
   },
   "pageError": {

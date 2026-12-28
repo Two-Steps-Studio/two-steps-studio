@@ -27,10 +27,10 @@ import type { Game, GameCategory, GameStatus } from "@/types/games-records";
 const CATEGORIES: GameCategory[] = ['action', 'adventure', 'rpg', 'strategy', 'simulation', 'sports', 'racing', 'puzzle', 'horror', 'indie', 'other'];
 
 const STATUS_COLORS: Record<GameStatus, string> = {
-  draft: 'bg-gray-500/20 text-[var(--text-muted)]',
-  published: 'bg-green-500/20 text-green-400',
-  archived: 'bg-red-500/20 text-red-400',
-  coming_soon: 'bg-yellow-500/20 text-yellow-400',
+  draft: 'bg-gray-500/20 text-[var(--text)]',
+  published: 'bg-green-500/20 text-green-800 dark:text-green-300',
+  archived: 'bg-red-500/20 text-red-800 dark:text-red-300',
+  coming_soon: 'bg-yellow-500/20 text-yellow-900 dark:text-yellow-300',
 };
 
 export default function GamesAdminPage() {

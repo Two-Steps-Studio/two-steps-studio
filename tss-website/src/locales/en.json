@@ -1654,7 +1654,6 @@
     "loginRequired": "Log in to order a service.",
     "successTitle": "Thank you for your order!",
     "successMessage": "Your payment was received. We will contact you shortly about the details.",
-    "backToServices": "Back to services",
     "emptyTitle": "No ready-made packages right now.",
     "emptyHint": "Tell us what you need and we will reply with an offer.",
     "emptyCta": "Write to us"
@@ -1899,7 +1898,7 @@
     "rateLimited": "Too much at once. Try again in a moment.",
     "error": "Something went wrong. Try again.",
     "back": "Back to Community",
-    "react": "Reaction: {name}",
+    "react": "Reaction: {name}, count: {count}",
     "posts": "Posts",
     "noPosts": "No posts.",
     "postBy": "Post by {name}",
@@ -2167,6 +2166,10 @@
     "plugins": {
       "title": "Audio plugins",
       "description": "Free audio plugins from Two Steps Studio Records: download builds for Windows and macOS."
+    },
+    "devGames": {
+      "title": "Game management",
+      "description": "Dev panel for adding, editing and removing games."
     }
   },
   "pageError": {

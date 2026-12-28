@@ -23,6 +23,8 @@ export default function LoginPage() {
   // Back to the page that sent the visitor here (Follow, a protected page...).
   const next = safeNextPath(searchParams.get("next"));
   const [loading, setLoading] = useState(false);
+  // Said at the form: on a phone a toast covered the button.
+  const [failure, setFailure] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -49,6 +51,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
+    setFailure("");
 
     try {
       if (!supabase) {
@@ -62,9 +65,7 @@ export default function LoginPage() {
         });
 
         if (error) {
-          toast.error(t.auth.loginError, {
-            description: authErrorText(error, t.auth.supabaseErrors),
-          });
+          setFailure(authErrorText(error, t.auth.supabaseErrors) || t.auth.loginError);
         } else {
           toast.success(t.auth.loginSuccess);
           // Force hard refresh to ensure session is fully loaded
@@ -117,6 +118,8 @@ export default function LoginPage() {
                 </Link>
               </div>
               <Input
+                aria-invalid={failure ? true : undefined}
+                aria-describedby={failure ? "login-failure" : undefined}
                 id="password"
                 name="password"
                 autoComplete="current-password"
@@ -126,6 +129,7 @@ export default function LoginPage() {
                 onChange={handleChange}
                 className="h-12"
               />
+              {failure && <p id="login-failure" role="alert" className="text-sm font-semibold text-destructive">{failure}</p>}
             </div>
             <Button
               type="submit"

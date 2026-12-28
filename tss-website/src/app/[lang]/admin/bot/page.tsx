@@ -17,9 +17,9 @@ import {
   UserX, Ban, VolumeX, LogOut, History, Undo2,
 } from "lucide-react";
 
-const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "roles" | "text"; channelType?: "text" | "voice" }> = {
+const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "channel" | "role" | "roles" | "text"; channelType?: "text" | "voice"; placeholder?: string }> = {
   BOT_COMMANDS_CHANNEL_ID: { label: "Kanał komend bota", hint: "Jedyny kanał, na którym działają zwykłe komendy bota (moderacja i tickety działają wszędzie)", kind: "channel", channelType: "text" },
-  TICKET_CATEGORY_ID: { label: "Kategoria zgłoszeń (tickety)", hint: "ID kategorii, w której bot tworzy kanały zgłoszeń (Discord: prawy klik na kategorii > Kopiuj ID; puste = bez kategorii)", kind: "text" },
+  TICKET_CATEGORY_ID: { label: "Kategoria zgłoszeń (tickety)", hint: "ID kategorii, w której bot tworzy kanały zgłoszeń (Discord: prawy klik na kategorii > Kopiuj ID; puste = bez kategorii)", kind: "text", placeholder: "np. 123456789012345678" },
   MOD_LOG_CHANNEL_ID: { label: "Kanał logów moderacji", hint: "Kanał, gdzie bot wysyła kick/ban/timeout/warn", kind: "channel", channelType: "text" },
   TICKET_STAFF_ROLE_ID: { label: "Rola obsługi zgłoszeń", hint: "Rola, która widzi nowo tworzone tickety", kind: "role" },
   JOIN_TO_CREATE_CHANNEL_ID: { label: "Kanał głosowy \"stwórz kanał\"", hint: "Kanał głosowy wyzwalający auto-kanały", kind: "channel", channelType: "voice" },
@@ -29,9 +29,9 @@ const SETTING_LABELS: Record<string, { label: string; hint: string; kind: "chann
   DISCORD_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (Dev)", hint: "Gdzie trafiają zgłoszenia z formularza rekrutacji Dev", kind: "channel", channelType: "text" },
   DISCORD_ADMIN_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (Administracja)", hint: "Gdzie trafiają zgłoszenia z formularza rekrutacji administracji Discorda", kind: "channel", channelType: "text" },
   DISCORD_GENERAL_RECRUITMENT_CHANNEL_ID: { label: "Kanał rekrutacji (ogólny)", hint: "Zapasowy kanał, gdy powyższe nie są ustawione", kind: "channel", channelType: "text" },
-  ALERT_USER_IDS: { label: "Kto dostaje alarmy", hint: "ID Discorda oddzielone przecinkami. Bot pisze prywatnie, gdy coś w studiu padnie lub wróci, i co 5 minut o nowych zgłoszeniach. Puste = właściciel serwera", kind: "text" },
-  GUIDON_URL: { label: "Adres Guidona", hint: "Np. https://guidon.twostepsstudio.gg - bot sprawdza co 5 minut, czy odpowiada. Puste = bez sprawdzania", kind: "text" },
-  BLOCKED_WORDS: { label: "Zablokowane słowa (automod)", hint: "Słowa oddzielone przecinkami - wiadomość z którymkolwiek zostanie usunięta", kind: "text" },
+  ALERT_USER_IDS: { label: "Kto dostaje alarmy", hint: "ID Discorda oddzielone przecinkami. Bot pisze prywatnie, gdy coś w studiu padnie lub wróci, i co 5 minut o nowych zgłoszeniach. Puste = właściciel serwera", kind: "text", placeholder: "np. 123456789012345678, 234567890123456789" },
+  GUIDON_URL: { label: "Adres Guidona", hint: "Np. https://guidon.twostepsstudio.gg - bot sprawdza co 5 minut, czy odpowiada. Puste = bez sprawdzania", kind: "text", placeholder: "https://" },
+  BLOCKED_WORDS: { label: "Zablokowane słowa (automod)", hint: "Słowa oddzielone przecinkami - wiadomość z którymkolwiek zostanie usunięta", kind: "text", placeholder: "np. słowo1, słowo2, słowo3" },
 };
 
 const TABS = [
@@ -139,7 +139,7 @@ export default function AdminBotPage() {
                       value={values[key] || ""}
                       onChange={(e) => setValues((val) => ({ ...val, [key]: e.target.value }))}
                       rows={2}
-                      placeholder="np. słowo1, słowo2, słowo3"
+                      placeholder={meta.placeholder}
                       className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--color-general)]"
                     />
                   </div>
