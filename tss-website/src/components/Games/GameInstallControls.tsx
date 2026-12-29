@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Download, FolderOpen, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2, Check } from "lucide-react";
 import { AddToAccount } from "@/components/Games/AddToAccount";
+import { useInstallPlace } from "@/components/Games/use-install-place";
 import { useAccountGames } from "@/hooks/use-account-games";
 import { useHasGamesApi, useGameDownload } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
@@ -50,6 +51,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
   const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall, openFolder, speed } = useGameDownload(gameId);
+  const place = useInstallPlace(title, install);
   const account = useAccountGames();
   const onAccount = account.gameIds.includes(gameId);
 
@@ -118,7 +120,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       : status === "error" ? retry
       : status === "update-available" ? update
       : status === "installed" ? launch
-      : () => install(title);
+      : place.ask;
 
     return (
       <div className="flex-1 space-y-1">
@@ -139,6 +141,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
             </button>
           </>
         )}
+        {place.dialog}
         {error && !isBusy && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{error}</p>}
       </div>
     );
@@ -147,6 +150,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   return (
     <div className="space-y-3">
       {onAccountNote}
+      {place.dialog}
       {isBusy && progress && (
         <div className="space-y-2">
           <div className="text-[var(--text-muted)] text-xs tabular-nums truncate">
@@ -194,7 +198,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
         </Button>
       ) : status === "not-installed" ? (
         <Button
-          onClick={() => install(title)}
+          onClick={place.ask}
           className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white"
         >
           <Download size={18} className="mr-2" />

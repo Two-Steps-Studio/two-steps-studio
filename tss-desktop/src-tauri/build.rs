@@ -7,6 +7,7 @@ fn main() {
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "game_get_library",
+            "game_suggest_install_dir",
             "game_choose_install_dir",
             "game_sync_start",
             "game_cancel_sync",

@@ -34,6 +34,7 @@ async function asDesktopApp(page: Page, options: { release: boolean }) {
         invoke: async (cmd: string, args: { payload?: { mode: string; installDir: string } }) => {
           (w.calls as unknown[]).push([cmd, args?.payload?.installDir]);
           if (cmd === "game_get_library") return { success: true, library };
+          if (cmd === "game_suggest_install_dir") return "/home/kenic/Games/Two Steps Studio/Pixel Courier";
           if (cmd === "game_choose_install_dir") return { canceled: false, path: "/gry/Pixel Courier" };
           if (cmd === "game_get_status") return { status: "idle" };
           return { success: true };
@@ -50,6 +51,16 @@ async function asDesktopApp(page: Page, options: { release: boolean }) {
     r.fulfill(json({ urls: [{ path: "Game.exe", signedUrl: "https://x.supabase.co/f" }], failed: [] })));
 }
 
+/** Starts the install, in a folder other than the suggested one. */
+async function install(page: Page) {
+  await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
+  const question = page.getByRole("alertdialog");
+  await expect(question).toContainText("/home/kenic/Games/Two Steps Studio/Pixel Courier");
+  await question.getByRole("button", { name: "Zmień folder" }).click();
+  await expect(question).toContainText("/gry/Pixel Courier");
+  await question.getByRole("button", { name: "Zainstaluj" }).click();
+}
+
 const emit = (page: Page, event: string, payload: object) =>
   page.evaluate(([e, p]) => (window as unknown as { emit: (e: string, p: unknown) => void }).emit(e as string, p), [event, payload] as const);
 const calls = (page: Page) => page.evaluate(() => (window as unknown as { calls: [string, string?][] }).calls);
@@ -58,7 +69,7 @@ test("a failed install says why and retries in the same folder", async ({ page }
   await asDesktopApp(page, { release: true });
   await withAccount(page, [7]);
   await page.goto("/pl/games/pixel-courier");
-  await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
+  await install(page);
   await expect.poll(async () => (await calls(page)).filter(([c]) => c === "game_sync_start").length).toBe(1);
   await emit(page, "game-sync-error", { gameId: "7", error: "Brak miejsca na dysku" });
   await expect(page.getByText("Brak miejsca na dysku")).toBeVisible();
@@ -75,7 +86,7 @@ test("uninstalling asks first", async ({ page }) => {
   await asDesktopApp(page, { release: true });
   await withAccount(page, [7]);
   await page.goto("/pl/games/pixel-courier");
-  await page.getByRole("button", { name: "Pobierz i zainstaluj" }).click();
+  await install(page);
   await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
   await page.evaluate(() => (window as unknown as { finishInstall: (id: string) => void }).finishInstall("7"));
   await page.getByRole("button", { name: "Odinstaluj" }).click();
@@ -96,12 +107,11 @@ test("a game goes on the account first, then installs", async ({ page }) => {
   await asDesktopApp(page, { release: true });
   await withAccount(page, []);
   await page.goto("/pl/games/pixel-courier");
-  const install = page.getByRole("button", { name: "Pobierz i zainstaluj" });
   await expect(page.getByRole("button", { name: "Dodaj do konta" })).toBeEnabled();
-  await expect(install).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pobierz i zainstaluj" })).toHaveCount(0);
   await page.getByRole("button", { name: "Dodaj do konta" }).click();
   await expect(page.getByText("Masz tę grę na koncie")).toBeVisible();
-  await install.click();
+  await install(page);
   await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
 });
 

@@ -1491,7 +1491,9 @@
     "loginToAdd": "Sign in to add",
     "speed": "{speed}/s, about {minutes} min left",
     "folder": "Open the game's folder",
-    "folderFailed": "Could not open the game's folder"
+    "folderFailed": "Could not open the game's folder",
+    "placeTitle": "Install {title} here?",
+    "placeChange": "Change folder"
   },
   "compPWAController": {
     "installPrompt": "Install the app",

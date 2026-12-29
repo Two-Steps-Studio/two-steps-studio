@@ -18,6 +18,7 @@ function fromTauri(tauri: TauriGlobal): GamesAPI {
   };
   return {
     getLibrary: () => call("game_get_library"),
+    suggestInstallDir: (folderName) => call("game_suggest_install_dir", { folderName }),
     chooseInstallDir: (suggestedFolderName) => call("game_choose_install_dir", { suggestedFolderName }),
     syncStart: (payload) => call("game_sync_start", { payload }),
     cancelSync: (gameId) => call("game_cancel_sync", { gameId }),

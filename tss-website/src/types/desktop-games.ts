@@ -76,6 +76,8 @@ export interface GameLibraryUpdatedEvent {
 
 export interface GamesAPI {
   getLibrary: () => Promise<{ success: boolean; library?: Record<string, LibraryEntry>; error?: string }>;
+  /** Rejected by app versions before 2.4.0. */
+  suggestInstallDir: (folderName: string) => Promise<string>;
   chooseInstallDir: (suggestedFolderName: string) => Promise<{ canceled: boolean; path?: string; error?: string }>;
   syncStart: (payload: GameSyncStartPayload) => Promise<{ success: boolean; error?: string }>;
   cancelSync: (gameId: string) => Promise<{ success: boolean }>;

@@ -1,0 +1,17 @@
+@font-face { font-family: Metropolis; font-weight: 500; src: url(Metropolis-500.woff2); }
+/* The site's colours: tss-website/src/app/globals.css. */
+:root { color-scheme: light dark; --bg: #fff; --text: #1a1a1a; --muted: #5c5a55; --line: #e4e1da; --hover: #ddf4f4; --games: #dc3545; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1c1f; --text: #f3f1ec; --muted: #a8a6a0; --line: #34343a; --hover: #17393b; --games: #ff6b78; }
+}
+html { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 14px/1 Metropolis, system-ui, sans-serif; user-select: none; cursor: default; }
+[role="menu"] { padding: 6px; outline: none; }
+hr { height: 1px; margin: 6px 8px; border: 0; background: var(--line); }
+button { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; outline: none; }
+button:focus { background: var(--hover); }
+button[aria-disabled="true"] { color: var(--muted); }
+span { overflow: hidden; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.game svg { stroke: var(--games); }
+@media (forced-colors: active) { button:focus { outline: 2px solid; outline-offset: -2px; } }

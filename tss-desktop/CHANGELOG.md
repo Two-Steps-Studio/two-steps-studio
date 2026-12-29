@@ -5,6 +5,9 @@
 - The app has its own section in the site's settings: start with Windows (hidden in the tray), what the window's X does, and Windows notifications.
 - Windows notifications while the window is hidden: news from the site's bell, a game that finished downloading or stopped, a new version of the app. A click opens the right page.
 - The tray menu starts installed games, and is in the language of the site.
+- On Windows the tray menu is drawn by the app, in the look of the site.
+- Installing a game asks in the site's look and suggests a folder, next to the game installed last. The Windows folder window opens only to change it.
+- The tuner no longer shows the browser's microphone question (Windows).
 - Before a download the app checks the free space, and says how much is missing (Windows).
 - A download shows its speed and the time left. An installed game has a button that opens its folder. An app update shows its progress.
 
