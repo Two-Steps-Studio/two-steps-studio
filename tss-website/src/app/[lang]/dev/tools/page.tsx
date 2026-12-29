@@ -36,7 +36,7 @@ export default function DevToolsPage() {
       <SectionHero island="dev" scene="tools" islandName={t.islandPage.dev.title} title={t.devTools.title} lead={t.devTools.subtitle} className="mb-10" />
       <IslandSubnav island="dev" className="mb-10" />
 
-      <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-8">
+      <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-8 [--color-primary:var(--color-dev)]">
         <TabsList className="grid h-auto w-full grid-cols-2 gap-3 bg-transparent p-0 lg:grid-cols-4">
           {tabs.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value} className={triggerClass}>

@@ -1002,7 +1002,8 @@
     "installStep4": "Przejdź przez instalator",
     "installStep5": "Uruchom Two Steps Studio z menu Start",
     "footerNote": "Aplikacja sama sprawdza aktualizacje przy starcie i z menu w zasobniku.",
-    "footerContactPrefix": "W razie problemów z instalacją napisz na",
+    "footerContactPrefix": "W razie problemów z instalacją napisz przez",
+    "footerContactLink": "formularz kontaktowy",
     "linuxTitle": "Linux",
     "linuxStep1": "AppImage: nadaj plikowi prawo uruchamiania (chmod +x) i uruchom go",
     "linuxStep2": ".deb: sudo apt install ./plik.deb, .rpm: sudo dnf install ./plik.rpm",
@@ -2096,6 +2097,7 @@
   },
   "discover": {
     "projects": "Nowe na wyspach",
+    "plugins": "Darmowe wtyczki audio",
     "journal": "Journal",
     "journalAll": "Cały Journal",
     "community": "Społeczność",

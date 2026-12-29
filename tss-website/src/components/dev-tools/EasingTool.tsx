@@ -103,6 +103,8 @@ export function EasingTool() {
           className="mx-auto w-full max-w-48"
           aria-label={t.devTools.easingTitle}
         >
+          {/* The whole room for the handles, so the empty part reads as part of the graph. */}
+          <rect x={-12} y={(1 - MAX_Y) * SIZE - 12} width={SIZE + 24} height={(MAX_Y - MIN_Y) * SIZE + 24} rx={14} className="fill-[var(--surface)]" />
           <rect x={0} y={0} width={SIZE} height={SIZE} className="fill-[var(--surface)] stroke-[var(--border-color)]" />
           <line x1={p0x} y1={p0y} x2={p3x} y2={p3y} className="stroke-[var(--border-color)]" strokeDasharray="4 4" />
           <line x1={p0x} y1={p0y} x2={p1x} y2={p1y} className="stroke-[var(--text-muted)]" />

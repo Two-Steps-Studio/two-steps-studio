@@ -1002,7 +1002,8 @@
     "installStep4": "Go through the installer",
     "installStep5": "Start Two Steps Studio from the Start menu",
     "footerNote": "The app checks for updates on its own at start and from the tray menu.",
-    "footerContactPrefix": "If you run into installation issues, email us at",
+    "footerContactPrefix": "If something goes wrong with the installation, use the",
+    "footerContactLink": "contact form",
     "linuxTitle": "Linux",
     "linuxStep1": "AppImage: make the file executable (chmod +x) and run it",
     "linuxStep2": ".deb: sudo apt install ./file.deb, .rpm: sudo dnf install ./file.rpm",
@@ -2096,6 +2097,7 @@
   },
   "discover": {
     "projects": "New on the islands",
+    "plugins": "Free audio plugins",
     "journal": "Journal",
     "journalAll": "The whole Journal",
     "community": "Community",

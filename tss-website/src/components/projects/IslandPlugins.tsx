@@ -11,12 +11,13 @@ import { ISLAND_THEME } from "./island-theme";
 const theme = ISLAND_THEME.records;
 
 /** The audio plugins on the Records island: they are not projects in the
- *  database, so the island looked empty next to two finished products. */
-export function IslandPlugins({ plugins, lang }: { plugins: AudioPlugin[]; lang: Locale }) {
+ *  database, so the island looked empty next to two finished products.
+ *  Discover shows them too, with a title that says what they are. */
+export function IslandPlugins({ plugins, lang, title }: { plugins: AudioPlugin[]; lang: Locale; title?: string }) {
   const t = messages[lang].recordsPlugins;
   return (
     <section aria-labelledby="island-plugins" className="flex flex-col gap-8">
-      <SectionTitle id="island-plugins">{t.title}</SectionTitle>
+      <SectionTitle id="island-plugins">{title ?? t.title}</SectionTitle>
       <PluginTiles plugins={plugins} lang={lang} />
     </section>
   );

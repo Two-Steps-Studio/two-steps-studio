@@ -6,8 +6,10 @@ import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { JournalRow } from "@/components/journal/JournalCard";
 import { Scene } from "@/components/Scene";
 import { SplitSection } from "@/components/SplitSection";
+import { IslandPlugins } from "@/components/projects/IslandPlugins";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { Button } from "@/components/ui/button";
+import { getAudioPlugins } from "@/lib/audio-plugins-server";
 import { getViewerId, listPosts } from "@/lib/community-data";
 import { withLocale, type Locale } from "@/lib/i18n";
 import { listJournal } from "@/lib/journal-data";
@@ -20,8 +22,9 @@ import { messages } from "@/locales";
 // what shows. An empty list hides its section rather than showing a hole.
 export async function DiscoverFeed({ lang }: { lang: Locale }) {
   const t = messages[lang].discover;
-  const [recent, journal, posts, viewerId] = await Promise.all([
+  const [recent, plugins, journal, posts, viewerId] = await Promise.all([
     listRecentProjects(6),
+    getAudioPlugins().catch(() => null),
     listJournal({ limit: 4 }).catch(() => []),
     listPosts({ kind: "all" }).catch(() => []),
     getViewerId(),
@@ -37,6 +40,8 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
           <ProjectGrid projects={projects} lang={lang} showIsland />
         </section>
       )}
+
+      {!!plugins?.length && <IslandPlugins plugins={plugins.slice(0, 2)} lang={lang} title={t.plugins} />}
 
       {journal.length > 0 && (
         <SplitSection id="discover-journal" title={t.journal} action={<MoreLink href={withLocale("/journal", lang)}>{t.journalAll}</MoreLink>}>

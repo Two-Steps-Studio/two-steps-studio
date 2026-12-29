@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ISLAND_THEME } from "@/components/projects/island-theme";
+import { IslandHighlight } from "@/components/discover/IslandHighlight";
 import { JoinButton } from "@/components/discover/JoinButton";
 import { IslandCity } from "@/components/world/IslandCity";
 import { IslandDirectory } from "@/components/world/IslandDirectory";
@@ -21,6 +23,10 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
     href: withLocale(`/${kind}`, lang),
     poster: ISLAND_THEME[kind].poster,
   }));
+  const directory = islands.map((s) => ({
+    ...s,
+    highlight: <Suspense fallback={null}><IslandHighlight island={s.kind} lang={lang} /></Suspense>,
+  }));
   return (
     <section className="@container flex flex-col gap-8 pt-4 md:gap-10 md:pt-6">
       <h1 className="text-[21cqw] leading-[0.86] md:whitespace-nowrap md:text-[10.4cqw]">{t.title}</h1>
@@ -36,7 +42,7 @@ export function DiscoverHero({ lang }: { lang: Locale }) {
           <JoinButton />
         </div>
       </div>
-      <IslandDirectory islands={islands} label={t.directoryLabel}>
+      <IslandDirectory islands={directory} label={t.directoryLabel}>
         <IslandCity islands={islands} label={t.cityLabel} />
       </IslandDirectory>
     </section>

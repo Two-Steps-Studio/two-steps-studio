@@ -20,6 +20,13 @@ describe("updatesFromGitHub", () => {
       .toEqual([{ kind: "release", title: "v1.0", url: release.html_url, date: release.published_at }]);
   });
 
+  it("lists each product once when a repository has several", () => {
+    const named = (name: string) => ({ ...release, name });
+    const titles = (names: string[]) => updatesFromGitHub(names.map(named), null).map((u) => u.title);
+    expect(titles(["App 1.0.2", "App 1.0.1", "Editor plugins", "App 1.0.0"])).toEqual(["App 1.0.2", "Editor plugins"]);
+    expect(titles(["App 1.0.2", "App 1.0.1"])).toEqual(["App 1.0.2", "App 1.0.1"]);
+  });
+
   it("falls back to the first line of commits", () => {
     expect(updatesFromGitHub([], [commit])).toEqual([
       { kind: "commit", title: "Fix jump", url: commit.html_url, date: "2026-12-02T10:00:00Z" },
