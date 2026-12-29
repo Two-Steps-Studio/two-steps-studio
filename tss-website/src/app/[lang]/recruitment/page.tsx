@@ -1,142 +1,20 @@
-"use client";
-
 import { PageHeader } from "@/components/PageHeader";
-import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
-import { useState } from "react";
-import Link from "@/components/locale-link";
-import { useLanguage } from "@/hooks/use-translation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { toast } from "sonner";
-import { Loader2, Send } from "lucide-react";
+import { RecruitmentApply } from "@/components/recruitment/RecruitmentApply";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
+import { listOpenRoles } from "@/lib/recruitment-server";
+import { messages } from "@/locales";
 
-export default function RekrutacjaPage() {
-  const { t } = useLanguage();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    type: "dev" as "dev" | "discord_admin",
-    name: "",
-    email: "",
-    discord: "",
-    position: "",
-    experience: "",
-    motivation: "",
-    portfolio: "",
-  });
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ role?: string | string[] }> };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      const response = await fetch("/api/recruitment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      if (!response.ok) throw new Error("Failed to submit application");
-
-      toast.success(t.rekrutacja.submitSuccess);
-      setFormData((prev) => ({ ...prev, name: "", email: "", discord: "", position: "", experience: "", motivation: "", portfolio: "" }));
-    } catch (error) {
-      toast.error(t.rekrutacja.submitError);
-      console.error(error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
+export default async function RecruitmentPage({ params, searchParams }: Props) {
+  const { lang } = await params;
+  const t = messages[isLocale(lang) ? lang : DEFAULT_LOCALE].rekrutacja;
+  const [roles, { role }] = await Promise.all([listOpenRoles(), searchParams]);
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <PageHeader title={t.rekrutacja.title} scene="recruitment" />
-      <Card className="glass w-full rounded-[var(--radius-card)]">
-        <CardContent className="relative z-10 space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label>{t.rekrutacja.type}</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {(["dev", "discord_admin"] as const).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    aria-pressed={formData.type === type}
-                    onClick={() => setFormData((prev) => ({ ...prev, type }))}
-                    className={`min-h-11 rounded-xl px-2 py-2 text-sm font-semibold leading-tight border transition-colors ${
-                      formData.type === type
-                        ? "border-ocean-ink bg-ocean-bg"
-                        : "border-[var(--border-color)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                    }`}
-                  >
-                    {type === "dev" ? t.rekrutacja.typeDev : t.rekrutacja.typeDiscordAdmin}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">{t.rekrutacja.name}</Label>
-                <Input id="name" name="name" value={formData.name} onChange={handleChange} required maxLength={200} placeholder={t.rekrutacja.namePlaceholder} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">{t.rekrutacja.email}</Label>
-                <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required maxLength={200} placeholder={t.rekrutacja.emailPlaceholder} />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="discord">{t.rekrutacja.discord}</Label>
-              <Input id="discord" name="discord" value={formData.discord} onChange={handleChange} required maxLength={200} placeholder={t.rekrutacja.discordPlaceholder} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="position">{t.rekrutacja.position}</Label>
-              <Input
-                id="position"
-                name="position"
-                value={formData.position}
-                onChange={handleChange}
-                required
-                maxLength={200}
-                placeholder={formData.type === "dev" ? t.rekrutacja.positionPlaceholderDev : t.rekrutacja.positionPlaceholderDiscordAdmin}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="experience">{t.rekrutacja.experience}</Label>
-              <Textarea id="experience" name="experience" value={formData.experience} onChange={handleChange} required maxLength={1000} placeholder={t.rekrutacja.experiencePlaceholder} rows={3} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="motivation">{t.rekrutacja.motivation}</Label>
-              <Textarea id="motivation" name="motivation" value={formData.motivation} onChange={handleChange} required maxLength={1000} placeholder={t.rekrutacja.motivationPlaceholder} rows={3} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="portfolio">{t.rekrutacja.portfolio}</Label>
-              <Input id="portfolio" name="portfolio" value={formData.portfolio} onChange={handleChange} maxLength={200} placeholder={t.rekrutacja.portfolioPlaceholder} />
-            </div>
-            <Button type="submit" disabled={isSubmitting} className="h-12 px-6">
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> {t.rekrutacja.submitting}
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" /> {t.rekrutacja.submit}
-                </>
-              )}
-            </Button>
-            <FormPrivacyNote />
-          </form>
-
-          <div className="border-t border-[var(--border-color)] pt-4 text-center text-sm text-muted-foreground">
-            <p>
-              {t.rekrutacja.needHelp} <Link href="/contact" className="text-ocean-ink underline">{t.rekrutacja.contactLink}</Link>
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+      <PageHeader title={t.title} scene="recruitment" />
+      {/* ?role= is the link to one ad (copied in /admin/recruitment). */}
+      <RecruitmentApply roles={roles} initialRole={roles.find((r) => r.id === role)?.id ?? null} />
     </div>
   );
 }

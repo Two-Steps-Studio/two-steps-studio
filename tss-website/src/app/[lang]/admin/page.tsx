@@ -96,7 +96,7 @@ export default function AdminPage() {
         <h2 id="queue" className="text-lg font-semibold">Do zrobienia</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <Stat href="/admin/submissions" label="Nowe zgłoszenia współpracy" value={data.submissionsNew} warn />
-          <Stat href="/admin/submissions" label="Rekrutacje do przejrzenia" value={data.recruitmentPending} warn />
+          <Stat href="/admin/recruitment" label="Nowi kandydaci" value={data.recruitmentPending} warn />
           <Stat href="/admin/reports" label="Nowe zgłoszenia z gier" value={data.gameReportsNew} warn />
           <Stat href="/admin/moderation" label="Zgłoszenia do moderacji" value={data.reportsOpen} warn />
           <Stat href="/admin/bot" label="Otwarte tickety na Discordzie" value={data.ticketsOpen} />

@@ -15,14 +15,15 @@ async function probe(db: SupabaseClient, table: string, column = "*") {
 export async function getSetupItems(db: SupabaseClient): Promise<SetupItem[]> {
   const complete = known && Object.values(known.probes).every(Boolean);
   if (!known || (!complete && Date.now() - known.at > RECHECK_MS)) {
-    const [memberSync, studioStatus, scheduled, economy, guidonLinks] = await Promise.all([
+    const [memberSync, studioStatus, scheduled, economy, guidonLinks, recruitment] = await Promise.all([
       probe(db, "role_mappings"),
       probe(db, "studio_status"),
       probe(db, "bot_commands", "run_at"),
       probe(db, "economy_adjustments"),
       probe(db, "game_reports", "guidon_task_id"),
+      probe(db, "recruitment_roles"),
     ]);
-    known = { at: Date.now(), probes: { memberSync, studioStatus, scheduled, economy, guidonLinks } };
+    known = { at: Date.now(), probes: { memberSync, studioStatus, scheduled, economy, guidonLinks, recruitment } };
   }
   return setupItems(known.probes, process.env);
 }

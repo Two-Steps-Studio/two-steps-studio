@@ -1,94 +1,75 @@
 import { NextResponse } from "next/server";
-import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
-import { createClient, createServiceClient } from "@/lib/supabase-server";
+import { logAdminAction } from "@/lib/admin-audit";
+import { ROLE_COLUMNS, isDecided, isMissingRecruitmentSql } from "@/lib/recruitment";
+import { applicationPatchSchema } from "@/lib/recruitment-schema";
+import { areasInScope } from "@/lib/recruitment-server";
+import { createServiceClient } from "@/lib/supabase-server";
+import { requireTeamScope } from "@/lib/team-access-server";
 
-const VALID_STATUSES = ["pending", "accepted", "rejected"];
+// /admin/recruitment: ADMIN and up see every application, a team lead only
+// the ones to their department (kenic, 2026-12-29). The table is closed to
+// the browser, so both reads and writes go through the service role here.
 
-// Staff-facing view of recruitment_applications
-// (db/migrations/add-recruitment-applications.sql) - the only way to see
-// submitted applications used to be watching a Discord channel in real
-// time, with no way to find one again once it scrolled off, no status
-// tracking, and total data loss if the Discord post itself failed.
-export async function GET(request: Request) {
-  const auth = await requireAuth();
-  if (isAuthError(auth)) return auth;
+export async function GET() {
+  const scope = await requireTeamScope();
+  if (scope instanceof NextResponse) return scope;
+  const db = createServiceClient();
+  const areas = await areasInScope(scope);
 
-  const adminCheck = requireAdmin(auth);
-  if (adminCheck) return adminCheck;
+  let query = db.from("recruitment_applications").select("*").order("created_at", { ascending: false }).limit(300);
+  if (areas) query = query.in("area", areas);
+  const [applications, roles] = await Promise.all([
+    query,
+    scope.isAdmin
+      ? db.from("recruitment_roles").select(ROLE_COLUMNS).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const missingSql = isMissingRecruitmentSql(roles.error) || (!!areas && isMissingRecruitmentSql(applications.error));
+  const failed = [applications.error, roles.error].find((e) => e && !isMissingRecruitmentSql(e));
+  if (failed) return NextResponse.json({ error: failed.message }, { status: 500 });
 
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return NextResponse.json({ error: "Admin panel disabled" }, { status: 503 });
-  }
+  const rows = applications.data ?? [];
+  const reviewerIds = [...new Set(rows.map((r) => r.reviewed_by as string | null).filter((id): id is string => !!id))];
+  const { data: people } = reviewerIds.length
+    ? await db.from("profiles").select("id, username").in("id", reviewerIds)
+    : { data: [] };
+  const nameOf = new Map((people ?? []).map((p) => [p.id as string, p.username as string | null]));
 
-  const { searchParams } = new URL(request.url);
-  const status = searchParams.get("status");
-
-  let query = supabase
-    .from("recruitment_applications")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (status && VALID_STATUSES.includes(status)) {
-    query = query.eq("status", status);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ applications: data });
+  return NextResponse.json({
+    isAdmin: scope.isAdmin,
+    missingSql,
+    roles: roles.data ?? [],
+    applications: rows.map(({ reviewed_by, ...a }) => ({ ...a, reviewer: nameOf.get(reviewed_by) ?? null })),
+  });
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireAuth();
-  if (isAuthError(auth)) return auth;
+  const scope = await requireTeamScope();
+  if (scope instanceof NextResponse) return scope;
+  const parsed = applicationPatchSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  const { id, ...change } = parsed.data;
+  // Moving someone to another department takes them out of a lead's sight.
+  if (change.area && !scope.isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const adminCheck = requireAdmin(auth);
-  if (adminCheck) return adminCheck;
+  const db = createServiceClient();
+  const areas = await areasInScope(scope);
+  const actorId = scope.auth.profile?.id ?? null;
+  let update = db.from("recruitment_applications").update({
+    ...change,
+    // The 12-month retention counts from the decision.
+    ...(change.status && { reviewed_by: actorId, reviewed_at: isDecided(change.status) ? new Date().toISOString() : null }),
+  }).eq("id", id);
+  if (areas) update = update.in("area", areas);
+  const { data, error } = await update.select("id");
+  if (isMissingRecruitmentSql(error)) return NextResponse.json({ error: "Najpierw wklej src/db/rebuild-all.sql w Supabase." }, { status: 409 });
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data?.length) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const body = await request.json();
-  const { id, status } = body;
-
-  if (!id) {
-    return NextResponse.json({ error: "id is required" }, { status: 400 });
-  }
-  if (!status || !VALID_STATUSES.includes(status)) {
-    return NextResponse.json({ error: `status must be one of ${VALID_STATUSES.join(", ")}` }, { status: 400 });
-  }
-
-  // Same pattern as api/admin/users: writing to a row that isn't the
-  // caller's own, so the session-bound client's RLS (deny-by-default,
-  // see the migration) would reject it despite requireAdmin() above
-  // already authorizing the action at the application layer.
-  let serviceClient;
-  try {
-    serviceClient = createServiceClient();
-  } catch {
-    return NextResponse.json({ error: "Admin panel disabled" }, { status: 503 });
-  }
-
-  // recruitment_applications.reviewed_by references profiles.id, which is
-  // the Discord snowflake (auth.profile.id here) - NOT the Supabase Auth
-  // UUID getUserId()/auth.user.id would give (see requireAuth()'s own
-  // comment on this exact mismatch).
-  const { error } = await serviceClient
-    .from("recruitment_applications")
-    .update({
-      status,
-      reviewed_by: auth.profile?.id || null,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ success: true });
+  // No note text in the log: it would outlive the application.
+  await logAdminAction(db, {
+    actorId: actorId ?? scope.auth.user.id, action: "recruitment.application", target: id,
+    detail: { ...(change.status && { status: change.status }), ...(change.area && { area: change.area }), ...(change.staff_note !== undefined && { note: true }) },
+  });
+  return NextResponse.json({ reviewer: scope.auth.profile?.username ?? null });
 }

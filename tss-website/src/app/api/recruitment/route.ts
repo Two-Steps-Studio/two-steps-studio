@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBotSetting } from "@/lib/bot-settings";
-import { createServiceClient } from "@/lib/supabase-server";
+import { getProfileId } from "@/lib/profile-id";
+import { isMissingRecruitmentSql, typeOfArea, type Application, type Area } from "@/lib/recruitment";
+import { applicationSchema } from "@/lib/recruitment-schema";
+import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
 
-interface RecruitmentFormData {
-  type: "dev" | "discord_admin";
-  name: string;
-  email: string;
-  discord: string;
-  position: string;
-  experience: string;
-  motivation: string;
-  portfolio?: string;
-}
-
-const TYPE_META: Record<RecruitmentFormData["type"], { title: string; color: number; channelEnvVars: string[] }> = {
-  dev: { title: "📋 Nowe zgłoszenie rekrutacyjne (Dev)", color: 1815228, channelEnvVars: ["DISCORD_RECRUITMENT_CHANNEL_ID"] },
+const TYPE_META: Record<Application["type"], { title: string; color: number; channelEnvVars: string[] }> = {
+  dev: { title: "📋 Nowe zgłoszenie rekrutacyjne", color: 1815228, channelEnvVars: ["DISCORD_RECRUITMENT_CHANNEL_ID"] },
   discord_admin: {
     title: "🛡️ Nowe zgłoszenie rekrutacyjne (Administracja Discordowa)",
     color: 0x5865f2,
@@ -31,34 +23,23 @@ const TYPE_META: Record<RecruitmentFormData["type"], { title: string; color: num
 const escapeMd = (s: string) => s.replace(/([\\`*_~|>\[\]()])/g, '\\$1');
 const clip = (s: string) => escapeMd(s).substring(0, 1024);
 
-// Bounds for what actually gets stored in recruitment_applications -
-// separate from clip() above (which escapes for Discord's embed syntax
-// and would corrupt the stored copy with backslashes that were never
-// really typed). Matches the form's own maxLength on each field, as a
-// backstop against a request sent straight to this API bypassing the
-// browser's <input maxLength>.
-const clipStored = (s: string, max: number) => s.trim().substring(0, max);
+const AREA_NAME: Record<Area, string> = { games: "Games", records: "Records", films: "Films", dev: "Dev", studio: "Studio", discord: "Discord" };
 
-// The one recruitment form (Dev / Discord Administration, more may be added
-// later; /dev/recruitment redirects here). Posts via the bot's own token,
+// The one recruitment form (an open role, or an open application to a
+// department; /dev/recruitment redirects here). Posts via the bot's own token,
 // not an incoming webhook, so it needs no Discord-side setup beyond an
 // optional channel id per type.
 export async function POST(request: NextRequest) {
   const ip = getSanitizedClientIp(request);
   const rateLimit = checkRateLimit(`recruitment:${ip}`, "recruitment");
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." }, { status: 429 });
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
   try {
-    const body: RecruitmentFormData = await request.json();
-
-    if (!body.type || !TYPE_META[body.type]) {
-      return NextResponse.json({ error: "Invalid application type" }, { status: 400 });
-    }
-    if (![body.name, body.email, body.discord, body.position, body.experience, body.motivation].every((v) => v?.trim())) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-    }
+    const parsed = applicationSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+    const body = parsed.data;
 
     // Persisted first (source of truth) - the Discord post below is now
     // just a best-effort notification on top of this, not the only
@@ -70,31 +51,49 @@ export async function POST(request: NextRequest) {
       supabase = createServiceClient();
     } catch (error) {
       console.error("[Recruitment] Supabase not configured:", error);
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return NextResponse.json({ error: "failed" }, { status: 500 });
     }
 
-    const { error: insertError } = await supabase.from("recruitment_applications").insert({
-      source: "recruitment",
-      type: body.type,
-      name: clipStored(body.name, 200),
-      email: clipStored(body.email, 200),
-      discord: clipStored(body.discord, 200),
-      position: clipStored(body.position, 200),
-      experience: clipStored(body.experience, 1000),
-      motivation: clipStored(body.motivation, 1000),
-      portfolio: body.portfolio ? clipStored(body.portfolio, 200) : null,
-    });
+    // The role decides the department and the name of the position, not the request.
+    let area = body.area;
+    let position = body.position;
+    if (body.role_id) {
+      const { data: role, error } = await supabase
+        .from("recruitment_roles").select("area, title_pl").eq("id", body.role_id).eq("open", true).maybeSingle();
+      if (error) throw error;
+      if (!role) return NextResponse.json({ error: "role_closed" }, { status: 409 });
+      area = role.area as Area;
+      position = role.title_pl as string;
+    }
+    if (!area || !position) return NextResponse.json({ error: "invalid" }, { status: 400 });
+
+    const { data: session } = await (await createClient()).auth.getUser();
+    const type = typeOfArea(area);
+    const row = {
+      source: "recruitment", type, position,
+      name: body.name, email: body.email, discord: body.discord,
+      experience: body.experience, motivation: body.motivation, portfolio: body.portfolio,
+    };
+    const table = () => supabase.from("recruitment_applications");
+    const full = { ...row, area, role_id: body.role_id, locale: body.locale, profile_id: session.user ? getProfileId(session.user) : null };
+    let { error: insertError } = await table().insert(full);
+    // An account with no profile row yet: the application matters more than the link to it.
+    if (insertError?.code === "23503") ({ error: insertError } = await table().insert({ ...full, profile_id: null, role_id: null }));
+    // Before add-recruitment-roles.sql: the old columns, with the department in the position.
+    if (isMissingRecruitmentSql(insertError)) {
+      ({ error: insertError } = await table().insert({ ...row, position: `${AREA_NAME[area]}: ${position}` }));
+    }
 
     if (insertError) {
       console.error("[Recruitment] Insert failed:", insertError.message);
-      return NextResponse.json({ error: "Failed to save application" }, { status: 500 });
+      return NextResponse.json({ error: "failed" }, { status: 500 });
     }
 
     // Discord notification - best-effort from here on. The application is
     // already safely persisted above, so a Discord hiccup no longer means
     // losing it; staff can still see it via /admin/recruitment.
     try {
-      const meta = TYPE_META[body.type];
+      const meta = TYPE_META[type];
       const discordToken = process.env.DISCORD_TOKEN;
       // First configured channel wins - bot_settings (set from /admin/bot's
       // channel picker) takes precedence over the .env var of the same name,
@@ -109,10 +108,11 @@ export async function POST(request: NextRequest) {
           title: meta.title,
           color: meta.color,
           fields: [
-            { name: "👤 Imię i nazwisko", value: clip(body.name), inline: true },
+            { name: "🏝️ Dział", value: AREA_NAME[area], inline: true },
+            { name: "👤 Imię lub nick", value: clip(body.name), inline: true },
             { name: "📧 Email", value: clip(body.email), inline: true },
             { name: "💬 Discord", value: clip(body.discord), inline: true },
-            { name: "🎯 Czym chce się zajmować", value: clip(body.position), inline: false },
+            { name: "🎯 Czym chce się zajmować", value: clip(position), inline: false },
             { name: "💼 Doświadczenie", value: clip(body.experience), inline: false },
             { name: "❤️ Motywacja", value: clip(body.motivation), inline: false },
           ] as { name: string; value: string; inline: boolean }[],
@@ -144,6 +144,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Error processing recruitment application:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }
