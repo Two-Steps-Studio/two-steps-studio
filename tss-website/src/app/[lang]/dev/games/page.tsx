@@ -78,14 +78,16 @@ export default function GamesAdminPage() {
     })();
   }, []);
 
-  const fetchGames = async () => {
+  const fetchGames = async (): Promise<Game[]> => {
     try {
       const res = await fetch("/api/games");
       const data = await res.json();
       setGames(data.data || []);
+      return data.data || [];
     } catch (error) {
       console.error("Błąd pobierania gier:", error);
       toast.error(t.devGamesAdmin.errors.loadFailed);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -93,7 +95,9 @@ export default function GamesAdminPage() {
 
   useEffect(() => {
     if (!isAdmin) return;
-    fetchGames();
+    // ?edit=<id> from /admin/pages opens that game right away.
+    const wanted = Number(new URLSearchParams(window.location.search).get("edit"));
+    fetchGames().then((list) => setEditingGame(list.find((g) => g.id === wanted) ?? null));
   }, [isAdmin]);
 
 

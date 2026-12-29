@@ -15,7 +15,11 @@ export default function AdminNav({ leadOnly = false }: { leadOnly?: boolean }) {
   const [badges, setBadges] = useState<AdminBadges | null>(null);
   // On phones the menu is a scrolling row: bring the current panel into view.
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    // Only the row itself: scrollIntoView also moved the whole page on wide
+    // screens, past the panel's title.
+    const link = activeRef.current;
+    const row = link?.closest("ul");
+    if (link && row) row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
   }, [pathname]);
   // Once per visit of the panel (the layout, and this menu, stay mounted).
   useEffect(() => {

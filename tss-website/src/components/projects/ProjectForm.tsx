@@ -28,8 +28,17 @@ const FORM_ISLANDS: Island[] = ["games", "records", "films", "dev"];
 const selectClass =
   "h-9 w-full rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2 text-sm";
 
-/** Create (no projectId) or edit a project. RLS and column grants decide what is allowed. */
-export function ProjectForm({ projectId, initial }: { projectId?: string; initial?: ProjectFormValues }) {
+/**
+ * Create (no projectId) or edit a project. RLS and column grants decide what is allowed.
+ * The admin panel passes `save` (its own route; resolves to an error text or null)
+ * and `textOnly` for a page whose state and cover come from its game.
+ */
+export function ProjectForm({ projectId, initial, save, textOnly = false }: {
+  projectId?: string;
+  initial?: ProjectFormValues;
+  save?: (row: object) => Promise<string | null>;
+  textOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const tf = t.projectForm;
   const router = useRouter();
@@ -51,7 +60,6 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
     if (!isProjectSlug(v.slug)) return setStatus({ ok: false, text: tf.slugInvalid });
     if (v.cover_url && !v.cover_url.startsWith("https://")) return setStatus({ ok: false, text: tf.coverInvalid });
     const githubRepo = v.github_repo?.trim();
@@ -68,6 +76,12 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
       ...(v.github_repo !== undefined ? { github_repo: githubRepo || null } : {}),
     };
     setBusy(true);
+    if (save) {
+      const error = await save(row);
+      setBusy(false);
+      return setStatus(error ? { ok: false, text: error } : { ok: true, text: tf.saved });
+    }
+    if (!supabase) return setBusy(false);
     const { data, error } = projectId
       ? await supabase.from("projects").update(row).eq("id", projectId).select("id")
       : await supabase.from("projects").insert(row).select("id");
@@ -105,7 +119,7 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
         {field("title_pl", tf.titlePl, { max: 120, required: true })}
         {field("title_en", tf.titleEn, { max: 120 })}
       </div>
-      <div className="grid gap-5 md:grid-cols-3">
+      {!textOnly && <div className="grid gap-5 md:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="pf-island">{tf.island}</Label>
           <select id="pf-island" className={selectClass} value={v.island} onChange={(e) => set("island", e.target.value as Island)}>
@@ -124,8 +138,8 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
             {PROJECT_VISIBILITIES.map((s) => <option key={s} value={s}>{tf.visibilities[s]}</option>)}
           </select>
         </div>
-      </div>
-      <div className="flex flex-col gap-1.5">
+      </div>}
+      {!textOnly && <div className="flex flex-col gap-1.5">
         <Label htmlFor="pf-slug">{tf.slug}</Label>
         <Input
           id="pf-slug"
@@ -140,14 +154,14 @@ export function ProjectForm({ projectId, initial }: { projectId?: string; initia
         <p className="text-xs text-muted-foreground">
           {tf.slugHint.replace("{island}", v.island).replace("{slug}", v.slug || "...")}
         </p>
-      </div>
+      </div>}
       <div className="grid gap-5 md:grid-cols-2">
         {field("summary_pl", tf.summaryPl, { max: 300 })}
         {field("summary_en", tf.summaryEn, { max: 300 })}
         {field("body_pl", tf.bodyPl, { max: 20000, area: true })}
         {field("body_en", tf.bodyEn, { max: 20000, area: true })}
       </div>
-      {field("cover_url", tf.cover, { max: 500 })}
+      {!textOnly && field("cover_url", tf.cover, { max: 500 })}
       {v.github_repo !== undefined && (
         <div className="flex flex-col gap-1.5">
           {field("github_repo", tf.githubRepo, { max: 141 })}

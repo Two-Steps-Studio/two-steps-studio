@@ -68,6 +68,7 @@ const PRIVATE_PAGES: [string, RegExp][] = [
   ["/pl/admin/members", /Członkowie/],
   ["/pl/admin/tasks", /Zadania/],
   ["/pl/admin/recruitment", /Rekrutacja/],
+  ["/pl/admin/pages", /Strony projektów/],
   ["/pl/admin/releases", /Wydania aplikacji/],
   ["/pl/admin/pipelines", /Pipeline'y/],
   ["/pl/admin/events", /Eventy/],

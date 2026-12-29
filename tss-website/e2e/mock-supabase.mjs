@@ -21,21 +21,24 @@ const pluginReleases = [
 const news = [
   { id: 3, slug: 'devlog-1-mosty-z-lin-3', kind: 'devlog', project_id: 'p1', title: 'Devlog #1: mosty z lin', title_en: 'Devlog #1: rope bridges', content: 'W tym tygodniu zbudowaliśmy pierwszy prototyp mostów. Liny się bujają, duszki po nich chodzą, a czasem spadają.\n\nNastępny krok: fizyka wiatru między wyspami.', content_en: null, image_url: null, author: 'kenic', published_at: '2026-12-06T10:00:00Z' },
   { id: 2, slug: 'nowa-strona-tss-2', kind: 'announcement', project_id: null, title: 'Budujemy nową stronę TSS', title_en: 'We are building the new TSS site', content: 'Strona przechodzi na świat The Colorful Universe: wyspy, duszki i projekty w jednym miejscu.', content_en: 'The site is moving to The Colorful Universe: islands, sprites and projects in one place.', image_url: null, author: null, published_at: '2026-12-05T10:00:00Z' },
-  { id: 1, slug: 'pixel-courier-1-2-1', kind: 'news', project_id: 'p2', title: 'Pixel Courier 1.2 już jest', title_en: null, content: 'Nowe poziomy i poprawki sterowania.', content_en: null, image_url: null, author: null, published_at: '2026-11-20T10:00:00Z' },
+  { id: 1, slug: 'pixel-courier-1-2-1', kind: 'news', project_id: "00000000-0000-4000-8000-000000000002", title: 'Pixel Courier 1.2 już jest', title_en: null, content: 'Nowe poziomy i poprawki sterowania.', content_en: null, image_url: null, author: null, published_at: '2026-11-20T10:00:00Z' },
 ];
 const projects = [
   { id: "p9", slug: "lofi-wyspy", island: "records", status: "released", relation: "original", visibility: "public", title_pl: "Lofi Wyspy", title_en: "Lofi Isles", summary_pl: "Muzyka i podcast z wysp.", summary_en: "Music and a podcast from the isles.", body_pl: "Utwory i rozmowy.", body_en: null, cover_url: null, featured: false, updated_at: "2026-12-01T10:00:00Z" },
   { id: "00000000-0000-4000-8000-000000000001", slug: "skyward-isles", island: "games", status: "development", relation: "original", visibility: "public",
     title_pl: "Skyward Isles", title_en: "Skyward Isles", summary_pl: "Kooperacyjna gra o budowaniu mostów między latającymi wyspami.", summary_en: "A co-op game about building bridges between floating islands.",
     body_pl: "Budujecie mosty, zbieracie duszki i ratujecie miasto, zanim wyspy odpłyną.\n\nObecnie: prototyp mechaniki lin i pierwsza wyspa.", body_en: null, cover_url: null, featured: true, updated_at: "2026-12-07T10:00:00Z" },
-  { id: "p2", slug: "pixel-courier", island: "games", status: "released", relation: "original", visibility: "public",
+  { id: "00000000-0000-4000-8000-000000000002", slug: "pixel-courier", island: "games", status: "released", relation: "original", visibility: "public",
     title_pl: "Pixel Courier", title_en: null, summary_pl: "Zręcznościówka o kurierze w mieście z pikseli. Do pobrania w aplikacji TSS.", summary_en: null,
     body_pl: "Krótka gra arcade.", body_en: null, cover_url: null, featured: false, updated_at: "2026-11-20T10:00:00Z" },
   { id: "p3", slug: "noc-w-lesie", island: "games", status: "concept", relation: "community", visibility: "public",
-    title_pl: "Noc w lesie", title_en: "A Night in the Woods", summary_pl: "Pomysł społeczności na krótki horror narracyjny.", summary_en: "A community idea for a short narrative horror.",
+    created_by: "222", title_pl: "Noc w lesie", title_en: "A Night in the Woods", summary_pl: "Pomysł społeczności na krótki horror narracyjny.", summary_en: "A community idea for a short narrative horror.",
     body_pl: null, body_en: null, cover_url: null, featured: false, updated_at: "2026-11-02T10:00:00Z" },
+  // A studio page whose game is gone: only /admin/pages can fix or delete it.
+  { id: "00000000-0000-4000-8000-000000000010", slug: "stary-prototyp-10", island: "games", status: "development", relation: "original", visibility: "unlisted",
+    title_pl: "Stary prototyp", title_en: null, summary_pl: "Gra idke", summary_en: null, body_pl: null, body_en: null, cover_url: null, featured: false, updated_at: "2026-10-02T10:00:00Z" },
 ];
-const games = [{ id: 7, project_id: "p2", visibility: "public", status: "published", title: "Pixel Courier", version: "1.2.0", developer: "Two Steps Studio", release_date: "2026-10-01",
+const games = [{ id: 7, project_id: "00000000-0000-4000-8000-000000000002", visibility: "public", status: "published", title: "Pixel Courier", version: "1.2.0", developer: "Two Steps Studio", release_date: "2026-10-01",
   steam_url: null, itch_url: "https://example.itch.io/pixel-courier", epic_url: null, changelog: "1.2.0 - nowe poziomy\n1.1.0 - poprawki sterowania",
   game_screenshots: [], game_requirements: [{ id: 1, requirement_type: "minimum", os: "Windows 10", processor: "2 GHz", memory: "4 GB", graphics: "Intel HD 620", storage: "500 MB" }] }];
 const beatPackages = [["free", 0], ["basic", 29.99], ["premium", 59.99]].map(([tier, price]) => ({ tier, price: String(price) }));
@@ -98,7 +101,7 @@ const notifications = [
   { id: 2, recipient_id: "111", kind: "invite", actor_id: "222", post_id: null, project_id: "p3", data: { role: "editor" }, read_at: "2026-12-08T08:00:00Z", created_at: "2026-12-07T18:00:00Z" },
   { id: 1, recipient_id: "111", kind: "project_post", actor_id: "222", post_id: posts[2].id, project_id: "p3", data: { excerpt: "Szukam kogoś do dźwięków do Nocy w lesie" }, read_at: "2026-12-08T08:00:00Z", created_at: "2026-12-07T18:02:00Z" },
 ];
-const follows = [{ id: 1, follower_id: "222", profile_id: "111", project_id: null }, { id: 2, follower_id: "111", profile_id: null, project_id: "p2" }];
+const follows = [{ id: 1, follower_id: "222", profile_id: "111", project_id: null }, { id: 2, follower_id: "111", profile_id: null, project_id: "00000000-0000-4000-8000-000000000002" }];
 const recruitment_roles = [
   { id: "00000000-0000-4000-8000-0000000000c1", area: "games", title_pl: "Grafik 3D", title_en: "3D artist", project: "Life Flipper", pay: "share", open: true,
     description_pl: "Domy, meble i narzędzia do gry o remontowaniu mieszkań. Wystarczy Blender i chęć nauki low-poly.", description_en: "Houses, furniture and tools for a game about renovating flats. Blender and an interest in low-poly is enough." },
@@ -136,6 +139,7 @@ function filter(rows, q) {
     }
     const [op, val] = [v.split(".")[0], v.split(".").slice(1).join(".")];
     if (op === "eq") rows = rows.filter((r) => String(r[k]) === val);
+    if (op === "is" && val === "null") rows = rows.filter((r) => r[k] == null);
     if (op === "gte") rows = rows.filter((r) => String(r[k]) >= val);
     if (op === "gt") rows = rows.filter((r) => String(r[k]) > val);
     if (op === "is") rows = rows.filter((r) => String(r[k] ?? null) === val);
