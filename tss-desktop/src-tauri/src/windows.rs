@@ -84,7 +84,9 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         .decorations(!cfg!(windows));
     #[cfg(windows)]
     let window = window.initialization_script(crate::titlebar::SCRIPT);
-    let window = window.build()?;
+    let window = window
+        .visible(!crate::settings::starts_hidden(app))
+        .build()?;
     #[cfg(windows)]
     crate::titlebar::set_up(&window)?;
     // The start page's --bg, so the window does not flash white before a
@@ -102,17 +104,24 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         window.with_webview(move |view| crate::native_feel::replace_error_page(&app, view))?;
     }
 
-    // The X button hides to the tray; "Zamknij" in the tray quits.
+    // The X button hides to the tray, or quits if the person prefers that.
     let main = window.clone();
     window.on_window_event(move |event| match event {
         WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
-            hide(&main);
+            let app = main.app_handle();
+            // A game on its way goes on in the tray.
+            if crate::settings::read(app).close_quits && !crate::games::is_downloading(app) {
+                app.exit(0);
+            } else {
+                hide(&main);
+            }
         }
         // Minimizing and restoring both arrive as a resize.
         WindowEvent::Resized(_) => rest_when_unseen(&main),
         _ => {}
     });
+    rest_when_unseen(&window);
     open_site(app);
     Ok(())
 }
@@ -215,6 +224,17 @@ fn remember_language(app: &AppHandle, url: &Url) {
         let _ = std::fs::create_dir_all(dir);
     }
     let _ = std::fs::write(path, language);
+    crate::tray::refresh(app);
+}
+
+/// The text in the language of the last page.
+pub(crate) fn say(app: &AppHandle, pl: &'static str, en: &'static str) -> &'static str {
+    let saved = language_path(app).and_then(|path| std::fs::read_to_string(path).ok());
+    if saved.as_deref() == Some("en") {
+        en
+    } else {
+        pl
+    }
 }
 
 fn home_page(app: &AppHandle) -> Url {

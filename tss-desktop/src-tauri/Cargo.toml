@@ -1,6 +1,6 @@
 [package]
 name = "tss-desktop"
-version = "2.3.0"
+version = "2.4.0"
 description = "Two Steps Studio desktop app - a Tauri window on twostepsstudio.gg"
 authors = ["Two Steps Studio"]
 edition = "2021"
@@ -45,9 +45,12 @@ tauri-plugin-window-state = "2"
 # already pulls in.
 [target.'cfg(windows)'.dependencies]
 windows-registry = "0.6"
+# Notifications (notify.rs), on the same windows crate as tauri.
+tauri-winrt-notification = "0.9"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_LibraryLoader",
     "Win32_System_Registry",

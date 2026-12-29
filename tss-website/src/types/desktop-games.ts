@@ -80,6 +80,8 @@ export interface GamesAPI {
   syncStart: (payload: GameSyncStartPayload) => Promise<{ success: boolean; error?: string }>;
   cancelSync: (gameId: string) => Promise<{ success: boolean }>;
   launch: (gameId: string) => Promise<{ success: boolean; pid?: number; error?: string }>;
+  /** Rejected by app versions before 2.4.0. */
+  openFolder: (gameId: string) => Promise<{ success: boolean }>;
   uninstall: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   getStatus: (gameId: string) => Promise<{ status: 'idle' | 'syncing' | 'running'; pid?: number }>;
 
@@ -87,6 +89,8 @@ export interface GamesAPI {
   onSyncComplete: (callback: (data: GameSyncCompleteEvent) => void) => void;
   onSyncError: (callback: (data: GameSyncErrorEvent) => void) => void;
   onSyncCancelled: (callback: (data: { gameId: string }) => void) => void;
+  /** Also a game started from the tray. */
+  onProcessStart: (callback: (data: { gameId: string; pid: number }) => void) => void;
   onProcessExit: (callback: (data: GameProcessExitEvent) => void) => void;
   onLibraryUpdated: (callback: (data: GameLibraryUpdatedEvent) => void) => void;
 

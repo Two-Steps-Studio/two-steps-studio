@@ -1,35 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { appCalls, asDesktopApp, emitFromApp } from "./desktop-app";
 import { logIn, ownAddress } from "./session";
 
 // Our own dialogs, bubbles, lists and calendar in place of the browser's
 // (components/native-ui/, components/ui/{confirm,date-field}).
 
 test.beforeEach(ownAddress);
-
-async function asDesktopApp(page: Page, message: object | null = null) {
-  await page.addInitScript((message) => {
-    const mark = () => (document.documentElement.dataset.desktop = "tauri");
-    if (document.documentElement) mark();
-    else new MutationObserver((_, o) => document.documentElement && (mark(), o.disconnect())).observe(document, { childList: true });
-    const listeners: Record<string, (e: { payload: unknown }) => void> = {};
-    const w = window as unknown as Record<string, unknown>;
-    w.calls = [];
-    w.emit = (event: string, payload: unknown) => listeners[event]?.({ payload });
-    let waiting = message;
-    w.__TAURI__ = {
-      core: {
-        invoke: async (cmd: string, args: unknown) => {
-          (w.calls as unknown[]).push([cmd, args]);
-          if (cmd !== "app_message_take") return null;
-          const taken = waiting;
-          waiting = null;
-          return taken;
-        },
-      },
-      event: { listen: async (event: string, cb: (e: { payload: unknown }) => void) => ((listeners[event] = cb), () => {}) },
-    };
-  }, message);
-}
 
 test("deleting asks in the site's own dialog", async ({ page }) => {
   let dialogs = 0;
@@ -119,20 +95,21 @@ test.describe("with a mouse", () => {
   });
 
   test("the app offers an update in the site's dialog", async ({ page }) => {
-    await asDesktopApp(page, { kind: "update-available", version: "2.3.0", current: "2.2.0" });
+    await asDesktopApp(page, { app_message_take: { kind: "update-available", version: "2.3.0", current: "2.2.0" } });
     await page.goto("/pl/login");
     await expect(page.getByRole("alertdialog")).toContainText("Wersja 2.3.0 jest gotowa do pobrania. Masz 2.2.0.");
     await page.getByRole("button", { name: "Zaktualizuj" }).click();
     await expect(page.getByText("Pobieram aktualizację...")).toBeVisible();
-    const calls = await page.evaluate(() => (window as unknown as { calls: unknown[] }).calls);
-    expect(calls).toContainEqual(["app_update_answer", { install: true }]);
+    expect(await appCalls(page)).toContainEqual(["app_update_answer", { install: true }]);
+    await emitFromApp(page, "app-update-progress", 42);
+    await expect(page.getByText("Pobieram aktualizację... 42%")).toBeVisible();
   });
 
   test("the app says where a downloaded file went", async ({ page }) => {
     await asDesktopApp(page);
     await page.goto("/pl/login");
-    await expect.poll(() => page.evaluate(() => (window as unknown as { calls: unknown[] }).calls.length)).toBeGreaterThan(0);
-    await page.evaluate(() => (window as unknown as { emit: (e: string, p: unknown) => void }).emit("app-download", { name: "ikona.png", success: true }));
+    await expect.poll(async () => (await appCalls(page)).length).toBeGreaterThan(0);
+    await emitFromApp(page, "app-download", { name: "ikona.png", success: true });
     await expect(page.getByText("Zapisano w Pobranych")).toBeVisible();
     await expect(page.getByText("ikona.png")).toBeVisible();
   });

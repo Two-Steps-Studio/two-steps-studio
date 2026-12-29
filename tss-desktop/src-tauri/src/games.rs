@@ -26,7 +26,8 @@ use tauri_plugin_dialog::DialogExt;
 use tokio::io::AsyncWriteExt;
 use url::Url;
 
-use crate::windows::MAIN;
+use crate::notify::when_unseen;
+use crate::windows::{say, MAIN};
 
 #[derive(Default)]
 pub(crate) struct GameState {
@@ -216,7 +217,27 @@ fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
         file.sync_all()?;
         std::fs::rename(&tmp, &path)
     };
-    write().map_err(|e| e.to_string())
+    write().map_err(|e| e.to_string())?;
+    crate::tray::refresh(app);
+    Ok(())
+}
+
+/// The library keeps no titles, but the game's folder is named after it.
+fn game_name(install_dir: &Path) -> String {
+    let name = install_dir.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}
+
+/// (id, name) of the installed games, the last installed or updated first.
+pub(crate) fn installed(app: &AppHandle) -> Vec<(String, String)> {
+    let mut games: Vec<_> = read_library(app).into_values().collect();
+    games.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+    let named = |g: LibraryEntry| (g.game_id, game_name(&g.install_dir));
+    games.into_iter().map(named).collect()
+}
+
+pub(crate) fn is_downloading(app: &AppHandle) -> bool {
+    !app.state::<GameState>().syncing.lock().unwrap().is_empty()
 }
 
 /// A file error in words a player can act on.
@@ -251,7 +272,7 @@ async fn or_cancel<T>(cancel: &AtomicBool, fut: impl std::future::Future<Output 
 
 /// Progress on the taskbar or dock icon, for a download left in the
 /// background. None clears it.
-fn show_taskbar_progress(app: &AppHandle, percent: Option<u64>) {
+pub(crate) fn show_taskbar_progress(app: &AppHandle, percent: Option<u64>) {
     use tauri::window::{ProgressBarState, ProgressBarStatus};
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.set_progress_bar(ProgressBarState {
@@ -357,6 +378,7 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
         let game_id = payload.game_id.clone();
         let mode = payload.mode.clone();
         let version = payload.version.clone();
+        let name = game_name(&payload.install_dir);
         let result = run_sync(&app, payload, &cancel).await;
         // Before the events: the page may launch the game as soon as it
         // hears "complete", and launch refuses while a sync is listed.
@@ -368,6 +390,8 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
         show_taskbar_progress(&app, None);
         match result {
             Ok(entry) => {
+                let text = say(&app, "Gra jest gotowa. Miłej zabawy!", "Ready to play.");
+                when_unseen(&app, &name, text, Some("/games/library"));
                 emit(
                     &app,
                     "game-sync-complete",
@@ -382,11 +406,14 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
             Err(_) if cancel.load(Ordering::Relaxed) => {
                 emit(&app, "game-sync-cancelled", json!({ "gameId": game_id }))
             }
-            Err(error) => emit(
-                &app,
-                "game-sync-error",
-                json!({ "gameId": game_id, "error": error }),
-            ),
+            Err(error) => {
+                when_unseen(&app, &name, &error, Some("/games/library"));
+                emit(
+                    &app,
+                    "game-sync-error",
+                    json!({ "gameId": game_id, "error": error }),
+                )
+            }
         }
     });
     Ok(())
@@ -495,6 +522,17 @@ async fn run_sync(
         progress.emit("verifying", &f.file.path, i, false);
     }
 
+    let missing_bytes = still_to_write(&missing);
+    if let Some(free) = free_space(&p.install_dir).filter(|free| *free < missing_bytes) {
+        // Rounded up: freeing exactly that much has to be enough.
+        let short = (missing_bytes - free).div_ceil(100_000_000);
+        return Err(format!(
+            "Za mało miejsca na dysku. Zwolnij jeszcze {},{} GB i spróbuj ponownie",
+            short / 10,
+            short % 10
+        ));
+    }
+
     // Files already in place count as done: "120/200" on the page.
     let first = p.files.len() - missing.len();
     let progress = Mutex::new(progress);
@@ -544,6 +582,33 @@ async fn run_sync(
     library.insert(entry.game_id.clone(), entry.clone());
     write_library(app, &library)?;
     Ok(entry)
+}
+
+/// How much the disk has to take: less what earlier attempts left and what the
+/// new files replace, so an update that fits is never refused.
+fn still_to_write(files: &[(&SyncFile, PathBuf)]) -> u64 {
+    let size = |path: &Path| std::fs::metadata(path).map_or(0, |m| m.len());
+    files
+        .iter()
+        .map(|(f, dest)| (f.file.size).saturating_sub(size(dest) + size(&partial_path(dest))))
+        .sum()
+}
+
+#[cfg(windows)]
+fn free_space(dir: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+    let dir: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
+    let mut free = 0;
+    let none = std::ptr::null_mut();
+    let ok = unsafe { GetDiskFreeSpaceExW(dir.as_ptr(), &mut free, none, none) };
+    (ok != 0).then_some(free)
+}
+
+/// Not known here: a full disk still stops the download with io_error's text.
+#[cfg(not(windows))]
+fn free_space(_: &Path) -> Option<u64> {
+    None
 }
 
 /// Downloads carry no file mode, so on Linux and macOS the game could not start.
@@ -792,7 +857,7 @@ pub(crate) fn game_launch(app: AppHandle, state: State<'_, GameState>, game_id: 
     }
 }
 
-fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
+pub(crate) fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
     let entry = read_library(app)
         .remove(game_id)
         .ok_or("Gra nie jest zainstalowana")?;
@@ -811,6 +876,12 @@ fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, Stri
         .lock()
         .unwrap()
         .insert(game_id.to_string(), pid);
+    // Started from the tray, the page has to hear about it.
+    emit(
+        app,
+        "game-process-start",
+        json!({ "gameId": game_id, "pid": pid }),
+    );
     let app = app.clone();
     let game_id = game_id.to_string();
     std::thread::spawn(move || {
@@ -913,6 +984,15 @@ pub(crate) async fn game_uninstall(
         json!({ "gameId": game_id, "entry": null }),
     );
     Ok(json!({ "success": true }))
+}
+
+/// Shows an installed game's folder in the file manager.
+#[tauri::command]
+pub(crate) fn game_open_folder(app: AppHandle, game_id: String) -> Value {
+    let dir = read_library(&app).remove(&game_id).map(|e| e.install_dir);
+    // Only a folder: opening a file would run it.
+    let opened = dir.is_some_and(|dir| dir.is_dir() && open::that_detached(dir).is_ok());
+    json!({ "success": opened })
 }
 
 #[tauri::command]
@@ -1184,6 +1264,29 @@ mod tests {
         std::fs::create_dir(root.join("bin/game.exe")).unwrap();
         assert!(remove_game_files(&root, "bin/game.exe", &manifest).is_err());
         assert!(root.join("bin/data/a.pak").exists());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn only_what_the_disk_lacks_counts_as_missing() {
+        let (root, _) = installed("space");
+        std::fs::write(root.join("new.pak.tmp"), "1234").unwrap();
+        let file = |path: &str, size| SyncFile {
+            file: FileEntry {
+                path: path.into(),
+                size,
+                sha256: String::new(),
+            },
+            signed_url: String::new(),
+        };
+        let (started, bigger, smaller) = (
+            file("new.pak", 10),
+            file("bin/game.exe", 5),
+            file("bin/data/a.pak", 0),
+        );
+        let files = [&started, &bigger, &smaller].map(|f| (f, root.join(&f.file.path)));
+        assert_eq!(still_to_write(&files), 6 + 4);
+        assert_eq!(free_space(&root).is_some_and(|b| b > 0), cfg!(windows));
         std::fs::remove_dir_all(&root).unwrap();
     }
 

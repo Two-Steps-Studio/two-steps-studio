@@ -137,6 +137,8 @@ function filter(rows, q) {
     const [op, val] = [v.split(".")[0], v.split(".").slice(1).join(".")];
     if (op === "eq") rows = rows.filter((r) => String(r[k]) === val);
     if (op === "gte") rows = rows.filter((r) => String(r[k]) >= val);
+    if (op === "gt") rows = rows.filter((r) => String(r[k]) > val);
+    if (op === "is") rows = rows.filter((r) => String(r[k] ?? null) === val);
     if (op === "in") { const set = val.replace(/[()]/g, "").split(","); rows = rows.filter((r) => set.includes(String(r[k]))); }
   }
   return rows;

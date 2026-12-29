@@ -28,3 +28,6 @@ export const onAppMessage = (callback: () => void) => listen("app-message", call
 
 /** A file the page downloaded has landed in Downloads, or has not. */
 export const onAppDownload = (callback: (file: { name: string; success: boolean }) => void) => listen("app-download", callback);
+
+/** The update on its way; null when its size is unknown. */
+export const onUpdateProgress = (callback: (percent: number | null) => void) => listen("app-update-progress", callback);

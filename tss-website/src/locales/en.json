@@ -60,7 +60,19 @@
     "discordAvatarSyncHint": "When on, the bot replaces your avatar with your Discord one (within a minute of a change). Turn it off to keep your own avatar.",
     "discordConnected": "Discord account connected.",
     "discordTaken": "This Discord account is already connected to another TSS account.",
-    "disconnectDiscord": "Disconnect Discord"
+    "disconnectDiscord": "Disconnect Discord",
+    "app": {
+      "title": "App on this computer",
+      "version": "Version {version}",
+      "autostart": "Start with Windows",
+      "closeToTray": "Keep in the tray when the window closes",
+      "notifications": "Windows notifications",
+      "hints": {
+        "autostart": "It starts hidden in the tray, next to the clock.",
+        "closeToTray": "When off, X quits the app. A game still downloading finishes in the background anyway.",
+        "notifications": "While the window is hidden: news from the bell and downloaded games."
+      }
+    }
   },
   "bottomNav": {
     "home": "Home",
@@ -1476,7 +1488,10 @@
     "addHint": "Free. The game stays on your account, then you install it in the app.",
     "addFailed": "Could not add the game. Try again.",
     "onAccount": "This game is on your account",
-    "loginToAdd": "Sign in to add"
+    "loginToAdd": "Sign in to add",
+    "speed": "{speed}/s, about {minutes} min left",
+    "folder": "Open the game's folder",
+    "folderFailed": "Could not open the game's folder"
   },
   "compPWAController": {
     "installPrompt": "Install the app",
@@ -2054,7 +2069,8 @@
     },
     "invitesHint": "Accept the invitation on your profile page.",
     "signIn": "Sign in to see your notifications.",
-    "settingsLink": "Choose what you get notified about"
+    "settingsLink": "Choose what you get notified about",
+    "newCount": "New notifications: {n}"
   },
   "deleteAccount": {
     "title": "Delete account",

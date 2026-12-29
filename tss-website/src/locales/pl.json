@@ -60,7 +60,19 @@
     "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar.",
     "discordConnected": "Konto Discord połączone.",
     "discordTaken": "To konto Discord jest już połączone z innym kontem TSS.",
-    "disconnectDiscord": "Odłącz Discord"
+    "disconnectDiscord": "Odłącz Discord",
+    "app": {
+      "title": "Aplikacja na tym komputerze",
+      "version": "Wersja {version}",
+      "autostart": "Uruchamiaj razem z Windowsem",
+      "closeToTray": "Zostaw w zasobniku po zamknięciu okna",
+      "notifications": "Powiadomienia Windows",
+      "hints": {
+        "autostart": "Startuje schowana w zasobniku, obok zegara.",
+        "closeToTray": "Gdy wyłączone, X zamyka aplikację. Trwające pobieranie gry i tak dokończy się w tle.",
+        "notifications": "Gdy okno jest schowane: nowości z dzwonka i pobrane gry."
+      }
+    }
   },
   "bottomNav": {
     "home": "Strona",
@@ -1476,7 +1488,10 @@
     "addHint": "Za darmo. Gra zostanie na Twoim koncie, potem zainstalujesz ją w aplikacji.",
     "addFailed": "Nie udało się dodać gry. Spróbuj ponownie.",
     "onAccount": "Masz tę grę na koncie",
-    "loginToAdd": "Zaloguj się, żeby dodać"
+    "loginToAdd": "Zaloguj się, żeby dodać",
+    "speed": "{speed}/s, zostało ok. {minutes} min",
+    "folder": "Otwórz folder gry",
+    "folderFailed": "Nie udało się otworzyć folderu gry"
   },
   "compPWAController": {
     "installPrompt": "Zainstaluj aplikację",
@@ -2054,7 +2069,8 @@
     },
     "invitesHint": "Zaproszenie przyjmiesz na stronie profilu.",
     "signIn": "Zaloguj się, żeby zobaczyć powiadomienia.",
-    "settingsLink": "Wybierz, o czym chcesz dostawać powiadomienia"
+    "settingsLink": "Wybierz, o czym chcesz dostawać powiadomienia",
+    "newCount": "Nowe powiadomienia: {n}"
   },
   "deleteAccount": {
     "title": "Usuń konto",

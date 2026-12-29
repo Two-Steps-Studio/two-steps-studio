@@ -15,11 +15,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Download, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2, Check } from "lucide-react";
+import { Download, FolderOpen, Play, RefreshCw, Trash2, ShieldCheck, XCircle, Loader2, Check } from "lucide-react";
 import { AddToAccount } from "@/components/Games/AddToAccount";
 import { useAccountGames } from "@/hooks/use-account-games";
 import { useHasGamesApi, useGameDownload } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
+import { minutesLeft } from "@/lib/download-speed";
+import { toast } from "sonner";
 import { usePathname } from "next/navigation";
 import { loginHref } from "@/lib/safe-next";
 
@@ -47,7 +49,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const pathname = usePathname();
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
-  const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall } = useGameDownload(gameId);
+  const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall, openFolder, speed } = useGameDownload(gameId);
   const account = useAccountGames();
   const onAccount = account.gameIds.includes(gameId);
 
@@ -151,8 +153,15 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
             {progress.currentFile} ({progress.fileIndex}/{progress.fileCount})
           </div>
           <Progress value={progress.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} />
-          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <div className="flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
             <span>{formatBytes(progress.bytesDone)} / {formatBytes(progress.bytesTotal)}</span>
+            {speed && (
+              <span>
+                {t.compGameInstall.speed
+                  .replace("{speed}", formatBytes(speed))
+                  .replace("{minutes}", String(minutesLeft(progress.bytesTotal - progress.bytesDone, speed)))}
+              </span>
+            )}
             <button type="button" onClick={cancel} className="text-red-700 hover:underline dark:text-red-400">{t.compGameInstall.cancel}</button>
           </div>
         </div>
@@ -225,6 +234,16 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
             {t.compGameInstall.play}
           </Button>
           <div className="flex gap-2">
+            <Button
+              onClick={async () => (await openFolder()) || toast.error(t.compGameInstall.folderFailed)}
+              variant="outline"
+              size="sm"
+              className="px-2.5"
+              aria-label={t.compGameInstall.folder}
+              title={t.compGameInstall.folder}
+            >
+              <FolderOpen size={14} />
+            </Button>
             <Button onClick={repair} variant="outline" size="sm" className="flex-1 text-xs">
               <ShieldCheck size={14} className="mr-1" /> {t.compGameInstall.verify}
             </Button>

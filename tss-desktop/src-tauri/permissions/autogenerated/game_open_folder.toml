@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-open-folder"
+description = "Enables the game_open_folder command without any pre-configured scope."
+commands.allow = ["game_open_folder"]
+
+[[permission]]
+identifier = "deny-game-open-folder"
+description = "Denies the game_open_folder command without any pre-configured scope."
+commands.deny = ["game_open_folder"]
