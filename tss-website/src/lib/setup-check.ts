@@ -10,7 +10,7 @@ export interface SetupItem {
 }
 
 /** Tables (or columns) a migration adds, probed by the server. */
-export type SetupProbes = Record<"memberSync" | "studioStatus" | "scheduled" | "economy" | "guidonLinks", boolean>;
+export type SetupProbes = Record<"memberSync" | "studioStatus" | "scheduled" | "economy" | "guidonLinks" | "recruitment", boolean>;
 
 const SQL_FIX = "Wklej `tss-website/src/db/rebuild-all.sql` w Supabase SQL Editor (można wiele razy).";
 
@@ -22,6 +22,7 @@ export function setupItems(probes: SetupProbes, env: Record<string, string | und
     !probes.scheduled && "ogłoszenia z datą",
     !probes.economy && "korekty ekonomii",
     !probes.guidonLinks && "zadania ze zgłoszeń z gier",
+    !probes.recruitment && "ogłoszenia i etapy rekrutacji",
   ].filter((x): x is string => !!x);
   if (missingSql.length) items.push({ key: "sql", what: `Baza nie ma jeszcze: ${missingSql.join(", ")}.`, fix: SQL_FIX });
   if (!env.GUIDON_URL || !env.GUIDON_API_KEY) {

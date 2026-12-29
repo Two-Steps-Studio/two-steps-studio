@@ -29,7 +29,7 @@ export function changedFields(before: Record<string, unknown>, after: Record<str
 
 // The filter on the audit tab: each kind is a set of action prefixes.
 export const AUDIT_KINDS = {
-  people: { label: "Ludzie", prefixes: ["member.", "role_mapping.", "team."] },
+  people: { label: "Ludzie", prefixes: ["member.", "role_mapping.", "team.", "recruitment."] },
   economy: { label: "Ekonomia", prefixes: ["economy.", "user.update"] },
   bot: { label: "Bot i moderacja", prefixes: ["bot."] },
   tasks: { label: "Zadania", prefixes: ["guidon."] },

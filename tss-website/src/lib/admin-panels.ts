@@ -6,7 +6,7 @@ import type { SetupItem } from "@/lib/setup-check";
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy" | "pipelines";
+  | "inbox" | "recruitment" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy" | "pipelines";
 
 export type AdminPanelGroup = "Kolejki" | "Ludzie" | "Praca" | "Discord" | "Treści";
 
@@ -18,7 +18,8 @@ export const ADMIN_PANELS: {
   lead?: true; badge?: keyof AdminBadges;
 }[] = [
   { href: "/admin", icon: "home", title: "Pulpit", description: "Co czeka na Ciebie i czy bot działa.", group: "Kolejki" },
-  { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Współpraca i rekrutacja w jednej kolejce.", group: "Kolejki", badge: "submissions" },
+  { href: "/admin/submissions", icon: "inbox", title: "Zgłoszenia", description: "Propozycje współpracy, pomysły i kontakty biznesowe.", group: "Kolejki", badge: "submissions" },
+  { href: "/admin/recruitment", icon: "recruitment", title: "Rekrutacja", description: "Kandydaci od zgłoszenia do przyjęcia i ogłoszenia, kogo szukamy.", group: "Kolejki", lead: true, badge: "recruitment" },
   { href: "/admin/reports", icon: "gameReports", title: "Zgłoszenia z gier", description: "Błędy i opinie graczy ze stron gier i z Discorda.", group: "Kolejki", badge: "gameReports" },
   { href: "/admin/moderation", icon: "moderation", title: "Moderacja", description: "Zgłoszenia wpisów i komentarzy ze Społeczności.", group: "Kolejki", badge: "moderation" },
   { href: "/admin/members", icon: "members", title: "Członkowie", description: "Ludzie studia, działy i role, zsynchronizowane z Discordem.", group: "Ludzie" },
@@ -39,6 +40,7 @@ export const ADMIN_PANELS: {
 /** What waits in each queue, for the numbers in the menu (/api/admin/badges). */
 export interface AdminBadges {
   submissions: number;
+  recruitment: number;
   gameReports: number;
   moderation: number;
   tickets: number;
@@ -76,6 +78,7 @@ export const ADMIN_ACTIONS: { title: string; keywords: string; href: string }[] 
   { title: "Ostrzeż, wycisz albo zbanuj", keywords: "moderacja warn timeout ban kara", href: "/admin/bot?tab=engagement" },
   { title: "Nowy event", keywords: "event turniej zapisy", href: "/admin/events" },
   { title: "Korekta monet, PLN albo VIP", keywords: "ekonomia monety kasa pln vip korekta nagroda", href: "/admin/economy" },
+  { title: "Nowe ogłoszenie rekrutacyjne", keywords: "rekrutacja rola szukamy kandydat praca", href: "/admin/recruitment?tab=roles" },
   { title: "Nowe zadanie w Guidonie", keywords: "zadanie task guidon tablica", href: "/admin/tasks" },
   { title: "Dziennik zmian", keywords: "historia kto zmienil audit log", href: "/admin/bot?tab=audit" },
 ];

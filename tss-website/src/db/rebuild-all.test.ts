@@ -23,7 +23,7 @@ describe("rebuild-all.sql", () => {
     // The file ends with a check query: every row must say true.
     const results = await db.exec(file);
     const check = results[results.length - 1].rows as { exists: boolean }[];
-    expect(check.length).toBe(10);
+    expect(check.length).toBe(11);
     expect(check.every((r) => r.exists)).toBe(true);
   }, 60_000);
 });

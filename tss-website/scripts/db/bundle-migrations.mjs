@@ -33,6 +33,8 @@ export const ORDER = [
   "add-economy-adjustments.sql",
   "add-game-library.sql",
   "add-community-any-account.sql",
+  "add-recruitment-applications.sql",
+  "add-recruitment-roles.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -59,7 +61,7 @@ export function bundle() {
     "NOTIFY pgrst, 'reload schema';",
     "",
     "SELECT t AS \"table\", to_regclass('public.' || t) IS NOT NULL AS \"exists\"",
-    "FROM unnest(ARRAY['projects', 'project_members', 'posts', 'post_comments', 'submissions', 'notifications', 'game_reports', 'game_library']) AS t",
+    "FROM unnest(ARRAY['projects', 'project_members', 'posts', 'post_comments', 'submissions', 'notifications', 'game_reports', 'game_library', 'recruitment_roles']) AS t",
     "UNION ALL",
     "SELECT 'news.slug', EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'news' AND column_name = 'slug')",
     "UNION ALL",

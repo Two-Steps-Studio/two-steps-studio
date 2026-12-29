@@ -10,6 +10,6 @@ export async function GET() {
   const denied = requireRole(auth, "MODERATOR");
   if (denied) return denied;
   const q = await getQueueCounts();
-  const badges: AdminBadges = { submissions: q.submissions + q.recruitment, gameReports: q.gameReports, moderation: q.moderation, tickets: q.tickets };
+  const badges: AdminBadges = { submissions: q.submissions, recruitment: q.recruitment, gameReports: q.gameReports, moderation: q.moderation, tickets: q.tickets };
   return NextResponse.json(badges, { headers: { "Cache-Control": "private, max-age=60" } });
 }

@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 export type Row = Record<string, unknown>;
 
 /**
- * Knows the eq / neq / is.null filters, insert, update and delete, and that
+ * Knows the eq / neq / in / is.null filters, insert, update and delete, and that
  * projects.slug is unique. `fail` ("DELETE projects") makes one call fail.
  */
 export function fakeDb(tables: Record<string, Row[]>, fail?: string) {
@@ -17,10 +17,11 @@ export function fakeDb(tables: Record<string, Row[]>, fail?: string) {
 
     const matches = (row: Row) =>
       [...url.searchParams].every(([column, filter]) => {
-        if (["select", "limit", "columns"].includes(column)) return true;
+        if (["select", "limit", "columns", "order"].includes(column)) return true;
         const dot = filter.indexOf(".");
         const [op, value] = [filter.slice(0, dot), filter.slice(dot + 1)];
         if (op === "eq") return String(row[column]) === value;
+        if (op === "in") return value.slice(1, -1).split(",").includes(String(row[column]));
         if (op === "neq") return String(row[column]) !== value;
         if (op === "is" && value === "null") return row[column] == null;
         throw new Error(`unexpected filter ${column}=${filter}`);

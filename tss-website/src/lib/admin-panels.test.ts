@@ -30,7 +30,11 @@ describe("matchPanels", () => {
   });
   it("offers actions after panels", () => {
     const hits = matchPanels("ogłoszenie");
-    expect(hits.at(-1)).toMatchObject({ kind: "action", href: "/admin/bot?tab=engagement", description: "Bot Discord" });
+    expect(hits[0].kind).toBe("panel");
+    expect(hits.filter((h) => h.kind === "action")).toMatchObject([
+      { href: "/admin/bot?tab=engagement", description: "Bot Discord" },
+      { href: "/admin/recruitment?tab=roles", description: "Rekrutacja" },
+    ]);
     expect(matchPanels("event").map((h) => h.kind)).toEqual(["panel", "action"]);
   });
 });
