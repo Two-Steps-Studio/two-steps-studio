@@ -711,7 +711,6 @@ function MusicFormModal({ track, onClose, onSave }: { track: MusicTrack | null; 
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="rounded"
                   />
                   {t.devCrudCommon.featured}
                 </label>

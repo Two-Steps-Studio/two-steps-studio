@@ -3,7 +3,7 @@
 // - site.rs: the site URL and how tss:// links map onto it (tested);
 // - windows.rs: the main window and which links stay in it;
 // - titlebar.rs: the window's buttons on Windows, instead of a title bar;
-// - tray.rs + updater.rs: tray menu and signed updates;
+// - tray.rs + tray_menu.rs + updater.rs: tray menu and signed updates;
 // - messages.rs + native_feel.rs: updates, downloads and errors told by the
 //   site's page or the start page, not by system windows or the browser;
 // - games.rs: the game manager; plugins.rs + plugins_windows.rs: the audio
@@ -29,6 +29,8 @@ mod site;
 #[cfg(windows)]
 mod titlebar;
 mod tray;
+#[cfg(windows)]
+mod tray_menu;
 mod updater;
 mod windows;
 
@@ -64,6 +66,8 @@ pub fn run() {
                         & !tauri_plugin_window_state::StateFlags::VISIBLE
                         & !tauri_plugin_window_state::StateFlags::DECORATIONS,
                 )
+                // The tray menu (tray_menu.rs) opens at the mouse.
+                .with_denylist(&["tray-menu"])
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
@@ -72,6 +76,7 @@ pub fn run() {
         .manage(plugins::PluginState::default())
         .invoke_handler(tauri::generate_handler![
             games::game_get_library,
+            games::game_suggest_install_dir,
             games::game_choose_install_dir,
             games::game_sync_start,
             games::game_cancel_sync,

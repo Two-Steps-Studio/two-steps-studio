@@ -53,7 +53,7 @@ export function RoleForm({ role, busy, onSave, onCancel }: {
         <Textarea value={f.description_en ?? ""} onChange={(e) => set({ description_en: e.target.value })} maxLength={3000} rows={4} />
       </label>
       <label className="flex items-center gap-2 text-sm md:col-span-2">
-        <input type="checkbox" checked={f.open} onChange={(e) => set({ open: e.target.checked })} className="size-4" />
+        <input type="checkbox" checked={f.open} onChange={(e) => set({ open: e.target.checked })} />
         Pokaż na stronie
       </label>
       <div className="flex gap-2 md:col-span-2">

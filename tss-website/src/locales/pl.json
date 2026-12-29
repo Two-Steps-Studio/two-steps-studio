@@ -1491,7 +1491,9 @@
     "loginToAdd": "Zaloguj się, żeby dodać",
     "speed": "{speed}/s, zostało ok. {minutes} min",
     "folder": "Otwórz folder gry",
-    "folderFailed": "Nie udało się otworzyć folderu gry"
+    "folderFailed": "Nie udało się otworzyć folderu gry",
+    "placeTitle": "Zainstalować {title} tutaj?",
+    "placeChange": "Zmień folder"
   },
   "compPWAController": {
     "installPrompt": "Zainstaluj aplikację",

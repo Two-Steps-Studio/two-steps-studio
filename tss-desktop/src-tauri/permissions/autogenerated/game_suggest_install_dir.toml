@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-suggest-install-dir"
+description = "Enables the game_suggest_install_dir command without any pre-configured scope."
+commands.allow = ["game_suggest_install_dir"]
+
+[[permission]]
+identifier = "deny-game-suggest-install-dir"
+description = "Denies the game_suggest_install_dir command without any pre-configured scope."
+commands.deny = ["game_suggest_install_dir"]

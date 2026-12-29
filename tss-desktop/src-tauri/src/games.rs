@@ -5,7 +5,8 @@
 //
 // The site's own origin may call these commands (capabilities/games.json),
 // so they treat every argument as untrusted:
-// - files go only into a folder the person picked in the native dialog
+// - files go only into a folder the app suggested or the person picked in the
+//   native dialog
 //   during this run (or a game already installed there);
 // - every manifest path stays inside that folder;
 // - bytes come only from the TSS storage host and must match their SHA-256;
@@ -33,7 +34,7 @@ use crate::windows::{say, MAIN};
 pub(crate) struct GameState {
     syncing: Mutex<HashMap<String, Arc<AtomicBool>>>,
     running: Mutex<HashMap<String, u32>>,
-    /// Folders picked in the dialog during this run.
+    /// Folders suggested, or picked in the dialog, during this run.
     picked: Mutex<HashSet<PathBuf>>,
     /// Serialises read-modify-write of game-library.json.
     library: tokio::sync::Mutex<()>,
@@ -161,6 +162,18 @@ fn game_dir(picked: PathBuf, name: &str) -> PathBuf {
     } else {
         picked.join(name)
     }
+}
+
+/// Where a new game goes unless the person says otherwise: next to the game
+/// installed last, else in Games in the home folder. Only a new folder there:
+/// next to the games can be the person's own files, and a page names the folder.
+fn suggested_dir(last_game: Option<&Path>, home: &Path, name: &str) -> PathBuf {
+    last_game
+        .and_then(Path::parent)
+        .filter(|games| games.is_dir())
+        .map(|games| games.join(name))
+        .filter(|dir| !dir.exists())
+        .unwrap_or_else(|| home.join("Games").join("Two Steps Studio").join(name))
 }
 
 /// UTC time as an ISO 8601 string, like JavaScript's toISOString().
@@ -297,6 +310,23 @@ pub(crate) fn game_get_library(app: AppHandle) -> Value {
 }
 
 #[tauri::command]
+pub(crate) fn game_suggest_install_dir(
+    app: AppHandle,
+    state: State<'_, GameState>,
+    folder_name: String,
+) -> Result<PathBuf, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let library = read_library(&app);
+    let last = library
+        .values()
+        .max_by(|a, b| a.updated_at.cmp(&b.updated_at));
+    let last = last.map(|game| game.install_dir.as_path());
+    let dir = suggested_dir(last, &home, &safe_folder_name(&folder_name));
+    state.picked.lock().unwrap().insert(dir.clone());
+    Ok(dir)
+}
+
+#[tauri::command]
 pub(crate) async fn game_choose_install_dir(
     app: AppHandle,
     state: State<'_, GameState>,
@@ -305,7 +335,11 @@ pub(crate) async fn game_choose_install_dir(
     let picked = app
         .dialog()
         .file()
-        .set_title("Wybierz lokalizację instalacji")
+        .set_title(say(
+            &app,
+            "Wybierz folder na grę",
+            "Choose a folder for the game",
+        ))
         .blocking_pick_folder();
     let Some(folder) = picked.and_then(|p| p.into_path().ok()) else {
         return Ok(json!({ "canceled": true }));
@@ -1287,6 +1321,30 @@ mod tests {
         let files = [&started, &bigger, &smaller].map(|f| (f, root.join(&f.file.path)));
         assert_eq!(still_to_write(&files), 6 + 4);
         assert_eq!(free_space(&root).is_some_and(|b| b > 0), cfg!(windows));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_new_game_is_suggested_next_to_the_last_one() {
+        let (root, _) = installed("suggest");
+        let home = root.join("home");
+        let default = home.join("Games").join("Two Steps Studio");
+        let last = root.join("bin");
+        assert_eq!(suggested_dir(None, &home, "Duszki"), default.join("Duszki"));
+        assert_eq!(
+            suggested_dir(Some(&last), &home, "Duszki"),
+            root.join("Duszki")
+        );
+        // Not into a folder that is already there, nor on a disk that is gone.
+        assert_eq!(
+            suggested_dir(Some(&last), &home, "bin"),
+            default.join("bin")
+        );
+        let gone = root.join("gone").join("game");
+        assert_eq!(
+            suggested_dir(Some(&gone), &home, "Duszki"),
+            default.join("Duszki")
+        );
         std::fs::remove_dir_all(&root).unwrap();
     }
 

@@ -6,6 +6,7 @@
   "remote": { "urls": ["https://twostepsstudio.gg/*"] },
   "permissions": [
     "allow-game-get-library",
+    "allow-game-suggest-install-dir",
     "allow-game-choose-install-dir",
     "allow-game-sync-start",
     "allow-game-cancel-sync",

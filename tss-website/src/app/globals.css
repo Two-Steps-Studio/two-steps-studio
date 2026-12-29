@@ -385,13 +385,29 @@ picture:has(img[src$=".avif"]) {
   background: transparent;
 }
 
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 139, 139, 0.5);
+  background: color-mix(in srgb, var(--text) 25%, transparent);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 139, 139, 0.8);
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Firefox. Elsewhere scrollbar-color would switch off everything above. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text) 25%, transparent) transparent;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-general) 35%, transparent);
 }
 
 /* Footer: one walker strolls along the ground strip. */
@@ -464,8 +480,109 @@ picture:has(img[src$=".avif"]) {
 
 /* Browser-drawn parts of forms, drawn our way. With them: components/ui/
    {confirm,date-field,file-field} and components/native-ui/. */
-input[type="checkbox"], input[type="radio"], progress {
-  accent-color: var(--color-general);
+@layer base {
+  input:is([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    vertical-align: -0.2em;
+    border: 2px solid color-mix(in srgb, var(--text) 50%, transparent);
+    border-radius: 0.375rem;
+    background: var(--bg);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input:is([type="checkbox"], [type="radio"]):hover:enabled {
+    border-color: var(--ocean-ink);
+  }
+  input:is([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-general) 50%, transparent);
+    outline-offset: 1px;
+  }
+  input:is([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--ocean-ink);
+    background: var(--ocean-ink);
+  }
+  input:is([type="checkbox"], [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* The tick, or the dot of a radio button. */
+  input:is([type="checkbox"], [type="radio"])::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--bg);
+    clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 96% 22%, 85% 12%, 37% 68%);
+    transform: scale(0);
+    transition: transform 0.15s var(--transition-timing);
+  }
+  input[type="radio"]::before {
+    clip-path: circle(32%);
+  }
+  input:is([type="checkbox"], [type="radio"]):checked::before {
+    transform: scale(1);
+  }
+
+  /* A line that opens more text below, with our arrow and a soft slide. */
+  summary {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 0.375rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s var(--transition-timing);
+  }
+  details[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  summary:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-general) 50%, transparent);
+    outline-offset: 3px;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.25s var(--transition-timing), content-visibility 0.25s allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
+  }
+}
+/* High contrast mode paints over backgrounds, so a tick would not show. */
+@media (forced-colors: active) {
+  input:is([type="checkbox"], [type="radio"]) {
+    appearance: auto;
+  }
+}
+/* The corner that makes a text field taller. */
+textarea::-webkit-resizer {
+  background: linear-gradient(135deg, transparent 55%, color-mix(in srgb, var(--text) 40%, transparent) 55% 62%, transparent 62% 74%, color-mix(in srgb, var(--text) 40%, transparent) 74% 81%, transparent 81%);
 }
 input::-webkit-search-cancel-button, input::-ms-reveal, input::-ms-clear {
   display: none;

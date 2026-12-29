@@ -313,13 +313,7 @@ export function useGameDownload(gameId: number) {
     }
   }, [hasGames, currentReleaseId, fetchCurrentRelease, libraryEntry, gameId, gameIdStr, platform]);
 
-  const install = useCallback(async (suggestedFolderName: string) => {
-    if (!hasGames) return;
-    const dirResult = await getGamesApi()!.chooseInstallDir(suggestedFolderName);
-    if (dirResult.canceled || !dirResult.path) return;
-    await runSync('install', dirResult.path);
-  }, [hasGames, runSync]);
-
+  const install = useCallback((installDir: string) => runSync('install', installDir), [runSync]);
   const update = useCallback(() => runSync('update'), [runSync]);
   const repair = useCallback(() => runSync('repair'), [runSync]);
   const retry = useCallback(() => runSync(modeRef.current, installDirRef.current ?? undefined), [runSync]);

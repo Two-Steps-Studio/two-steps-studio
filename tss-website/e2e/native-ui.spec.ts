@@ -39,6 +39,20 @@ test("a form says what is missing in the site's language", async ({ page }) => {
   await expect(page.getByText("To nie wygląda na adres e-mail.")).toBeVisible();
 });
 
+test("tick boxes and opening lines are drawn by the page and still work", async ({ page }) => {
+  await page.goto("/pl/registration");
+  const terms = page.locator("#terms");
+  expect(await terms.evaluate((el) => getComputedStyle(el).appearance)).toBe("none");
+  await page.locator('label[for="terms"]').click({ position: { x: 5, y: 5 } });
+  await expect(terms).toBeChecked();
+
+  await page.goto("/pl/records/plugins/voiceshift");
+  const more = page.locator("details");
+  await expect(more.locator("li").first()).toBeHidden();
+  await more.locator("summary").press("Enter");
+  await expect(more.locator("li").first()).toBeVisible();
+});
+
 test.describe("with a mouse", () => {
   test.skip(({ isMobile }) => isMobile, "phones keep their own pickers and have no hover");
 

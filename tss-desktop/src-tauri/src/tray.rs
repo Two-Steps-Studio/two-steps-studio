@@ -1,6 +1,9 @@
 // The tray icon: left click shows or hides the window; the menu also starts
 // installed games, opens the home page (the window has no reload button),
-// checks for updates and quits. In the language of the site.
+// checks for updates and quits. In the language of the site. On Windows the
+// menu is ours (tray_menu.rs), elsewhere the system's: Linux does not tell
+// about clicks on the icon.
+use serde::Serialize;
 use tauri::menu::{Menu, MenuBuilder, MenuItem, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Manager, Wry};
@@ -11,70 +14,128 @@ use crate::{games, notify, updater};
 /// Games in the menu, the ones installed or updated last.
 const MAX_GAMES: usize = 5;
 const GAME: &str = "game:";
+const UPDATE: &str = "update";
 
 struct Tray {
+    #[cfg_attr(windows, allow(dead_code))]
     icon: TrayIcon,
     /// The updater changes its text, so it is the same one in every menu.
     update: MenuItem<Wry>,
 }
 
+/// One line of the menu.
+#[derive(Serialize)]
+pub(crate) struct Entry {
+    id: String,
+    label: String,
+    enabled: bool,
+}
+
 pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
-    let update =
-        MenuItemBuilder::with_id("update", updater::idle_label(app.handle())).build(app)?;
+    let update = MenuItemBuilder::with_id(UPDATE, updater::idle_label(app.handle())).build(app)?;
     updater::check_regularly(app.handle(), &update);
 
-    let check = update.clone();
     let icon = TrayIconBuilder::new()
         // Not the default icon: that is the largest one, and scaled down to
         // the tray it is a blur.
         .icon(tauri::include_image!("icons/32x32.png"))
         .tooltip("Two Steps Studio")
-        .menu(&menu(app.handle(), &update)?)
         .show_menu_on_left_click(false)
-        .on_menu_event(move |app, event| match event.id().as_ref() {
-            "show" => toggle_main_window(app),
-            "home" => open_home(app),
-            "update" => updater::check(app, &check, false),
-            "quit" => app.exit(0),
-            id => {
-                if let Some(game) = id.strip_prefix(GAME) {
-                    start_game(app, game);
-                }
-            }
-        })
-        .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click {
+        .on_menu_event(|app, event| chosen(app, event.id().as_ref()))
+        .on_tray_icon_event(|tray, event| match event {
+            TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
                 ..
-            } = event
-            {
-                toggle_main_window(tray.app_handle());
-            }
+            } => toggle_main_window(tray.app_handle()),
+            #[cfg(windows)]
+            TrayIconEvent::Click {
+                button: MouseButton::Right,
+                button_state: MouseButtonState::Up,
+                position,
+                ..
+            } => crate::tray_menu::toggle(tray.app_handle(), position),
+            _ => {}
         })
         .build(app)?;
     app.manage(Tray { icon, update });
+    refresh(app.handle());
     Ok(())
 }
 
-fn menu(app: &AppHandle, update: &MenuItem<Wry>) -> tauri::Result<Menu<Wry>> {
+/// The menu's lines, in groups with a line between them.
+pub(crate) fn entries(app: &AppHandle) -> Vec<Vec<Entry>> {
+    let entry = |id: &str, label: &str| Entry {
+        id: id.into(),
+        label: label.into(),
+        enabled: true,
+    };
+    let play = say(app, "Zagraj w", "Play");
+    let games = games::installed(app).into_iter().take(MAX_GAMES);
+    let games = games.map(|(id, name)| entry(&format!("{GAME}{id}"), &format!("{play} {name}")));
+    let mut window = vec![
+        entry("show", say(app, "Pokaż / ukryj", "Show / hide")),
+        entry("home", say(app, "Strona główna", "Home page")),
+    ];
+    if let Some(tray) = app.try_state::<Tray>() {
+        window.push(Entry {
+            id: UPDATE.into(),
+            label: tray.update.text().unwrap_or_default(),
+            enabled: tray.update.is_enabled().unwrap_or(true),
+        });
+    }
+    let quit = vec![entry("quit", say(app, "Zamknij", "Quit"))];
+    let mut groups = vec![games.collect(), window, quit];
+    groups.retain(|group: &Vec<Entry>| !group.is_empty());
+    groups
+}
+
+pub(crate) fn chosen(app: &AppHandle, id: &str) {
+    match id {
+        "show" => toggle_main_window(app),
+        "home" => open_home(app),
+        UPDATE => {
+            if let Some(tray) = app.try_state::<Tray>() {
+                updater::check(app, &tray.update, false);
+            }
+        }
+        "quit" => app.exit(0),
+        id => {
+            if let Some(game) = id.strip_prefix(GAME) {
+                start_game(app, game);
+            }
+        }
+    }
+}
+
+fn system_menu(app: &AppHandle, update: &MenuItem<Wry>) -> tauri::Result<Menu<Wry>> {
     let mut menu = MenuBuilder::new(app);
-    let games = games::installed(app);
-    for (id, name) in games.iter().take(MAX_GAMES) {
-        let play = say(app, "Zagraj w", "Play");
-        // One & would underline the next letter instead of showing.
-        let label = format!("{play} {}", name.replace('&', "&&"));
-        menu = menu.text(format!("{GAME}{id}"), label);
+    for (i, group) in entries(app).into_iter().enumerate() {
+        if i > 0 {
+            menu = menu.separator();
+        }
+        for entry in group {
+            menu = if entry.id == UPDATE {
+                menu.item(update)
+            } else {
+                // One & would underline the next letter instead of showing.
+                menu.text(entry.id, entry.label.replace('&', "&&"))
+            };
+        }
     }
-    if !games.is_empty() {
-        menu = menu.separator();
+    menu.build()
+}
+
+/// For when our own menu could not open: without one, nobody could quit.
+#[cfg(windows)]
+pub(crate) fn show_system_menu(app: &AppHandle) {
+    let window = app.get_webview_window(crate::windows::MAIN);
+    if let (Some(window), Some(tray)) = (window, app.try_state::<Tray>()) {
+        let shown = system_menu(app, &tray.update).and_then(|menu| window.popup_menu(&menu));
+        if let Err(err) = shown {
+            log_error(app, &format!("system tray menu: {err}"));
+        }
     }
-    menu.text("show", say(app, "Pokaż / ukryj", "Show / hide"))
-        .text("home", say(app, "Strona główna", "Home page"))
-        .item(update)
-        .separator()
-        .text("quit", say(app, "Zamknij", "Quit"))
-        .build()
 }
 
 /// After the language or the installed games have changed.
@@ -86,9 +147,13 @@ pub(crate) fn refresh(app: &AppHandle) {
     if tray.update.is_enabled().unwrap_or(false) {
         let _ = tray.update.set_text(updater::idle_label(app));
     }
-    let shown = menu(app, &tray.update).and_then(|menu| tray.icon.set_menu(Some(menu)));
-    if let Err(err) = shown {
-        log_error(app, &format!("tray menu: {err}"));
+    // Ours is made anew each time it opens.
+    #[cfg(not(windows))]
+    {
+        let shown = system_menu(app, &tray.update).and_then(|menu| tray.icon.set_menu(Some(menu)));
+        if let Err(err) = shown {
+            log_error(app, &format!("tray menu: {err}"));
+        }
     }
 }
 
