@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useLanguage } from "../hooks/use-translation";
-import { DISCORD_URL } from "@/lib/links";
+import Link from "@/components/locale-link";
+import { DISCORD_PATH } from "@/lib/links";
 import { Button } from "./ui/button";
 import { Scene } from "./Scene";
 import { GrassLine, MiniSprite } from "./doodles/Doodles";
@@ -27,7 +28,7 @@ export function HomeClient() {
         <DiscordStatsLive />
         <div className="mt-auto flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between lg:max-xl:flex-col lg:max-xl:items-start">
           <Button asChild size="lg" className="bg-on-accent text-white hover:bg-on-accent/85">
-            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">{t.discover.discordCta}</a>
+            <Link href={DISCORD_PATH} prefetch={false} target="_blank">{t.discover.discordCta}</Link>
           </Button>
           <Scene name="voice" className="w-60 shrink-0 max-sm:self-center lg:max-xl:self-center" />
         </div>

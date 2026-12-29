@@ -6,7 +6,7 @@ import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
-import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
+import { DISCORD_PATH, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
 import { ISLAND_NAV, SECONDARY_NAV } from "@/lib/navigation";
 
 const HELP = [
@@ -17,7 +17,7 @@ const HELP = [
 ] as const;
 
 const PROFILES = [
-    { href: DISCORD_URL, label: "Discord" },
+    { href: DISCORD_PATH, label: "Discord" },
     { href: YOUTUBE_URL, label: "YouTube" },
     { href: GITHUB_URL, label: "GitHub" },
 ];
@@ -78,7 +78,7 @@ export function Footer() {
                     </Column>
                     <Column title="Social">
                         {PROFILES.map(({ href, label }) => (
-                            <li key={href}><a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>{label}</a></li>
+                            <li key={href}><Link href={href} prefetch={false} target="_blank" rel="noopener noreferrer" className={LINK}>{label}</Link></li>
                         ))}
                     </Column>
                 </nav>

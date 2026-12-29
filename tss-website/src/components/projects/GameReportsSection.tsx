@@ -1,4 +1,5 @@
 import Link from "@/components/locale-link";
+import { Scene } from "@/components/Scene";
 import { Button } from "@/components/ui/button";
 import { getViewerId } from "@/lib/community-data";
 import { describeDbError } from "@/lib/db-error";
@@ -44,10 +45,10 @@ export async function GameReportsSection({ projectId, path, lang }: { projectId:
         <p className="text-sm text-muted-foreground">{t.lead}</p>
       </div>
       {!viewerId ? (
-        <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] p-4">
-          <p className="text-sm">{t.login}</p>
-          <Button asChild>
-            <Link href={loginHref(path)}>{t.loginCta}</Link>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Scene name="feedback" className="w-64 shrink-0" />
+          <Button asChild variant="outline">
+            <Link href={loginHref(path)}>{t.login}</Link>
           </Button>
         </div>
       ) : unavailable ? (

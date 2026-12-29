@@ -50,6 +50,12 @@ export function ProjectPage({
   const text = localizeProject(project, lang);
   const theme = ISLAND_THEME[project.island];
   const islandName = m.islandPage[project.island].title;
+  // Many projects have one sentence, saved in both fields.
+  const body = text.body?.trim() !== text.summary?.trim() ? text.body : null;
+  // A game with nothing to read yet: playing takes the wide side of the page.
+  const playFirst =
+    !!game && !body && !game.changelog && !game.game_screenshots?.length && !game.game_requirements?.length &&
+    devlog.length === 0 && githubUpdates.length === 0;
 
   return (
     <article className="flex flex-col gap-8">
@@ -90,18 +96,17 @@ export function ProjectPage({
         </div>
       </header>
 
-      <div className={cn("grid gap-8 lg:gap-x-12", game && "lg:grid-cols-[1fr_20rem]")}>
+      <div className={cn("grid gap-8 lg:gap-x-12", playFirst ? "lg:grid-cols-2" : game && "lg:grid-cols-[1fr_20rem]")}>
         {/* On a phone playing comes right after the header. */}
         {game && (
-          <div className="lg:col-start-2">
+          <div className={playFirst ? undefined : "lg:col-start-2"}>
             <GamePlay game={game} lang={lang} />
           </div>
         )}
-        <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-start-1">
-          {/* Many projects have one sentence, saved in both fields. */}
-          {text.body && text.body.trim() !== text.summary?.trim() && (
+        <div className={cn("flex min-w-0 flex-col gap-10", !playFirst && "lg:col-start-1 lg:row-start-1")}>
+          {body && (
             // Plain text for now: line breaks kept, nothing rendered as HTML.
-            <p className="max-w-[42rem] whitespace-pre-line text-pretty text-lg leading-relaxed">{text.body}</p>
+            <p className="max-w-[42rem] whitespace-pre-line text-pretty text-lg leading-relaxed">{body}</p>
           )}
           {game && <GameSection game={game} lang={lang} />}
           {records && <RecordsSection tracks={records.tracks} podcasts={records.podcasts} lang={lang} />}

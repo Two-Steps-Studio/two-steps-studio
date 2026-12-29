@@ -750,7 +750,8 @@
     "addedLabel": "Dodano:",
     "recentlyFallback": "Niedawno",
     "idLabel": "ID:",
-    "configError": "Błąd konfiguracji Supabase"
+    "configError": "Błąd konfiguracji Supabase",
+    "emptyLink": "Zobacz nasze wtyczki"
   },
   "recordsPlugins": {
     "title": "Wtyczki",
@@ -991,7 +992,8 @@
     "phoneText": "Wyślij sobie link i otwórz go na Windowsie albo Linuksie. Na telefonie wszystko poza instalowaniem gier i wtyczek masz tutaj, na stronie.",
     "phoneSend": "Wyślij link",
     "linkCopied": "Link skopiowany",
-    "linkCopyFailed": "Nie udało się skopiować linku"
+    "linkCopyFailed": "Nie udało się skopiować linku",
+    "changelogShow": "Pokaż listę zmian (po angielsku)"
   },
   "shopPage": {
     "title": "Kosmetyki",
@@ -1802,8 +1804,7 @@
     "send": "Wyślij",
     "sending": "Wysyłanie...",
     "cancel": "Anuluj",
-    "login": "Zaloguj się, żeby zgłosić błąd lub opinię.",
-    "loginCta": "Zaloguj się",
+    "login": "Zaloguj się, żeby zgłosić",
     "results": {
       "sent": "Dzięki! Zgłoszenie dotarło do twórców.",
       "invalid": "Sprawdź formularz: opis musi mieć od 10 do 2000 znaków.",
@@ -2364,5 +2365,10 @@
       "message": "pisze na czacie"
     },
     "level": "poziom"
+  },
+  "discordPage": {
+    "title": "Zaproszenie na Discorda wygasło",
+    "lead": "Napisz do nas, a podamy nowe. Rozmawiamy też w Społeczności.",
+    "contact": "Napisz do nas"
   }
 }

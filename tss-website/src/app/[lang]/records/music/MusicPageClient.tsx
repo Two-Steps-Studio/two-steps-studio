@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/locale-link";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,7 +99,11 @@ export default function MusicPageClient({ initialTracks }: { initialTracks: Musi
           title={t.recordsMusic.emptyTitle}
           hint={searchQuery || selectedGenre !== "all" ? t.recordsMusic.emptyFiltered : undefined}
           art={searchQuery || selectedGenre !== "all" ? "empty-no-results" : undefined}
-        />
+        >
+          {!(searchQuery || selectedGenre !== "all") && (
+            <Link href="/records/plugins" className="font-semibold text-records-ink underline underline-offset-4">{t.recordsPage.emptyLink}</Link>
+          )}
+        </IslandEmpty>
       ) : (
         <ul className="-mt-4">
           {filteredTracks.map((track) => (

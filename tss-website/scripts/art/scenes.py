@@ -776,6 +776,53 @@ def cinema(a):
     a.p("M182 490 L178 476 L238 462 L242 476 Z", WHITE, 4)
     a.p("M194 472 l8 12 M212 468 l8 12", sw=5)
 
+def welcome(a):
+    pine(a, 112, 456, 1)
+    tree(a, 704, 452, 1)
+    # The city gate, open, with flags on both towers.
+    for x in (214, 502):
+        a.box(x, 212, 84, 280, WHITE, WHITE_D, 4, .22)
+        a.p(f"M{x - 8} 212 V184 H{x + 12} V198 H{x + 32} V184 H{x + 52} V198 H{x + 72} V184 H{x + 92} V212 Z", GREY)
+        a.r(x + 28, 246, 28, 42, "#fff0b8", 14, 4)
+        a.p(f"M{x + 42} 246 V288 M{x + 28} 268 h28", sw=3)
+        for bx, by in ((12, 320), (44, 346), (14, 400), (46, 440)):
+            a.p(f"M{x + bx} {by} h18", sw=3)
+        a.p(f"M{x + 42} 184 V136", sw=5)
+    a.p("M256 138 h46 l-12 13 l12 13 h-46 Z", STUDIO[0], 4)
+    a.p("M544 138 h46 l-12 13 l12 13 h-46 Z", RECORDS[0], 4)
+    a.p("M298 270 Q400 206 502 270 V314 Q400 246 298 314 Z", YELLOW)
+    # Bunting under the arch.
+    a.p("M298 314 Q400 344 502 314", sw=3)
+    for x, y, c in ((318, 321, GAMES[0]), (352, 327, STUDIO[0]), (387, 329, RECORDS[0]), (422, 328, FILMS[0]), (457, 323, ORANGE)):
+        a.p(f"M{x} {y} h22 l-11 18 z", c, 3.5)
+    # The road in, and the ones who wave.
+    a.p("M346 484 H454 L500 546 Q400 560 300 546 Z", "#e8d3a8")
+    a.p("M372 504 h20 M418 518 h22 M352 532 h24", sw=3)
+    sprite(a, 262, 524, GAMES, 1.7, "happy", None, "up", "down")
+    sprite(a, 400, 516, STUDIO, 1.95, "happy", None, "up", "up")
+    sprite(a, 540, 524, DEV, 1.7, "bliss", None, "down", "up")
+
+
+def feedback(a):
+    pine(a, 118, 456, 1)
+    bush(a, 690, 470, 1.1)
+    # A big magnifying glass with a beetle under it.
+    a.open("rotate(-42 436 318)")
+    a.box(422, 430, 28, 126, YELLOW, ORANGE, 10, .3)
+    a.close()
+    a.e(436, 318, 118, None, GREY)
+    a.e(436, 318, 98, None, "#dff6f6")
+    for y, bend in ((292, -16), (322, 0), (352, 16)):
+        a.p(f"M392 {y} l-26 {bend} M480 {y} l26 {bend}", sw=5)
+    a.e(436, 326, 48, 56, GAMES[0])
+    a.p("M396 294 Q436 236 476 294 Q436 312 396 294 Z", DARK)
+    a.p("M436 304 V382", sw=4)
+    for x, y in ((414, 324), (458, 324), (418, 354), (454, 354)):
+        a.dot(x, y, 7)
+    a.p("M420 262 q-6 -20 -22 -22 M452 262 q6 -20 22 -22", sw=4)
+    sprite(a, 256, 522, GAMES, 2.05, "wonder", None, "down", "up")
+    sprite(a, 632, 530, STUDIO, 1.6, "happy", None, "up", "down")
+
 
 # Add new scenes at the end: the place in the list seeds the grass and stones,
 # and templates that are being painted must not change.
@@ -800,6 +847,8 @@ SCENES = {
     "inspire": (STUDIO, inspire, "Inspire"),
     "voice": (RECORDS, voice, "Discord"),
     "cinema": (FILMS, cinema, "Films"),
+    "welcome": (STUDIO, welcome, "Logowanie"),
+    "feedback": (GAMES, feedback, "Zgłoszenia w grze"),
 }
 
 
