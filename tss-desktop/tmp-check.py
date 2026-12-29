@@ -11,7 +11,7 @@ def shot(name):
 def step(f):
     print("==", f.__name__, flush=True)
     try: f()
-    except Exception: traceback.print_exc(); shot("ERR-" + f.__name__)
+    except Exception: print(traceback.format_exc()[-700:]); shot("ERR-" + f.__name__)
 setup = glob.glob("tss-desktop/src-tauri/target/debug/bundle/nsis/*.exe")[0]
 subprocess.run([setup, "/S"], check=True)
 root = os.path.join(os.environ["LOCALAPPDATA"], "Two Steps Studio")
@@ -100,6 +100,12 @@ def x_quits():
 def starts_hidden():
     P[0] = start("--hidden"); print("visible", visible(), js("return [location.href, document.hidden]")); shot("started-hidden")
     subprocess.Popen([exe]).wait(20); time.sleep(3); print("then shown", visible(), js("return document.hidden")); shot("shown")
-for f in (open_and_settings, disk_space, folder, tray_menu, notify_visible, hide_and_notify, hidden_timers, x_quits, starts_hidden): step(f)
+def dnd_off():
+    u.keybd_event(0x5B,0,0,0); u.keybd_event(0x4E,0,0,0); u.keybd_event(0x4E,0,2,0); u.keybd_event(0x5B,0,2,0); time.sleep(3); shot("center")
+    for w in Desktop(backend="uia").windows():
+        for b in w.descendants(control_type="Button"):
+            if "isturb" in b.window_text(): print("dnd", b.window_text()); b.click_input(); time.sleep(1); shot("dnd"); u.keybd_event(0x1B,0,0,0); return
+    u.keybd_event(0x1B,0,0,0)
+for f in (open_and_settings, dnd_off, disk_space, folder, tray_menu, notify_visible, hide_and_notify, hidden_timers, x_quits, starts_hidden): step(f)
 for p in glob.glob(os.path.join(os.environ["LOCALAPPDATA"], "gg.twostepsstudio.desktop", "logs", "*")): print(p, open(p, encoding="utf-8").read())
 print(open(data + r"\settings.json").read() if os.path.exists(data + r"\settings.json") else "no settings")

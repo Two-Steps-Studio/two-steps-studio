@@ -15,9 +15,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: tss-desktop/src-tauri -> target }
-      - run: cargo test --lib settings notify
+      - run: cargo test --lib settings
         working-directory: tss-desktop/src-tauri
         continue-on-error: true
+      - run: |
+          sed -i 's/        .title("Two Steps Studio")$/        .title("Two Steps Studio").additional_browser_args("--remote-debugging-port=9222 --remote-allow-origins=*")/' src-tauri/src/windows.rs
+          grep -c remote-debugging src-tauri/src/windows.rs
+        working-directory: tss-desktop
+        shell: bash
       - run: npm ci && npx tauri build --debug --bundles nsis
         working-directory: tss-desktop
         shell: bash
