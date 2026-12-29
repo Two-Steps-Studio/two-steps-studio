@@ -1,3 +1,4 @@
+import { smallAvatarUrl } from "@/lib/discord-avatar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -107,7 +108,7 @@ export default async function TeamPage({ params }: Props) {
               const row = (
                 <>
                   {p.avatar_url ? (
-                    <img src={p.avatar_url} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+                    <img src={smallAvatarUrl(p.avatar_url)} alt="" loading="lazy" className="size-9 shrink-0 rounded-full object-cover" />
                   ) : (
                     <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--border-color)] font-semibold">
                       {name.slice(0, 1).toUpperCase()}

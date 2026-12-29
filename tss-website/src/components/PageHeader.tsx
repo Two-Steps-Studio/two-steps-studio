@@ -20,7 +20,7 @@ export function PageHeader({ title, lead, sprite = "studio", scene, className }:
           <h1 className="headline break-words text-4xl sm:text-5xl xl:text-6xl">{title}</h1>
           {lead && <p className="max-w-2xl text-pretty text-base text-muted-foreground md:text-lg">{lead}</p>}
         </div>
-        <Scene name={scene} className="w-60 shrink-0 self-center sm:w-64 md:w-80" />
+        <Scene name={scene} eager className="w-60 shrink-0 self-center sm:w-64 md:w-80" />
       </header>
     );
   }

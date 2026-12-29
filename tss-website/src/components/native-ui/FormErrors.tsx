@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { useLanguage } from "@/hooks/use-translation";
-import { messages } from "@/locales";
 import { fieldError } from "@/lib/field-error";
 import { Bubble } from "./Bubble";
 
@@ -13,9 +12,9 @@ import { Bubble } from "./Bubble";
  * min, minLength... on the fields themselves.
  */
 export function FormErrors() {
-  const { language } = useLanguage();
+  const { messages } = useLanguage();
   // Not from `t`, which is a new object on every page: the effect would run again.
-  const texts = messages[language].nativeUi.field;
+  const texts = messages.nativeUi.field;
   const [error, setError] = useState<{ anchor: Element; text: string } | null>(null);
 
   useEffect(() => {

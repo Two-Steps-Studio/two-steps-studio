@@ -198,3 +198,9 @@ test("the language can be changed in settings", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/settings/);
   await expect(page.locator("h1").first()).toContainText("Settings");
 });
+
+test("a browser without AVIF gets the painted islands as WebP", async ({ page }) => {
+  await page.route("**/*.avif", (route) => route.fulfill({ contentType: "image/avif", body: "not a picture" }));
+  await page.goto("/pl");
+  await expect(page.locator('[data-island] image[href$=".webp"]')).toHaveCount(5);
+});

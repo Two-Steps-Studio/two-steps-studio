@@ -21,6 +21,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import Analytics from "@/components/Analytics";
 import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
+import { AVIF_FALLBACK } from "@/lib/art";
 
 // Metropolis (Chris M. Simpson) - self-hosted from the @typehaus/metropolis
 // webfont revival. Replaces the previous Space Grotesk / Outfit pairing as
@@ -154,6 +155,7 @@ export default async function RootLayout({
     <html lang={lang} suppressHydrationWarning className={`${metropolis.variable} ${display.variable}`}>
       <head>
         <meta name="theme-color" content="#f7f4ee" />
+        <script dangerouslySetInnerHTML={{ __html: AVIF_FALLBACK }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(generateJsonLd()) }}

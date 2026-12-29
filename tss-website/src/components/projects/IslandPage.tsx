@@ -42,6 +42,7 @@ export function IslandPage({ island, lang, projects, elsewhere = [], plugins = [
           src={islandArt(island)}
           alt=""
           aria-hidden="true"
+          fetchPriority="high"
           className="pointer-events-none absolute left-1/2 top-[20cqw] w-[66cqw] max-w-none -translate-x-1/2 md:left-auto md:right-0 md:top-[-1.5cqw] md:w-[33cqw] md:translate-x-0"
         />
       </section>

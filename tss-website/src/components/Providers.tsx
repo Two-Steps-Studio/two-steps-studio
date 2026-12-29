@@ -1,6 +1,7 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { Toaster } from "./ui/sonner";
@@ -11,10 +12,16 @@ import { DesktopShell } from "./native-ui/DesktopShell";
 import { SeasonalEffects } from "./SeasonalEffects";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import { ColorThemeProvider } from "@/hooks/use-color-theme";
-import { TranslationProvider } from "@/hooks/use-translation";
 import { AuthProvider } from "@/hooks/use-auth";
 import type { Locale } from "@/lib/i18n";
 import { UI_PREFS_EVENT, animationsOff } from "@/lib/storage";
+
+// One file per language, so a visitor downloads the texts of theirs only.
+// Rendered on the server too, so the first HTML is already translated.
+const TRANSLATIONS = {
+  pl: dynamic(() => import("./i18n/TranslationPl")),
+  en: dynamic(() => import("./i18n/TranslationEn")),
+};
 
 // The "Animacje" switch in Settings: same effect as the OS "reduce motion"
 // setting (CSS rule on html[data-motion="off"], framer-motion, city walkers).
@@ -40,11 +47,12 @@ function useMotionOff() {
 
 export function Providers({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const motionOff = useMotionOff();
+  const Translation = TRANSLATIONS[locale];
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <ColorThemeProvider>
         <AuthProvider>
-          <TranslationProvider locale={locale}>
+          <Translation>
             <SidebarProvider>
               {/* framer-motion ignores the CSS reduced-motion rule in
                   globals.css; this makes every motion component follow
@@ -64,7 +72,7 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
               <DesktopShell />
               <SeasonalEffects motionOff={motionOff} />
             </SidebarProvider>
-          </TranslationProvider>
+          </Translation>
         </AuthProvider>
       </ColorThemeProvider>
     </ThemeProvider>

@@ -20,7 +20,7 @@ export function IslandEmpty({ island, title, hint, art, scene, children }: { isl
       {scene ? (
         <Scene name={scene} className="absolute bottom-3 right-4 w-56 md:right-10 md:w-80" />
       ) : art ? (
-        <img src={artSrc(art)} alt="" width={800} height={600} className="art-outline pointer-events-none absolute bottom-0 right-0 h-36 w-auto md:right-6 md:h-44" />
+        <img src={artSrc(art)} alt="" loading="lazy" width={800} height={600} className="art-outline pointer-events-none absolute bottom-0 right-0 h-36 w-auto md:right-6 md:h-44" />
       ) : (
         <MiniSprite look={island} face={FACE.surprised} className="absolute -bottom-2 right-6 size-28 md:right-16 md:size-36" />
       )}

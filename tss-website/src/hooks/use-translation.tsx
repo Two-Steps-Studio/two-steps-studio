@@ -10,19 +10,10 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "@/lib/locale-navigation";
-import {
-  DEFAULT_LOCALE,
-  LOCALES,
-  messages as bundledMessages,
-  type Locale,
-  type LocaleMessages,
-} from "@/locales";
-import { LOCALE_COOKIE, stripLocale, withLocale } from "@/lib/i18n";
-
-// EN is bundled eagerly, so real strings are available synchronously on the
-// very first render — server and client alike.
-const DEFAULT_MESSAGES = bundledMessages[DEFAULT_LOCALE];
-
+// Types only: importing `messages` here would send both languages to every
+// visitor. The texts come from the provider (components/i18n/).
+import type { LocaleMessages } from "@/locales";
+import { LOCALES, LOCALE_COOKIE, stripLocale, withLocale, type Locale } from "@/lib/i18n";
 
 /**
  * Hybrid `t` — Proxy-backed object that also works as a dot-path function.
@@ -44,6 +35,8 @@ interface TranslationContextValue {
   availableLanguages: readonly Locale[];
 
   t: TranslationT;
+  /** The plain texts behind `t`: the same object on every render, safe in effects. */
+  messages: LocaleMessages;
 }
 
 const TranslationContext = createContext<TranslationContextValue | null>(null);
@@ -98,25 +91,9 @@ function buildHybridT(messages: LocaleMessages): TranslationT {
   }) as TranslationT;
 }
 
-// Used when the provider is missing. It must be a real message tree: a proxy
-// that returned itself for every property made `t.nav.login` a *function*,
-// which React refuses to render and the DOM refuses as an attribute value.
-// Only the callable form `t("nav.login")` ever worked with that fallback,
-// while every existing consumer uses the object form.
-const fallbackValue: TranslationContextValue = {
-  locale: DEFAULT_LOCALE,
-  setLocale: () => {},
-  availableLocales: LOCALES,
-  language: DEFAULT_LOCALE,
-  setLanguage: () => {},
-  availableLanguages: LOCALES,
-  t: buildHybridT(DEFAULT_MESSAGES),
-};
-
-export function TranslationProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function TranslationProvider({ locale, messages, children }: { locale: Locale; messages: LocaleMessages; children: ReactNode }) {
   // The URL (/pl/..., /en/...) is the source of truth: the server layout
   // passes the locale in, so SSR and hydration render the same language.
-  const messages = bundledMessages[locale];
   const router = useRouter();
   const pathname = usePathname();
 
@@ -142,6 +119,7 @@ export function TranslationProvider({ locale, children }: { locale: Locale; chil
       setLanguage: setLocale,
       availableLanguages: LOCALES,
       t: buildHybridT(messages),
+      messages,
     }),
     [locale, setLocale, messages]
   );
@@ -153,10 +131,7 @@ export function TranslationProvider({ locale, children }: { locale: Locale; chil
 
 export function useTranslation() {
   const ctx = useContext(TranslationContext);
-  if (!ctx) {
-    // TranslationProvider not mounted — return no-op fallback so SSR doesn't throw.
-    return fallbackValue;
-  }
+  if (!ctx) throw new Error("useTranslation needs TranslationProvider (components/Providers.tsx)");
   return ctx;
 }
 

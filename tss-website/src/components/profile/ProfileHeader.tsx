@@ -1,12 +1,13 @@
+import Image from "next/image";
+import { smallAvatarUrl } from "@/lib/discord-avatar";
 import type { ReactNode } from "react";
 import AvatarFrame from "@/components/AvatarFrame";
 import { DiscordRolesPanel } from "@/components/DiscordRolesPanel";
 import { ISLAND_THEME, islandArt } from "@/components/projects/island-theme";
 import type { Island } from "@/lib/projects";
-import type { Locale } from "@/lib/i18n";
 import { levelFromXp } from "@/lib/level";
 import { BACKGROUND_OPTIONS } from "@/lib/profile-backgrounds";
-import { messages } from "@/locales";
+import type { LocaleMessages } from "@/locales";
 import { cn } from "@/lib/utils";
 
 export interface ProfileHeaderData {
@@ -25,17 +26,16 @@ export function ProfileHeader({
   profile,
   name,
   nickColor,
-  lang,
+  texts: t,
   children,
 }: {
   profile: ProfileHeaderData;
   name: string;
   nickColor: string | null;
-  lang: Locale;
+  texts: LocaleMessages["publicProfile"];
   /** Under the name: follow button for a visitor, badges and account links for the owner. */
   children?: ReactNode;
 }) {
-  const t = messages[lang].publicProfile;
   const island = profile.profile_island && ISLAND_THEME[profile.profile_island] ? profile.profile_island : "studio";
   const theme = ISLAND_THEME[island];
   const { level, nextLevelXp, progress } = levelFromXp(profile.xp ?? 0);
@@ -47,10 +47,13 @@ export function ProfileHeader({
     <header className="glass overflow-hidden rounded-[var(--radius-card)]">
       <div className={cn("relative h-40 overflow-hidden md:h-56", theme.bg)}>
         {background ? (
-          <img
+          <Image
             src={`/assets/discord/backgrounds/${encodeURIComponent(background)}.png`}
             alt=""
-            className="h-full w-full object-cover"
+            fill
+            sizes="(min-width: 1024px) 80vw, 100vw"
+            priority
+            className="object-cover"
           />
         ) : (
           <img
@@ -66,7 +69,7 @@ export function ProfileHeader({
           <AvatarFrame frameId={profile.equipped_frame ?? undefined} />
           {profile.avatar_url ? (
             <img
-              src={profile.avatar_url}
+              src={smallAvatarUrl(profile.avatar_url, 256)}
               alt=""
               className="h-full w-full rounded-full border-4 border-[var(--card-bg)] object-cover"
             />

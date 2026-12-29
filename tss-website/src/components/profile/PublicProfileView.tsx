@@ -36,7 +36,7 @@ export function PublicProfileView({
 
   return (
     <div className="flex flex-col gap-8">
-      <ProfileHeader profile={profile} name={name} nickColor={nickColor} lang={lang}>
+      <ProfileHeader profile={profile} name={name} nickColor={nickColor} texts={t}>
         {actions}
       </ProfileHeader>
 

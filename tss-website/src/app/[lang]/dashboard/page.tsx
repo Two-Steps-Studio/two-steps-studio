@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Pause, Play } from "lucide-react";
@@ -115,7 +116,7 @@ export default function DashboardPage() {
         <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b-2 border-[var(--text)] pb-6">
           <div className="flex items-center gap-4">
             <Link href="/" aria-label={d.back} className="shrink-0 rounded-xl">
-              <img src="/assets/Logo/Glowne/Two Steps Studio Bez Tła.png" alt="" className="size-14 object-contain md:size-20" />
+              <Image src="/assets/Logo/Glowne/Two Steps Studio Bez Tła.png" alt="" width={80} height={80} className="size-14 object-contain md:size-20" />
             </Link>
             <div>
               <h1 className="headline text-3xl md:text-5xl">Two Steps Studio</h1>

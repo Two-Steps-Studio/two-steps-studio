@@ -41,4 +41,17 @@ describe("server files and \"use client\" modules", () => {
     }
     expect(problems).toEqual([]);
   });
+
+  // locales/index.ts holds both languages: one import of it in browser code
+  // and every visitor downloads 60 KB of texts, half of them never shown.
+  it("never send both languages to the browser", () => {
+    const from = new Map(files.filter(isClient).map((f) => [f, f]));
+    for (const [file, client] of from) {
+      for (const [, spec] of source.get(file)!.matchAll(/^import (?!type )[^;]*? from "([^"]+)"/gm)) {
+        const target = resolve(file, spec);
+        if (target && !from.has(target)) from.set(target, client === file ? file : `${client} -> ${file}`);
+      }
+    }
+    expect(from.get(path.join(SRC, "locales/index.ts"))).toBeUndefined();
+  });
 });

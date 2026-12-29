@@ -64,7 +64,7 @@ const fetchRankingData = async () => {
 
 export default function ProfilePage() {
     const router = useRouter();
-    const { t, language } = useLanguage();
+    const { t, language, messages } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [loadFailed, setLoadFailed] = useState(false);
     const [rankingLoaded, setRankingLoaded] = useState(false);
@@ -354,10 +354,10 @@ export default function ProfilePage() {
 
             {/* ── PROFIL ── the same header as /u/<handle>, with the owner's badges under the name. */}
             <ProfileHeader
-                profile={{ ...profile, avatar_url: toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture) }}
+                profile={{ ...profile, avatar_url: toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture, 256) }}
                 name={profile?.username || discordName || t.nav.userFallback}
                 nickColor={nickColorValue}
-                lang={language}
+                texts={messages.publicProfile}
             >
                 <div className="flex flex-wrap items-center gap-1.5">
                     {/* Narrow screens have no side menu, where the way to the panel is. */}

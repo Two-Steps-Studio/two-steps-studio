@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "./ui/button";
 import { useLanguage } from "@/hooks/use-translation";
@@ -105,7 +106,7 @@ export function PWAInstallPrompt() {
     <div role="dialog" aria-label={t.compPWAController.installPrompt} className="fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 lg:bottom-6">
       <div className="glass flex items-center gap-4 rounded-2xl p-4 shadow-2xl animate-in fade-in-0 slide-in-from-bottom-4">
         <div className="size-12 shrink-0 overflow-hidden rounded-xl border-2 border-[var(--color-general)]">
-          <img src="/assets/Logo/Glowne/Two Steps Studio Bez Tła.png" alt="" className="size-full object-cover" />
+          <Image src="/assets/Logo/Glowne/Two Steps Studio Bez Tła.png" alt="" width={48} height={48} className="size-full object-cover" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-black text-[var(--text)]">{t.compPWAController.installPrompt}</h3>

@@ -1,3 +1,4 @@
+import { smallAvatarUrl } from "@/lib/discord-avatar";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -160,7 +161,7 @@ function Author({ author, lang }: { author: ProjectAuthor; lang: Locale }) {
   const body = (
     <>
       <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--surface-hover)] text-sm font-bold" aria-hidden="true">
-        {author.avatar_url ? <img src={author.avatar_url} alt="" className="size-full object-cover" /> : name.charAt(0).toUpperCase()}
+        {author.avatar_url ? <img src={smallAvatarUrl(author.avatar_url)} alt="" loading="lazy" className="size-full object-cover" /> : name.charAt(0).toUpperCase()}
       </span>
       <span className="text-sm">
         <span className="font-semibold">{name}</span>
