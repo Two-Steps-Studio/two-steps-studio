@@ -33,10 +33,13 @@ test("a game's page points to the game, opened in the catalogue", async ({ page 
   await expect(page.getByLabel("Widoczność")).toHaveCount(0); // set in the catalogue
   await page.getByRole("button", { name: "Strony projektów" }).click();
   await row.getByRole("link", { name: "Katalog gier" }).click();
-  // One field, not also the one in the page being replaced: count and value in
-  // one look, as the second can come and go between two.
-  const titles = () => page.locator("#f-title").evaluateAll((all) => all.map((el) => (el as HTMLInputElement).value));
-  await expect.poll(titles).toEqual(["Pixel Courier"]);
+  // The page streams in, so for a moment the form can be there twice, also
+  // between two checks: they are tried again together.
+  const title = page.locator("#f-title");
+  await expect(async () => {
+    await expect(title).toHaveCount(1);
+    await expect(title).toHaveValue("Pixel Courier", { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test("a role in a team changes without adding the person again", async ({ page }) => {
