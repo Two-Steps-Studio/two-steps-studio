@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { DISCORD_URL } from "@/lib/links";
+import Link from "@/components/locale-link";
+import { DISCORD_PATH } from "@/lib/links";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -59,7 +60,7 @@ export default function ContactPage() {
           <div>
             <dt className="text-sm text-muted-foreground">Discord</dt>
             <dd className="mt-1 font-semibold">
-              <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">{DISCORD_URL.replace("https://", "")}</a>
+              <Link href={DISCORD_PATH} prefetch={false} target="_blank" className="hover:underline">{t.discover.discordCta}</Link>
             </dd>
           </div>
           <div>

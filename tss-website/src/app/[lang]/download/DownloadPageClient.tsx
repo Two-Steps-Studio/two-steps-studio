@@ -157,11 +157,23 @@ export default function DownloadPageClient({
 
       {release && release.notes.length > 0 && (
         <SplitSection id="download-changes" title={t.download.changelogTitle} lead={`${t.download.versionWord} ${release.version}`}>
-          <ul className="list-disc space-y-2 pl-6">
-            {release.notes.map((note) => <li key={note}>{note}</li>)}
-          </ul>
+          {/* The release notes are written once, in English. */}
+          {language === "en" ? <ReleaseNotes notes={release.notes} /> : (
+            <details>
+              <summary className="w-fit cursor-pointer font-semibold">{t.download.changelogShow}</summary>
+              <div className="mt-4"><ReleaseNotes notes={release.notes} /></div>
+            </details>
+          )}
         </SplitSection>
       )}
     </div>
+  );
+}
+
+function ReleaseNotes({ notes }: { notes: string[] }) {
+  return (
+    <ul lang="en" className="list-disc space-y-2 pl-6">
+      {notes.map((note) => <li key={note}>{note}</li>)}
+    </ul>
   );
 }

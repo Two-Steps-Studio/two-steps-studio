@@ -750,7 +750,8 @@
     "addedLabel": "Added:",
     "recentlyFallback": "Recently",
     "idLabel": "ID:",
-    "configError": "Supabase configuration error"
+    "configError": "Supabase configuration error",
+    "emptyLink": "See our plugins"
   },
   "recordsPlugins": {
     "title": "Plugins",
@@ -991,7 +992,8 @@
     "phoneText": "Send yourself the link and open it on Windows or Linux. On a phone, everything except installing games and plugins is right here on the site.",
     "phoneSend": "Send the link",
     "linkCopied": "Link copied",
-    "linkCopyFailed": "Could not copy the link"
+    "linkCopyFailed": "Could not copy the link",
+    "changelogShow": "Show the list of changes"
   },
   "shopPage": {
     "title": "Cosmetics",
@@ -2364,5 +2366,10 @@
       "message": "writes in the chat"
     },
     "level": "level"
+  },
+  "discordPage": {
+    "title": "The Discord invite has expired",
+    "lead": "Write to us and we'll give you a new one. We also talk in Community.",
+    "contact": "Write to us"
   }
 }

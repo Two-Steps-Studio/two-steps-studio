@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/locale-link";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -76,7 +77,11 @@ export default function PodcastsPageClient({ initialPodcasts }: { initialPodcast
           title={t.recordsPodcasts.emptyTitle}
           hint={searchQuery || selectedSeason !== "all" ? t.recordsPodcasts.emptyFiltered : undefined}
           art={searchQuery || selectedSeason !== "all" ? "empty-no-results" : undefined}
-        />
+        >
+          {!(searchQuery || selectedSeason !== "all") && (
+            <Link href="/records/plugins" className="font-semibold text-records-ink underline underline-offset-4">{t.recordsPage.emptyLink}</Link>
+          )}
+        </IslandEmpty>
       ) : (
         <ul className="-mt-4">
           {filteredPodcasts.map((podcast) => (

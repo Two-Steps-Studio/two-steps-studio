@@ -67,6 +67,7 @@ Kolejność od najczęściej oglądanych. Wystarczy robić po jednej.
 | 18 | `scene-build` | Studio, krok Build |
 | 19 | `scene-inspire` | Studio, krok Inspire |
 | 20 | `scene-cinema` | Films, dopóki nie ma tam projektów |
+| 21 | `scene-welcome` | logowanie i rejestracja na szerokim ekranie |
 
 Wysepka może wyglądać inaczej niż szablon: rysunek w środku płótna możesz zmieniać, jak chcesz. Ważne tylko, żeby nic nie wisiało w powietrzu i żeby na wyspie nie było nazwy działu.
 

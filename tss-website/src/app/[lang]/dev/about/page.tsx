@@ -6,10 +6,10 @@ import { SplitSection } from "@/components/SplitSection";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 import { SectionHero } from "@/components/projects/SectionHero";
 import { useLanguage } from "@/hooks/use-translation";
-import { DISCORD_URL } from "@/lib/links";
+import { DISCORD_PATH } from "@/lib/links";
 
 // In the order of devAbout.products in the locales.
-const LINKS = ["https://useguidon.com", "/download", "/dev/tools", DISCORD_URL];
+const LINKS = ["https://useguidon.com", "/download", "/dev/tools", DISCORD_PATH];
 
 export default function AboutPage() {
   const { t } = useLanguage();
