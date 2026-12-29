@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; }
+body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: light-dark(#f7f4ee, #1c161f); color: light-dark(#1a1a1a, #f4efe7); font: 500 15px system-ui, sans-serif; text-align: center; }
+[hidden] { display: none; }
+h1 { font-size: 22px; }
+button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: #1bbdbd; color: #0d1f1f; font: inherit; font-weight: 600; cursor: pointer; }
