@@ -138,7 +138,7 @@ export default function BeatsPageClient({ initialBeats }: { initialBeats: Beat[]
   return (
       <div className="container mx-auto max-w-7xl">
         <audio ref={audioRef} onEnded={() => setPlayingId(null)} className="hidden" />
-        <SectionHero island="records" islandName={t.islandPage.records.title} title={t.recordsPage.navBeats} className="mb-10" />
+        <SectionHero island="records" scene="beats" islandName={t.islandPage.records.title} title={t.recordsPage.navBeats} className="mb-10" />
 
       <IslandSubnav island="records" className="mb-10" />
 

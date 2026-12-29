@@ -58,6 +58,7 @@ export default async function PodcastSeriesPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <SectionHero
         island="records"
+        scene="podcasts"
         islandName={t.islandPage.records.title}
         title={series.title}
         lead={

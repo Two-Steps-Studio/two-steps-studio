@@ -169,6 +169,20 @@ test("the security policy lets the players load audio", async ({ request }) => {
 
 // The Docker build has no server secrets: a prerendered copy of these pages
 // is an empty list that visitors see until the first refresh.
+test("the Records island shows its plugins", async ({ page }) => {
+  await page.goto("/pl/records");
+  await page.getByRole("link", { name: /CineView/ }).click();
+  await expect(page).toHaveURL(/\/pl\/records\/plugins#cineview$/);
+  // The page transition shows the old and the new copy together for a moment.
+  await expect(page.getByRole("link", { name: /^Instalator CineView/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^ZIP CineView/ })).toBeVisible();
+});
+
+test("search offers projects before anything is typed", async ({ page }) => {
+  await page.goto("/pl/search");
+  await expect(page.getByRole("heading", { name: "Najnowsze projekty" })).toBeVisible();
+});
+
 for (const path of ["/pl/records/plugins", "/pl/records/beats"]) {
   test(`${path} is rendered on request, not at build time`, async ({ request }) => {
     const response = await request.get(path);

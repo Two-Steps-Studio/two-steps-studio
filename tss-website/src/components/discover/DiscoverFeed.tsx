@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { PostCard } from "@/components/community/PostCard";
 import { SectionTitle } from "@/components/doodles/SectionTitle";
 import { JournalRow } from "@/components/journal/JournalCard";
+import { Scene } from "@/components/Scene";
 import { SplitSection } from "@/components/SplitSection";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,10 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
         </SplitSection>
       )}
 
-      <SplitSection id="discover-community" title={t.community} action={<MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>}>
+      <SplitSection id="discover-community" title={t.community} action={<>
+        <MoreLink href={withLocale("/community", lang)}>{t.communityAll}</MoreLink>
+        <Scene name="community" className="mt-6 w-full max-w-80 max-xl:hidden" />
+      </>}>
         {posts.length > 0 ? (
           <div className="flex flex-col gap-4">
             {posts.slice(0, 3).map((p) => (
@@ -61,11 +65,14 @@ export async function DiscoverFeed({ lang }: { lang: Locale }) {
         )}
       </SplitSection>
 
-      <section className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-dev-art p-8 text-on-accent md:flex-row md:items-end md:justify-between md:p-12">
-        <h2 className="headline text-4xl md:text-6xl">{t.collaborate}</h2>
-        <Button asChild size="lg" className="bg-on-accent text-white hover:bg-on-accent/85">
-          <Link href={withLocale("/collaborate", lang)}>{t.collaborateCta}</Link>
-        </Button>
+      <section className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-dev-art p-8 text-on-accent md:flex-row md:items-center md:justify-between md:px-12 md:py-8">
+        <div className="flex flex-col items-start gap-6">
+          <h2 className="headline text-4xl md:text-6xl">{t.collaborate}</h2>
+          <Button asChild size="lg" className="bg-on-accent text-white hover:bg-on-accent/85">
+            <Link href={withLocale("/collaborate", lang)}>{t.collaborateCta}</Link>
+          </Button>
+        </div>
+        <Scene name="collaborate" className="w-60 shrink-0 max-md:self-center md:w-72 xl:w-96" />
       </section>
     </div>
   );

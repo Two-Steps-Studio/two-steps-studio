@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 
-const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+// "phc_xxx" is the placeholder from .env.example: with it every visit asked
+// PostHog for a project that does not exist.
+const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+const POSTHOG_KEY = KEY === "phc_xxx" ? undefined : KEY;
 
 // PostHog EU in cookieless mode: nothing is stored on the device, so no
 // consent banner is needed for analytics. Requests go through /ingest

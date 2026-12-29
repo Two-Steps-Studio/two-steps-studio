@@ -15,8 +15,14 @@ import { SectionHero } from "@/components/projects/SectionHero";
 import { IslandSubnav } from "@/components/projects/IslandSubnav";
 
 const OS_ORDER: PluginOs[] = ["windows", "macos", "linux", "other"];
-const NOTES_SHOWN = 4;
 const theme = ISLAND_THEME.records;
+
+/** "Instalator", "ZIP": the full name is cut off on a phone right where the
+ *  two files differ. Files we do not know keep their name. */
+function fileLabel(filename: string, installer: string): string {
+  if (isInstaller(filename)) return installer;
+  return /\.zip$/i.test(filename) ? "ZIP" : filename;
+}
 
 function formatDate(iso: string, lang: Locale): string {
   const date = new Date(iso);
@@ -44,7 +50,7 @@ export default async function PluginsPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div className={cn("flex flex-col gap-10", theme.accent)}>
-      <SectionHero island="records" islandName={messages[lang].islandPage.records.title} title={t.title} lead={t.lead} />
+      <SectionHero island="records" scene="plugins" islandName={messages[lang].islandPage.records.title} title={t.title} lead={t.lead} />
 
       <IslandSubnav island="records" />
 
@@ -68,13 +74,11 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
   const t = messages[lang].recordsPlugins;
   const info = PLUGIN_INFO[plugin.slug];
   const date = formatDate(plugin.releasedAt, lang);
-  const shown = plugin.notes.slice(0, NOTES_SHOWN);
-  const rest = plugin.notes.slice(NOTES_SHOWN);
   const windowsFiles = plugin.downloads.filter((d) => d.os === "windows");
   const hasSetup = windowsFiles.some((d) => isInstaller(d.filename));
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-[var(--shadow-card)]">
+    <article id={plugin.slug} className="flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-[var(--radius-card)] border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-[var(--shadow-card)]">
       {info && (
         <Image
           src={info.image}
@@ -98,18 +102,12 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
 
       {info && <p>{info.about[lang]}</p>}
 
-      {shown.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          {shown.map((note, i) => (
-            <li key={i}>{note}</li>
-          ))}
-        </ul>
-      )}
-      {rest.length > 0 && (
+      {plugin.notes.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer font-semibold">{t.moreNotes}</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {rest.map((note, i) => (
+          <summary className="cursor-pointer font-semibold">{t.whatsNew.replace("{version}", plugin.version)}</summary>
+          {/* The release notes are written once, in English. */}
+          <ul lang="en" className="mt-2 list-disc space-y-1 pl-5">
+            {plugin.notes.map((note, i) => (
               <li key={i}>{note}</li>
             ))}
           </ul>
@@ -137,7 +135,7 @@ function PluginCard({ plugin, lang }: { plugin: AudioPlugin; lang: Locale }) {
                       className="flex min-w-0 items-center gap-2 rounded-xl border-2 border-[var(--text)] px-4 py-3 font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate">{f.filename}</span>
+                      <span className="min-w-0 flex-1 truncate" title={f.filename}>{fileLabel(f.filename, t.installer)}<span className="sr-only"> {plugin.name}</span></span>
                       <span className="shrink-0 text-sm font-medium text-[var(--text-muted)]">{formatBytes(f.sizeBytes)}</span>
                     </a>
                   ))}

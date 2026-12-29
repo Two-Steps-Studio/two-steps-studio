@@ -36,8 +36,41 @@ Ten folder (`do-pomalowania/`) nie trafia na stronę, to tylko materiał do prac
 | `empty-no-results` | 800 x 600 | wyszukiwarka bez wyników |
 | `empty-offline` | 800 x 600 | brak internetu (aplikacja desktop) |
 | `not-found-404` | 1200 x 800 | strona 404 |
-| `sprite-base` | 1200 x 380 | duszki: wzór bazowy, 4 miny (na razie nie ma ich na stronie) |
-| `sprite-studio`, `sprite-games`, `sprite-records`, `sprite-dev` | 1200 x 380 | duszki działów, 4 miny (na razie nie ma ich na stronie) |
+| `sprite-base` | 1200 x 380 | duszki: wzór bazowy, 4 miny |
+| `sprite-studio`, `sprite-games`, `sprite-records`, `sprite-dev` | 1200 x 380 | duszki działów, 4 miny |
+
+## Do pomalowania teraz: małe wyspy podstron
+
+Każda podstrona ma swoją małą wysepkę. Na stronie jest już ich prosta kolorowa wersja (`tss-website/public/art/scenes/`), więc nic nie czeka na malowanie. Gdy wrzucisz swoją do `public/art/color/` pod tą samą nazwą, zastąpi prostą. Wszystkie mają 1600 x 1200 px i przezroczyste tło.
+
+Kolejność od najczęściej oglądanych. Wystarczy robić po jednej.
+
+| Kolejność | Nazwa pliku | Gdzie na stronie |
+|---|---|---|
+| 1 | `scene-community` | Społeczność i strona główna |
+| 2 | `scene-journal` | Journal |
+| 3 | `scene-library` | Games > Biblioteka gier |
+| 4 | `scene-plugins` | Records > Wtyczki |
+| 5 | `scene-download` | Pobierz aplikację |
+| 6 | `scene-music` | Records > Muzyka, strona albumu |
+| 7 | `scene-beats` | Records > Beaty |
+| 8 | `scene-podcasts` | Records > Podcasty, strona serii |
+| 9 | `scene-tools` | Dev > Narzędzia |
+| 10 | `scene-collaborate` | Współpraca i strona główna |
+| 11 | `scene-contact` | Kontakt |
+| 12 | `scene-games-about` | Games > O grach |
+| 13 | `scene-dev-about` | Dev > O nas |
+| 14 | `scene-recruitment` | Rekrutacja |
+| 15 | `scene-search` | Szukaj |
+| 16 | `scene-voice` | strona główna, ramka Discorda |
+| 17 | `scene-create` | Studio, krok Create |
+| 18 | `scene-build` | Studio, krok Build |
+| 19 | `scene-inspire` | Studio, krok Inspire |
+| 20 | `scene-cinema` | Films, dopóki nie ma tam projektów |
+
+Wysepka może wyglądać inaczej niż szablon: rysunek w środku płótna możesz zmieniać, jak chcesz. Ważne tylko, żeby nic nie wisiało w powietrzu i żeby na wyspie nie było nazwy działu.
+
+Szablony robi skrypt `tss-website/scripts/art/scenes.py`.
 
 Duszków chodzących po mieście (`walkers.svg`) tu nie ma. To jeden plik z kilkoma postaciami, które strona animuje, więc najpierw trzeba je rozdzielić na osobne pliki. Dopiszę je tu, kiedy będą gotowe.
 

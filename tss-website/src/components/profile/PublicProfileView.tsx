@@ -58,9 +58,9 @@ export function PublicProfileView({
       {children}
 
       {profile.show_stats && (
-        <section aria-labelledby="profile-stats" className="glass rounded-[var(--radius-card)] p-6">
-          <h2 id="profile-stats" className="mb-4 text-2xl">{t.stats}</h2>
-          <dl className="grid gap-4 sm:grid-cols-3">
+        <section aria-labelledby="profile-stats" className="flex flex-col gap-4">
+          <h2 id="profile-stats" className="text-2xl">{t.stats}</h2>
+          <dl className="grid gap-x-8 sm:grid-cols-3">
             <Stat icon={<MessageSquare size={18} />} label={t.messages} value={(profile.total_messages ?? 0).toLocaleString(lang)} />
             <Stat icon={<Mic size={18} />} label={t.voice} value={(profile.total_voice_minutes ?? 0).toLocaleString(lang)} />
             {profile.joined_at && (
@@ -111,12 +111,12 @@ export function PublicProfileView({
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface)] p-4">
-      <dt className="flex items-center gap-3 text-xs text-muted-foreground">
+    <div className="flex items-center justify-between gap-3 border-t-2 border-[var(--text)] py-4 sm:flex-col-reverse sm:items-start sm:justify-end">
+      <dt className="flex items-center gap-2 text-sm text-muted-foreground">
         <span aria-hidden="true">{icon}</span>
         {label}
       </dt>
-      <dd className="ml-auto text-right text-lg font-semibold">{value}</dd>
+      <dd className="text-2xl font-bold tabular-nums">{value}</dd>
     </div>
   );
 }

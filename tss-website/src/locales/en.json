@@ -315,12 +315,25 @@
   "devAbout": {
     "title": "About Us",
     "subtitle": "DEV is the part of Two Steps Studio focused on building software, tools, and technology. It's where we develop ideas, experiment, and turn concepts into working projects.",
-    "whatWeBuildTitle": "What do we build?",
-    "whatWeBuildP1": "We don't limit ourselves to one type of project. We build software, tools, and systems that let us bring our own ideas to life and solve concrete problems.",
-    "whatWeBuildP2": "We care about the whole process - from concept and first prototype, through development and testing, to the finished product.",
-    "howWeWorkTitle": "How do we work?",
-    "howWeWorkP1": "We take a practical approach to building things. We start with an idea, test its potential, build a first version, and gradually develop it further.",
-    "howWeWorkP2": "We're not afraid to experiment. If something doesn't work, we look for a better solution. When a new technology comes along, we check whether it can genuinely improve the project."
+    "whatWeBuildTitle": "What we build",
+    "products": [
+      {
+        "title": "Guidon",
+        "text": "A task board for teams and their AI agents."
+      },
+      {
+        "title": "The TSS app",
+        "text": "Games and plugins on your computer: installs, updates and playing offline."
+      },
+      {
+        "title": "Tools",
+        "text": "Converters and generators for players, musicians and designers, right in the browser."
+      },
+      {
+        "title": "The Discord bot",
+        "text": "Levels, coins, fishing and events on our server."
+      }
+    ]
   },
   "devRecruitmentPage": {
     "title": "Join Two Steps Studio",
@@ -623,20 +636,15 @@
   "gamesAbout": {
     "title": "About Games",
     "subtitle": "We create games that combine our ideas, technology, and passion for interactive entertainment. From the first prototype to a finished game - every project starts with an idea.",
-    "ourGamesTitle": "Our Games",
-    "ourGamesDesc": "Games are one of the main ways Two Steps Studio brings creative ideas to life. We experiment with different genres, mechanics, and styles, creating projects that let us develop both our skills and our own universes.",
     "prototypeTitle": "From prototype to game",
-    "prototypeP1": "Every project starts with a simple question: \"What if...?\"",
-    "prototypeP2": "Then we build a prototype, test the mechanics, and develop the ideas with the greatest potential. The process can change depending on the project - sometimes it leads to a small game, and sometimes to a much bigger production.",
     "importantTitle": "What matters to us?",
     "gameplayFirstTitle": "Gameplay first",
-    "gameplayFirstDesc": "A good game should above all be fun. We design mechanics and systems with the player's experience in mind.",
+    "gameplayFirstDesc": "What counts is how it plays. The rest comes later.",
     "experimentingTitle": "Experimentation",
-    "experimentingDesc": "We don't want to keep making the same thing. We test new ideas and look for our own ways of approaching familiar genres.",
+    "experimentingDesc": "We never make the same thing twice, even in a familiar genre.",
     "growthTitle": "Growth",
-    "growthDesc": "Every project gives us new experience. What we learn during one game, we apply to the next ones.",
-    "ctaButton": "Explore our projects",
-    "ctaDesc": "See the games we're working on and check out what we're currently creating."
+    "growthDesc": "What one game taught us goes into the next.",
+    "prototypeText": "Every game starts with a question: \"What if...?\" We make a small prototype, play it, and take further only what is hard to put down."
   },
   "gamesCatalog": {
     "categories": {
@@ -752,7 +760,6 @@
     "downloads": "downloads",
     "empty": "The first plugins are on their way.",
     "error": "Could not load the plugins. Try again in a moment.",
-    "moreNotes": "Full changelog",
     "filesLabel": "Downloads",
     "windowAlt": "Plugin window",
     "setupWindows": "Run the installer, then rescan plugins in your DAW. The zip is for copying the .vst3 folder to C:\\Program Files\\Common Files\\VST3 yourself.",
@@ -793,7 +800,9 @@
         "not-installed": "This plugin is no longer on this computer.",
         "failed": "Something went wrong and the plugin was not changed. Try again."
       }
-    }
+    },
+    "whatsNew": "What's new in {version}",
+    "installer": "Installer"
   },
   "recordsMusic": {
     "genreOther": "Other",
@@ -2189,7 +2198,6 @@
   },
   "searchPage": {
     "title": "Search",
-    "prompt": "Type what you're looking for in the search box: a game, a project, a track or a podcast episode.",
     "resultsFor": "Results for “{q}”",
     "projects": "Projects",
     "journal": "Journal",
@@ -2199,7 +2207,9 @@
     "tracks": "Tracks",
     "podcasts": "Podcasts",
     "seeAll": "All results for “{q}”",
-    "liveEmpty": "No quick results - press Enter to search everything."
+    "liveEmpty": "No quick results - press Enter to search everything.",
+    "placeholder": "A game, project, track, podcast...",
+    "recent": "Newest projects"
   },
   "newsletterPage": {
     "confirmed": "Subscription confirmed. Thanks - the first newsletter comes with the next Journal entry.",
@@ -2324,5 +2334,35 @@
       "saved": "Saved to Downloads",
       "saveFailed": "Couldn't download the file"
     }
+  },
+  "dashboard": {
+    "members": "Members",
+    "online": "Online",
+    "voice": "Voice time",
+    "messagesToday": "Messages today",
+    "botOnline": "Bot is running",
+    "botOffline": "Bot is not responding",
+    "back": "Back to the site",
+    "pause": "Stop changing views",
+    "resume": "Change views automatically",
+    "views": {
+      "chart": "Last 24 h",
+      "ranking": "Ranking",
+      "live": "Live"
+    },
+    "topLevel": "Highest level",
+    "topMoney": "Most coins",
+    "noData": "No data",
+    "noActivity": "Quiet for now",
+    "unknown": "No name",
+    "attachment": "attachment",
+    "events": {
+      "join": "joins the server",
+      "leave": "leaves the server",
+      "level_up": "reaches",
+      "purchase": "buys",
+      "message": "writes in the chat"
+    },
+    "level": "level"
   }
 }

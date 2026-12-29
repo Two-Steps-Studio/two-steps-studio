@@ -54,7 +54,7 @@ export default function RekrutacjaPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <PageHeader title={t.rekrutacja.title} sprite="dev" />
+      <PageHeader title={t.rekrutacja.title} scene="recruitment" />
       <Card className="glass w-full rounded-[var(--radius-card)]">
         <CardContent className="relative z-10 space-y-6">
           <form onSubmit={handleSubmit} className="space-y-4">

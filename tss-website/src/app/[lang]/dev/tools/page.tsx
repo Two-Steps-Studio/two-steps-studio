@@ -33,7 +33,7 @@ export default function DevToolsPage() {
 
   return (
     <div className="container mx-auto max-w-7xl">
-      <SectionHero island="dev" islandName={t.islandPage.dev.title} title={t.devTools.title} lead={t.devTools.subtitle} className="mb-10" />
+      <SectionHero island="dev" scene="tools" islandName={t.islandPage.dev.title} title={t.devTools.title} lead={t.devTools.subtitle} className="mb-10" />
       <IslandSubnav island="dev" className="mb-10" />
 
       <Tabs value={tabs.some((x) => x.value === tab) ? tab : "games"} onValueChange={(v) => setRoute(v)} className="gap-8">

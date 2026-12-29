@@ -61,6 +61,7 @@ export default async function AlbumPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <SectionHero
         island="records"
+        scene="music"
         islandName={t.islandPage.records.title}
         title={album.name}
         lead={`${t.projectPage.records.album} · ${album.artist}`}
