@@ -75,6 +75,7 @@ export function SearchBox() {
     person: "Osoba",
     project: t.searchPage.projects,
     track: t.searchPage.tracks,
+    plugin: t.recordsPlugins.title,
     podcast: t.searchPage.podcasts,
     journal: t.searchPage.journal,
   };

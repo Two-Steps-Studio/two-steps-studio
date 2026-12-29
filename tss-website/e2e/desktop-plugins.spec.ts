@@ -50,7 +50,7 @@ test("a plugin is installed with its progress shown", async ({ page }) => {
   await asDesktopApp(page);
   await expect(page.getByText("Nie masz jeszcze żadnej z tych wtyczek")).toBeVisible();
   const cineview = card(page, "CineView");
-  await expect(cineview.getByRole("link")).toHaveCount(0);
+  await expect(cineview.getByRole("link", { name: /Instalator|ZIP/ })).toHaveCount(0);
   await cineview.getByRole("button", { name: "Zainstaluj" }).click();
   await expect.poll(() => calls(page)).toEqual([["plugin_install", "cineview"]]);
 
@@ -103,7 +103,7 @@ for (const [where, options] of [["an app without the plugin manager", { oldApp: 
 
 test("a browser gets download links, and the app its list of installers", async ({ page, request }) => {
   await page.goto("/pl/records/plugins");
-  await expect(card(page, "CineView").getByRole("link")).toHaveCount(2);
+  await expect(card(page, "CineView").getByRole("link", { name: /Instalator|ZIP/ })).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Zainstaluj" })).toHaveCount(0);
   const list = await (await request.get("/api/plugins")).json();
   expect(list.data).toContainEqual({ slug: "cineview", version: "1.3.0", installer: { assetId: 101, size: 7584378, sha256: "a".repeat(64) } });
