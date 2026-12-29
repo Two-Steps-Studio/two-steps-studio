@@ -14,15 +14,15 @@ use crate::games::{emit, show_taskbar_progress};
 use crate::messages::{self, AppMessage, Shown};
 use crate::windows::{log_error, say, show_main_window};
 
-pub(crate) fn idle_label(app: &AppHandle) -> &'static str {
-    say(app, "Sprawdź aktualizacje", "Check for updates")
+pub(crate) fn idle_label() -> &'static str {
+    say("Sprawdź aktualizacje", "Check for updates")
 }
 
 /// The version the person was last asked about.
 static OFFERED: Mutex<Option<String>> = Mutex::new(None);
 
-fn idle(app: &AppHandle, item: &MenuItem<Wry>) {
-    let _ = item.set_text(idle_label(app));
+fn idle(item: &MenuItem<Wry>) {
+    let _ = item.set_text(idle_label());
     let _ = item.set_enabled(true);
 }
 
@@ -35,15 +35,24 @@ const QUIET_PATIENCE: Duration = Duration::from_secs(60);
 async fn tell(app: &AppHandle, message: AppMessage) {
     let (text, kind) = match &message {
         AppMessage::UpdateFailed { detail } => (
-            format!("Nie udało się zaktualizować aplikacji: {detail}"),
+            format!(
+                "{}: {detail}",
+                say(
+                    "Nie udało się zaktualizować aplikacji",
+                    "The app could not be updated"
+                )
+            ),
             MessageDialogKind::Error,
         ),
-        _ => ("Masz najnowszą wersję.".into(), MessageDialogKind::Info),
+        _ => (
+            say("Masz najnowszą wersję.", "You have the newest version.").into(),
+            MessageDialogKind::Info,
+        ),
     };
     if messages::show(app, message, PATIENCE).await == Shown::Nobody {
         app.dialog()
             .message(text)
-            .title("Aktualizacja")
+            .title(say("Aktualizacja", "Update"))
             .kind(kind)
             .buttons(MessageDialogButtons::Ok)
             .show(|_| {});
@@ -61,10 +70,15 @@ async fn wants_update(app: &AppHandle, version: &str, current: &str, patience: D
     }
     let (send, answer) = tokio::sync::oneshot::channel();
     app.dialog()
-        .message(format!(
-            "Jest nowa wersja aplikacji: {version} (masz {current}).\n\nPobrać i zainstalować teraz?"
-        ))
-        .title("Aktualizacja")
+        .message(
+            say(
+                "Jest nowa wersja aplikacji: {version} (masz {current}).\n\nPobrać i zainstalować teraz?",
+                "There is a new version of the app: {version} (you have {current}).\n\nDownload and install it now?",
+            )
+            .replace("{version}", version)
+            .replace("{current}", current),
+        )
+        .title(say("Aktualizacja", "Update"))
         .kind(MessageDialogKind::Info)
         .buttons(MessageDialogButtons::YesNo)
         .show(move |yes| {
@@ -96,7 +110,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
         return;
     }
     let _ = item.set_enabled(false);
-    let _ = item.set_text(say(app, "Sprawdzam...", "Checking..."));
+    let _ = item.set_text(say("Sprawdzam...", "Checking..."));
     let app = app.clone();
     let item = item.clone();
     tauri::async_runtime::spawn(async move {
@@ -104,7 +118,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             Ok(updater) => updater.check().await,
             Err(err) => Err(err),
         };
-        idle(&app, &item);
+        idle(&item);
         let update = match result {
             Ok(Some(update)) => update,
             Ok(None) if quiet => return,
@@ -124,7 +138,6 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
         }
         if quiet {
             let title = say(
-                &app,
                 "Jest nowa wersja aplikacji",
                 "There is a new version of the app",
             );
@@ -135,11 +148,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             return;
         }
         let _ = item.set_enabled(false);
-        let _ = item.set_text(say(
-            &app,
-            "Pobieram aktualizację...",
-            "Downloading the update...",
-        ));
+        let _ = item.set_text(say("Pobieram aktualizację...", "Downloading the update..."));
         crate::settings::show_next_start(&app);
         let (mut done, mut shown) = (0, None);
         let on_bytes = |bytes: usize, total: Option<u64>| {
@@ -155,7 +164,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             Ok(()) => app.restart(),
             Err(err) => {
                 show_taskbar_progress(&app, None);
-                idle(&app, &item);
+                idle(&item);
                 log_error(&app, &format!("update failed: {err}"));
                 let detail = err.to_string();
                 tell(&app, AppMessage::UpdateFailed { detail }).await;

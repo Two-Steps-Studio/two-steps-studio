@@ -32,7 +32,7 @@ pub(crate) struct Entry {
 }
 
 pub(crate) fn setup(app: &mut App) -> tauri::Result<()> {
-    let update = MenuItemBuilder::with_id(UPDATE, updater::idle_label(app.handle())).build(app)?;
+    let update = MenuItemBuilder::with_id(UPDATE, updater::idle_label()).build(app)?;
     updater::check_regularly(app.handle(), &update);
 
     let icon = TrayIconBuilder::new()
@@ -70,12 +70,12 @@ pub(crate) fn entries(app: &AppHandle) -> Vec<Vec<Entry>> {
         label: label.into(),
         enabled: true,
     };
-    let play = say(app, "Zagraj w", "Play");
+    let play = say("Zagraj w", "Play");
     let games = games::installed(app).into_iter().take(MAX_GAMES);
     let games = games.map(|(id, name)| entry(&format!("{GAME}{id}"), &format!("{play} {name}")));
     let mut window = vec![
-        entry("show", say(app, "Pokaż / ukryj", "Show / hide")),
-        entry("home", say(app, "Strona główna", "Home page")),
+        entry("show", say("Pokaż / ukryj", "Show / hide")),
+        entry("home", say("Strona główna", "Home page")),
     ];
     if let Some(tray) = app.try_state::<Tray>() {
         window.push(Entry {
@@ -84,7 +84,7 @@ pub(crate) fn entries(app: &AppHandle) -> Vec<Vec<Entry>> {
             enabled: tray.update.is_enabled().unwrap_or(true),
         });
     }
-    let quit = vec![entry("quit", say(app, "Zamknij", "Quit"))];
+    let quit = vec![entry("quit", say("Zamknij", "Quit"))];
     let mut groups = vec![games.collect(), window, quit];
     groups.retain(|group: &Vec<Entry>| !group.is_empty());
     groups
@@ -145,7 +145,7 @@ pub(crate) fn refresh(app: &AppHandle) {
     };
     // Disabled: it says what the updater is doing.
     if tray.update.is_enabled().unwrap_or(false) {
-        let _ = tray.update.set_text(updater::idle_label(app));
+        let _ = tray.update.set_text(updater::idle_label());
     }
     // Ours is made anew each time it opens.
     #[cfg(not(windows))]
@@ -160,7 +160,7 @@ pub(crate) fn refresh(app: &AppHandle) {
 fn start_game(app: &AppHandle, id: &str) {
     if let Err(error) = games::launch(app, &app.state(), id) {
         log_error(app, &format!("game {id} did not start: {error}"));
-        let title = say(app, "Gra się nie uruchomiła", "The game did not start");
+        let title = say("Gra się nie uruchomiła", "The game did not start");
         notify::show(app, title, &error, Some("/games/library"));
     }
 }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { appCalls, asDesktopApp as asGameApp, emitFromApp } from "./desktop-app";
 import { logIn } from "./session";
 
 // The site as the desktop app shows it: <html data-desktop="tauri"> and a
@@ -43,8 +44,12 @@ async function asDesktopApp(page: Page, options: { release: boolean }) {
       event: { listen: async (event: string, cb: (e: { payload: unknown }) => void) => ((listeners[event] = cb), () => {}) },
     };
   });
+  await gameRelease(page, options.release);
+}
+
+async function gameRelease(page: Page, release: boolean) {
   const json = (data: unknown) => ({ json: { success: true, data } });
-  await page.route("**/api/games/*/releases/current*", (r) => r.fulfill(json(options.release ? { id: "r1", version: "1.2.0" } : null)));
+  await page.route("**/api/games/*/releases/current*", (r) => r.fulfill(json(release ? { id: "r1", version: "1.2.0" } : null)));
   await page.route("**/api/games/*/releases/r1/manifest", (r) =>
     r.fulfill(json({ version: "1.2.0", executable_path: "Game.exe", manifest: { files: [{ path: "Game.exe", size: 10, sha256: "a".repeat(64) }] } })));
   await page.route("**/api/games/*/releases/r1/signed-urls", (r) =>
@@ -186,4 +191,54 @@ test("the app's window buttons do not cover the header", async ({ page }) => {
   expect(buttons).toMatchObject({ y: 0, height: 64 });
   expect(last!.x + last!.width).toBeLessThanOrEqual(buttons!.x);
   expect(last!.y + last!.height).toBeLessThanOrEqual(64);
+});
+
+/** The app with an install of Pixel Courier that was cut off. */
+async function withUnfinished(page: Page) {
+  await asGameApp(page, {
+    game_get_library: { success: true, library: {}, unfinished: { "7": { gameId: "7", installDir: "/gry/Pixel Courier" } } },
+    game_get_status: { status: "idle" },
+    game_sync_start: { success: true },
+    game_uninstall: { success: true },
+  });
+  await gameRelease(page, true);
+  await withAccount(page, [7]);
+}
+
+test("an install that was cut off goes on in its folder", async ({ page }) => {
+  await withUnfinished(page);
+  await page.goto("/pl/games/pixel-courier");
+  await page.getByRole("button", { name: "Dokończ pobieranie" }).click();
+  await expect.poll(async () => (await appCalls(page)).find(([c]) => c === "game_sync_start")?.[1]).toMatchObject({
+    payload: { mode: "install", installDir: "/gry/Pixel Courier" },
+  });
+  expect((await appCalls(page)).some(([c]) => c === "game_suggest_install_dir")).toBe(false);
+});
+
+test("what an unfinished install brought can be removed", async ({ page }) => {
+  await withUnfinished(page);
+  await page.goto("/pl/games/pixel-courier");
+  await page.getByRole("button", { name: "Usuń pobrane pliki" }).click();
+  await expect.poll(async () => (await appCalls(page)).some(([c]) => c === "game_uninstall")).toBe(true);
+});
+
+test("a download shows on the pages that do not show it themselves", async ({ page }) => {
+  await withUnfinished(page);
+  const progress = { gameId: "7", name: "Pixel Courier", phase: "downloading", fileIndex: 1, fileCount: 2, currentFile: "a", bytesDone: 420, bytesTotal: 1000 };
+  const card = page.getByRole("link", { name: /Pixel Courier.*42%/ });
+
+  await page.goto("/pl/games/pixel-courier");
+  await expect(page.getByRole("button", { name: "Dokończ pobieranie" })).toBeVisible();
+  await emitFromApp(page, "game-sync-progress", progress);
+  await expect(page.getByRole("progressbar")).toHaveCount(1);
+  await expect(card).toHaveCount(0);
+
+  await page.goto("/pl/contact");
+  await expect.poll(async () => (await appCalls(page)).some(([c]) => c === "app_message_take")).toBe(true);
+  await emitFromApp(page, "game-sync-progress", progress);
+  await expect(card).toHaveAttribute("href", "/pl/games/library");
+  await emitFromApp(page, "game-sync-complete", { gameId: "7" });
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Graj" }).click();
+  await expect.poll(async () => (await appCalls(page)).some(([c]) => c === "game_launch")).toBe(true);
 });

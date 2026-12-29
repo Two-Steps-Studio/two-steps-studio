@@ -6,8 +6,7 @@
 // The site's own origin may call these commands (capabilities/games.json),
 // so they treat every argument as untrusted:
 // - files go only into a folder the app suggested or the person picked in the
-//   native dialog
-//   during this run (or a game already installed there);
+//   native dialog during this run (or a game already installed or started there);
 // - every manifest path stays inside that folder;
 // - bytes come only from the TSS storage host and must match their SHA-256;
 // - only the executable recorded at install time is ever started, with no
@@ -101,7 +100,10 @@ pub(crate) fn is_safe_relative_path(p: &str) -> bool {
 /// `rel` under `base`, or an error if it could leave it.
 pub(crate) fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
     if !is_safe_relative_path(rel) {
-        return Err(format!("Nieprawidłowa ścieżka: {rel}"));
+        return Err(format!(
+            "{}: {rel}",
+            say("Nieprawidłowa ścieżka", "Invalid path")
+        ));
     }
     let joined = base.join(rel);
     if joined
@@ -109,7 +111,13 @@ pub(crate) fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
         .any(|c| matches!(c, Component::ParentDir))
         || !joined.starts_with(base)
     {
-        return Err(format!("Ścieżka wychodzi poza katalog instalacji: {rel}"));
+        return Err(format!(
+            "{}: {rel}",
+            say(
+                "Ścieżka wychodzi poza folder gry",
+                "A path leaves the game's folder"
+            )
+        ));
     }
     Ok(joined)
 }
@@ -202,13 +210,22 @@ pub(crate) fn iso_time(t: SystemTime) -> String {
 
 // --- Library file -------------------------------------------------------
 
-fn library_path(app: &AppHandle) -> Result<PathBuf, String> {
+const INSTALLED: &str = "game-library.json";
+/// Installs that were cancelled or cut off: what they brought waits next to
+/// its place (partial_path), and the next attempt goes on from there.
+const UNFINISHED: &str = "game-unfinished.json";
+
+fn library_path(app: &AppHandle, file: &str) -> Result<PathBuf, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    Ok(dir.join("game-library.json"))
+    Ok(dir.join(file))
 }
 
 fn read_library(app: &AppHandle) -> Library {
-    library_path(app)
+    read_games(app, INSTALLED)
+}
+
+fn read_games(app: &AppHandle, file: &str) -> Library {
+    library_path(app, file)
         .ok()
         .and_then(|p| std::fs::read(p).ok())
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
@@ -216,7 +233,13 @@ fn read_library(app: &AppHandle) -> Library {
 }
 
 fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
-    let path = library_path(app)?;
+    write_games(app, INSTALLED, library)?;
+    crate::tray::refresh(app);
+    Ok(())
+}
+
+fn write_games(app: &AppHandle, file: &str, library: &Library) -> Result<(), String> {
+    let path = library_path(app, file)?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
@@ -230,9 +253,7 @@ fn write_library(app: &AppHandle, library: &Library) -> Result<(), String> {
         file.sync_all()?;
         std::fs::rename(&tmp, &path)
     };
-    write().map_err(|e| e.to_string())?;
-    crate::tray::refresh(app);
-    Ok(())
+    write().map_err(|e| e.to_string())
 }
 
 /// The library keeps no titles, but the game's folder is named after it.
@@ -258,13 +279,19 @@ pub(crate) fn io_error(e: std::io::Error) -> String {
     use std::io::ErrorKind;
     // ERROR_SHARING_VIOLATION: another program has the file open.
     if cfg!(windows) && e.raw_os_error() == Some(32) {
-        return "Plik gry jest używany przez inny program. Zamknij grę i spróbuj ponownie".into();
+        return say(
+            "Plik gry jest używany przez inny program. Zamknij grę i spróbuj ponownie",
+            "Another program is using a file of the game. Close the game and try again",
+        )
+        .into();
     }
     match e.kind() {
-        ErrorKind::StorageFull => "Brak miejsca na dysku".into(),
-        ErrorKind::PermissionDenied => {
-            "Brak uprawnień do zapisu w folderze gry. Wybierz inny folder albo zamknij grę".into()
-        }
+        ErrorKind::StorageFull => say("Brak miejsca na dysku", "The disk is full").into(),
+        ErrorKind::PermissionDenied => say(
+            "Brak uprawnień do zapisu w folderze gry. Wybierz inny folder albo zamknij grę",
+            "No permission to write to the game's folder. Choose another folder or close the game",
+        )
+        .into(),
         _ => e.to_string(),
     }
 }
@@ -306,7 +333,11 @@ pub(crate) fn emit(app: &AppHandle, event: &str, payload: Value) {
 
 #[tauri::command]
 pub(crate) fn game_get_library(app: AppHandle) -> Value {
-    json!({ "success": true, "library": read_library(&app) })
+    json!({
+        "success": true,
+        "library": read_library(&app),
+        "unfinished": read_games(&app, UNFINISHED),
+    })
 }
 
 #[tauri::command]
@@ -335,11 +366,7 @@ pub(crate) async fn game_choose_install_dir(
     let picked = app
         .dialog()
         .file()
-        .set_title(say(
-            &app,
-            "Wybierz folder na grę",
-            "Choose a folder for the game",
-        ))
+        .set_title(say("Wybierz folder na grę", "Choose a folder for the game"))
         .blocking_pick_folder();
     let Some(folder) = picked.and_then(|p| p.into_path().ok()) else {
         return Ok(json!({ "canceled": true }));
@@ -366,44 +393,55 @@ pub(crate) fn game_sync_start(
 
 fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Result<(), String> {
     if !matches!(payload.mode.as_str(), "install" | "update" | "repair") {
-        return Err("Nieznany tryb synchronizacji".into());
+        return Err("Unknown sync mode".into());
     }
-    let known_dir = read_library(app)
-        .get(&payload.game_id)
-        .is_some_and(|e| e.install_dir == payload.install_dir);
+    let known_dir = [INSTALLED, UNFINISHED].iter().any(|file| {
+        let games = read_games(app, file);
+        let game = games.get(&payload.game_id);
+        game.is_some_and(|e| e.install_dir == payload.install_dir)
+    });
     if !known_dir && !state.picked.lock().unwrap().contains(&payload.install_dir) {
-        return Err("Wybierz folder instalacji w oknie wyboru".into());
+        return Err(say("Wybierz folder na grę", "Choose a folder for the game").into());
     }
     if !is_safe_relative_path(&payload.executable_path) {
         return Err(format!(
-            "Nieprawidłowa ścieżka pliku wykonywalnego: {}",
+            "{}: {}",
+            say("Nieprawidłowa ścieżka", "Invalid path"),
             payload.executable_path
         ));
     }
     // Windows locks a running game's files, so the update would stop half way.
     if state.running.lock().unwrap().contains_key(&payload.game_id) {
-        return Err("Zamknij grę przed aktualizacją lub naprawą".into());
+        return Err(say(
+            "Zamknij grę przed aktualizacją lub naprawą",
+            "Close the game before you update or verify it",
+        )
+        .into());
     }
     let host = storage_host();
     for f in &payload.files {
         safe_join(&payload.install_dir, &f.file.path)?;
         if f.file.sha256.len() != 64 || !f.file.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(format!("Nieprawidłowa suma kontrolna: {}", f.file.path));
+            return Err(format!("Invalid SHA-256: {}", f.file.path));
         }
         if !is_allowed_download(&f.signed_url, host) {
-            return Err(format!("Plik spoza magazynu TSS: {}", f.file.path));
+            return Err(format!("Not from the TSS storage: {}", f.file.path));
         }
     }
     let cancel = Arc::new(AtomicBool::new(false));
     {
         let mut syncing = state.syncing.lock().unwrap();
         if syncing.contains_key(&payload.game_id) {
+            let error = say(
+                "Pobieranie tej gry już trwa",
+                "This game is already downloading",
+            );
             emit(
                 app,
                 "game-sync-error",
-                json!({ "gameId": payload.game_id, "error": "Synchronizacja tej gry już trwa" }),
+                json!({ "gameId": payload.game_id, "error": error }),
             );
-            return Err("Synchronizacja tej gry już trwa".into());
+            return Err(error.into());
         }
         syncing.insert(payload.game_id.clone(), cancel.clone());
     }
@@ -424,7 +462,7 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
         show_taskbar_progress(&app, None);
         match result {
             Ok(entry) => {
-                let text = say(&app, "Gra jest gotowa. Miłej zabawy!", "Ready to play.");
+                let text = say("Gra jest gotowa. Miłej zabawy!", "Ready to play.");
                 when_unseen(&app, &name, text, Some("/games/library"));
                 emit(
                     &app,
@@ -494,6 +532,7 @@ pub(crate) fn hex(bytes: &[u8]) -> String {
 struct Progress<'a> {
     app: &'a AppHandle,
     game_id: &'a str,
+    name: String,
     file_count: usize,
     bytes_total: u64,
     bytes_done: u64,
@@ -513,7 +552,7 @@ impl Progress<'_> {
             self.app,
             "game-sync-progress",
             json!({
-                "gameId": self.game_id, "phase": phase, "fileIndex": index + 1,
+                "gameId": self.game_id, "name": self.name, "phase": phase, "fileIndex": index + 1,
                 "fileCount": self.file_count, "currentFile": file,
                 "bytesDone": self.bytes_done, "bytesTotal": self.bytes_total,
             }),
@@ -527,19 +566,42 @@ async fn run_sync(
     cancel: &AtomicBool,
 ) -> Result<LibraryEntry, String> {
     let previous = read_library(app).get(&p.game_id).cloned();
+    let now = iso_time(SystemTime::now());
+    let entry = LibraryEntry {
+        game_id: p.game_id.clone(),
+        release_id: p.release_id.clone(),
+        version: p.version.clone(),
+        platform: p.platform.clone(),
+        install_dir: p.install_dir.clone(),
+        executable_path: p.executable_path.clone(),
+        manifest: p.files.iter().map(|f| f.file.clone()).collect(),
+        installed_at: previous
+            .as_ref()
+            .map_or_else(|| now.clone(), |e| e.installed_at.clone()),
+        updated_at: now,
+    };
+    if previous.is_none() {
+        change_unfinished(app, |games| {
+            games.insert(entry.game_id.clone(), entry.clone());
+        })
+        .await?;
+    }
     tokio::fs::create_dir_all(&p.install_dir)
         .await
         .map_err(io_error)?;
     let mut progress = Progress {
         app,
         game_id: &p.game_id,
+        name: game_name(&p.install_dir),
         file_count: p.files.len(),
         bytes_total: p.files.iter().map(|f| f.file.size).sum(),
         bytes_done: 0,
         last: Instant::now() - Duration::from_secs(1),
     };
 
-    let mut missing = Vec::new();
+    // Files that still have to come, and files that only have to be put in
+    // place at the end.
+    let (mut missing, mut arrived) = (Vec::new(), Vec::new());
     for (i, f) in p.files.iter().enumerate() {
         if cancel.load(Ordering::Relaxed) {
             return Err("cancelled".into());
@@ -547,9 +609,11 @@ async fn run_sync(
         let dest = safe_join(&p.install_dir, &f.file.path)?;
         // Installs check too: an install that was cancelled or cut off picks
         // up where it stopped instead of downloading everything again.
-        let up_to_date = is_up_to_date(&dest, &f.file).await;
-        if up_to_date {
+        if is_up_to_date(&dest, &f.file).await {
             progress.bytes_done += f.file.size;
+        } else if is_up_to_date(&partial_path(&dest), &f.file).await {
+            progress.bytes_done += f.file.size;
+            arrived.push(dest);
         } else {
             missing.push((f, dest));
         }
@@ -560,11 +624,12 @@ async fn run_sync(
     if let Some(free) = free_space(&p.install_dir).filter(|free| *free < missing_bytes) {
         // Rounded up: freeing exactly that much has to be enough.
         let short = (missing_bytes - free).div_ceil(100_000_000);
-        return Err(format!(
+        return Err(say(
             "Za mało miejsca na dysku. Zwolnij jeszcze {},{} GB i spróbuj ponownie",
-            short / 10,
-            short % 10
-        ));
+            "Not enough disk space. Free another {}.{} GB and try again",
+        )
+        .replacen("{}", &(short / 10).to_string(), 1)
+        .replacen("{}", &(short % 10).to_string(), 1));
     }
 
     // Files already in place count as done: "120/200" on the page.
@@ -576,6 +641,10 @@ async fn run_sync(
         progress.emit("downloading", &f.file.path, first + started, false);
     })
     .await?;
+    // Only now, all at once: an update that is cancelled or cut off leaves the
+    // installed version whole, so the game still starts.
+    arrived.extend(missing.into_iter().map(|(_, dest)| dest));
+    put_in_place(&arrived).await?;
 
     #[cfg(unix)]
     make_executable(&safe_join(&p.install_dir, &p.executable_path)?).await?;
@@ -596,35 +665,49 @@ async fn run_sync(
         }
     }
 
-    let now = iso_time(SystemTime::now());
-    let entry = LibraryEntry {
-        game_id: p.game_id.clone(),
-        release_id: p.release_id,
-        version: p.version,
-        platform: p.platform,
-        install_dir: p.install_dir,
-        executable_path: p.executable_path,
-        manifest: p.files.into_iter().map(|f| f.file).collect(),
-        installed_at: previous
-            .map(|e| e.installed_at)
-            .unwrap_or_else(|| now.clone()),
-        updated_at: now,
-    };
-    let state = app.state::<GameState>();
-    let _guard = state.library.lock().await;
-    let mut library = read_library(app);
-    library.insert(entry.game_id.clone(), entry.clone());
-    write_library(app, &library)?;
+    {
+        let state = app.state::<GameState>();
+        let _guard = state.library.lock().await;
+        let mut library = read_library(app);
+        library.insert(entry.game_id.clone(), entry.clone());
+        write_library(app, &library)?;
+    }
+    // The game works: a leftover note about its install is not worth an error.
+    let _ = change_unfinished(app, |games| {
+        games.remove(&entry.game_id);
+    })
+    .await;
     Ok(entry)
 }
 
-/// How much the disk has to take: less what earlier attempts left and what the
-/// new files replace, so an update that fits is never refused.
+async fn change_unfinished(
+    app: &AppHandle,
+    change: impl FnOnce(&mut Library),
+) -> Result<(), String> {
+    let state = app.state::<GameState>();
+    let _guard = state.library.lock().await;
+    let mut games = read_games(app, UNFINISHED);
+    change(&mut games);
+    write_games(app, UNFINISHED, &games)
+}
+
+/// Moves downloaded files over the old ones.
+async fn put_in_place(files: &[PathBuf]) -> Result<(), String> {
+    for dest in files {
+        tokio::fs::rename(partial_path(dest), dest)
+            .await
+            .map_err(io_error)?;
+    }
+    Ok(())
+}
+
+/// How much the disk has to take: less what earlier attempts left. The files
+/// they replace stay until everything has arrived.
 fn still_to_write(files: &[(&SyncFile, PathBuf)]) -> u64 {
     let size = |path: &Path| std::fs::metadata(path).map_or(0, |m| m.len());
     files
         .iter()
-        .map(|(f, dest)| (f.file.size).saturating_sub(size(dest) + size(&partial_path(dest))))
+        .map(|(f, dest)| f.file.size.saturating_sub(size(&partial_path(dest))))
         .sum()
 }
 
@@ -679,7 +762,11 @@ pub(crate) fn http_client() -> Result<reqwest::Client, String> {
 /// (message, worth retrying). Drops reqwest's text: it holds the whole signed URL.
 fn network_error(_: reqwest::Error) -> (String, bool) {
     (
-        "Połączenie z serwerem zostało przerwane. Sprawdź internet i spróbuj ponownie".into(),
+        say(
+            "Połączenie z serwerem zostało przerwane. Sprawdź internet i spróbuj ponownie",
+            "The connection to the server was lost. Check the internet and try again",
+        )
+        .into(),
         true,
     )
 }
@@ -694,8 +781,8 @@ const DAMAGED: u32 = 3;
 
 /// Downloads `files`, four at a time (in a game of many small files, waiting
 /// for each answer takes longer than the bytes), and stops at the first that
-/// fails. `on_progress` gets how
-/// many files were started before this one, the file, and its change in bytes.
+/// fails. The files wait next to their places. `on_progress` gets how many
+/// files were started before this one, the file, and its change in bytes.
 async fn download_all(
     client: &reqwest::Client,
     files: &[(&SyncFile, PathBuf)],
@@ -714,7 +801,7 @@ async fn download_all(
                 on_progress(i, f, so_far as i64 - counted);
                 counted = so_far as i64;
             };
-            download(client, f, dest, cancel, on_bytes)
+            download_beside(client, f, dest, cancel, on_bytes)
                 .await
                 .map_err(|(message, _)| message)?;
         }
@@ -767,7 +854,11 @@ async fn fetch(
     if !status.is_success() {
         let retry = status.as_u16() == 408 || status.as_u16() == 429 || status.is_server_error();
         return Err((
-            format!("Pobieranie nie powiodło się (HTTP {})", status.as_u16()),
+            format!(
+                "{} (HTTP {})",
+                say("Pobieranie nie powiodło się", "The download failed"),
+                status.as_u16()
+            ),
             retry,
         ));
     }
@@ -811,17 +902,35 @@ async fn fetch(
         // Leftovers of another version or a damaged transfer: start over.
         let _ = tokio::fs::remove_file(tmp).await;
         return Err((
-            format!("Suma kontrolna pliku się nie zgadza: {}", f.file.path),
+            format!(
+                "{}: {}",
+                say("Plik dotarł uszkodzony", "A file arrived damaged"),
+                f.file.path
+            ),
             true,
         ));
     }
     Ok(())
 }
 
-/// One file, retried on network and 5xx errors for as long as attempts bring
+/// One file, all the way to `dest`. Err is (message, network fault).
+pub(crate) async fn download(
+    client: &reqwest::Client,
+    f: &SyncFile,
+    dest: &Path,
+    cancel: &AtomicBool,
+    on_progress: impl FnMut(u64),
+) -> Result<(), (String, bool)> {
+    download_beside(client, f, dest, cancel, on_progress).await?;
+    put_in_place(&[dest.to_path_buf()])
+        .await
+        .map_err(|e| (e, false))
+}
+
+/// One file into its partial_path, retried on network and 5xx errors for as long as attempts bring
 /// it further. `on_progress` gets the bytes of this file so far, which go back
 /// when an attempt has to start over. Err is (message, network fault).
-pub(crate) async fn download(
+async fn download_beside(
     client: &reqwest::Client,
     f: &SyncFile,
     dest: &Path,
@@ -845,9 +954,7 @@ pub(crate) async fn download(
         })
         .await;
         let Err((error, retry)) = result else {
-            return tokio::fs::rename(&tmp, dest)
-                .await
-                .map_err(|e| (io_error(e), false));
+            return Ok(());
         };
         if so_far >= f.file.size {
             damaged += 1;
@@ -892,18 +999,29 @@ pub(crate) fn game_launch(app: AppHandle, state: State<'_, GameState>, game_id: 
 }
 
 pub(crate) fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
-    let entry = read_library(app)
-        .remove(game_id)
-        .ok_or("Gra nie jest zainstalowana")?;
+    let entry = read_library(app).remove(game_id).ok_or(say(
+        "Gra nie jest zainstalowana",
+        "The game is not installed",
+    ))?;
     if state.running.lock().unwrap().contains_key(game_id) {
-        return Err("Gra jest już uruchomiona".into());
+        return Err(say("Gra jest już uruchomiona", "The game is already running").into());
     }
     if state.syncing.lock().unwrap().contains_key(game_id) {
-        return Err("Trwa aktualizacja gry - poczekaj aż się zakończy".into());
+        return Err(say(
+            "Trwa aktualizacja gry - poczekaj aż się zakończy",
+            "The game is being updated - wait until it is done",
+        )
+        .into());
     }
     let mut child = game_command(&entry.install_dir, &entry.executable_path)?
         .spawn()
-        .map_err(|e| format!("Nie udało się uruchomić gry: {e}"))?;
+        .map_err(|e| {
+            let failed = say(
+                "Nie udało się uruchomić gry",
+                "The game could not be started",
+            );
+            format!("{failed}: {e}")
+        })?;
     let pid = child.id();
     state
         .running
@@ -940,11 +1058,20 @@ pub(crate) fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Resul
 fn game_command(install_dir: &Path, executable: &str) -> Result<std::process::Command, String> {
     let exe = safe_join(install_dir, executable)?;
     let real = |p: &Path| {
-        p.canonicalize()
-            .map_err(|e| format!("Nie znaleziono pliku wykonywalnego: {e}"))
+        p.canonicalize().map_err(|e| {
+            let missing = say(
+                "Brakuje pliku gry. Kliknij Zweryfikuj na stronie gry",
+                "A file of the game is missing. Use Verify on the game's page",
+            );
+            format!("{missing} ({e})")
+        })
     };
     if !real(&exe)?.starts_with(real(install_dir)?) {
-        return Err("Plik wykonywalny wskazuje poza katalog instalacji".into());
+        return Err(say(
+            "Plik gry wskazuje poza jej folder",
+            "The game's file points outside its folder",
+        )
+        .into());
     }
     // Not the canonical paths: on Windows those start with \\?\, and many
     // games cannot open their files from such a working folder.
@@ -972,13 +1099,29 @@ fn remove_game_files(
             _ => {}
         }
         let _ = std::fs::remove_file(partial_path(&path));
-        for dir in path.ancestors().skip(1) {
-            if !dir.starts_with(install_dir) || std::fs::remove_dir(dir).is_err() {
-                break;
-            }
-        }
+        remove_empty_folders(install_dir, &path);
     }
     Ok(())
+}
+
+/// What an unfinished install brought. Files already in their places stay:
+/// without the library's word they could be the person's own.
+fn remove_partial_files(install_dir: &Path, manifest: &[FileEntry]) {
+    for file in manifest {
+        if let Ok(path) = safe_join(install_dir, &file.path) {
+            let _ = std::fs::remove_file(partial_path(&path));
+            remove_empty_folders(install_dir, &path);
+        }
+    }
+}
+
+/// From the file's folder up to the game's own.
+fn remove_empty_folders(install_dir: &Path, file: &Path) {
+    for dir in file.ancestors().skip(1) {
+        if !dir.starts_with(install_dir) || std::fs::remove_dir(dir).is_err() {
+            break;
+        }
+    }
 }
 
 #[tauri::command]
@@ -988,17 +1131,35 @@ pub(crate) async fn game_uninstall(
     game_id: String,
 ) -> Result<Value, String> {
     if state.running.lock().unwrap().contains_key(&game_id) {
-        return Ok(json!({ "success": false, "error": "Zamknij grę przed odinstalowaniem" }));
+        return Ok(
+            json!({ "success": false, "error": say("Zamknij grę przed odinstalowaniem", "Close the game before you uninstall it") }),
+        );
     }
     if state.syncing.lock().unwrap().contains_key(&game_id) {
         return Ok(
-            json!({ "success": false, "error": "Poczekaj aż zakończy się instalacja lub aktualizacja gry" }),
+            json!({ "success": false, "error": say("Poczekaj aż zakończy się pobieranie gry", "Wait until the download is done") }),
         );
     }
     let _guard = state.library.lock().await;
     let mut library = read_library(&app);
+    let mut unfinished = read_games(&app, UNFINISHED);
+    if let Some(entry) = unfinished
+        .remove(&game_id)
+        .filter(|_| !library.contains_key(&game_id))
+    {
+        remove_partial_files(&entry.install_dir, &entry.manifest);
+        write_games(&app, UNFINISHED, &unfinished)?;
+        emit(
+            &app,
+            "game-library-updated",
+            json!({ "gameId": game_id, "entry": null }),
+        );
+        return Ok(json!({ "success": true }));
+    }
     let Some(entry) = library.remove(&game_id) else {
-        return Ok(json!({ "success": false, "error": "Gra nie jest zainstalowana" }));
+        return Ok(
+            json!({ "success": false, "error": say("Gra nie jest zainstalowana", "The game is not installed") }),
+        );
     };
     let removed = tauri::async_runtime::spawn_blocking(move || {
         remove_game_files(&entry.install_dir, &entry.executable_path, &entry.manifest)
@@ -1008,7 +1169,7 @@ pub(crate) async fn game_uninstall(
     if removed.is_err() {
         // Still in the library, so it can be tried again.
         return Ok(
-            json!({ "success": false, "error": "Nie udało się usunąć plików gry. Zamknij grę i spróbuj ponownie" }),
+            json!({ "success": false, "error": say("Nie udało się usunąć plików gry. Zamknij grę i spróbuj ponownie", "The game's files could not be removed. Close the game and try again") }),
         );
     }
     write_library(&app, &library)?;
@@ -1204,6 +1365,10 @@ mod tests {
         });
         assert_eq!(tauri::async_runtime::block_on(all), Ok(()));
         assert_eq!(*done.lock().unwrap(), 24);
+        // Nothing is in its place before everything has arrived.
+        assert!(missing.iter().all(|(_, dest)| !dest.exists()));
+        let places: Vec<_> = missing.iter().map(|(_, dest)| dest.clone()).collect();
+        tauri::async_runtime::block_on(put_in_place(&places)).unwrap();
         for (f, dest) in &missing {
             assert!(tauri::async_runtime::block_on(is_up_to_date(dest, &f.file)));
         }
@@ -1289,6 +1454,20 @@ mod tests {
         assert!(!root.exists());
     }
 
+    #[test]
+    fn dropping_an_unfinished_install_takes_only_what_it_brought() {
+        let (root, manifest) = installed("unfinished");
+        std::fs::write(root.join("bin/data/a.pak.tmp"), "x").unwrap();
+        remove_partial_files(&root, &manifest);
+        assert!(!root.join("bin/data/a.pak.tmp").exists());
+        assert!(root.join("bin/data/a.pak").exists());
+        std::fs::remove_file(root.join("bin/game.exe")).unwrap();
+        std::fs::rename(root.join("bin/data/a.pak"), root.join("bin/data/a.pak.tmp")).unwrap();
+        remove_partial_files(&root, &manifest);
+        assert!(!root.exists());
+        std::fs::remove_dir_all(&root).ok();
+    }
+
     /// Windows keeps the .exe of a running game locked.
     #[test]
     fn uninstall_stops_at_a_locked_executable() {
@@ -1319,7 +1498,7 @@ mod tests {
             file("bin/data/a.pak", 0),
         );
         let files = [&started, &bigger, &smaller].map(|f| (f, root.join(&f.file.path)));
-        assert_eq!(still_to_write(&files), 6 + 4);
+        assert_eq!(still_to_write(&files), 6 + 5);
         assert_eq!(free_space(&root).is_some_and(|b| b > 0), cfg!(windows));
         std::fs::remove_dir_all(&root).unwrap();
     }

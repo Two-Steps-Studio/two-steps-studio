@@ -2,6 +2,7 @@
 // system browser. It gets zero Tauri API access (capabilities/default.json).
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
@@ -32,6 +33,10 @@ const INIT_SCRIPT: &str = r#"(function () {
 })();"#;
 
 pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
+    ENGLISH.store(
+        saved_language(app).as_deref() == Some("en"),
+        Ordering::Relaxed,
+    );
     let site = site_url();
     let nav_site = site.clone();
     let nav_app = app.clone();
@@ -176,7 +181,6 @@ fn hide(window: &WebviewWindow) {
 /// downloads go on. WebKit (Linux, macOS) notices by itself.
 #[cfg(windows)]
 fn rest_when_unseen(window: &WebviewWindow) {
-    use std::sync::atomic::{AtomicBool, Ordering};
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
         COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
@@ -218,6 +222,7 @@ fn remember_language(app: &AppHandle, url: &Url) {
     let (Some(language), Some(path)) = (page_language(url.path()), language_path(app)) else {
         return;
     };
+    ENGLISH.store(language == "en", Ordering::Relaxed);
     if std::fs::read_to_string(&path).is_ok_and(|saved| saved == language) {
         return;
     }
@@ -228,22 +233,29 @@ fn remember_language(app: &AppHandle, url: &Url) {
     crate::tray::refresh(app);
 }
 
+/// The last page was in English. A flag, so that code far from the app, such
+/// as a failed download, can say things in the right language too.
+static ENGLISH: AtomicBool = AtomicBool::new(false);
+
 /// The text in the language of the last page.
-pub(crate) fn say(app: &AppHandle, pl: &'static str, en: &'static str) -> &'static str {
-    let saved = language_path(app).and_then(|path| std::fs::read_to_string(path).ok());
-    if saved.as_deref() == Some("en") {
+pub(crate) fn say(pl: &'static str, en: &'static str) -> &'static str {
+    if ENGLISH.load(Ordering::Relaxed) {
         en
     } else {
         pl
     }
 }
 
+fn saved_language(app: &AppHandle) -> Option<String> {
+    // Read back through page_language: the file could hold anything.
+    let saved = std::fs::read_to_string(language_path(app)?).ok()?;
+    page_language(&saved).map(Into::into)
+}
+
 fn home_page(app: &AppHandle) -> Url {
     let mut home = site_url();
-    let saved = language_path(app).and_then(|path| std::fs::read_to_string(path).ok());
-    // Read back through page_language: the file could hold anything.
-    if let Some(language) = saved.as_deref().and_then(page_language) {
-        home.set_path(language);
+    if let Some(language) = saved_language(app) {
+        home.set_path(&language);
     }
     home
 }

@@ -1,5 +1,12 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.5.0
+
+- A game update that is cancelled or cut off leaves the installed version as it was, and the game still starts. New files take their places only once all of them have arrived, so an update needs free space for them.
+- A cancelled or cut off install is remembered, also after the app or the computer was turned off: "Finish the download" goes on from where it stopped, in the same folder, and another button removes what was downloaded.
+- A download shows its progress on every page of the site, and says when the game is ready.
+- In English, errors and update windows are in English too.
+
 ## 2.4.0
 
 - The app has its own section in the site's settings: start with Windows (hidden in the tray), what the window's X does, and Windows notifications.

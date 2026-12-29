@@ -1,5 +1,6 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
+import { useLanguage } from '@/hooks/use-translation';
 import { getGamesApi } from '@/lib/desktop-games';
 import { addSample, speedOf, type SpeedSample } from '@/lib/download-speed';
 import type {
@@ -31,7 +32,7 @@ export function useHasGamesApi(): boolean {
 
 // The app's events are subscribed to once per page and fanned out to each
 // useGameDownload instance (one per game card in a library list).
-type GameEventName = 'progress' | 'complete' | 'error' | 'cancelled' | 'processStart' | 'processExit' | 'libraryUpdated';
+export type GameEventName = 'progress' | 'complete' | 'error' | 'cancelled' | 'processStart' | 'processExit' | 'libraryUpdated';
 const gameEventListeners: Record<GameEventName, Set<(data: any) => void>> = {
   progress: new Set(),
   complete: new Set(),
@@ -56,7 +57,7 @@ function ensureGameEventBus() {
   g.onLibraryUpdated((data) => gameEventListeners.libraryUpdated.forEach((cb) => cb(data)));
 }
 
-function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enabled: boolean) {
+export function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     ensureGameEventBus();
@@ -67,6 +68,35 @@ function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enable
   }, [name, handler, enabled]);
 }
 
+// The games whose own progress is on the page right now, so the app's
+// download card (native-ui/GameDownloads.tsx) does not show it twice.
+const gamesOnPage = new Map<string, number>();
+const gamesOnPageListeners = new Set<() => void>();
+
+function showOnPage(gameId: string) {
+  const add = (n: number) => {
+    gamesOnPage.set(gameId, (gamesOnPage.get(gameId) ?? 0) + n);
+    gamesOnPageListeners.forEach((changed) => changed());
+  };
+  add(1);
+  return () => add(-1);
+}
+
+const isOnPage = (gameId: string) => (gamesOnPage.get(gameId) ?? 0) > 0;
+
+/** Of `gameIds`, those with no progress of their own on this page. */
+export function useNotOnPage(gameIds: string[]): string[] {
+  const away = useSyncExternalStore(
+    (changed) => {
+      gamesOnPageListeners.add(changed);
+      return () => gamesOnPageListeners.delete(changed);
+    },
+    () => gameIds.filter((id) => !isOnPage(id)).join(),
+    () => ""
+  );
+  return away ? away.split(",") : [];
+}
+
 /**
  * Hook for the local installed-games library (the desktop app's
  * game-library.json, tss-desktop/src-tauri/src/games.rs).
@@ -74,6 +104,7 @@ function useGameEvent<T>(name: GameEventName, handler: (data: T) => void, enable
 export function useGameLibrary() {
   const hasGames = useHasGamesApi();
   const [library, setLibrary] = useState<Record<string, LibraryEntry>>({});
+  const [unfinished, setUnfinished] = useState<Record<string, LibraryEntry>>({});
   const [isLoading, setIsLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -84,6 +115,7 @@ export function useGameLibrary() {
     const result = await getGamesApi()!.getLibrary();
     if (result.success && result.library) {
       setLibrary(result.library);
+      setUnfinished(result.unfinished ?? {});
     }
     setIsLoading(false);
   }, [hasGames]);
@@ -105,11 +137,11 @@ export function useGameLibrary() {
   }, []);
   useGameEvent('libraryUpdated', onLibraryUpdated, hasGames);
 
-  return { library, isLoading, refresh };
+  return { library, unfinished, isLoading, refresh };
 }
 
 export type GameDownloadStatus =
-  | 'not-installed' | 'checking' | 'downloading' | 'verifying'
+  | 'not-installed' | 'unfinished' | 'checking' | 'downloading' | 'verifying'
   | 'installed' | 'update-available' | 'updating' | 'repairing'
   | 'running' | 'unavailable' | 'needs-login' | 'error';
 
@@ -129,9 +161,12 @@ function currentPlatform(): string {
 export function useGameDownload(gameId: number) {
   const platform = currentPlatform();
   const hasGames = useHasGamesApi();
-  const { library, refresh: refreshLibrary } = useGameLibrary();
+  const { library, unfinished, refresh: refreshLibrary } = useGameLibrary();
+  const words = useLanguage().messages.compGameInstall;
   const gameIdStr = String(gameId);
   const libraryEntry = library[gameIdStr] || null;
+  // An install that was cancelled or cut off, also before a restart of the app.
+  const unfinishedDir = libraryEntry ? undefined : unfinished[gameIdStr]?.installDir;
 
   const [currentReleaseId, setCurrentReleaseId] = useState<string | null>(null);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
@@ -207,6 +242,8 @@ export function useGameDownload(gameId: number) {
     };
   }, [hasGames, gameIdStr]);
 
+  useEffect(() => (hasGames ? showOnPage(gameIdStr) : undefined), [hasGames, gameIdStr]);
+
   const matchesThisGame = useCallback((data: { gameId: string }) => data.gameId === gameIdStr, [gameIdStr]);
 
   useGameEvent<GameSyncProgress>('progress', (data) => {
@@ -231,12 +268,14 @@ export function useGameDownload(gameId: number) {
     setError(data.error);
     setActivePhase('error');
     setProgress(null);
+    refreshLibrary();
   }, hasGames);
 
   useGameEvent<{ gameId: string }>('cancelled', (data) => {
     if (!matchesThisGame(data)) return;
     setActivePhase(null);
     setProgress(null);
+    refreshLibrary();
   }, hasGames);
 
   useGameEvent<{ gameId: string; pid: number }>('processStart', (data) => {
@@ -253,9 +292,9 @@ export function useGameDownload(gameId: number) {
     if (!hasGames) return;
     setError(null);
 
-    const installDir = installDirOverride || libraryEntry?.installDir;
+    const installDir = installDirOverride || libraryEntry?.installDir || unfinishedDir;
     if (!installDir) {
-      setError('Nie wybrano lokalizacji instalacji');
+      setError(words.noFolder);
       return;
     }
     modeRef.current = mode;
@@ -266,11 +305,11 @@ export function useGameDownload(gameId: number) {
     try {
       // Unknown when the page opened without internet, or signed out.
       const releaseId = currentReleaseId ?? (await fetchCurrentRelease());
-      if (!releaseId) throw new Error('Nie udało się sprawdzić wersji gry. Sprawdź internet i czy jesteś zalogowany');
+      if (!releaseId) throw new Error(words.noVersion);
 
       const manifestRes = await fetch(`/api/games/${gameId}/releases/${releaseId}/manifest`);
       const manifestData = await manifestRes.json();
-      if (!manifestData.success) throw new Error(manifestData.error || 'Nie udało się pobrać manifestu');
+      if (!manifestData.success) throw new Error(manifestData.error || words.noFiles);
 
       const files = manifestData.data.manifest.files as { path: string; size: number; sha256: string }[];
       const executablePath = manifestData.data.executable_path as string;
@@ -286,12 +325,12 @@ export function useGameDownload(gameId: number) {
         body: JSON.stringify({ paths }),
       });
       const urlsData = await urlsRes.json();
-      if (!urlsData.success) throw new Error(urlsData.error || 'Nie udało się uzyskać adresów pobierania');
+      if (!urlsData.success) throw new Error(urlsData.error || words.noFiles);
 
       const urlByPath = new Map<string, string>(urlsData.data.urls.map((u: { path: string; signedUrl: string }) => [u.path, u.signedUrl]));
       // Leaving a file out would "finish" a game that cannot start.
       const missing = files.find((f) => !urlByPath.has(f.path));
-      if (missing) throw new Error(`Brak pliku gry na serwerze: ${missing.path}`);
+      if (missing) throw new Error(`${words.noFiles} (${missing.path})`);
       const syncFiles: GameSyncFileEntry[] = files.map((f) => ({ ...f, signedUrl: urlByPath.get(f.path)! }));
 
       setActivePhase(mode === 'update' ? 'updating' : mode === 'repair' ? 'repairing' : 'downloading');
@@ -306,14 +345,15 @@ export function useGameDownload(gameId: number) {
         executablePath,
         files: syncFiles,
       });
-      if (!result.success) throw new Error(result.error || 'Nie udało się rozpocząć synchronizacji');
+      if (!result.success) throw new Error(result.error || words.failed);
     } catch (err: any) {
-      setError(err.message || 'Nieznany błąd');
+      setError(err.message || words.failed);
       setActivePhase('error');
     }
-  }, [hasGames, currentReleaseId, fetchCurrentRelease, libraryEntry, gameId, gameIdStr, platform]);
+  }, [hasGames, currentReleaseId, fetchCurrentRelease, libraryEntry, unfinishedDir, gameId, gameIdStr, platform, words]);
 
   const install = useCallback((installDir: string) => runSync('install', installDir), [runSync]);
+  const resume = useCallback(() => runSync('install'), [runSync]);
   const update = useCallback(() => runSync('update'), [runSync]);
   const repair = useCallback(() => runSync('repair'), [runSync]);
   const retry = useCallback(() => runSync(modeRef.current, installDirRef.current ?? undefined), [runSync]);
@@ -328,22 +368,22 @@ export function useGameDownload(gameId: number) {
     setError(null);
     const result = await getGamesApi()!.launch(gameIdStr);
     if (!result.success) {
-      setError(result.error || 'Nie udało się uruchomić gry');
+      setError(result.error || words.failed);
       return;
     }
     setPid(result.pid || null);
-  }, [hasGames, gameIdStr]);
+  }, [hasGames, gameIdStr, words]);
 
   const uninstall = useCallback(async () => {
     if (!hasGames) return;
     setError(null);
     const result = await getGamesApi()!.uninstall(gameIdStr);
     if (!result.success) {
-      setError(result.error || 'Nie udało się odinstalować gry');
+      setError(result.error || words.failed);
       return;
     }
     refreshLibrary();
-  }, [hasGames, gameIdStr, refreshLibrary]);
+  }, [hasGames, gameIdStr, refreshLibrary, words]);
 
   const openFolder = useCallback(async () => {
     const result = await getGamesApi()?.openFolder(gameIdStr).catch(() => null);
@@ -356,7 +396,7 @@ export function useGameDownload(gameId: number) {
   } else if (pid) {
     status = 'running';
   } else if (!libraryEntry) {
-    status = needsLogin ? 'needs-login' : releaseChecked && !currentReleaseId ? 'unavailable' : 'not-installed';
+    status = needsLogin ? 'needs-login' : releaseChecked && !currentReleaseId ? 'unavailable' : unfinishedDir ? 'unfinished' : 'not-installed';
   } else if (currentVersion && libraryEntry.version !== currentVersion) {
     status = 'update-available';
   } else {
@@ -365,6 +405,6 @@ export function useGameDownload(gameId: number) {
 
   return {
     status, progress, speed: speedOf(samples), error, libraryEntry, currentVersion,
-    install, update, repair, retry, cancel, launch, uninstall, openFolder,
+    install, resume, update, repair, retry, cancel, launch, uninstall, openFolder,
   };
 }
