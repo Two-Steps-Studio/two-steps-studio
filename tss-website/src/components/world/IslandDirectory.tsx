@@ -9,6 +9,8 @@ export interface DirectoryIsland {
   label: string;
   /** Flat department colour with readable text on it (ISLAND_THEME.poster). */
   poster: string;
+  /** The newest thing on the island, under the list while the map passes it. */
+  highlight?: ReactNode;
 }
 
 // The list of departments beside the island map. The islands carry no names
@@ -71,6 +73,11 @@ export function IslandDirectory({ islands, label, children }: { islands: Directo
             </li>
           ))}
         </ul>
+        {islands[active]?.highlight && (
+          <div key={active} className="mt-5 animate-in fade-in-0 duration-300 max-lg:hidden">
+            {islands[active].highlight}
+          </div>
+        )}
       </nav>
     </div>
   );

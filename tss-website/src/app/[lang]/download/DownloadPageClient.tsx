@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "@/components/locale-link";
 import { PageHeader } from "@/components/PageHeader";
 import { Download, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -150,7 +151,7 @@ export default function DownloadPageClient({
           </div>
           <p className="text-muted-foreground">
             {t.download.footerNote} {t.download.footerContactPrefix}{" "}
-            <a href="mailto:support@twostepsstudio.gg" className="font-semibold text-ocean-ink underline underline-offset-4">support@twostepsstudio.gg</a>.
+            <Link href="/contact" className="font-semibold text-ocean-ink underline underline-offset-4">{t.download.footerContactLink}</Link>.
           </p>
         </div>
       </SplitSection>

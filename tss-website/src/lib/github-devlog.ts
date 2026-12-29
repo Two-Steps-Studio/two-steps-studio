@@ -21,13 +21,22 @@ type ApiCommit = { html_url?: string; commit?: { message?: string; author?: { da
 const LIMIT = 5;
 const safeUrl = (url: unknown): url is string => typeof url === "string" && url.startsWith("https://github.com/");
 
+/** A repository with several products (an app, plugins) lists each one once,
+ *  with its newest release; with a single product every release stays. */
+function newestOfEach(releases: GithubUpdate[]): GithubUpdate[] {
+  const product = (title: string) => title.replace(/\s*v?\d+(\.\d+)+\S*\s*$/i, "").toLowerCase();
+  const seen = new Set<string>();
+  const newest = releases.filter((r) => !seen.has(product(r.title)) && seen.add(product(r.title)));
+  return newest.length > 1 ? newest : releases;
+}
+
 /** Releases first; commits (first line of the message) only when there are no releases. */
 export function updatesFromGitHub(releases: unknown, commits: unknown): GithubUpdate[] {
   const fromReleases = (Array.isArray(releases) ? (releases as ApiRelease[]) : [])
     .filter((r) => !r.draft && r.published_at && safeUrl(r.html_url))
     .map((r) => ({ kind: "release" as const, title: (r.name || r.tag_name || "").trim(), url: r.html_url!, date: r.published_at! }))
     .filter((u) => u.title);
-  if (fromReleases.length) return fromReleases.slice(0, LIMIT);
+  if (fromReleases.length) return newestOfEach(fromReleases).slice(0, LIMIT);
   return (Array.isArray(commits) ? (commits as ApiCommit[]) : [])
     .filter((c) => safeUrl(c.html_url) && c.commit?.message && c.commit.author?.date)
     .map((c) => ({

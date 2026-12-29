@@ -29,7 +29,7 @@ function escapeHtml(s: string): string {
 export async function POST(req: NextRequest) {
   if (!isResendConfigured) {
     return NextResponse.json(
-      { error: "Formularz kontaktowy jest chwilowo niedostępny - napisz na support@twostepsstudio.gg" },
+      { error: "Formularz kontaktowy jest chwilowo niedostępny - napisz do nas na Discordzie" },
       { status: 503 }
     );
   }

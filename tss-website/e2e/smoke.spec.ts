@@ -123,6 +123,15 @@ test("the menu opens an island's page directly", async ({ page, isMobile }) => {
   await expect(pill).toHaveAttribute("aria-current", "page");
 });
 
+test("Discover shows the free plugins, and what is new on the island beside the map", async ({ page, isMobile }) => {
+  await page.goto("/pl");
+  await expect(page.getByRole("region", { name: "Darmowe wtyczki audio" }).getByRole("link", { name: /CineView/ })).toHaveAttribute("href", "/pl/records/plugins/cineview");
+  if (isMobile) return; // The list of islands stands below the map there.
+  const list = page.getByRole("navigation", { name: "Wyspy studia" });
+  await list.getByRole("link", { name: "Games" }).hover();
+  await expect(list.locator('a[href^="/pl/games/"]')).toBeVisible();
+});
+
 test("a beat shows the price of the licence that is picked", async ({ page }) => {
   await page.goto("/pl/records/beats");
   const beat = page.locator("article").first();
