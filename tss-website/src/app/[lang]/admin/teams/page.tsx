@@ -5,6 +5,7 @@ import { Briefcase, X } from "lucide-react";
 import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
+import { askConfirm } from "@/components/ui/confirm";
 import { Input } from "@/components/ui/input";
 import type { AdminTeam, TeamRole } from "@/lib/teams";
 
@@ -58,12 +59,27 @@ function TeamCard({ team, reload }: { team: AdminTeam; reload: () => void }) {
         {team.members.map((m) => (
           <li key={m.profile_id} className="flex items-center gap-1 rounded-full border border-[var(--border-color)] py-1 pl-3 pr-1 text-sm">
             {m.username || (m.handle ? `@${m.handle}` : m.profile_id)}
-            <span className="text-muted-foreground">· {ROLE_LABEL[m.role]}</span>
+            <select
+              value={m.role}
+              aria-label={`Rola: ${m.username ?? m.profile_id}`}
+              className="h-7 rounded-full bg-transparent px-1 text-sm text-muted-foreground"
+              onChange={(e) => run(send("POST", { teamId: team.id, person: m.profile_id, role: e.target.value }))}
+            >
+              {(Object.keys(ROLE_LABEL) as TeamRole[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+            </select>
             <button
               type="button"
               aria-label={`Usuń ${m.username ?? m.profile_id}`}
               className="rounded-full p-1 hover:bg-[var(--card-bg)]"
-              onClick={() => run(send("DELETE", undefined, `?team=${team.id}&profile=${encodeURIComponent(m.profile_id)}`))}
+              onClick={async () => {
+                const ok = await askConfirm({
+                  title: `Usunąć ${m.username ?? m.profile_id} z ${team.name}?`,
+                  description: "Ta osoba straci dostęp do huba zespołu i połączoną z nim rolę na Discordzie.",
+                  action: "Usuń",
+                  destructive: true,
+                });
+                if (ok) run(send("DELETE", undefined, `?team=${team.id}&profile=${encodeURIComponent(m.profile_id)}`));
+              }}
             >
               <X className="size-3.5" aria-hidden />
             </button>

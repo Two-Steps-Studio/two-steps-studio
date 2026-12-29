@@ -6,7 +6,7 @@ import type { SetupItem } from "@/lib/setup-check";
 // admin check); the menu is their way in from the panel.
 export type AdminPanelIcon =
   | "home" | "bot" | "releases" | "games" | "music" | "podcasts"
-  | "inbox" | "recruitment" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy" | "pipelines";
+  | "inbox" | "recruitment" | "moderation" | "newsletter" | "gameReports" | "teams" | "members" | "tasks" | "apps" | "events" | "economy" | "pipelines" | "pages";
 
 export type AdminPanelGroup = "Kolejki" | "Ludzie" | "Praca" | "Discord" | "Treści";
 
@@ -32,6 +32,7 @@ export const ADMIN_PANELS: {
   { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania.", group: "Praca" },
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety.", group: "Discord", badge: "tickets" },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych.", group: "Discord" },
+  { href: "/admin/pages", icon: "pages", title: "Strony projektów", description: "Opisy projektów na wyspach, ukrywanie i usuwanie stron.", group: "Treści" },
   { href: "/dev/games", icon: "games", title: "Katalog gier", description: "Gry, opisy, zrzuty i wymagania.", group: "Treści" },
   { href: "/dev/music", icon: "music", title: "Muzyka", description: "Utwory, pliki audio, okładki, albumy.", group: "Treści" },
   { href: "/dev/podcasts", icon: "podcasts", title: "Podcasty", description: "Serie i odcinki podcastów.", group: "Treści" },
@@ -80,6 +81,7 @@ export const ADMIN_ACTIONS: { title: string; keywords: string; href: string }[] 
   { title: "Korekta monet, PLN albo VIP", keywords: "ekonomia monety kasa pln vip korekta nagroda", href: "/admin/economy" },
   { title: "Nowe ogłoszenie rekrutacyjne", keywords: "rekrutacja rola szukamy kandydat praca", href: "/admin/recruitment?tab=roles" },
   { title: "Nowe zadanie w Guidonie", keywords: "zadanie task guidon tablica", href: "/admin/tasks" },
+  { title: "Popraw opis albo usuń stronę projektu", keywords: "projekt gra opis tytul duplikat ukryj wyspa nowa strona", href: "/admin/pages" },
   { title: "Dziennik zmian", keywords: "historia kto zmienil audit log", href: "/admin/bot?tab=audit" },
 ];
 

@@ -1,4 +1,4 @@
-import { Bot, Briefcase, Bug, CalendarDays, Coins, Flag, Gamepad2, Inbox, KanbanSquare, LayoutDashboard, Library, Mail, Mic, Music, Rocket, UserPlus, Users, Workflow, type LucideIcon } from "lucide-react";
+import { Bot, Briefcase, Bug, CalendarDays, Coins, FileText, Flag, Gamepad2, Inbox, KanbanSquare, LayoutDashboard, Library, Mail, Mic, Music, Rocket, UserPlus, Users, Workflow, type LucideIcon } from "lucide-react";
 import type { AdminPanelIcon } from "@/lib/admin-panels";
 
 export const ADMIN_ICONS: Record<AdminPanelIcon, LucideIcon> = {
@@ -20,4 +20,5 @@ export const ADMIN_ICONS: Record<AdminPanelIcon, LucideIcon> = {
   events: CalendarDays,
   economy: Coins,
   pipelines: Workflow,
+  pages: FileText,
 };
