@@ -75,7 +75,6 @@ test("tick boxes and opening lines are drawn by the page and still work", async 
   await expect(more.locator("li").first()).toBeHidden();
   await more.locator("summary").press("Enter");
   await expect(more.locator("li").first()).toBeVisible();
-  await page.screenshot({ path: "/tmp/shots/details.png" });
 });
 
 test.describe("with a mouse", () => {
