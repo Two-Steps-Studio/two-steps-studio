@@ -69,6 +69,7 @@ fn open(app: &AppHandle, mouse: PhysicalPosition<f64>) -> tauri::Result<()> {
             }
         })
         .visible(false)
+        .focused(false)
         .decorations(false)
         .shadow(true)
         .resizable(false)
@@ -77,8 +78,10 @@ fn open(app: &AppHandle, mouse: PhysicalPosition<f64>) -> tauri::Result<()> {
         .build()?;
 
     let app = app.clone();
+    let menu = window.clone();
     window.on_window_event(move |event| {
-        if matches!(event, WindowEvent::Focused(false)) {
+        // Still hidden, the new window can get and lose the focus on its own.
+        if matches!(event, WindowEvent::Focused(false)) && menu.is_visible().unwrap_or(false) {
             close(&app);
         }
     });

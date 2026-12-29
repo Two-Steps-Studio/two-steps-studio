@@ -19,6 +19,8 @@ jobs:
           A='.additional_browser_args("--remote-debugging-port=9222 --remote-allow-origins=* --use-fake-device-for-media-stream")'
           sed -i "s/        .title(\"Two Steps Studio\")$/&$A/" src-tauri/src/windows.rs
           sed -i "s/        .title(\"Two Steps Studio - menu\")$/&$A/" src-tauri/src/tray_menu.rs
+          sed -i 's/^    if let Some(open) = app.get_webview_window(LABEL) {/    log_error(app, "toggle");\n&/; s/^    let app = app.clone();\r\?$/    log_error(\&app, "step");\n&/; s/^        if matches!(event, WindowEvent::Focused(false))/        log_error(\&app, \&format!("{event:?} visible {:?}", menu.is_visible()));\n&/; s/^            if page.event() == PageLoadEvent::Finished/            log_error(window.app_handle(), \&format!("page {:?} {}", page.event(), page.url()));\n&/; s/^            if url.path() == "\/pick"/            log_error(\&picked_app, url.as_str());\n&/' src-tauri/src/tray_menu.rs
+          cat src-tauri/src/tray_menu.rs | sed -n 28,115p
           grep -c remote-debugging src-tauri/src/windows.rs src-tauri/src/tray_menu.rs
         working-directory: tss-desktop
         shell: bash

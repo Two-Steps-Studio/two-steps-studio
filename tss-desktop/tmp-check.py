@@ -39,6 +39,7 @@ def webviews():
     out = subprocess.run(["powershell", "-c", "(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | ? CommandLine -like '*gg.twostepsstudio*' | Measure-Object WorkingSetSize -Sum | % { \"$($_.Count) processes $([int]($_.Sum/1MB)) MB\" })"], capture_output=True, text=True)
     return out.stdout.strip()
 P = [None]
+def names(): return [t["url"] for t in pages()]
 def start():
     P[0] = subprocess.Popen([exe], creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(60):
@@ -68,7 +69,7 @@ def opened():
     return None
 def our_menu():
     print("webviews before", webviews())
-    tray(); print("opened after s", opened()); time.sleep(1.5); shot("menu")
+    tray(); print("opened after s", opened(), names(), menu()); time.sleep(1.5); shot("menu")
     print("rect", rect(menu()), "foreground", u.GetForegroundWindow() == menu(), "webviews open", webviews())
     print(js("return [...document.querySelectorAll('button')].map(b=>b.innerText)", "tray.html"))
     print("no commands", js("try { return ['CALLED', await window.__TAURI__.core.invoke('game_get_library')] } catch (e) { return String(e) }", "tray.html"))
@@ -91,7 +92,7 @@ def update():
 def suggest():
     print(js(inv + "return [await inv('game_suggest_install_dir',{folderName:'Duszki'}), await inv('game_suggest_install_dir',{folderName:'..\\\\..\\\\Windows'})]"))
 def microphone():
-    u.SetForegroundWindow(win()); time.sleep(1)
+    js("location.href='/en/dev/tools'"); time.sleep(8); u.SetForegroundWindow(win()); time.sleep(1); print(js("return location.href"))
     js("window.mic='asked'; const b=document.createElement('button'); b.id='mic'; b.style='position:fixed;inset:200px 300px;z-index:99999;background:red'; b.onclick=()=>navigator.mediaDevices.getUserMedia({audio:true}).then(()=>window.mic='allowed',e=>window.mic=String(e)); document.body.append(b)")
     r = rect(win()); mouse.click(coords=((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)); time.sleep(3); shot("microphone"); print(js("return window.mic"))
     js("document.getElementById('mic').remove()")
