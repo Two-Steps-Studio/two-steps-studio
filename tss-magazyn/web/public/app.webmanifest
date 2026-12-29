@@ -1,7 +1,7 @@
 {
-  "name": "Magazyn Two Steps Studio",
-  "short_name": "Magazyn",
-  "lang": "pl",
+  "name": "Two Steps Studio Assets",
+  "short_name": "TSS Assets",
+  "lang": "en",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f4ee",

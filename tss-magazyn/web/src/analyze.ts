@@ -2,7 +2,10 @@
 // like. The person's computer does it, so the NAS needs no ffmpeg and no
 // memory for it. Whatever cannot be read simply goes without a preview.
 import type { FileInfo } from "../../shared/api.ts";
-import { extensionOf, guessKind, VIEWABLE_MODELS } from "../../shared/catalog.ts";
+import { mainColors } from "./colors.ts";
+import { HIDDEN } from "./hidden.ts";
+import { extensionOf, guessKind, MUSIC_FROM_SECONDS, VIEWABLE_MODELS } from "../../shared/catalog.ts";
+import { forMusic, musicalKey, musicFromName, tempo } from "./music.ts";
 
 export interface Analysis { info: FileInfo; thumb: Blob | null }
 
@@ -23,7 +26,7 @@ export async function analyze(file: File): Promise<Analysis> {
 async function look(file: File): Promise<Analysis> {
   const ext = extensionOf(file.name);
   switch (guessKind(file.name)) {
-    case "sound": case "music": return { info: await listen(file, ext), thumb: null };
+    case "sound": case "music": return { info: { ...await listen(file, ext), ...musicFromName(file.name) }, thumb: null };
     case "image": return picture(ext === "kra" ? await kritaPreview(file) : file, ext);
     case "video": return film(file);
     case "font": return { info: {}, thumb: await letters(file) };
@@ -49,10 +52,15 @@ async function listen(file: File, ext: string): Promise<FileInfo> {
     return top;
   });
   const loudest = Math.max(...peaks, 1e-6);
-  return { seconds: audio.duration, channels: audio.numberOfChannels, sampleRate, peaks: peaks.map((p) => Math.round((p / loudest) * 100)) };
+  // A footstep has no tempo.
+  const samples = audio.duration >= MUSIC_FROM_SECONDS ? forMusic(channels, audio.sampleRate) : null;
+  return {
+    ...(samples && { bpm: tempo(samples), key: musicalKey(samples) }),
+    seconds: audio.duration, channels: audio.numberOfChannels, sampleRate, peaks: peaks.map((p) => Math.round((p / loudest) * 100)),
+  };
 }
 
-function draw(source: CanvasImageSource, width: number, height: number): Promise<Blob | null> {
+function shrink(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
   const scale = Math.min(1, THUMB / Math.max(width, height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
@@ -61,8 +69,9 @@ function draw(source: CanvasImageSource, width: number, height: number): Promise
   context.imageSmoothingQuality = "high";
   // Pixel art stays sharp when it is not made smaller.
   context.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return new Promise((done) => canvas.toBlob(done, "image/webp", 0.85));
+  return canvas;
 }
+const encode = (canvas: HTMLCanvasElement, quality = 0.85) => new Promise<Blob | null>((done) => canvas.toBlob(done, "image/webp", quality));
 
 async function withUrl<T>(file: Blob, use: (url: string) => Promise<T>): Promise<T> {
   const url = URL.createObjectURL(file);
@@ -77,7 +86,9 @@ const picture = (file: Blob, ext: string): Promise<Analysis> => withUrl(file, as
   const { naturalWidth: w, naturalHeight: h } = image;
   const vector = ext === "svg";
   const scale = vector ? THUMB / Math.max(w || THUMB, h || THUMB) : 1;
-  return { info: vector ? {} : { width: w, height: h }, thumb: await draw(image, (w || THUMB) * scale, (h || THUMB) * scale) };
+  const small = shrink(image, (w || THUMB) * scale, (h || THUMB) * scale);
+  const colors = mainColors(small.getContext("2d")!.getImageData(0, 0, small.width, small.height).data);
+  return { info: { ...(vector ? {} : { width: w, height: h }), colors }, thumb: await encode(small) };
 });
 
 /** A Krita file is a ZIP with the finished picture inside. */
@@ -108,7 +119,7 @@ async function film(file: File): Promise<Analysis> {
   const video = await media("video", file);
   const { duration, videoWidth: width, videoHeight: height } = video;
   await new Promise((done) => { video.addEventListener("seeked", done, { once: true }); video.currentTime = Math.min(duration * 0.1, 10) || 0; });
-  return { info: { seconds: duration, width, height }, thumb: await draw(video, width, height) };
+  return { info: { seconds: duration, width, height }, thumb: await encode(shrink(video, width, height)) };
 }
 
 async function letters(file: File): Promise<Blob | null> {
@@ -128,7 +139,7 @@ async function letters(file: File): Promise<Blob | null> {
     context.fillText("Aa", canvas.width / 2, 185);
     context.font = `44px "${family}"`;
     context.fillText("Zażółć gęślą jaźń", canvas.width / 2, 285, canvas.width - 40);
-    return await new Promise((done) => canvas.toBlob(done, "image/webp", 0.9));
+    return await encode(canvas, 0.9);
   } finally { document.fonts.delete(face); }
 }
 
@@ -141,7 +152,6 @@ export async function toBase64(blob: Blob | null): Promise<string | undefined> {
 }
 
 export interface Dropped { file: File; folders: string[] }
-const HIDDEN = /^(\.|Thumbs\.db$|desktop\.ini$|__MACOSX$)|\.meta$/i;
 
 /** Files from a drop, also from whole folders, without system leftovers. */
 export async function readDrop(transfer: DataTransfer): Promise<Dropped[]> {

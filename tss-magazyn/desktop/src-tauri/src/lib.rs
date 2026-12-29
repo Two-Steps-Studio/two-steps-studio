@@ -6,7 +6,7 @@ use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
-pub(crate) const LIBRARY: &str = "https://magazyn.twostepsstudio.gg";
+pub(crate) const LIBRARY: &str = "https://assets.twostepsstudio.gg";
 pub(crate) const MAIN: &str = "main";
 
 fn is_library(url: &Url) -> bool {
@@ -29,7 +29,7 @@ fn open_outside(url: &Url) {
 
 fn create_window(app: &AppHandle) -> tauri::Result<()> {
     WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
-        .title("Magazyn")
+        .title("TSS Assets")
         .inner_size(1360.0, 860.0)
         .min_inner_size(420.0, 560.0)
         // Tauri's own handler would keep files dropped on the window from the page.
@@ -83,11 +83,11 @@ mod tests {
     #[test]
     fn only_the_library_and_sign_in_stay_in_the_window() {
         let inside = |s: &str| stays_inside(&Url::parse(s).unwrap());
-        assert!(inside("https://magazyn.twostepsstudio.gg/?id=1"));
+        assert!(inside("https://assets.twostepsstudio.gg/?id=1"));
         assert!(inside("https://discord.com/oauth2/authorize?x=1"));
         assert!(inside("http://tauri.localhost/index.html"));
-        assert!(!inside("http://magazyn.twostepsstudio.gg/"));
-        assert!(!inside("https://magazyn.twostepsstudio.gg.evil.example/"));
+        assert!(!inside("http://assets.twostepsstudio.gg/"));
+        assert!(!inside("https://assets.twostepsstudio.gg.evil.example/"));
         assert!(!inside("https://discord.com.evil.example/"));
         assert!(!inside("https://freesound.org/"));
     }

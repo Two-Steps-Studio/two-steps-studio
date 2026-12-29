@@ -1,8 +1,9 @@
 // Assets, versions and collections: every read and write of the library.
 import { randomUUID } from "node:crypto";
 import type { SQLInputValue } from "node:sqlite";
-import type { AssetCard, AssetDetail, AssetPage, Collection, CollectionReport, FileInfo, Me } from "../shared/api.ts";
-import { cleanTags, extensionOf, KIND_IDS, KINDS, LICENSE_IDS, LICENSES, licensesFor, plain, type Kind, type License, type Usage } from "../shared/catalog.ts";
+import type { AssetCard, AssetDetail, AssetPage, Collection, CollectionReport, FileInfo, Me, Session } from "../shared/api.ts";
+import { cleanTags, COLOR_IDS, extensionOf, KEYS, MAX_BPM, KIND_IDS, KINDS, LICENSE_IDS, LICENSES, licensesFor, plain, type Kind, type License, type Usage } from "../shared/catalog.ts";
+import { both, type Lang } from "../shared/lang.ts";
 import type { Db, Row } from "./db.ts";
 import { HttpError, notFound } from "./http.ts";
 
@@ -22,12 +23,12 @@ function readFields(raw: Record<string, unknown>): Partial<Fields> {
   const out: Partial<Fields> = {};
   const title = text(raw.title, LIMITS.title);
   if (title !== undefined) {
-    if (!title) throw new HttpError(400, "Podaj nazwę.");
+    if (!title) throw new HttpError(400, "Podaj nazwę.", "Enter a name.");
     out.title = title;
   }
   const url = text(raw.sourceUrl, LIMITS.source_url);
   if (url !== undefined) {
-    if (url && !/^https?:\/\/\S+$/i.test(url)) throw new HttpError(400, "Link do źródła musi zaczynać się od https://");
+    if (url && !/^https?:\/\/\S+$/i.test(url)) throw new HttpError(400, "Link do źródła musi zaczynać się od https://", "The source link must start with https://");
     out.source_url = url;
   }
   const description = text(raw.description, LIMITS.description);
@@ -37,11 +38,11 @@ function readFields(raw: Record<string, unknown>): Partial<Fields> {
   const note = text(raw.licenseNote, LIMITS.license_note);
   if (note !== undefined) out.license_note = note;
   if (raw.license !== undefined) {
-    if (!LICENSE_IDS.includes(raw.license as License)) throw new HttpError(400, "Wybierz licencję.");
+    if (!LICENSE_IDS.includes(raw.license as License)) throw new HttpError(400, "Wybierz licencję.", "Choose a licence.");
     out.license = raw.license as License;
   }
   if (raw.kind !== undefined) {
-    if (!KIND_IDS.includes(raw.kind as Kind)) throw new HttpError(400, "Wybierz rodzaj.");
+    if (!KIND_IDS.includes(raw.kind as Kind)) throw new HttpError(400, "Wybierz rodzaj.", "Choose a kind.");
     out.kind = raw.kind as Kind;
   }
   if (typeof raw.ai === "boolean") out.ai = Number(raw.ai);
@@ -49,7 +50,7 @@ function readFields(raw: Record<string, unknown>): Partial<Fields> {
   return out;
 }
 
-const NUMBERS = ["seconds", "sampleRate", "channels", "width", "height", "triangles", "materials", "animations"] as const;
+const NUMBERS = ["seconds", "sampleRate", "channels", "bpm", "width", "height", "triangles", "materials", "animations"] as const;
 
 /** Measured in the uploader's browser, so only plain numbers get through. */
 function readInfo(raw: unknown): FileInfo {
@@ -62,13 +63,28 @@ function readInfo(raw: unknown): FileInfo {
   if (Array.isArray(from.peaks)) {
     info.peaks = from.peaks.slice(0, 200).map((p) => Math.max(0, Math.min(100, Math.round(Number(p)) || 0)));
   }
+  if (KEYS.includes(from.key as string)) info.key = from.key as string;
+  if (Array.isArray(from.colors)) {
+    const colors = COLOR_IDS.filter((c) => (from.colors as unknown[]).includes(c)).slice(0, 3);
+    if (colors.length) info.colors = colors;
+  }
   return info;
+}
+
+/** "90-110", "150-" or "-1" */
+function readSpan(raw: string | undefined): [number, number] | null {
+  const parts = /^([\d.]*)-([\d.]*)$/.exec(raw ?? "");
+  if (!parts || !(parts[1] || parts[2])) return null;
+  const span: [number, number] = [Number(parts[1] || 0), Number(parts[2] || 1e12)];
+  return span.every(Number.isFinite) ? span : null;
 }
 
 const words = (name: string) => name.replace(/([a-z])([A-Z0-9])/g, "$1 $2");
 
 export type Query = {
   q?: string; kind?: string; usage?: string; team?: string; tag?: string; author?: string;
+  /** Spans, see readSpan(). */
+  bpm?: string; length?: string; color?: string;
   collection?: string; mine?: boolean; favorite?: boolean; trash?: boolean; sort?: string; offset?: number;
 };
 /** An uploaded file ready to become a version: files.store() plus the browser's measurements. */
@@ -94,6 +110,12 @@ export class Library {
     if (query.author) add("a.author = ?", query.author);
     if (query.tag) add("a.id IN (SELECT asset_id FROM asset_tags WHERE tag = ?)", query.tag);
     if (query.collection) add("a.id IN (SELECT asset_id FROM collection_items WHERE collection_id = ?)", query.collection);
+    const measured = (sql: string, ...values: SQLInputValue[]) => add(`EXISTS (SELECT 1 FROM versions m WHERE m.id = a.version_id AND ${sql})`, ...values);
+    const bpm = readSpan(query.bpm);
+    if (bpm) measured("json_extract(m.info, '$.bpm') >= ? AND json_extract(m.info, '$.bpm') < ?", ...bpm);
+    const length = readSpan(query.length);
+    if (length) measured("json_extract(m.info, '$.seconds') >= ? AND json_extract(m.info, '$.seconds') < ?", ...length);
+    if (query.color) measured("EXISTS (SELECT 1 FROM json_each(m.info, '$.colors') WHERE value = ?)", query.color);
     if (query.mine) add("a.created_by = ?", me.id);
     if (query.favorite) add("a.id IN (SELECT asset_id FROM favorites WHERE user_id = ?)", me.id);
     return { sql: parts.join(" AND "), args };
@@ -177,11 +199,22 @@ export class Library {
     return row;
   }
 
+  /**
+   * The newest installer of the Windows app (desktop/), kept here like any
+   * other asset. Only from administrators: everyone is offered to run it.
+   */
+  installer(): Session["installer"] {
+    const row = this.#db.get(
+      `SELECT v.id, v.name, v.size FROM assets a JOIN versions v ON v.id = a.version_id JOIN users u ON u.id = v.created_by
+       WHERE a.deleted_at IS NULL AND u.staff = 1 AND v.name LIKE 'TSS Assets%setup%.exe' ORDER BY v.created_at DESC LIMIT 1`);
+    return row ? { id: row.id, name: row.name, size: row.size } : null;
+  }
+
   // ---- writing ----
 
   create(raw: Record<string, unknown>, file: StoredFile, me: Me): string {
     const f = readFields(raw);
-    if (!f.title || !f.kind || !f.license) throw new HttpError(400, "Podaj nazwę, rodzaj i licencję.");
+    if (!f.title || !f.kind || !f.license) throw new HttpError(400, "Podaj nazwę, rodzaj i licencję.", "Enter a name, a kind and a licence.");
     const { title, kind, license } = f;
     const id = randomUUID();
     const now = new Date().toISOString();
@@ -238,12 +271,26 @@ export class Library {
   /** One change for one or many assets. addTags and removeTags keep the other tags, tags replaces them. */
   edit(ids: string[], raw: Record<string, unknown>, me: Me): void {
     const fields = Object.entries(readFields(raw));
+    // Guessed by the uploader's browser, so people may correct it; empty clears it.
+    const measured: [string, SQLInputValue][] = [];
+    if (raw.bpm !== undefined) {
+      const bpm = Number(raw.bpm);
+      if (!(bpm >= 0 && bpm <= MAX_BPM)) throw new HttpError(400, `Tempo to liczba od 1 do ${MAX_BPM}.`, `Tempo is a number from 1 to ${MAX_BPM}.`);
+      measured.push(["bpm", bpm || null]);
+    }
+    if (raw.key !== undefined) {
+      if (raw.key !== "" && !KEYS.includes(raw.key as string)) throw new HttpError(400, "Wybierz tonację z listy.", "Choose a key from the list.");
+      measured.push(["key", raw.key as string || null]);
+    }
     this.#db.tx(() => {
       const now = new Date().toISOString();
       for (const id of ids) {
         this.#need(id);
         this.#db.run(`UPDATE assets SET ${fields.map(([k]) => `${k} = ?, `).join("")} updated_at = ? WHERE id = ?`,
           ...fields.map(([, v]) => v as SQLInputValue), now, id);
+        for (const [name, value] of measured) {
+          this.#db.run("UPDATE versions SET info = json_patch(info, json_object(?, ?)) WHERE id = (SELECT version_id FROM assets WHERE id = ?)", name, value, id);
+        }
         if (raw.tags !== undefined) this.#setTags(id, cleanTags(raw.tags));
         for (const tag of cleanTags(raw.addTags)) this.#db.run("INSERT OR IGNORE INTO asset_tags (asset_id, tag) VALUES (?, ?)", id, tag);
         for (const tag of cleanTags(raw.removeTags)) this.#db.run("DELETE FROM asset_tags WHERE asset_id = ? AND tag = ?", id, tag);
@@ -259,7 +306,7 @@ export class Library {
       const now = new Date().toISOString();
       for (const id of ids) {
         const row = this.#need(id);
-        if (deleted && !me.staff && row.created_by !== me.id) throw new HttpError(403, `„${row.title}” dodał ktoś inny. Usunąć może autor wpisu albo administrator.`);
+        if (deleted && !me.staff && row.created_by !== me.id) throw new HttpError(403, `„${row.title}” dodał ktoś inny. Usunąć może autor wpisu albo administrator.`, `Someone else added “${row.title}”. Only they or an administrator can delete it.`);
         this.#db.run("UPDATE assets SET deleted_at = ? WHERE id = ?", deleted ? now : null, id);
         this.#log(id, me, deleted ? "deleted" : "restored", now);
       }
@@ -292,7 +339,7 @@ export class Library {
       `SELECT a.title, a.description, a.author, a.kind, v.name,
          (SELECT group_concat(tag, ' ') FROM asset_tags WHERE asset_id = a.id) AS tags
        FROM assets a JOIN versions v ON v.id = a.version_id WHERE a.id = ?`, id)!;
-    const body = [a.title, words(a.title), a.name, words(a.name), a.tags, a.author, a.description, KINDS[a.kind as Kind].one];
+    const body = [a.title, words(a.title), a.name, words(a.name), a.tags, a.author, a.description, ...Object.values(KINDS[a.kind as Kind].one)];
     this.#db.run("DELETE FROM search WHERE asset_id = ?", id);
     this.#db.run("INSERT INTO search (asset_id, body) VALUES (?, ?)", id, plain(body.filter(Boolean).join(" ")));
   }
@@ -311,7 +358,7 @@ export class Library {
 
   saveCollection(id: string | null, raw: Record<string, unknown>, me: Me): string {
     const name = text(raw.name, 80);
-    if (!name) throw new HttpError(400, "Podaj nazwę kolekcji.");
+    if (!name) throw new HttpError(400, "Podaj nazwę kolekcji.", "Enter a name for the collection.");
     const description = text(raw.description, 1000) ?? "";
     if (id) {
       if (!this.#db.run("UPDATE collections SET name = ?, description = ? WHERE id = ?", name, description, id)) throw notFound();
@@ -326,7 +373,7 @@ export class Library {
   deleteCollection(id: string, me: Me): void {
     const row = this.#db.get("SELECT created_by FROM collections WHERE id = ?", id);
     if (!row) throw notFound();
-    if (!me.staff && row.created_by !== me.id) throw new HttpError(403, "Kolekcję może usunąć ten, kto ją założył, albo administrator.");
+    if (!me.staff && row.created_by !== me.id) throw new HttpError(403, "Kolekcję może usunąć ten, kto ją założył, albo administrator.", "Only the person who made this collection or an administrator can delete it.");
     this.#db.run("DELETE FROM collections WHERE id = ?", id);
   }
 
@@ -352,41 +399,57 @@ export class Library {
   }
 
   /** Everything needed to pack or sign the chosen assets, bin left out. */
-  export(from: { collection: string } | { ids: string[] }): Row[] {
-    const [where, args] = "collection" in from
+  export(from: { collection: string } | { ids: string[] } | "all"): Row[] {
+    const [where, args] = from === "all" ? ["1", []]
+      : "collection" in from
       ? ["a.id IN (SELECT asset_id FROM collection_items WHERE collection_id = ?)", [from.collection]]
       : ["a.id IN (SELECT value FROM json_each(?))", [JSON.stringify(from.ids)]];
     return this.#db.all(
-      `SELECT a.id, a.kind, a.title, a.author, a.source_url, a.license, a.license_note, a.ai, v.sha256, v.crc32, v.name, v.size, v.created_at
+      `SELECT a.id, a.kind, a.title, a.author, a.source_url, a.license, a.license_note, a.ai, a.version_id, v.sha256, v.crc32, v.name, v.size, v.created_at
        FROM assets a JOIN versions v ON v.id = a.version_id WHERE ${where} AND a.deleted_at IS NULL ORDER BY a.kind, a.title COLLATE NOCASE`, ...args);
   }
 }
 
+const CREDIT_THESE = both("Do podpisania w napisach:", "Name these in the credits:");
+const NOT_THESE = both("Uwaga, nie do wydania:", "Warning, not for release:");
+const MISSING = {
+  author: both("autora", "the author"), proof: both("dowodu licencji", "proof of the licence"), source: both("linku do źródła", "a link to the source"),
+};
+
+/** The text file that travels with the assets: whom to name and what must not go out. */
+export function releaseNotes(rows: Row[], lang: Lang): string {
+  const { credits, blocked } = report(rows, lang);
+  return [
+    credits && `${CREDIT_THESE[lang]}\n\n${credits}`,
+    blocked.length > 0 && `${NOT_THESE[lang]}\n\n${blocked.map((b) => b.title).join("\n")}`,
+  ].filter(Boolean).join("\n\n\n");
+}
+
 /** What stops a project from going out, and the names to put in its credits. */
-export function report(rows: Row[]): CollectionReport {
+export function report(rows: Row[], lang: Lang): CollectionReport {
   const usage = (r: Row) => LICENSES[r.license as License].usage;
   const missing = rows.flatMap((r) => {
     const what: string[] = [];
-    if (usage(r) === "credit" && !r.author) what.push("autora");
-    if (["permission", "bought", "free"].includes(r.license) && !r.license_note && !r.source_url) what.push("dowodu licencji");
-    if (r.license.startsWith("cc-") && !r.source_url) what.push("linku do źródła");
-    return what.length ? [{ id: r.id as string, title: r.title as string, what: `Brakuje ${what.join(" i ")}` }] : [];
+    if (usage(r) === "credit" && !r.author) what.push(MISSING.author[lang]);
+    if (["permission", "bought", "free"].includes(r.license) && !r.license_note && !r.source_url) what.push(MISSING.proof[lang]);
+    if (r.license.startsWith("cc-") && !r.source_url) what.push(MISSING.source[lang]);
+    return what.length ? [{ id: r.id as string, title: r.title as string, what: lang === "pl" ? `Brakuje ${what.join(" i ")}` : `Missing: ${what.join(", ")}` }] : [];
   });
   return {
     blocked: rows.filter((r) => usage(r) === "no").map((r) => ({ id: r.id, title: r.title, license: r.license })),
     missing,
     ai: rows.filter((r) => r.ai === 1).length,
-    credits: credits(rows.filter((r) => usage(r) === "credit")),
+    credits: credits(rows.filter((r) => usage(r) === "credit"), lang),
   };
 }
 
-function credits(rows: Row[]): string {
+function credits(rows: Row[], lang: Lang): string {
   return KIND_IDS.flatMap((kind) => {
     const lines = rows.filter((r) => r.kind === kind).map((r) => {
       const license = LICENSES[r.license as License];
-      const terms = r.license === "permission" ? "za zgodą autora" : `${license.label}, ${license.url}`;
-      return `"${r.title}" - ${r.author || "autor nieznany"} (${terms})${r.source_url ? `\n  ${r.source_url}` : ""}`;
+      const terms = r.license === "permission" ? both("za zgodą autora", "with the author's permission")[lang] : `${license.label[lang]}, ${license.url}`;
+      return `"${r.title}" - ${r.author || both("autor nieznany", "author unknown")[lang]} (${terms})${r.source_url ? `\n  ${r.source_url}` : ""}`;
     });
-    return lines.length ? [`${KINDS[kind].label}\n${lines.join("\n")}`] : [];
+    return lines.length ? [`${KINDS[kind].label[lang]}\n${lines.join("\n")}`] : [];
   }).join("\n\n");
 }

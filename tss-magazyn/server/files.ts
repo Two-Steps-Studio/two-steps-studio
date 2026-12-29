@@ -37,9 +37,9 @@ export class Files {
   }
 
   async start(userId: string, name: string, size: number): Promise<UploadState> {
-    if (!Number.isSafeInteger(size) || size <= 0) throw new HttpError(400, "Plik jest pusty.");
-    if (size > this.#config.maxFile) throw new HttpError(413, "Plik jest za duży.");
-    if (size > await this.free()) throw new HttpError(507, "Na dysku NAS-a kończy się miejsce.");
+    if (!Number.isSafeInteger(size) || size <= 0) throw new HttpError(400, "Plik jest pusty.", "The file is empty.");
+    if (size > this.#config.maxFile) throw new HttpError(413, "Plik jest za duży.", "The file is too large.");
+    if (size > await this.free()) throw new HttpError(507, "Na dysku NAS-a kończy się miejsce.", "The NAS is running out of disk space.");
     const id = randomUUID();
     await writeFile(this.#part(id), "");
     this.#db.run("INSERT INTO uploads (id, user_id, name, size, created_at) VALUES (?, ?, ?, ?, ?)", id, userId, name, size, Date.now());
@@ -62,12 +62,12 @@ export class Files {
     const { size } = this.upload(id, userId);
     return this.#alone(id, async () => {
       const { received } = await this.state(id, userId);
-      if (offset !== received) throw new HttpError(409, "Ten kawałek już jest albo brakuje wcześniejszego.");
+      if (offset !== received) throw new HttpError(409, "Ten kawałek już jest albo brakuje wcześniejszego.", "This piece is already here, or an earlier one is missing.");
       let left = Math.min(CHUNK, size - received);
       const limit = new Transform({
         transform(chunk: Buffer, _encoding, done) {
           left -= chunk.length;
-          if (left < 0) done(new HttpError(413, "Kawałek pliku jest za duży."));
+          if (left < 0) done(new HttpError(413, "Kawałek pliku jest za duży.", "This piece of the file is too large."));
           else done(null, chunk);
         },
       });
@@ -82,7 +82,7 @@ export class Files {
     if (row.sha256) return row.sha256;
     return this.#alone(id, async () => {
       const { received, size } = await this.state(id, userId);
-      if (received !== size) throw new HttpError(409, "Plik nie doszedł w całości.");
+      if (received !== size) throw new HttpError(409, "Plik nie doszedł w całości.", "The file did not arrive whole.");
       const sha = createHash("sha256");
       let crc = 0;
       for await (const chunk of createReadStream(this.#part(id), { highWaterMark: 1024 * 1024 }) as AsyncIterable<Buffer>) {
@@ -98,7 +98,7 @@ export class Files {
   /** Moves a finished upload to its place. The caller records it right after; clean() removes one nobody recorded. */
   async store(id: string, userId: string): Promise<Row> {
     const row = this.upload(id, userId);
-    if (!row.sha256) throw new HttpError(409, "Plik nie doszedł w całości.");
+    if (!row.sha256) throw new HttpError(409, "Plik nie doszedł w całości.", "The file did not arrive whole.");
     const target = this.blob(row.sha256);
     if (existsSync(target)) await rm(this.#part(id), { force: true });
     else {
@@ -129,7 +129,7 @@ export class Files {
   }
 
   async #alone<T>(id: string, work: () => Promise<T>): Promise<T> {
-    if (this.#busy.has(id)) throw new HttpError(409, "Ten plik jest właśnie wysyłany.");
+    if (this.#busy.has(id)) throw new HttpError(409, "Ten plik jest właśnie wysyłany.", "This file is being sent right now.");
     this.#busy.add(id);
     try { return await work(); } finally { this.#busy.delete(id); }
   }

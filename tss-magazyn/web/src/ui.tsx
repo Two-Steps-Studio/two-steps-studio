@@ -2,6 +2,7 @@
 import { AudioLines, Box, Clapperboard, FileBox, Image, Music, Type, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { LICENSES, USAGE_LABEL, type Kind, type License } from "../../shared/catalog.ts";
+import { say, t } from "./lang.ts";
 
 export const KIND_ICON: Record<Kind, LucideIcon> = {
   music: Music, sound: AudioLines, image: Image, model: Box, video: Clapperboard, font: Type, other: FileBox,
@@ -19,8 +20,8 @@ export function IconButton({ label, icon: Icon, active, className = "", ...rest 
 export function UsageMark({ license, full = false }: { license: License; full?: boolean }) {
   const { usage, label } = LICENSES[license];
   return (
-    <span className={`usage usage-${usage}`} title={full ? undefined : `${label}: ${USAGE_LABEL[usage].toLowerCase()}`}>
-      <i aria-hidden />{full ? USAGE_LABEL[usage] : label}
+    <span className={`usage usage-${usage}`} title={full ? undefined : `${say(label)}: ${say(USAGE_LABEL[usage]).toLowerCase()}`}>
+      <i aria-hidden />{say(full ? USAGE_LABEL[usage] : label)}
     </span>
   );
 }
@@ -34,7 +35,7 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
     <dialog ref={ref} className={wide ? "dialog wide" : "dialog"} aria-labelledby={id} onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); onClose(); } }}>
       <header className="dialog-head">
         <h2 id={id}>{title}</h2>
-        <IconButton label="Zamknij" icon={X} onClick={onClose} />
+        <IconButton label={t("Zamknij", "Close")} icon={X} onClick={onClose} />
       </header>
       {children}
     </dialog>
@@ -56,7 +57,7 @@ export function Empty({ art, title, children }: { art: "empty" | "no-results"; t
 }
 
 /** Tags as chips: Enter or a comma adds, Backspace takes the last one back. */
-export function TagInput({ value, onChange, suggestions, placeholder = "Dodaj tag" }:
+export function TagInput({ value, onChange, suggestions, placeholder = t("Dodaj tag", "Add a tag") }:
   { value: string[]; onChange(tags: string[]): void; suggestions: string[]; placeholder?: string }) {
   const [text, setText] = useState("");
   const list = useId();
@@ -69,7 +70,7 @@ export function TagInput({ value, onChange, suggestions, placeholder = "Dodaj ta
     <div className="tag-input">
       {value.map((tag) => (
         <span className="chip" key={tag}>{tag}
-          <button type="button" aria-label={`Usuń tag ${tag}`} onClick={() => onChange(value.filter((t) => t !== tag))}><X size={12} aria-hidden /></button>
+          <button type="button" aria-label={t(`Usuń tag ${tag}`, `Remove tag ${tag}`)} onClick={() => onChange(value.filter((t) => t !== tag))}><X size={12} aria-hidden /></button>
         </span>
       ))}
       <input value={text} list={list} placeholder={value.length ? "" : placeholder} aria-label={placeholder}

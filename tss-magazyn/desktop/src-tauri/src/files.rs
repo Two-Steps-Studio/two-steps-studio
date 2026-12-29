@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tokio::io::AsyncWriteExt;
 
@@ -25,6 +25,25 @@ pub struct Wanted {
     id: String,
     name: String,
     size: u64,
+}
+
+/// What went wrong, in both languages; the page shows its own.
+#[derive(Serialize, Debug)]
+pub struct Problem {
+    pl: String,
+    en: String,
+}
+
+fn problem(pl: impl Into<String>, en: impl Into<String>) -> Problem {
+    Problem {
+        pl: pl.into(),
+        en: en.into(),
+    }
+}
+
+/// An error of the system, which has only its own words.
+fn system(error: impl std::fmt::Display) -> Problem {
+    problem(error.to_string(), error.to_string())
 }
 
 /// One lock per file, so prepare and drag_out never fetch the same one twice.
@@ -61,14 +80,14 @@ fn safe_name(name: &str) -> String {
     }
 }
 
-fn folder(app: &AppHandle) -> Result<PathBuf, String> {
-    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+fn folder(app: &AppHandle) -> Result<PathBuf, Problem> {
+    let cache = app.path().app_cache_dir().map_err(system)?;
     Ok(cache.join("files"))
 }
 
-async fn fetch(window: &WebviewWindow, cache: &Cache, file: &Wanted) -> Result<PathBuf, String> {
+async fn fetch(window: &WebviewWindow, cache: &Cache, file: &Wanted) -> Result<PathBuf, Problem> {
     if !is_id(&file.id) {
-        return Err("Niepoprawny plik.".into());
+        return Err(problem("Niepoprawny plik.", "Invalid file."));
     }
     let dir = folder(window.app_handle())?.join(&file.id);
     let path = dir.join(safe_name(&file.name));
@@ -92,17 +111,26 @@ async fn fetch(window: &WebviewWindow, cache: &Cache, file: &Wanted) -> Result<P
     Ok(path)
 }
 
-fn disk(error: std::io::Error) -> String {
-    format!("Nie udało się zapisać pliku na dysku: {error}")
+fn disk(error: std::io::Error) -> Problem {
+    problem(
+        format!("Nie udało się zapisać pliku na dysku: {error}"),
+        format!("Could not save the file to the disk: {error}"),
+    )
 }
 
-async fn download(window: &WebviewWindow, file: &Wanted, path: &Path) -> Result<(), String> {
-    let failed = |e: reqwest::Error| format!("Nie udało się pobrać pliku: {}", e.without_url());
+async fn download(window: &WebviewWindow, file: &Wanted, path: &Path) -> Result<(), Problem> {
+    let failed = |e: reqwest::Error| {
+        let e = e.without_url();
+        problem(
+            format!("Nie udało się pobrać pliku: {e}"),
+            format!("Could not download the file: {e}"),
+        )
+    };
     let address = url::Url::parse(LIBRARY).expect("a valid address");
     // The window's own sign-in.
     let cookies = window
         .cookies_for_url(address)
-        .map_err(|e| e.to_string())?
+        .map_err(system)?
         .iter()
         .map(|c| format!("{}={}", c.name(), c.value()))
         .collect::<Vec<_>>()
@@ -130,7 +158,10 @@ async fn download(window: &WebviewWindow, file: &Wanted, path: &Path) -> Result<
     out.flush().await.map_err(disk)?;
     drop(out);
     if size != file.size {
-        return Err("Plik nie doszedł w całości.".into());
+        return Err(problem(
+            "Plik nie doszedł w całości.",
+            "The file did not arrive whole.",
+        ));
     }
     tokio::fs::rename(&part, path).await.map_err(disk)
 }
@@ -140,7 +171,7 @@ pub async fn prepare(
     window: WebviewWindow,
     cache: State<'_, Cache>,
     files: Vec<Wanted>,
-) -> Result<(), String> {
+) -> Result<(), Problem> {
     for file in files
         .iter()
         .take(MAX_FILES)
@@ -156,9 +187,12 @@ pub async fn drag_out(
     window: WebviewWindow,
     cache: State<'_, Cache>,
     files: Vec<Wanted>,
-) -> Result<(), String> {
+) -> Result<(), Problem> {
     if files.is_empty() || files.len() > MAX_FILES {
-        return Err("Zaznacz od 1 do 500 plików.".into());
+        return Err(problem(
+            "Zaznacz od 1 do 500 plików.",
+            "Select from 1 to 500 files.",
+        ));
     }
     let mut paths = Vec::with_capacity(files.len());
     for file in &files {
@@ -170,19 +204,22 @@ pub async fn drag_out(
         .run_on_main_thread(move || {
             let _ = done.send(start_drag(&source, paths));
         })
-        .map_err(|e| e.to_string())?;
-    result.await.map_err(|e| e.to_string())?
+        .map_err(system)?;
+    result.await.map_err(system)?
 }
 
 /// Returns when the files are dropped (on Windows).
-fn start_drag(window: &WebviewWindow, paths: Vec<PathBuf>) -> Result<(), String> {
+fn start_drag(window: &WebviewWindow, paths: Vec<PathBuf>) -> Result<(), Problem> {
     // With the button already up, Windows would drop the files at once,
     // wherever the pointer happens to be.
     if !button_is_down() {
-        return Err("Plik jest już pobrany. Przeciągnij jeszcze raz.".into());
+        return Err(problem(
+            "Plik jest już pobrany. Przeciągnij jeszcze raz.",
+            "The file is ready now. Drag it once more.",
+        ));
     }
     #[cfg(target_os = "linux")]
-    let handle = window.gtk_window().map_err(|e| e.to_string())?;
+    let handle = window.gtk_window().map_err(system)?;
     #[cfg(not(target_os = "linux"))]
     let handle = window.clone();
     drag::start_drag(
@@ -192,7 +229,7 @@ fn start_drag(window: &WebviewWindow, paths: Vec<PathBuf>) -> Result<(), String>
         |_, _| {},
         drag::Options::default(),
     )
-    .map_err(|e| e.to_string())
+    .map_err(system)
 }
 
 #[cfg(windows)]

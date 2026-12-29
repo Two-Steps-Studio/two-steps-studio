@@ -1,28 +1,15 @@
-import { AlertTriangle, Check, FolderUp, Plus, RotateCw, Trash2 } from "lucide-react";
+import { FolderUp, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { UploadDone } from "../../shared/api.ts";
-import { formatSize, guessKind, KIND_IDS, KINDS, type Kind } from "../../shared/catalog.ts";
-import { analyze, readDrop, readPicked, toBase64, type Analysis, type Dropped } from "./analyze.ts";
-import { api, isAbort, message, uploadFile } from "./api.ts";
+import { guessKind } from "../../shared/catalog.ts";
+import { analyze, readDrop, readPicked, toBase64, type Dropped } from "./analyze.ts";
+import { api, isAbort, message, pool, uploadFile } from "./api.ts";
 import { useApp } from "./context.ts";
 import { NO_ORIGIN, OriginFields, TagsField, useSuggestions, type Origin } from "./Fields.tsx";
-import { assets, headline } from "./format.ts";
-import { Dialog, Field, IconButton, KIND_ICON } from "./ui.tsx";
-
-interface Item {
-  key: string;
-  file: File;
-  folders: string[];
-  title: string;
-  kind: Kind;
-  kindChosen: boolean;
-  sent: number;
-  state: "waiting" | "sending" | "ready" | "failed" | "saved";
-  error?: string;
-  analysis?: Analysis;
-  picture?: string;
-  done?: UploadDone & { id: string };
-}
+import { assets, size } from "./format.ts";
+import { Dialog, Field } from "./ui.tsx";
+import { t } from "./lang.ts";
+import { openPacks, type PackLicense } from "./unpack.ts";
+import { UploadRow, type Item } from "./UploadRow.tsx";
 
 /** "Footstep_Grass-01.wav" -> "Footstep Grass 01" */
 const niceTitle = (name: string) => name.replace(/\.[^.]+$/, "").replace(/[_\s]+|(?<=\w)-(?=\w)/g, " ").trim().slice(0, 160) || name;
@@ -44,14 +31,26 @@ export function Upload({ initial, collection, onClose }: { initial: Dropped[]; c
   const aborts = useRef(new Map<string, AbortController>());
   const analysing = useRef(Promise.resolve());
   const started = useRef(new Set<string>());
+  const gone = useRef(false);
+  const [opening, setOpening] = useState(0);
+  const [unpacks, setUnpacks] = useState(() => localStorage.getItem("unpack") !== "no");
+  const autoLicense = useRef<Origin["license"]>("");
+  const unpack = useRef(unpacks);
+  unpack.current = unpacks;
+  const [notes, setNotes] = useState<PackLicense[]>([]);
 
   const patch = useCallback((key: string, part: Partial<Item>) =>
     setItems((all) => all.map((i) => (i.key === key ? { ...i, ...part } : i))), []);
 
-  const addFiles = useCallback((files: Dropped[]) => {
+  const addFiles = useCallback(async (dropped: Dropped[]) => {
+    setOpening((n) => n + 1);
+    const { files, found } = await openPacks(dropped, unpack.current, session.maxFile, (name) =>
+      toast(t(`Nie udało się rozpakować ${name}, trafi jako ZIP.`, `Could not unpack ${name}, it will go in as a ZIP.`), true)).finally(() => setOpening((n) => n - 1));
+    if (gone.current) return;
+    if (found.length) setNotes((all) => [...all, ...found]);
     const fresh = files.map(({ file, folders }): Item => ({
       key: crypto.randomUUID(), file, folders, title: niceTitle(file.name), kind: guessKind(file.name), kindChosen: false, sent: 0,
-      ...(file.size > session.maxFile ? { state: "failed", error: `Plik ma ponad ${formatSize(session.maxFile)}` } : { state: "waiting" }),
+      ...(file.size > session.maxFile ? { state: "failed", error: t(`Plik ma ponad ${size(session.maxFile)}`, `The file is over ${size(session.maxFile)}`) } : { state: "waiting" }),
     }));
     setItems((all) => [...all, ...fresh]);
     for (const item of fresh) {
@@ -63,14 +62,18 @@ export function Upload({ initial, collection, onClose }: { initial: Dropped[]; c
           ? { ...i, analysis, picture, kind: i.kindChosen ? i.kind : guessKind(i.file.name, analysis.info.seconds) } : i)));
       });
     }
-  }, [session.maxFile]);
+  }, [session.maxFile, toast]);
 
   // The first files come from the drop that opened this window.
   const opened = useRef(false);
   useEffect(() => {
+    gone.current = false;
+    return () => { gone.current = true; };
+  }, []);
+  useEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    addFiles(initial);
+    void addFiles(initial);
   }, [addFiles, initial]);
 
   useEffect(() => {
@@ -86,29 +89,39 @@ export function Upload({ initial, collection, onClose }: { initial: Dropped[]; c
     }
   }, [items, patch]);
 
-  const remove = (item: Item) => {
+  // What the packs say about themselves fills the form, until someone chooses otherwise.
+  const licenses = new Set(notes.map((n) => n.license).filter((l) => l !== null));
+  useEffect(() => {
+    if (!notes.length) return;
+    const text = [...new Set(notes.map((n) => n.text))].join("\n\n").slice(0, 4000);
+    setOrigin((o) => (o.license && o.license !== autoLicense.current ? o
+      : { ...o, license: autoLicense.current = licenses.size === 1 ? [...licenses][0] : "", licenseNote: text }));
+  }, [notes]);
+
+  const retry = useCallback((key: string) => { started.current.delete(key); patch(key, { state: "waiting", error: undefined }); }, [patch]);
+  const remove = useCallback((item: Item) => {
     aborts.current.get(item.key)?.abort();
     if (item.done) void api(`/api/uploads/${item.done.id}`, { method: "DELETE" }).catch(() => {});
     if (item.picture) URL.revokeObjectURL(item.picture);
     setItems((all) => all.filter((i) => i.key !== item.key));
-  };
+  }, []);
 
   const left = items.filter((i) => i.state !== "saved");
   const close = async () => {
     if (saving) return;
-    if (left.length && !(await ask({ title: "Porzucić wrzucanie?", text: `${assets(left.length)} nie trafi do magazynu.`, action: "Porzuć" }))) return;
+    if (left.length && !(await ask({ title: t("Porzucić wrzucanie?", "Discard this upload?"), text: t(`${assets(left.length)} nie trafi do magazynu.`, `${assets(left.length)} will not be saved.`), action: t("Porzuć", "Discard") }))) return;
     left.forEach(remove);
     onClose();
   };
 
-  const busy = left.some((i) => i.state === "waiting" || i.state === "sending" || (i.state === "ready" && !i.analysis));
+  const busy = opening > 0 || left.some((i) => i.state === "waiting" || i.state === "sending" || (i.state === "ready" && !i.analysis));
   const ready = left.filter((i) => i.state === "ready" && i.analysis);
   const canSave = ready.length > 0 && !busy && !saving && origin.license !== "";
 
   const save = async () => {
     setSaving(true);
     let failed = 0;
-    for (const item of ready) {
+    await pool(ready, 4, async (item) => {
       try {
         await api("/api/assets", {
           body: {
@@ -123,11 +136,11 @@ export function Upload({ initial, collection, onClose }: { initial: Dropped[]; c
         // The file is already there, so it stays ready to be saved again.
         patch(item.key, { error: message(error) });
       }
-    }
+    });
     setSaving(false);
     changed();
-    if (failed) return toast(`Nie udało się zapisać: ${assets(failed)}`, true);
-    toast(`W magazynie: ${assets(ready.length)}`);
+    if (failed) return toast(t(`Nie udało się zapisać: ${assets(failed)}`, `Could not save ${assets(failed)}`), true);
+    toast(t(`W magazynie: ${assets(ready.length)}`, `Saved: ${assets(ready.length)}`));
     if (left.length === ready.length) onClose();
   };
 
@@ -135,73 +148,53 @@ export function Upload({ initial, collection, onClose }: { initial: Dropped[]; c
     e.preventDefault();
     e.stopPropagation();
     setOver(false);
-    addFiles(await readDrop(e.dataTransfer));
+    void addFiles(await readDrop(e.dataTransfer));
   };
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) addFiles(readPicked(e.target.files));
+    if (e.target.files) void addFiles(readPicked(e.target.files));
     e.target.value = "";
   };
   const hasFolders = items.some((i) => i.folders.length > 0);
 
   return (
-    <Dialog title="Wrzuć do magazynu" wide onClose={() => void close()}>
+    <Dialog title={t("Wrzuć do magazynu", "Upload")} wide onClose={() => void close()}>
       <div className="upload" onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true); }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }} onDrop={(e) => void drop(e)}>
         <div className="upload-files">
           <div className={over ? "dropzone over" : "dropzone"}>
-            <p>Upuść tu pliki albo całe foldery</p>
+            <p>{t("Upuść tu pliki albo całe foldery", "Drop files or whole folders here")}</p>
             <div className="row">
-              <button type="button" className="button" onClick={() => picker.current!.click()}><Plus size={16} aria-hidden />Pliki</button>
-              <button type="button" className="button" onClick={() => folderPicker.current!.click()}><FolderUp size={16} aria-hidden />Folder</button>
+              <button type="button" className="button" onClick={() => picker.current!.click()}><Plus size={16} aria-hidden />{t("Pliki", "Files")}</button>
+              <button type="button" className="button" onClick={() => folderPicker.current!.click()}><FolderUp size={16} aria-hidden />{t("Folder", "Folder")}</button>
             </div>
+            <label className="check"><input type="checkbox" checked={unpacks} onChange={(e) => { setUnpacks(e.target.checked); localStorage.setItem("unpack", e.target.checked ? "yes" : "no"); }} /><span>{t("Rozpakowuj paczki ZIP", "Unpack ZIP packs")}</span></label>
             <input ref={picker} type="file" multiple hidden onChange={pick} />
             <input ref={folderPicker} type="file" multiple hidden onChange={pick} {...{ webkitdirectory: "" }} />
           </div>
           <ul className="upload-list">
-            {items.map((item) => {
-              const Icon = KIND_ICON[item.kind];
-              const percent = Math.round((item.sent / item.file.size) * 100);
-              return (
-                <li key={item.key} data-kind={item.kind} data-state={item.state}>
-                  <div className="upload-picture">{item.picture ? <img src={item.picture} alt="" /> : <Icon size={20} aria-hidden />}</div>
-                  <div className="upload-main">
-                    <input className="quiet" value={item.title} maxLength={160} aria-label="Nazwa" disabled={item.state === "saved"} onChange={(e) => patch(item.key, { title: e.target.value })} />
-                    <small>
-                      {[item.file.name, formatSize(item.file.size), item.analysis && headline(item.analysis.info)].filter(Boolean).join(" · ")}
-                    </small>
-                    {item.done?.duplicate && item.state === "ready" && (
-                      <small className="warn"><AlertTriangle size={13} aria-hidden />Ten plik już jest: {item.done.duplicate.title}{item.done.duplicate.deleted && " (w koszu)"}</small>
-                    )}
-                    {item.error && <small className="bad">{item.error}</small>}
-                    {item.state === "sending" && <progress max={100} value={percent} aria-label={`Wysyłanie ${item.file.name}`} />}
-                  </div>
-                  <select className="quiet" value={item.kind} aria-label="Rodzaj" disabled={item.state === "saved"} onChange={(e) => patch(item.key, { kind: e.target.value as Kind, kindChosen: true })}>
-                    {KIND_IDS.map((k) => <option key={k} value={k}>{KINDS[k].label}</option>)}
-                  </select>
-                  {item.state === "saved" ? <span className="saved"><Check size={18} aria-label="Zapisane" /></span>
-                    : item.state === "failed" && item.file.size <= session.maxFile
-                      ? <IconButton label="Spróbuj jeszcze raz" icon={RotateCw} onClick={() => { started.current.delete(item.key); patch(item.key, { state: "waiting", error: undefined }); }} /> : null}
-                  {item.state !== "saved" && <IconButton label="Usuń z listy" icon={Trash2} disabled={saving} onClick={() => remove(item)} />}
-                </li>
-              );
-            })}
+            {items.map((item) => (
+              <UploadRow key={item.key} item={item} locked={saving} canRetry={item.file.size <= session.maxFile} onPatch={patch} onRetry={retry} onRemove={remove} />
+            ))}
           </ul>
         </div>
         <form className="upload-form" onSubmit={(e) => { e.preventDefault(); if (canSave) void save(); }}>
-          <p className="muted">Wspólne dla wszystkich plików z listy</p>
+          <p className="muted">{t("Wspólne dla wszystkich plików z listy", "Shared by every file on the list")}</p>
+          {notes.length > 0 && (licenses.size > 1
+            ? <p className="warn">{t("W paczkach są różne licencje. Wrzuć je osobno.", "These packs have different licences. Upload them separately.")}</p>
+            : <p className="muted">{t("Licencja z pliku", "Licence from the file")} {notes[0].from}. {licenses.size ? t("Sprawdź, czy się zgadza.", "Check that it is right.") : t("Wybierz ją sam, tekst jest w dowodzie.", "Choose it yourself, the text is in the proof field.")}</p>)}
           <OriginFields value={origin} onChange={setOrigin} authors={suggestions.authors} />
           <TagsField value={tags} onChange={setTags} tags={suggestions.tags} />
           {hasFolders && (
-            <label className="check"><input type="checkbox" checked={folderTags} onChange={(e) => setFolderTags(e.target.checked)} /><span>Nazwy folderów jako tagi</span></label>
+            <label className="check"><input type="checkbox" checked={folderTags} onChange={(e) => setFolderTags(e.target.checked)} /><span>{t("Nazwy folderów jako tagi", "Folder names as tags")}</span></label>
           )}
-          <Field label="Kolekcja">
+          <Field label={t("Kolekcja", "Collection")}>
             <select value={target} onChange={(e) => setTarget(e.target.value)}>
-              <option value="">Bez kolekcji</option>
+              <option value="">{t("Bez kolekcji", "No collection")}</option>
               {session.collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
           <button type="submit" className="button primary" disabled={!canSave}>
-            {saving ? "Zapisuję" : busy ? "Wysyłam pliki" : ready.length ? `Zapisz ${assets(ready.length)}` : "Zapisz"}
+            {saving ? t("Zapisuję", "Saving") : opening ? t("Rozpakowuję", "Unpacking") : busy ? t("Wysyłam pliki", "Sending files") : ready.length ? t(`Zapisz ${assets(ready.length)}`, `Save ${assets(ready.length)}`) : t("Zapisz", "Save")}
           </button>
         </form>
       </div>

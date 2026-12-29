@@ -1,12 +1,14 @@
 // The little of a web framework this server needs, on Node's own http.
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { both, pickLang, type Lang, type Text } from "../shared/lang.ts";
 
 /** An answer the person should see; anything else thrown is a 500. */
 export class HttpError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  readonly text: Text;
+  constructor(status: number, pl: string, en: string) { super(en); this.status = status; this.text = both(pl, en); }
 }
-export const notFound = () => new HttpError(404, "Nie ma czegoś takiego.");
+export const notFound = () => new HttpError(404, "Nie ma czegoś takiego.", "There is nothing like that.");
 
 export function json(res: ServerResponse, body: unknown, status = 200): void {
   const text = JSON.stringify(body);
@@ -21,14 +23,20 @@ export async function readJson(req: IncomingMessage): Promise<Record<string, unk
   let size = 0;
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_JSON) throw new HttpError(413, "Za dużo danych.");
+    if (size > MAX_JSON) throw new HttpError(413, "Za dużo danych.", "Too much data.");
     chunks.push(chunk);
   }
   try {
     const body: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
     if (body && typeof body === "object" && !Array.isArray(body)) return body as Record<string, unknown>;
   } catch { /* answered below */ }
-  throw new HttpError(400, "Niepoprawne dane.");
+  throw new HttpError(400, "Niepoprawne dane.", "Invalid data.");
+}
+
+/** What the page asked for (a header, or ?lang= in a download link), else the browser's own language. */
+export function readLang(req: IncomingMessage): Lang {
+  const asked = new URLSearchParams(req.url?.split("?")[1]).get("lang") ?? req.headers["x-lang"];
+  return asked === "pl" || asked === "en" ? asked : pickLang(req.headers["accept-language"]);
 }
 
 export function readCookie(req: IncomingMessage, name: string): string {

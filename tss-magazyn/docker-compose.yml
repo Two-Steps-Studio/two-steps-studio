@@ -11,7 +11,7 @@ services:
     # Whoever owns the data folder on the NAS.
     user: "${MAGAZYN_USER:-1000:1000}"
     environment:
-      MAGAZYN_URL: ${MAGAZYN_URL:-https://magazyn.twostepsstudio.gg}
+      MAGAZYN_URL: ${MAGAZYN_URL:-https://assets.twostepsstudio.gg}
       MAX_FILE_GB: ${MAX_FILE_GB:-4}
       KEEP_FREE_GB: ${KEEP_FREE_GB:-20}
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?}

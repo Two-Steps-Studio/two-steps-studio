@@ -2,9 +2,12 @@
 // the same thing and the browser's back button works.
 import { useCallback, useSyncExternalStore } from "react";
 
-const KEYS = ["q", "kind", "usage", "team", "tag", "author", "sort", "collection", "view", "id"] as const;
+const KEYS = ["q", "kind", "usage", "team", "tag", "author", "bpm", "length", "color", "sort", "collection", "view", "id"] as const;
 type Key = (typeof KEYS)[number];
 export type Route = Partial<Record<Key, string>>;
+
+/** Everything that narrows the list, switched off. */
+export const NO_FILTERS: Route = { q: "", kind: "", usage: "", team: "", tag: "", author: "", bpm: "", length: "", color: "", collection: "", view: "", id: "" };
 
 const listeners = new Set<() => void>();
 const announce = () => { for (const l of listeners) l(); };

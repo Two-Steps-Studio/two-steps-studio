@@ -1,6 +1,11 @@
 // Shown for a moment at start: opens the library, or says it is not there.
-const LIBRARY = "https://magazyn.twostepsstudio.gg";
+const LIBRARY = "https://assets.twostepsstudio.gg";
 const problem = document.querySelector("main");
+if (/^pl\b/i.test(navigator.language)) {
+  document.documentElement.lang = "pl";
+  document.querySelector("h1").textContent = "Nie ma połączenia z magazynem";
+  document.querySelector("button").textContent = "Spróbuj jeszcze raz";
+}
 
 async function open() {
   problem.hidden = true;
