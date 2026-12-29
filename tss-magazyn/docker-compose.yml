@@ -1,0 +1,29 @@
+# Magazyn on the NAS, apart from the website and the database. Set up and
+# update it with setup.sh (README.md), which passes the website's settings:
+# only what is listed below reaches this container.
+name: tss-magazyn
+services:
+  magazyn:
+    image: tss-magazyn:latest
+    build: .
+    container_name: tss-magazyn
+    restart: unless-stopped
+    # Whoever owns the data folder on the NAS.
+    user: "${MAGAZYN_USER:-1000:1000}"
+    environment:
+      MAGAZYN_URL: ${MAGAZYN_URL:-https://magazyn.twostepsstudio.gg}
+      MAX_FILE_GB: ${MAX_FILE_GB:-4}
+      KEEP_FREE_GB: ${KEEP_FREE_GB:-20}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?}
+      SUPABASE_URL: ${SUPABASE_INTERNAL_URL:-${NEXT_PUBLIC_SUPABASE_URL:?}}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?}
+    ports:
+      - "${MAGAZYN_PORT:-3020}:3020"
+    volumes:
+      - "${MAGAZYN_DATA:-/mnt/Main/tss/magazyn}:/data"
+    # The website, the bot and the database live on the same machine.
+    mem_limit: 512m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
