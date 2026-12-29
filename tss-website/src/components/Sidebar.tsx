@@ -164,7 +164,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
       <SidebarStats translations={t} stats={stats} />
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]" aria-label={t.nav.mainMenu}>
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3" aria-label={t.nav.mainMenu}>
         <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
         <ul aria-label={t.nav.islands} className="my-3 space-y-1 border-y border-[var(--border-color)] py-3">
           {ISLAND_NAV.filter(isVisible).map(renderItem)}

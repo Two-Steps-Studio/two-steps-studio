@@ -813,7 +813,6 @@ function GameFormModal({ game, onClose, onSave }: { game: Game | null; onClose: 
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="rounded"
                   />
                   {t.devCrudCommon.featured}
                 </label>

@@ -656,7 +656,6 @@ function PodcastFormModal({ podcast, onClose, onSave }: { podcast: Podcast | nul
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="rounded"
                   />
                   {t.devCrudCommon.featured}
                 </label>

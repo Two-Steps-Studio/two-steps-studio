@@ -130,7 +130,7 @@ export default async function PluginPage({ params }: Props) {
             </PluginManager>
             {plugin.notes.length > 0 && (
               <details className="border-t border-[var(--border-color)] pt-4 text-sm">
-                <summary className="cursor-pointer font-semibold">{t.whatsNew.replace("{version}", plugin.version)}</summary>
+                <summary className="font-semibold">{t.whatsNew.replace("{version}", plugin.version)}</summary>
                 {/* The release notes are written once, in English. */}
                 <ul lang="en" className="mt-2 list-disc space-y-1 pl-5">
                   {plugin.notes.map((note, i) => (

@@ -100,6 +100,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     {
         let app = app.clone();
         window.with_webview(move |view| crate::native_feel::replace_error_page(&app, view))?;
+        window.with_webview(crate::native_feel::allow_microphone)?;
     }
 
     // The X button hides to the tray; "Zamknij" in the tray quits.

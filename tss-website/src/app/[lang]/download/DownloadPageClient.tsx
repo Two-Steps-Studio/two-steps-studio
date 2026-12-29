@@ -160,7 +160,7 @@ export default function DownloadPageClient({
           {/* The release notes are written once, in English. */}
           {language === "en" ? <ReleaseNotes notes={release.notes} /> : (
             <details>
-              <summary className="w-fit cursor-pointer font-semibold">{t.download.changelogShow}</summary>
+              <summary className="font-semibold">{t.download.changelogShow}</summary>
               <div className="mt-4"><ReleaseNotes notes={release.notes} /></div>
             </details>
           )}

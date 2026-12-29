@@ -171,7 +171,7 @@ export default function RegisterPage() {
                 type="checkbox"
                 checked={formData.termsAccepted}
                 onChange={(e) => setFormData({ ...formData, termsAccepted: e.target.checked })}
-                className="mt-1 h-4 w-4 rounded border-zinc-400 text-ocean-ink focus:ring-[var(--color-general)]"
+                className="mt-0.5"
               />
               {/* Plain label: the ui Label is a flex row, which spread the words
                   and links of this sentence apart on phones. */}

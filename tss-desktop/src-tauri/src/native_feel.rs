@@ -1,5 +1,5 @@
 // Parts of the browser that would otherwise show through: its download
-// panel and its error page. The right-click menu and shortcuts are handled by
+// panel, its error page and its question about the microphone. The right-click menu and shortcuts are handled by
 // the page (tss-website/src/components/native-ui/DesktopShell.tsx).
 use serde_json::json;
 use tauri::webview::DownloadEvent;
@@ -68,6 +68,42 @@ pub(crate) fn replace_error_page(app: &AppHandle, webview: tauri::webview::Platf
             .controller()
             .CoreWebView2()
             .and_then(|core| core.add_NavigationCompleted(&handler, &mut 0))
+    };
+    let _ = added;
+}
+
+/// The tuner (/dev/tools) starts the microphone from its own button, so that
+/// click is the answer and WebView2's question on top of the page is not
+/// asked. Anything else, also from another site in a frame, still asks.
+#[cfg(windows)]
+pub(crate) fn allow_microphone(webview: tauri::webview::PlatformWebview) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::*;
+    use webview2_com::{take_pwstr, PermissionRequestedEventHandler};
+    use windows_core::PWSTR;
+
+    let handler = PermissionRequestedEventHandler::create(Box::new(|_, args| {
+        let Some(args) = args else { return Ok(()) };
+        let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+        let mut clicked = Default::default();
+        let mut uri = PWSTR::null();
+        unsafe {
+            args.PermissionKind(&mut kind)?;
+            args.IsUserInitiated(&mut clicked)?;
+            args.Uri(&mut uri)?;
+        }
+        let ours = take_pwstr(uri)
+            .parse()
+            .is_ok_and(|uri| crate::site::is_site_page(&crate::site::site_url(), &uri));
+        if ours && clicked.as_bool() && kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE {
+            unsafe { args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)? };
+        }
+        Ok(())
+    }));
+    let added = unsafe {
+        webview
+            .controller()
+            .CoreWebView2()
+            .and_then(|core| core.add_PermissionRequested(&handler, &mut 0))
     };
     let _ = added;
 }
