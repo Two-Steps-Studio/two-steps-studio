@@ -1,6 +1,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
 import { getGamesApi } from '@/lib/desktop-games';
+import { addSample, speedOf, type SpeedSample } from '@/lib/download-speed';
 import type {
   LibraryEntry, GameSyncProgress, GameSyncCompleteEvent, GameSyncErrorEvent,
   GameProcessExitEvent, GameLibraryUpdatedEvent, GameSyncMode, GameSyncFileEntry,
@@ -30,12 +31,13 @@ export function useHasGamesApi(): boolean {
 
 // The app's events are subscribed to once per page and fanned out to each
 // useGameDownload instance (one per game card in a library list).
-type GameEventName = 'progress' | 'complete' | 'error' | 'cancelled' | 'processExit' | 'libraryUpdated';
+type GameEventName = 'progress' | 'complete' | 'error' | 'cancelled' | 'processStart' | 'processExit' | 'libraryUpdated';
 const gameEventListeners: Record<GameEventName, Set<(data: any) => void>> = {
   progress: new Set(),
   complete: new Set(),
   error: new Set(),
   cancelled: new Set(),
+  processStart: new Set(),
   processExit: new Set(),
   libraryUpdated: new Set(),
 };
@@ -49,6 +51,7 @@ function ensureGameEventBus() {
   g.onSyncComplete((data) => gameEventListeners.complete.forEach((cb) => cb(data)));
   g.onSyncError((data) => gameEventListeners.error.forEach((cb) => cb(data)));
   g.onSyncCancelled((data) => gameEventListeners.cancelled.forEach((cb) => cb(data)));
+  g.onProcessStart((data) => gameEventListeners.processStart.forEach((cb) => cb(data)));
   g.onProcessExit((data) => gameEventListeners.processExit.forEach((cb) => cb(data)));
   g.onLibraryUpdated((data) => gameEventListeners.libraryUpdated.forEach((cb) => cb(data)));
 }
@@ -134,6 +137,7 @@ export function useGameDownload(gameId: number) {
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
   const [activePhase, setActivePhase] = useState<GameDownloadStatus | null>(null);
   const [progress, setProgress] = useState<GameSyncProgress | null>(null);
+  const [samples, setSamples] = useState<SpeedSample[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pid, setPid] = useState<number | null>(null);
   // The release request has been answered: without one, there is nothing to
@@ -208,6 +212,8 @@ export function useGameDownload(gameId: number) {
   useGameEvent<GameSyncProgress>('progress', (data) => {
     if (!matchesThisGame(data)) return;
     setProgress(data);
+    // Checking files counts bytes too, but not downloaded ones.
+    setSamples((prev) => (data.phase === 'downloading' ? addSample(prev, { at: Date.now(), bytes: data.bytesDone }) : []));
     setActivePhase(data.phase === 'verifying' ? 'verifying' : modeRef.current === 'update' ? 'updating' : modeRef.current === 'repair' ? 'repairing' : 'downloading');
   }, hasGames);
 
@@ -231,6 +237,11 @@ export function useGameDownload(gameId: number) {
     if (!matchesThisGame(data)) return;
     setActivePhase(null);
     setProgress(null);
+  }, hasGames);
+
+  useGameEvent<{ gameId: string; pid: number }>('processStart', (data) => {
+    if (!matchesThisGame(data)) return;
+    setPid(data.pid);
   }, hasGames);
 
   useGameEvent<GameProcessExitEvent>('processExit', (data) => {
@@ -340,6 +351,11 @@ export function useGameDownload(gameId: number) {
     refreshLibrary();
   }, [hasGames, gameIdStr, refreshLibrary]);
 
+  const openFolder = useCallback(async () => {
+    const result = await getGamesApi()?.openFolder(gameIdStr).catch(() => null);
+    return result?.success ?? false;
+  }, [gameIdStr]);
+
   let status: GameDownloadStatus;
   if (activePhase) {
     status = activePhase;
@@ -354,7 +370,7 @@ export function useGameDownload(gameId: number) {
   }
 
   return {
-    status, progress, error, libraryEntry, currentVersion,
-    install, update, repair, retry, cancel, launch, uninstall,
+    status, progress, speed: speedOf(samples), error, libraryEntry, currentVersion,
+    install, update, repair, retry, cancel, launch, uninstall, openFolder,
   };
 }

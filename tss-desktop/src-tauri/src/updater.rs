@@ -4,21 +4,25 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
+use serde_json::json;
 use tauri::menu::MenuItem;
 use tauri::{AppHandle, Wry};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::UpdaterExt;
 
+use crate::games::{emit, show_taskbar_progress};
 use crate::messages::{self, AppMessage, Shown};
-use crate::windows::{log_error, show_main_window};
+use crate::windows::{log_error, say, show_main_window};
 
-pub(crate) const IDLE_LABEL: &str = "Sprawdź aktualizacje";
+pub(crate) fn idle_label(app: &AppHandle) -> &'static str {
+    say(app, "Sprawdź aktualizacje", "Check for updates")
+}
 
 /// The version the person was last asked about.
 static OFFERED: Mutex<Option<String>> = Mutex::new(None);
 
-fn idle(item: &MenuItem<Wry>) {
-    let _ = item.set_text(IDLE_LABEL);
+fn idle(app: &AppHandle, item: &MenuItem<Wry>) {
+    let _ = item.set_text(idle_label(app));
     let _ = item.set_enabled(true);
 }
 
@@ -92,7 +96,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
         return;
     }
     let _ = item.set_enabled(false);
-    let _ = item.set_text("Sprawdzam...");
+    let _ = item.set_text(say(app, "Sprawdzam...", "Checking..."));
     let app = app.clone();
     let item = item.clone();
     tauri::async_runtime::spawn(async move {
@@ -100,7 +104,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             Ok(updater) => updater.check().await,
             Err(err) => Err(err),
         };
-        idle(&item);
+        idle(&app, &item);
         let update = match result {
             Ok(Some(update)) => update,
             Ok(None) if quiet => return,
@@ -118,16 +122,40 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
         if quiet && offered.as_ref() == Some(&update.version) {
             return;
         }
+        if quiet {
+            let title = say(
+                &app,
+                "Jest nowa wersja aplikacji",
+                "There is a new version of the app",
+            );
+            crate::notify::when_unseen(&app, title, &update.version, None);
+        }
         let patience = if quiet { QUIET_PATIENCE } else { PATIENCE };
         if !wants_update(&app, &update.version, &update.current_version, patience).await {
             return;
         }
         let _ = item.set_enabled(false);
-        let _ = item.set_text("Pobieram aktualizację...");
-        match update.download_and_install(|_, _| {}, || {}).await {
+        let _ = item.set_text(say(
+            &app,
+            "Pobieram aktualizację...",
+            "Downloading the update...",
+        ));
+        crate::settings::show_next_start(&app);
+        let (mut done, mut shown) = (0, None);
+        let on_bytes = |bytes: usize, total: Option<u64>| {
+            done += bytes as u64;
+            let percent = total.and_then(|total| (done * 100).checked_div(total));
+            if percent != shown {
+                shown = percent;
+                show_taskbar_progress(&app, percent);
+                emit(&app, "app-update-progress", json!(percent));
+            }
+        };
+        match update.download_and_install(on_bytes, || {}).await {
             Ok(()) => app.restart(),
             Err(err) => {
-                idle(&item);
+                show_taskbar_progress(&app, None);
+                idle(&app, &item);
                 log_error(&app, &format!("update failed: {err}"));
                 let detail = err.to_string();
                 tell(&app, AppMessage::UpdateFailed { detail }).await;

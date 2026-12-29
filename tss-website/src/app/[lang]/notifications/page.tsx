@@ -5,11 +5,10 @@ import Link from "next/link";
 import { AtSign, Flame, FolderOpen, MessageCircle, ShieldCheck, UserPlus } from "lucide-react";
 import { MarkAllRead } from "@/components/notifications/MarkAllRead";
 import { formatPostTime } from "@/components/community/PostCard";
-import { REACTIONS } from "@/lib/community";
 import { getViewerId } from "@/lib/community-data";
 import { DEFAULT_LOCALE, isLocale, withLocale, type Locale } from "@/lib/i18n";
-import { pickText } from "@/lib/localized-text";
-import { listNotifications, type Notification } from "@/lib/notifications-data";
+import { describeNotification } from "@/lib/notifications";
+import { listNotifications } from "@/lib/notifications-data";
 import { messages } from "@/locales";
 import { cn } from "@/lib/utils";
 
@@ -29,31 +28,6 @@ const ICONS = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = langOf((await params).lang);
   return { title: `${messages[lang].inbox.title} - Two Steps Studio`, robots: { index: false } };
-}
-
-function describe(n: Notification, lang: Locale): { text: string; href: string | null } {
-  const t = messages[lang].inbox;
-  const actor = n.actor?.username || n.actor?.handle || t.someone;
-  const project = (n.project && pickText(n.project.title_pl, n.project.title_en, lang).value) || "?";
-  const reaction = REACTIONS.find((r) => r.kind === n.data.reaction)?.emoji ?? "";
-  const post = n.post_id ? `/community/${n.post_id}` : null;
-  switch (n.kind) {
-    case "comment":
-      return { text: t.kinds.comment.replace("{actor}", actor), href: post };
-    case "reaction":
-      return { text: t.kinds.reaction.replace("{actor}", actor).replace("{reaction}", reaction), href: post };
-    case "follow":
-      return { text: t.kinds.follow.replace("{actor}", actor), href: n.actor?.handle ? `/u/${n.actor.handle}` : null };
-    case "project_post":
-      return { text: t.kinds.project_post.replace("{actor}", actor).replace("{project}", project), href: post };
-    case "invite":
-      return { text: t.kinds.invite.replace("{actor}", actor).replace("{project}", project), href: "/profile" };
-    case "moderation":
-      return {
-        text: n.data.action === "restored" ? t.kinds.moderationRestored : t.kinds.moderationHidden,
-        href: post,
-      };
-  }
 }
 
 export default async function NotificationsPage({ params }: Props) {
@@ -79,7 +53,7 @@ export default async function NotificationsPage({ params }: Props) {
       ) : (
         <ul className="glass flex flex-col divide-y divide-[var(--border-color)] overflow-hidden rounded-[var(--radius-card)]">
           {items.map((n) => {
-            const { text, href } = describe(n, lang);
+            const { text, href } = describeNotification(n, t, lang);
             const Icon = ICONS[n.kind];
             const body = (
               <>
