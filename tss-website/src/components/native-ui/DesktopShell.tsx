@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { askConfirm } from "@/components/ui/confirm";
+import { useAppNotifications } from "@/hooks/use-app-notifications";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
-import { answerUpdate, onAppDownload, onAppMessage, takeAppMessage } from "@/lib/desktop-messages";
+import { answerUpdate, onAppDownload, onAppMessage, onUpdateProgress, takeAppMessage } from "@/lib/desktop-messages";
 import { ContextMenu } from "./ContextMenu";
 
 const UPDATE_TOAST = "app-update";
@@ -48,6 +49,7 @@ function Shell() {
   const { messages } = useLanguage();
   // Not from `t`, which is a new object on every page: the effect would run again.
   const ta = messages.nativeUi.app;
+  useAppNotifications();
 
   useEffect(() => {
     document.addEventListener("keydown", onKeyDown);
@@ -79,11 +81,15 @@ function Shell() {
     };
     void show();
     const stopMessages = onAppMessage(show);
+    const stopProgress = onUpdateProgress((percent) => {
+      if (percent !== null) toast.loading(`${ta.updating} ${percent}%`, { id: UPDATE_TOAST });
+    });
     const stopDownloads = onAppDownload(({ name, success }) =>
       success ? toast.success(ta.saved, { description: name }) : toast.error(ta.saveFailed, { description: name })
     );
     return () => {
       stopMessages();
+      stopProgress();
       stopDownloads();
     };
   }, [ta]);

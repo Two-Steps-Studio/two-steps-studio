@@ -19,6 +19,7 @@ import { Sun, Moon, MonitorSmartphone, Link2, Unlink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
+import { AppSettingsCard } from "@/components/settings/AppSettingsCard";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
 import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
@@ -362,6 +363,8 @@ export default function SettingsPage() {
           />
         </SettingsRow>
       </SettingsSection>
+
+      {isDesktopApp && <AppSettingsCard />}
 
       <SettingsSection title={t.settings.usernameTitle}>
         <div className="flex max-w-md gap-2">

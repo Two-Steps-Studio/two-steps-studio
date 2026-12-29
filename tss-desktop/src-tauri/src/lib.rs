@@ -7,7 +7,9 @@
 // - messages.rs + native_feel.rs: updates, downloads and errors told by the
 //   site's page or the start page, not by system windows or the browser;
 // - games.rs: the game manager; plugins.rs + plugins_windows.rs: the audio
-//   plugin manager. Their commands are the only ones a page can call
+//   plugin manager;
+// - settings.rs + notify.rs: start with Windows, what the X does, and
+//   Windows notifications. These modules' commands are the only ones a page can call
 //   (capabilities/: the site's own origin, nothing else);
 // - here: plugins and tss:// handling.
 //
@@ -18,9 +20,11 @@
 mod games;
 mod messages;
 mod native_feel;
+mod notify;
 mod plugins;
 #[cfg(windows)]
 mod plugins_windows;
+mod settings;
 mod site;
 #[cfg(windows)]
 mod titlebar;
@@ -73,12 +77,16 @@ pub fn run() {
             games::game_cancel_sync,
             games::game_launch,
             games::game_uninstall,
+            games::game_open_folder,
             games::game_get_status,
             plugins::plugin_get_installed,
             plugins::plugin_install,
             plugins::plugin_uninstall,
             messages::app_message_take,
             messages::app_update_answer,
+            settings::app_settings_get,
+            settings::app_settings_set,
+            notify::app_notify,
             #[cfg(windows)]
             titlebar::window_button,
             #[cfg(windows)]

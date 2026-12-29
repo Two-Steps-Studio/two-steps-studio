@@ -11,6 +11,7 @@
     "allow-game-cancel-sync",
     "allow-game-launch",
     "allow-game-uninstall",
+    "allow-game-open-folder",
     "allow-game-get-status",
     "core:event:allow-listen",
     "core:event:allow-unlisten"

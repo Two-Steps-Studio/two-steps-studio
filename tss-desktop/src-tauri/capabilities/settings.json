@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "Pages of https://twostepsstudio.gg may read and change the app's own settings (src/settings.rs: start with Windows, what the X does, notifications) and show a notification while the window is out of sight (src/notify.rs: short plain text, a click opens only a page of the site). Never add other origins or http:// here.",
+  "windows": ["main"],
+  "remote": { "urls": ["https://twostepsstudio.gg/*"] },
+  "permissions": ["allow-app-settings-get", "allow-app-settings-set", "allow-app-notify"]
+}

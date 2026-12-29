@@ -1,5 +1,13 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.4.0
+
+- The app has its own section in the site's settings: start with Windows (hidden in the tray), what the window's X does, and Windows notifications.
+- Windows notifications while the window is hidden: news from the site's bell, a game that finished downloading or stopped, a new version of the app. A click opens the right page.
+- The tray menu starts installed games, and is in the language of the site.
+- Before a download the app checks the free space, and says how much is missing (Windows).
+- A download shows its speed and the time left. An installed game has a button that opens its folder. An app update shows its progress.
+
 ## 2.3.0
 
 - Updates are offered in the app's own look. Before the site has loaded, or without internet, the system window still does it.
