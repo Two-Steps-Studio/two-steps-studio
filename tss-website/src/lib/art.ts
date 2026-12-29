@@ -25,7 +25,7 @@ export const SCENES = [
   "library", "games-about",
   "tools", "dev-about",
   "community", "journal", "collaborate", "contact", "download", "recruitment", "search",
-  "create", "build", "inspire", "voice", "cinema", "welcome",
+  "create", "build", "inspire", "voice", "cinema", "welcome", "feedback",
 ] as const;
 export type SceneName = (typeof SCENES)[number];
 

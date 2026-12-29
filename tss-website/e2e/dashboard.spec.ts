@@ -11,7 +11,8 @@ test("the live screen changes views, keeps the one that was picked and leads bac
   await page.route("**/api/site-stats-history", (r) => r.fulfill({ status: 500, json: { error: "down" } }));
 
   await page.goto("/en/dashboard");
-  await expect(page.getByText("57", { exact: true })).toBeVisible();
+  // The side menu shows the same number.
+  await expect(page.locator("#content").getByText("57", { exact: true })).toBeVisible();
   await expect(page.getByText("Bot is running")).toBeVisible();
 
   await page.getByRole("button", { name: "Ranking" }).click();

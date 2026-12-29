@@ -1804,8 +1804,7 @@
     "send": "Wyślij",
     "sending": "Wysyłanie...",
     "cancel": "Anuluj",
-    "login": "Zaloguj się, żeby zgłosić błąd lub opinię.",
-    "loginCta": "Zaloguj się",
+    "login": "Zaloguj się, żeby zgłosić",
     "results": {
       "sent": "Dzięki! Zgłoszenie dotarło do twórców.",
       "invalid": "Sprawdź formularz: opis musi mieć od 10 do 2000 znaków.",

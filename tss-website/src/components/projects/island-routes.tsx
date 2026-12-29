@@ -131,20 +131,21 @@ export function projectRoute(island: Island) {
           lang={lang}
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <FollowButton
-                target={{ projectId: project.id }}
-                initialFollowing={follow.following}
-                initialCount={follow.count}
-                signedIn={!!viewerId}
-              />
               {release && (
-                <Button asChild variant="outline">
+                <Button asChild variant={game ? "outline" : "default"}>
                   <a href={release.url} target="_blank" rel="noopener noreferrer">
                     {messages[lang].projectPage.latestRelease}
                     <ArrowUpRight aria-hidden="true" />
                   </a>
                 </Button>
               )}
+              <FollowButton
+                target={{ projectId: project.id }}
+                initialFollowing={follow.following}
+                initialCount={follow.count}
+                signedIn={!!viewerId}
+                quiet={!!game || !!release}
+              />
               {isMember && (
                 <Link
                   href={withLocale(`/projects/${project.id}/edit`, lang)}

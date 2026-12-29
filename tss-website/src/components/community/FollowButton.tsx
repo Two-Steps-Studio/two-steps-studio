@@ -15,9 +15,11 @@ type Props = {
   initialFollowing: boolean;
   initialCount: number;
   signedIn: boolean;
+  /** Where the page has a stronger thing to do, such as playing the game. */
+  quiet?: boolean;
 };
 
-export function FollowButton({ target, initialFollowing, initialCount, signedIn }: Props) {
+export function FollowButton({ target, initialFollowing, initialCount, signedIn, quiet }: Props) {
   const { t } = useTranslation();
   const tc = t.community;
   const [following, setFollowing] = useState(initialFollowing);
@@ -51,11 +53,11 @@ export function FollowButton({ target, initialFollowing, initialCount, signedIn 
   return (
     <div className="flex flex-wrap items-center gap-3">
       {signedIn ? (
-        <Button variant={following ? "outline" : "default"} onClick={toggle} disabled={busy} aria-pressed={following}>
+        <Button variant={following || quiet ? "outline" : "default"} onClick={toggle} disabled={busy} aria-pressed={following}>
           {following ? tc.unfollow : tc.follow}
         </Button>
       ) : (
-        <Button asChild variant="default">
+        <Button asChild variant={quiet ? "outline" : "default"}>
           <Link href={loginHref(pathname)}>{tc.follow}</Link>
         </Button>
       )}

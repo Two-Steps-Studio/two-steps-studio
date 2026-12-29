@@ -1804,8 +1804,7 @@
     "send": "Send",
     "sending": "Sending...",
     "cancel": "Cancel",
-    "login": "Sign in to report a bug or give feedback.",
-    "loginCta": "Sign in",
+    "login": "Sign in to report",
     "results": {
       "sent": "Thanks! Your report reached the developers.",
       "invalid": "Check the form: the description needs 10 to 2000 characters.",

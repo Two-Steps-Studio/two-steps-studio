@@ -803,6 +803,27 @@ def welcome(a):
     sprite(a, 540, 524, DEV, 1.7, "bliss", None, "down", "up")
 
 
+def feedback(a):
+    pine(a, 118, 456, 1)
+    bush(a, 690, 470, 1.1)
+    # A big magnifying glass with a beetle under it.
+    a.open("rotate(-42 436 318)")
+    a.box(422, 430, 28, 126, YELLOW, ORANGE, 10, .3)
+    a.close()
+    a.e(436, 318, 118, None, GREY)
+    a.e(436, 318, 98, None, "#dff6f6")
+    for y, bend in ((292, -16), (322, 0), (352, 16)):
+        a.p(f"M392 {y} l-26 {bend} M480 {y} l26 {bend}", sw=5)
+    a.e(436, 326, 48, 56, GAMES[0])
+    a.p("M396 294 Q436 236 476 294 Q436 312 396 294 Z", DARK)
+    a.p("M436 304 V382", sw=4)
+    for x, y in ((414, 324), (458, 324), (418, 354), (454, 354)):
+        a.dot(x, y, 7)
+    a.p("M420 262 q-6 -20 -22 -22 M452 262 q6 -20 22 -22", sw=4)
+    sprite(a, 256, 522, GAMES, 2.05, "wonder", None, "down", "up")
+    sprite(a, 632, 530, STUDIO, 1.6, "happy", None, "up", "down")
+
+
 # Add new scenes at the end: the place in the list seeds the grass and stones,
 # and templates that are being painted must not change.
 SCENES = {
@@ -827,6 +848,7 @@ SCENES = {
     "voice": (RECORDS, voice, "Discord"),
     "cinema": (FILMS, cinema, "Films"),
     "welcome": (STUDIO, welcome, "Logowanie"),
+    "feedback": (GAMES, feedback, "Zgłoszenia w grze"),
 }
 
 

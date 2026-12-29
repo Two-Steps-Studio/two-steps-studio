@@ -7,7 +7,9 @@ import { sendEmail, isResendConfigured } from "@/lib/resend";
 // ("Symulacja wysyłania wiadomości") with no request going anywhere - every
 // message submitted through the contact form was silently discarded, never
 // delivered to anyone.
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "support@twostepsstudio.gg";
+// The mailbox itself, not support@: the domain had no MX record on 2026-12-29,
+// so mail to support@ was lost.
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "two.steps.studio.contact@gmail.com";
 
 const requestSchema = z.object({
   email: z.string().email("Podaj poprawny adres email"),

@@ -91,8 +91,10 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
       try {
         const res = await fetch("/api/stats");
         const data = await res.json();
+        // The server answers with zeros when it has no numbers: keep the last ones.
+        if (!data.total_members) throw new Error(`no numbers (${res.status})`);
         setStats({
-          total_members: data.member_count || data.online_users || 0,
+          total_members: data.total_members,
           online_users: data.online_users || 0,
           total_voice_minutes: data.total_voice_minutes || 0,
         });
