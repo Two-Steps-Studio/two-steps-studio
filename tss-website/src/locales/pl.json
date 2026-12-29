@@ -813,7 +813,16 @@
       }
     },
     "whatsNew": "Co nowego w {version}",
-    "installer": "Instalator"
+    "installer": "Instalator",
+    "more": "Co potrafi",
+    "start": "Jak zacząć",
+    "steps": [
+      "Pobierz instalator i uruchom go. Potrzebny jest 64-bitowy Windows.",
+      "Otwórz swój DAW i przeskanuj wtyczki. W FL Studio: Options > Manage plugins > Find installed plugins."
+    ],
+    "license": "Za darmo, także do muzyki na sprzedaż. Bez zakładania konta.",
+    "files": "Pobierz",
+    "back": "Wtyczki"
   },
   "recordsMusic": {
     "genreOther": "Inne",

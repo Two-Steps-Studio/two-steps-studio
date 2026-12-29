@@ -175,10 +175,18 @@ test("the security policy lets the players load audio", async ({ request }) => {
 test("the Records island shows its plugins", async ({ page }) => {
   await page.goto("/pl/records");
   await page.getByRole("link", { name: /CineView/ }).click();
-  await expect(page).toHaveURL(/\/pl\/records\/plugins#cineview$/);
+  await expect(page).toHaveURL(/\/pl\/records\/plugins\/cineview$/);
   // The page transition shows the old and the new copy together for a moment.
   await expect(page.getByRole("link", { name: /^Instalator CineView/ })).toHaveCount(1);
   await expect(page.getByRole("link", { name: /^ZIP CineView/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "CineView" })).toBeVisible();
+  expect((await page.goto("/pl/records/plugins/no-such-plugin"))!.status()).toBe(404);
+});
+
+test("search finds an audio plugin", async ({ page }) => {
+  await page.goto("/pl/search?q=voiceshift");
+  await page.locator("#content").getByRole("link", { name: /VoiceShift/ }).click();
+  await expect(page).toHaveURL(/\/pl\/records\/plugins\/voiceshift$/);
 });
 
 test("search offers projects before anything is typed", async ({ page }) => {
