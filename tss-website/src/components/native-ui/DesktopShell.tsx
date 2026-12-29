@@ -8,6 +8,7 @@ import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
 import { answerUpdate, onAppDownload, onAppMessage, onUpdateProgress, takeAppMessage } from "@/lib/desktop-messages";
 import { ContextMenu } from "./ContextMenu";
+import { GameDownloads } from "./GameDownloads";
 
 const UPDATE_TOAST = "app-update";
 
@@ -94,5 +95,10 @@ function Shell() {
     };
   }, [ta]);
 
-  return <ContextMenu />;
+  return (
+    <>
+      <ContextMenu />
+      <GameDownloads />
+    </>
+  );
 }

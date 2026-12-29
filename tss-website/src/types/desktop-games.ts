@@ -42,6 +42,8 @@ export interface GameSyncStartPayload {
 
 export interface GameSyncProgress {
   gameId: string;
+  /** The game's folder, named after it. Missing before app 2.5.0. */
+  name?: string;
   phase: 'downloading' | 'verifying' | 'finalizing';
   fileIndex: number;
   fileCount: number;
@@ -75,7 +77,13 @@ export interface GameLibraryUpdatedEvent {
 }
 
 export interface GamesAPI {
-  getLibrary: () => Promise<{ success: boolean; library?: Record<string, LibraryEntry>; error?: string }>;
+  /** `unfinished`: installs that were cancelled or cut off. Missing before app 2.5.0. */
+  getLibrary: () => Promise<{
+    success: boolean;
+    library?: Record<string, LibraryEntry>;
+    unfinished?: Record<string, LibraryEntry>;
+    error?: string;
+  }>;
   /** Rejected by app versions before 2.4.0. */
   suggestInstallDir: (folderName: string) => Promise<string>;
   chooseInstallDir: (suggestedFolderName: string) => Promise<{ canceled: boolean; path?: string; error?: string }>;

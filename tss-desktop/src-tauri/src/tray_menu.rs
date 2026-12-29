@@ -42,7 +42,7 @@ pub(crate) fn toggle(app: &AppHandle, mouse: PhysicalPosition<f64>) {
 fn open(app: &AppHandle, mouse: PhysicalPosition<f64>) -> tauri::Result<()> {
     let groups = tray::entries(app);
     let height = height(&groups);
-    let language = say(app, "pl", "en");
+    let language = say("pl", "en");
     let data = json!({ "language": language, "groups": groups });
     let picked_app = app.clone();
 

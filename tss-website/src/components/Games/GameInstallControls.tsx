@@ -50,7 +50,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const pathname = usePathname();
   const hasGames = useHasGamesApi();
   const shouldReduceMotion = useReducedMotion();
-  const { status, progress, error, currentVersion, install, update, repair, retry, cancel, launch, uninstall, openFolder, speed } = useGameDownload(gameId);
+  const { status, progress, error, currentVersion, install, resume, update, repair, retry, cancel, launch, uninstall, openFolder, speed } = useGameDownload(gameId);
   const place = useInstallPlace(title, install);
   const account = useAccountGames();
   const onAccount = account.gameIds.includes(gameId);
@@ -114,10 +114,12 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       : status === "installed" ? t.compGameInstall.play
       : status === "unavailable" ? t.compGameInstall.unavailableShort
       : status === "error" ? t.compGameInstall.retry
+      : status === "unfinished" ? t.compGameInstall.finish
       : t.compGameInstall.install;
     const blocked = isBusy || status === "running" || status === "unavailable";
     const onClick = blocked ? undefined
       : status === "error" ? retry
+      : status === "unfinished" ? resume
       : status === "update-available" ? update
       : status === "installed" ? launch
       : place.ask;
@@ -196,6 +198,16 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           <RefreshCw size={18} className="mr-2" />
           {t.compGameInstall.retry}
         </Button>
+      ) : status === "unfinished" ? (
+        <>
+          <Button onClick={resume} className="w-full bg-[var(--color-games)] hover:bg-[var(--color-games)]/90 text-white">
+            <Download size={18} className="mr-2" />
+            {t.compGameInstall.finish}
+          </Button>
+          <Button onClick={uninstall} variant="outline" size="sm" className="w-full text-xs">
+            <Trash2 size={14} className="mr-1" /> {t.compGameInstall.dropUnfinished}
+          </Button>
+        </>
       ) : status === "not-installed" ? (
         <Button
           onClick={place.ask}

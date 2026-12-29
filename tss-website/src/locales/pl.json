@@ -1493,7 +1493,15 @@
     "folder": "Otwórz folder gry",
     "folderFailed": "Nie udało się otworzyć folderu gry",
     "placeTitle": "Zainstalować {title} tutaj?",
-    "placeChange": "Zmień folder"
+    "placeChange": "Zmień folder",
+    "finish": "Dokończ pobieranie",
+    "dropUnfinished": "Usuń pobrane pliki",
+    "ready": "Gra jest gotowa",
+    "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+    "noFolder": "Wybierz folder na grę",
+    "noVersion": "Nie udało się sprawdzić wersji gry. Sprawdź internet i czy jesteś zalogowany",
+    "noFiles": "Nie udało się pobrać listy plików gry. Spróbuj ponownie za chwilę",
+    "toLibrary": "Pokaż"
   },
   "compPWAController": {
     "installPrompt": "Zainstaluj aplikację",

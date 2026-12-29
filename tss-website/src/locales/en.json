@@ -1493,7 +1493,15 @@
     "folder": "Open the game's folder",
     "folderFailed": "Could not open the game's folder",
     "placeTitle": "Install {title} here?",
-    "placeChange": "Change folder"
+    "placeChange": "Change folder",
+    "finish": "Finish the download",
+    "dropUnfinished": "Remove downloaded files",
+    "ready": "The game is ready",
+    "failed": "Something went wrong. Try again.",
+    "noFolder": "Choose a folder for the game",
+    "noVersion": "Could not check the game's version. Check the internet and that you are signed in",
+    "noFiles": "Could not get the list of the game's files. Try again in a moment",
+    "toLibrary": "Show"
   },
   "compPWAController": {
     "installPrompt": "Install the app",
