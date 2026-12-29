@@ -1,20 +1,24 @@
-import { FolderPlus, Heart, LayoutGrid, List, LogOut, Menu, Moon, Pencil, RotateCcw, Search, Sun, Trash2, Upload as UploadIcon, UserRound, Warehouse, X } from "lucide-react";
+import { Download, FolderPlus, GitBranch, Heart, LayoutGrid, List, LogOut, Menu, MonitorDown, Moon, Pencil, RotateCcw, Search, Sun, Trash2, Upload as UploadIcon, UserRound, Warehouse, X } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import type { AssetCard, AssetPage, Collection, Session } from "../../shared/api.ts";
-import { formatSize, KIND_IDS, KINDS, USAGE_LABEL, type Usage } from "../../shared/catalog.ts";
-import { ApiError, api, isAbort, message } from "./api.ts";
+import { KIND_IDS, KINDS, type Kind } from "../../shared/catalog.ts";
+import { ApiError, api, downloadUrl, isAbort, message } from "./api.ts";
 import { readDrop, type Dropped } from "./analyze.ts";
 import { CollectionHead } from "./CollectionHead.tsx";
 import { App as AppScope, useApp, usePlayer, type AppContext, type Ask } from "./context.ts";
-import { draggingOut, onDragError, prepareFiles } from "./desktop.ts";
+import { draggingOut, dragProblem, onDragError, prepareFiles } from "./desktop.ts";
 import { Detail } from "./Detail.tsx";
 import { NO_ORIGIN, OriginFields, TagsField, useSuggestions, type Origin } from "./Fields.tsx";
-import { assets } from "./format.ts";
+import { Filters } from "./Filters.tsx";
+import { FolderCopy } from "./FolderCopy.tsx";
+import { assets, size } from "./format.ts";
 import { ASSET_DRAG, Card, isAudio, Row } from "./Items.tsx";
 import { PlayerProvider } from "./Player.tsx";
-import { listQuery, useRoute, type Route } from "./route.ts";
+import { listQuery, NO_FILTERS, useRoute, type Route } from "./route.ts";
 import { Dialog, Empty, Field, IconButton, KIND_ICON } from "./ui.tsx";
+import { ALL } from "./sync.ts";
 import { Upload } from "./Upload.tsx";
+import { lang, say, setLang, t } from "./lang.ts";
 
 export function Root() {
   const [session, setSession] = useState<Session | "out" | { problem: string } | null>(null);
@@ -59,7 +63,7 @@ export function Root() {
   if (session === "out") return <SignIn />;
   if (!value) {
     return session && "problem" in session
-      ? <main className="gate"><Empty art="empty" title={session.problem}><button type="button" className="button primary" onClick={changed}>Spróbuj jeszcze raz</button></Empty></main>
+      ? <main className="gate"><Empty art="empty" title={session.problem}><button type="button" className="button primary" onClick={changed}>{t("Spróbuj jeszcze raz", "Try again")}</button></Empty></main>
       : null;
   }
   return (
@@ -70,7 +74,7 @@ export function Root() {
         {question && (
           <Dialog title={question.title} onClose={() => question.answer(false)}>
             {question.text && <p className="pad">{question.text}</p>}
-            <div className="row end pad"><button type="button" className="button" onClick={() => question.answer(false)}>Anuluj</button>
+            <div className="row end pad"><button type="button" className="button" onClick={() => question.answer(false)}>{t("Anuluj", "Cancel")}</button>
               <button type="button" className="button danger" onClick={() => question.answer(true)}>{question.action}</button></div>
           </Dialog>
         )}
@@ -89,12 +93,50 @@ function SignIn() {
     <main className="gate">
       <div className="sign-in">
         <img src="/icon-192.png" alt="Two Steps Studio" width={88} height={88} />
-        <h1>Magazyn</h1>
-        {problem === "denied" && <p className="bad">Tego konta nie ma w żadnym zespole studia. Dopisuje administrator strony, w panelu Zespoły.</p>}
-        {problem === "error" && <p className="bad">Logowanie się nie udało. Spróbuj jeszcze raz.</p>}
-        <a className="button primary" href={`/auth/login?next=${encodeURIComponent(next)}`}>Zaloguj się przez Discorda</a>
+        <h1>{t("Magazyn", "Assets")}</h1>
+        {problem === "denied" && <p className="bad">{t("Tego konta nie ma w żadnym zespole studia. Dopisuje administrator strony, w panelu Zespoły.", "This account is not in any of the studio's teams. A website administrator can add it in the Teams panel.")}</p>}
+        {problem === "error" && <p className="bad">{t("Logowanie się nie udało. Spróbuj jeszcze raz.", "Signing in did not work. Try again.")}</p>}
+        <a className="button primary" href={`/auth/login?next=${encodeURIComponent(next)}`}>{t("Zaloguj się przez Discorda", "Sign in with Discord")}</a>
+        <LangSwitch />
       </div>
     </main>
+  );
+}
+
+function LangSwitch() {
+  return (
+    <div className="langs" role="group" aria-label="Język / Language">
+      {([["pl", "Polski"], ["en", "English"]] as const).map(([id, name]) => (
+        <button key={id} type="button" lang={id} aria-pressed={lang === id} title={name} onClick={() => lang !== id && setLang(id)}>{id.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+}
+
+/** The library without a browser tab and without the internet. */
+function ToComputer({ onClose }: { onClose(): void }) {
+  const { session: { me, installer, used } } = useApp();
+  return (
+    <Dialog title={t("Magazyn na komputerze", "The library on your computer")} onClose={onClose}>
+      <div className="report">
+        <section className="form">
+          <h3>{t("Cała biblioteka w folderze", "The whole library in a folder")}</h3>
+          <FolderCopy source={{ id: ALL, name: t("Cała biblioteka", "The whole library") }}
+            hint={t(`Kopia do pracy bez internetu, najwyżej ${size(used)}. Następnym razem pobierze tylko nowe i zmienione pliki.`, `A copy for working offline, ${size(used)} at most. Next time it downloads only new and changed files.`)} />
+        </section>
+        {(installer || me.staff) && (
+          <section className="form">
+            <h3>{t("Aplikacja na Windowsa", "Windows app")}</h3>
+            {installer ? (
+              <>
+                <p className="muted">{t("Przeciągasz z niej pliki prosto do Unity, FL Studio albo Blendera.", "Drag files from it straight into Unity, FL Studio or Blender.")}</p>
+                <div className="row end"><a className="button" href={downloadUrl(installer)} download={installer.name}><Download size={16} aria-hidden />{t("Pobierz", "Download")}, {size(installer.size)}</a></div>
+              </>
+            ) : <p className="muted">{t("Wrzuć do magazynu plik instalatora „TSS Assets ... setup.exe”, a zespół zobaczy tu przycisk do pobrania. Widzą to tylko administratorzy.", "Upload the installer “TSS Assets ... setup.exe” to the library and the team gets a download button here. Only administrators see this.")}</p>}
+          </section>
+        )}
+      </div>
+    </Dialog>
   );
 }
 
@@ -108,29 +150,32 @@ function CollectionForm({ id, add, onClose }: { id: string | null; add?: string[
     const worked = await act(async () => {
       const saved = await api<{ id: string }>(id ? `/api/collections/${id}` : "/api/collections", { method: id ? "PUT" : "POST", body: { name, description } });
       if (add?.length) await api(`/api/collections/${saved.id}/items`, { body: { ids: add } });
-      else if (!id) change({ collection: saved.id, kind: "", view: "", q: "", tag: "", author: "", usage: "", team: "", id: "" });
-    }, id ? "Zapisane" : `Nowa kolekcja: ${name}`);
+      else if (!id) change({ ...NO_FILTERS, collection: saved.id });
+    }, id ? t("Zapisane", "Saved") : t(`Nowa kolekcja: ${name}`, `New collection: ${name}`));
     if (worked) onClose();
   };
   return (
-    <Dialog title={id ? "Kolekcja" : "Nowa kolekcja"} onClose={onClose}>
+    <Dialog title={id ? t("Kolekcja", "Collection") : t("Nowa kolekcja", "New collection")} onClose={onClose}>
       <form className="form pad" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <Field label="Nazwa"><input required autoFocus maxLength={80} value={name} placeholder="Np. Life Flipper" onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Opis"><textarea rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <div className="row end"><button type="submit" className="button primary">Zapisz</button></div>
+        <Field label={t("Nazwa", "Name")}><input required autoFocus maxLength={80} value={name} placeholder={t("Np. Life Flipper", "E.g. Life Flipper")} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label={t("Opis", "Description")}><textarea rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+        <div className="row end"><button type="submit" className="button primary">{t("Zapisz", "Save")}</button></div>
       </form>
     </Dialog>
   );
 }
 
-const VIEWS = [["favorite", "Ulubione", Heart], ["mine", "Dodane przeze mnie", UserRound], ["trash", "Kosz", Trash2]] as const;
-const NO_FILTERS: Route = { q: "", kind: "", usage: "", team: "", tag: "", author: "", collection: "", view: "", id: "" };
+const VIEWS = [["favorite", t("Ulubione", "Favourites"), Heart], ["mine", t("Dodane przeze mnie", "Added by me"), UserRound], ["trash", t("Kosz", "Bin"), Trash2]] as const;
+
+/** The studio's own Git server (tss-repo/), reachable only in the NAS's network. */
+const REPOS = "http://192.168.1.106:3030/";
 
 function Sidebar({ kinds, open, onClose, onDropAssets }: { kinds: AssetPage["kinds"]; open: boolean; onClose(): void; onDropAssets(ids: string[], collection: Collection): void }) {
   const { session, editCollection } = useApp();
   const { route, change } = useRoute();
   const [target, setTarget] = useState("");
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme!);
+  const [computer, setComputer] = useState(false);
   const to = (part: Route) => { change({ ...NO_FILTERS, ...part }); onClose(); };
   const plainView = !route.collection && !route.view;
   const link = (label: string, icon: ReactNode, active: boolean, part: Route, count?: number) => (
@@ -145,18 +190,18 @@ function Sidebar({ kinds, open, onClose, onDropAssets }: { kinds: AssetPage["kin
   return (
     <>
       {open && <div className="shade" onClick={onClose} />}
-      <nav className="sidebar" data-open={open} aria-label="Magazyn">
-        <div className="brand"><img src="/icon-192.png" alt="" width={34} height={34} /><b>Magazyn</b><IconButton label="Zamknij menu" icon={X} className="only-small" onClick={onClose} /></div>
+      <nav className="sidebar" data-open={open} aria-label={t("Magazyn", "Assets")}>
+        <div className="brand"><img src="/icon-192.png" alt="" width={34} height={34} /><b>{t("Magazyn", "Assets")}</b><IconButton label={t("Zamknij menu", "Close menu")} icon={X} className="only-small" onClick={onClose} /></div>
         <div className="nav-group">
-          {link("Wszystko", <Warehouse size={18} aria-hidden />, plainView && !route.kind, {})}
+          {link(t("Wszystko", "Everything"), <Warehouse size={18} aria-hidden />, plainView && !route.kind, {})}
           {KIND_IDS.map((k) => {
             const Icon = KIND_ICON[k];
-            return <div key={k} data-kind={k}>{link(KINDS[k].label, <Icon size={18} aria-hidden />, plainView && route.kind === k, { kind: k }, plainView ? kinds[k] : undefined)}</div>;
+            return <div key={k} data-kind={k}>{link(say(KINDS[k].label), <Icon size={18} aria-hidden />, plainView && route.kind === k, { kind: k }, plainView ? kinds[k] : undefined)}</div>;
           })}
         </div>
         <div className="nav-group">{VIEWS.map(([view, label, Icon]) => <div key={view}>{link(label, <Icon size={18} aria-hidden />, route.view === view, { view })}</div>)}</div>
         <div className="nav-group grow">
-          <h2>Kolekcje<IconButton label="Nowa kolekcja" icon={FolderPlus} onClick={() => editCollection(null)} /></h2>
+          <h2>{t("Kolekcje", "Collections")}<IconButton label={t("Nowa kolekcja", "New collection")} icon={FolderPlus} onClick={() => editCollection(null)} /></h2>
           {session.collections.map((c) => (
             <div key={c.id} className={target === c.id ? "drop-here" : ""}
               onDragOver={(e) => { if (e.dataTransfer.types.includes(ASSET_DRAG)) { e.preventDefault(); setTarget(c.id); } }} onDragLeave={() => setTarget("")}
@@ -166,12 +211,18 @@ function Sidebar({ kinds, open, onClose, onDropAssets }: { kinds: AssetPage["kin
           ))}
         </div>
         <footer className="sidebar-foot">
-          <div className="disk" title={`Wolne: ${formatSize(session.free)}`}><progress max={session.used + session.free} value={session.used} aria-label="Zajęte miejsce" /><small>{formatSize(session.used)} zajęte, {formatSize(session.free)} wolne</small></div>
+          <button type="button" className="button" onClick={() => setComputer(true)}><MonitorDown size={16} aria-hidden />{t("Na komputer", "To your computer")}</button>
+          {session.me.staff && (
+            <a className="nav" href={REPOS} target="_blank" rel="noreferrer" title={t("Otwiera się tylko w sieci domowej", "Opens only in the home network")}><GitBranch size={18} aria-hidden /><span>{t("Repo studia", "Studio repos")}</span><small>{t("w domu", "at home")}</small></a>
+          )}
+          {computer && <ToComputer onClose={() => setComputer(false)} />}
+          <div className="disk" title={`${t("Wolne", "Free")}: ${size(session.free)}`}><progress max={session.used + session.free} value={session.used} aria-label={t("Zajęte miejsce", "Space used")} /><small>{size(session.used)} {t("zajęte", "used")}, {size(session.free)} {t("wolne", "free")}</small></div>
+          <LangSwitch />
           <div className="me">
             {session.me.avatar ? <img src={session.me.avatar} alt="" width={28} height={28} /> : <UserRound size={20} aria-hidden />}
             <span>{session.me.name}</span>
-            <IconButton label={theme === "dark" ? "Jasny wygląd" : "Ciemny wygląd"} icon={theme === "dark" ? Sun : Moon} onClick={flip} />
-            <IconButton label="Wyloguj" icon={LogOut} onClick={() => void api("/auth/logout", { method: "POST" }).finally(() => location.assign("/"))} />
+            <IconButton label={theme === "dark" ? t("Jasny wygląd", "Light theme") : t("Ciemny wygląd", "Dark theme")} icon={theme === "dark" ? Sun : Moon} onClick={flip} />
+            <IconButton label={t("Wyloguj", "Sign out")} icon={LogOut} onClick={() => void api("/auth/logout", { method: "POST" }).finally(() => location.assign("/"))} />
           </div>
         </footer>
       </nav>
@@ -239,7 +290,7 @@ function Library() {
   const items = page?.items ?? [];
   const collection = session.collections.find((c) => c.id === route.collection);
 
-  useEffect(() => onDragError((error) => toast(String(error), true)), [toast]);
+  useEffect(() => onDragError((error) => toast(dragProblem(error), true)), [toast]);
   const scope = listQuery({ ...route, q: "", sort: "" });
   useEffect(() => setSelected(new Map()), [scope]);
 
@@ -303,11 +354,11 @@ function Library() {
     const files = await readDrop(e.dataTransfer);
     if (files.length) setUpload(files);
   };
-  const collect = (ids: string[], c: Collection) => ids.length && act(() => api(`/api/collections/${c.id}/items`, { body: { ids } }), `W kolekcji ${c.name}: ${assets(ids.length)}`);
+  const collect = (ids: string[], c: Collection) => ids.length && act(() => api(`/api/collections/${c.id}/items`, { body: { ids } }), t(`W kolekcji ${c.name}: ${assets(ids.length)}`, `In ${c.name}: ${assets(ids.length)}`));
 
   const Item = layout === "list" ? Row : Card;
-  const filtered = !!(route.q || route.usage || route.team || route.tag || route.author || route.kind);
-  const title = collection?.name ?? VIEWS.find(([v]) => v === route.view)?.[1] ?? (route.kind ? KINDS[route.kind as keyof typeof KINDS]?.label : "Wszystko");
+  const filtered = !!(route.q || route.usage || route.team || route.tag || route.author || route.bpm || route.length || route.color || route.kind);
+  const title = collection?.name ?? VIEWS.find(([v]) => v === route.view)?.[1] ?? (route.kind ? say(KINDS[route.kind as Kind].label) : t("Wszystko", "Everything"));
 
   return (
     <div className="app" data-detail={!!route.id} data-player={!!current}
@@ -316,52 +367,30 @@ function Library() {
       <Sidebar kinds={page?.kinds ?? {}} open={menu} onClose={() => setMenu(false)} onDropAssets={(ids, c) => void collect(ids, c)} />
       <main className="main">
         <header className="toolbar">
-          <IconButton label="Menu" icon={Menu} className="only-small" onClick={() => setMenu(true)} />
+          <IconButton label={t("Menu", "Menu")} icon={Menu} className="only-small" onClick={() => setMenu(true)} />
           <label className="search"><Search size={18} aria-hidden />
-            <input ref={search} type="search" value={route.q ?? ""} placeholder="Szukaj" aria-label="Szukaj" enterKeyHint="search" onChange={(e) => change({ q: e.target.value }, true)} />
+            <input ref={search} type="search" value={route.q ?? ""} placeholder={t("Szukaj", "Search")} aria-label={t("Szukaj", "Search")} enterKeyHint="search" onChange={(e) => change({ q: e.target.value }, true)} />
             <kbd>/</kbd>
           </label>
-          <button type="button" className="button primary" onClick={() => setUpload([])}><UploadIcon size={16} aria-hidden /><span>Wrzuć</span></button>
+          <button type="button" className="button primary" onClick={() => setUpload([])}><UploadIcon size={16} aria-hidden /><span>{t("Wrzuć", "Upload")}</span></button>
         </header>
         <div className="content">
           {collection ? <CollectionHead collection={collection} /> : <h1>{title}</h1>}
-          <div className="filters">
-            <select value={route.usage ?? ""} aria-label="Licencja" data-on={!!route.usage} onChange={(e) => change({ usage: e.target.value })}>
-              <option value="">Każda licencja</option>
-              {(Object.keys(USAGE_LABEL) as Usage[]).map((u) => <option key={u} value={u}>{USAGE_LABEL[u]}</option>)}
-            </select>
-            {session.teams.length > 0 && (
-              <select value={route.team ?? ""} aria-label="Dział" data-on={!!route.team} onChange={(e) => change({ team: e.target.value })}>
-                <option value="">Każdy dział</option>
-                {session.teams.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
-              </select>
-            )}
-            {(route.collection || route.view) && (
-              <select value={route.kind ?? ""} aria-label="Rodzaj" data-on={!!route.kind} onChange={(e) => change({ kind: e.target.value })}>
-                <option value="">Każdy rodzaj</option>
-                {KIND_IDS.map((k) => <option key={k} value={k}>{KINDS[k].label}</option>)}
-              </select>
-            )}
-            <select value={route.sort ?? ""} aria-label="Kolejność" onChange={(e) => change({ sort: e.target.value })}>
-              <option value="">Najnowsze</option><option value="changed">Ostatnio zmienione</option><option value="old">Najstarsze</option><option value="name">Nazwa</option><option value="size">Największe</option>
-            </select>
-            {route.author && <button type="button" className="chip on" onClick={() => change({ author: "" })}>{route.author}<X size={12} aria-label="Usuń filtr" /></button>}
-            {route.tag && <button type="button" className="chip on" onClick={() => change({ tag: "" })}>{route.tag}<X size={12} aria-label="Usuń filtr" /></button>}
-            <span className="push" />
+          <Filters>
             <span className="muted count">{page && assets(page.total)}</span>
             <div className="switch">
-              <IconButton label="Kafelki" icon={LayoutGrid} active={layout === "grid"} onClick={() => { setLayout("grid"); localStorage.setItem("layout", "grid"); }} />
-              <IconButton label="Lista" icon={List} active={layout === "list"} onClick={() => { setLayout("list"); localStorage.setItem("layout", "list"); }} />
+              <IconButton label={t("Kafelki", "Tiles")} icon={LayoutGrid} active={layout === "grid"} onClick={() => { setLayout("grid"); localStorage.setItem("layout", "grid"); }} />
+              <IconButton label={t("Lista", "List")} icon={List} active={layout === "list"} onClick={() => { setLayout("list"); localStorage.setItem("layout", "list"); }} />
             </div>
-          </div>
+          </Filters>
           {!!page?.tags.length && !route.tag && (
             <div className="tag-bar">{page.tags.slice(0, 16).map(({ tag }) => <button type="button" className="chip" key={tag} onClick={() => change({ tag })}>{tag}</button>)}</div>
           )}
           {failed ? <Empty art="empty" title={failed} /> : page && fresh && items.length === 0 ? (
-            filtered ? <Empty art="no-results" title="Nic takiego tu nie ma"><button type="button" className="button" onClick={() => change({ q: "", usage: "", team: "", tag: "", author: "", ...(route.collection || route.view ? { kind: "" } : {}) })}>Wyczyść filtry</button></Empty>
-              : route.view === "trash" ? <Empty art="empty" title="Kosz jest pusty" />
-                : route.view === "favorite" ? <Empty art="empty" title="Jeszcze nic nie lubisz" />
-                  : <Empty art="empty" title="Pusto">{!route.view && <button type="button" className="button primary" onClick={() => setUpload([])}>Wrzuć pierwsze pliki</button>}</Empty>
+            filtered ? <Empty art="no-results" title={t("Nic takiego tu nie ma", "Nothing like that here")}><button type="button" className="button" onClick={() => change({ ...NO_FILTERS, collection: route.collection, view: route.view, ...(route.collection || route.view ? {} : { kind: route.kind }) })}>{t("Wyczyść filtry", "Clear filters")}</button></Empty>
+              : route.view === "trash" ? <Empty art="empty" title={t("Kosz jest pusty", "The bin is empty")} />
+                : route.view === "favorite" ? <Empty art="empty" title={t("Jeszcze nic nie lubisz", "No favourites yet")} />
+                  : <Empty art="empty" title={t("Pusto", "Nothing here")}>{!route.view && <button type="button" className="button primary" onClick={() => setUpload([])}>{t("Wrzuć pierwsze pliki", "Upload the first files")}</button>}</Empty>
           ) : (
             <div className={layout} data-stale={!fresh}>
               {items.map((a) => (
@@ -375,7 +404,7 @@ function Library() {
         {selected.size > 0 && <BulkBar selected={[...selected.values()]} trash={route.view === "trash"} collection={collection} onDone={() => setSelected(new Map())} />}
       </main>
       {route.id && <Detail id={route.id} onClose={() => change({ id: "" })} />}
-      {over && <div className="drop-screen"><p><UploadIcon size={28} aria-hidden />Upuść, żeby wrzucić do magazynu</p></div>}
+      {over && <div className="drop-screen"><p><UploadIcon size={28} aria-hidden />{t("Upuść, żeby wrzucić do magazynu", "Drop to upload")}</p></div>}
       {upload && <Upload initial={upload} collection={collection?.id} onClose={() => setUpload(null)} />}
     </div>
   );
@@ -387,29 +416,29 @@ function BulkBar({ selected, trash, collection, onDone }: { selected: AssetCard[
   const ids = selected.map((a) => a.id);
   const collect = (id: string, inside: boolean, done: string) => act(() => api(`/api/collections/${id}/items`, { body: { ids, inside } }), done);
   const bin = async (deleted: boolean) => {
-    if (deleted && !(await ask({ title: `Usunąć: ${assets(ids.length)}?`, text: "Przez 30 dni można przywrócić z kosza.", action: "Usuń" }))) return;
-    if (await act(() => api("/api/edit", { body: { ids, deleted } }), deleted ? "W koszu" : "Przywrócone")) onDone();
+    if (deleted && !(await ask({ title: t(`Usunąć: ${assets(ids.length)}?`, `Delete ${assets(ids.length)}?`), text: t("Przez 30 dni można przywrócić z kosza.", "You can restore them from the bin for 30 days."), action: t("Usuń", "Delete") }))) return;
+    if (await act(() => api("/api/edit", { body: { ids, deleted } }), deleted ? t("W koszu", "In the bin") : t("Przywrócone", "Restored"))) onDone();
   };
   return (
-    <div className="bulk" role="toolbar" aria-label="Zaznaczone">
+    <div className="bulk" role="toolbar" aria-label={t("Zaznaczone", "Selected")}>
       <b>{assets(ids.length)}</b>
-      {trash ? <button type="button" className="button" onClick={() => void bin(false)}><RotateCcw size={16} aria-hidden />Przywróć</button> : (
+      {trash ? <button type="button" className="button" onClick={() => void bin(false)}><RotateCcw size={16} aria-hidden />{t("Przywróć", "Restore")}</button> : (
         <>
-          <a className="button" href={`/api/zip?ids=${ids.join(",")}`} download>ZIP</a>
-          <select value="" aria-label="Dodaj do kolekcji" onChange={(e) => {
+          <a className="button" href={`/api/zip?lang=${lang}&ids=${ids.join(",")}`} download>ZIP</a>
+          <select value="" aria-label={t("Dodaj do kolekcji", "Add to a collection")} onChange={(e) => {
             const c = session.collections.find((x) => x.id === e.target.value);
-            if (c) void collect(c.id, true, `W kolekcji ${c.name}: ${assets(ids.length)}`); else editCollection(null, ids);
+            if (c) void collect(c.id, true, t(`W kolekcji ${c.name}: ${assets(ids.length)}`, `In ${c.name}: ${assets(ids.length)}`)); else editCollection(null, ids);
           }}>
-            <option value="" disabled>Do kolekcji</option>
+            <option value="" disabled>{t("Do kolekcji", "Add to collection")}</option>
             {session.collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            <option value="new">Nowa kolekcja</option>
+            <option value="new">{t("Nowa kolekcja", "New collection")}</option>
           </select>
-          {collection && <button type="button" className="button" onClick={async () => { if (await collect(collection.id, false, "Wyjęte z kolekcji")) onDone(); }}>Wyjmij</button>}
-          <button type="button" className="button" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden />Edytuj</button>
-          <IconButton label="Do kosza" icon={Trash2} onClick={() => void bin(true)} />
+          {collection && <button type="button" className="button" onClick={async () => { if (await collect(collection.id, false, t("Wyjęte z kolekcji", "Taken out of the collection"))) onDone(); }}>{t("Wyjmij", "Take out")}</button>}
+          <button type="button" className="button" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden />{t("Edytuj", "Edit")}</button>
+          <IconButton label={t("Do kosza", "Move to bin")} icon={Trash2} onClick={() => void bin(true)} />
         </>
       )}
-      <IconButton label="Odznacz" icon={X} onClick={onDone} />
+      <IconButton label={t("Odznacz", "Clear selection")} icon={X} onClick={onDone} />
       {editing && <BulkEdit ids={ids} onClose={() => setEditing(false)} />}
     </div>
   );
@@ -423,15 +452,15 @@ function BulkEdit({ ids, onClose }: { ids: string[]; onClose(): void }) {
   const [withOrigin, setWithOrigin] = useState(false);
   const [origin, setOrigin] = useState<Origin>(NO_ORIGIN);
   const save = async () => {
-    if (await act(() => api("/api/edit", { body: { ids, addTags: tags, ...(withOrigin ? origin : {}) } }), `Zmienione: ${assets(ids.length)}`)) onClose();
+    if (await act(() => api("/api/edit", { body: { ids, addTags: tags, ...(withOrigin ? origin : {}) } }), t(`Zmienione: ${assets(ids.length)}`, `Changed: ${assets(ids.length)}`))) onClose();
   };
   return (
-    <Dialog title={`Edytuj: ${assets(ids.length)}`} onClose={onClose}>
+    <Dialog title={t(`Edytuj: ${assets(ids.length)}`, `Edit ${assets(ids.length)}`)} onClose={onClose}>
       <form className="form pad" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <TagsField label="Dodaj tagi" value={tags} onChange={setTags} tags={suggestions.tags} />
-        <label className="check"><input type="checkbox" checked={withOrigin} onChange={(e) => setWithOrigin(e.target.checked)} /><span>Zmień licencję, autora i dział we wszystkich</span></label>
+        <TagsField label={t("Dodaj tagi", "Add tags")} value={tags} onChange={setTags} tags={suggestions.tags} />
+        <label className="check"><input type="checkbox" checked={withOrigin} onChange={(e) => setWithOrigin(e.target.checked)} /><span>{t("Zmień licencję, autora i dział we wszystkich", "Change licence, author and team in all of them")}</span></label>
         {withOrigin && <OriginFields value={origin} onChange={setOrigin} authors={suggestions.authors} />}
-        <div className="row end"><button type="submit" className="button primary" disabled={!tags.length && !withOrigin}>Zapisz</button></div>
+        <div className="row end"><button type="submit" className="button primary" disabled={!tags.length && !withOrigin}>{t("Zapisz", "Save")}</button></div>
       </form>
     </Dialog>
   );

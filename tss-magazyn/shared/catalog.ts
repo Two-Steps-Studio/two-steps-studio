@@ -1,17 +1,22 @@
 // What the library knows about files and licences. Used by the server (which
 // decides) and the page (which shows it), so both always agree.
+import { both, type Lang, type Text } from "./lang.ts";
 
 export const KINDS = {
-  music: { label: "Muzyka", one: "utwór" },
-  sound: { label: "Dźwięki", one: "dźwięk" },
-  image: { label: "Grafiki", one: "grafika" },
-  model: { label: "Modele 3D", one: "model" },
-  video: { label: "Wideo", one: "film" },
-  font: { label: "Czcionki", one: "czcionka" },
-  other: { label: "Inne pliki", one: "plik" },
+  // folder: its name inside a game project, without Polish letters on purpose.
+  music: { label: both("Muzyka", "Music"), one: both("utwór", "track"), folder: "Music" },
+  sound: { label: both("Dźwięki", "Sounds"), one: both("dźwięk", "sound"), folder: "Sounds" },
+  image: { label: both("Grafiki", "Graphics"), one: both("grafika", "graphic"), folder: "Images" },
+  model: { label: both("Modele 3D", "3D models"), one: both("model", "model"), folder: "Models" },
+  video: { label: both("Wideo", "Video"), one: both("film", "video"), folder: "Video" },
+  font: { label: both("Czcionki", "Fonts"), one: both("czcionka", "font"), folder: "Fonts" },
+  other: { label: both("Inne pliki", "Other files"), one: both("plik", "file"), folder: "Other" },
 } as const;
 export type Kind = keyof typeof KINDS;
 export const KIND_IDS = Object.keys(KINDS) as Kind[];
+
+/** Goes along with every packed or copied set. */
+export const NOTES_FILE = both("Autorzy i licencje.txt", "Credits and licences.txt");
 
 /** Content types the server sends with a preview. Anything else downloads. */
 export const PREVIEW_TYPES: Record<string, string> = {
@@ -53,28 +58,54 @@ export function guessKind(name: string, seconds?: number): Kind {
  * something we publish or sell.
  */
 export type Usage = "ok" | "credit" | "no";
-export const USAGE_LABEL: Record<Usage, string> = {
-  ok: "Można używać",
-  credit: "Trzeba podpisać autora",
-  no: "Nie do wydania",
+export const USAGE_LABEL: Record<Usage, Text> = {
+  ok: both("Można używać", "Free to use"),
+  credit: both("Trzeba podpisać autora", "Credit the author"),
+  no: both("Nie do wydania", "Not for release"),
 };
 
 export const LICENSES = {
-  own: { label: "Własne studia", usage: "ok", note: "Zrobione przez nas.", url: "" },
-  permission: { label: "Zgoda autora", usage: "credit", note: "Wklej treść zgody w polu z dowodem.", url: "" },
-  bought: { label: "Kupiona licencja", usage: "ok", note: "Zapisz numer zamówienia albo link do licencji.", url: "" },
-  free: { label: "Darmowa do użytku komercyjnego", usage: "ok", note: "Np. Pixabay albo Sonniss. Zapisz link.", url: "" },
-  cc0: { label: "CC0", usage: "ok", note: "Domena publiczna.", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
-  "cc-by": { label: "CC BY", usage: "credit", note: "", url: "https://creativecommons.org/licenses/by/4.0/" },
-  "cc-by-sa": { label: "CC BY-SA", usage: "credit", note: "Przeróbki trzeba udostępnić na tej samej licencji.", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
-  "cc-by-nd": { label: "CC BY-ND", usage: "credit", note: "Bez przerabiania.", url: "https://creativecommons.org/licenses/by-nd/4.0/" },
-  "cc-by-nc": { label: "CC BY-NC", usage: "no", note: "Tylko do projektów niekomercyjnych.", url: "https://creativecommons.org/licenses/by-nc/4.0/" },
-  ofl: { label: "SIL Open Font License", usage: "ok", note: "Czcionki.", url: "https://openfontlicense.org/" },
-  unknown: { label: "Nie wiadomo", usage: "no", note: "Najpierw ustal, skąd to jest.", url: "" },
-} as const satisfies Record<string, { label: string; usage: Usage; note: string; url: string }>;
+  own: { label: both("Własne studia", "Studio's own"), usage: "ok", note: both("Zrobione przez nas.", "Made by us."), url: "" },
+  permission: { label: both("Zgoda autora", "Author's permission"), usage: "credit", note: both("Wklej treść zgody w polu z dowodem.", "Paste the permission into the proof field."), url: "" },
+  bought: { label: both("Kupiona licencja", "Bought licence"), usage: "ok", note: both("Zapisz numer zamówienia albo link do licencji.", "Save the order number or a link to the licence."), url: "" },
+  free: { label: both("Darmowa do użytku komercyjnego", "Free for commercial use"), usage: "ok", note: both("Np. Pixabay albo Sonniss. Zapisz link.", "E.g. Pixabay or Sonniss. Save the link."), url: "" },
+  cc0: { label: both("CC0", "CC0"), usage: "ok", note: both("Domena publiczna.", "Public domain."), url: "https://creativecommons.org/publicdomain/zero/1.0/" },
+  "cc-by": { label: both("CC BY", "CC BY"), usage: "credit", note: both("", ""), url: "https://creativecommons.org/licenses/by/4.0/" },
+  "cc-by-sa": { label: both("CC BY-SA", "CC BY-SA"), usage: "credit", note: both("Przeróbki trzeba udostępnić na tej samej licencji.", "Changed versions must be shared under the same licence."), url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  "cc-by-nd": { label: both("CC BY-ND", "CC BY-ND"), usage: "credit", note: both("Bez przerabiania.", "No changes allowed."), url: "https://creativecommons.org/licenses/by-nd/4.0/" },
+  "cc-by-nc": { label: both("CC BY-NC", "CC BY-NC"), usage: "no", note: both("Tylko do projektów niekomercyjnych.", "Non-commercial projects only."), url: "https://creativecommons.org/licenses/by-nc/4.0/" },
+  ofl: { label: both("SIL Open Font License", "SIL Open Font License"), usage: "ok", note: both("Czcionki.", "Fonts."), url: "https://openfontlicense.org/" },
+  unknown: { label: both("Nie wiadomo", "Unknown"), usage: "no", note: both("Najpierw ustal, skąd to jest.", "First find out where it comes from."), url: "" },
+} as const satisfies Record<string, { label: Text; usage: Usage; note: Text; url: string }>;
 export type License = keyof typeof LICENSES;
 export const LICENSE_IDS = Object.keys(LICENSES) as License[];
 export const licensesFor = (usage: Usage) => LICENSE_IDS.filter((id) => LICENSES[id].usage === usage);
+
+/** The licence a pack's own License.txt names, null when it names none or more than one. */
+export function detectLicense(text: string): License | null {
+  const found = new Set<License>();
+  if (/\bCC[- ]?0\b|publicdomain\/zero|Creative Commons Zero/i.test(text)) found.add("cc0");
+  if (/SIL Open Font License|openfontlicense\.org|scripts\.sil\.org\/OFL/i.test(text)) found.add("ofl");
+  for (const [, terms] of text.matchAll(/(?:\bCC[- ]|licenses\/)BY((?:[- ](?:NC|SA|ND)\b)*)(?![a-z])/gi)) {
+    const t = terms.toUpperCase();
+    found.add(t.includes("NC") ? "cc-by-nc" : t.includes("ND") ? "cc-by-nd" : t.includes("SA") ? "cc-by-sa" : "cc-by");
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+
+/** Colours a picture can be searched by; `hex` is only the dot in the filter. */
+export const COLORS = {
+  red: { label: both("Czerwony", "Red"), hex: "#d93a3a" }, orange: { label: both("Pomarańczowy", "Orange"), hex: "#ef8a34" }, yellow: { label: both("Żółty", "Yellow"), hex: "#f2cc3a" },
+  green: { label: both("Zielony", "Green"), hex: "#4caf50" }, teal: { label: both("Turkusowy", "Teal"), hex: "#1bbdbd" }, blue: { label: both("Niebieski", "Blue"), hex: "#3f74e0" },
+  purple: { label: both("Fioletowy", "Purple"), hex: "#8e5be8" }, pink: { label: both("Różowy", "Pink"), hex: "#ee7ab6" }, brown: { label: both("Brązowy", "Brown"), hex: "#8a5a35" },
+  black: { label: both("Czarny", "Black"), hex: "#1a1a1a" }, gray: { label: both("Szary", "Gray"), hex: "#969696" }, white: { label: both("Biały", "White"), hex: "#ffffff" },
+} as const;
+export type Color = keyof typeof COLORS;
+export const COLOR_IDS = Object.keys(COLORS) as Color[];
+
+/** Musical keys as producers write them: C, F#, Am. */
+export const KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].flatMap((note) => [note, `${note}m`]);
+export const MAX_BPM = 400;
 
 /** Search text without case or Polish letters, so "zolw" finds "Żółw". */
 export const plain = (s: string) =>
@@ -88,9 +119,9 @@ export function cleanTags(raw: unknown): string[] {
   return [...new Set(tags)].slice(0, 30);
 }
 
-export function formatSize(bytes: number): string {
+export function formatSize(bytes: number, lang: Lang): string {
   const units = ["B", "KB", "MB", "GB", "TB"];
   let i = 0;
   while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
-  return `${bytes.toLocaleString("pl-PL", { maximumFractionDigits: bytes < 10 && i > 0 ? 1 : 0 })} ${units[i]}`;
+  return `${bytes.toLocaleString(lang, { maximumFractionDigits: bytes < 10 && i > 0 ? 1 : 0 })} ${units[i]}`;
 }

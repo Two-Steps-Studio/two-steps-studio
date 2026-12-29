@@ -1,13 +1,14 @@
 // The whole server over real HTTP, with Discord and the studio's database faked.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import type { AssetDetail, AssetPage, CollectionReport, Session } from "../shared/api.ts";
+import type { AssetDetail, AssetPage, CollectionFiles, CollectionReport, Session } from "../shared/api.ts";
 import { createApp } from "../server/app.ts";
 import { Db } from "../server/db.ts";
 import { readConfig } from "../server/config.ts";
@@ -58,7 +59,7 @@ async function signIn(id: string, next = "/"): Promise<{ cookie: string; locatio
 }
 type Options = { method?: string; body?: unknown; headers?: Record<string, string> };
 const call = (cookie: string, path: string, { method = "GET", body, headers }: Options = {}) =>
-  fetch(base + path, { method, headers: { cookie, "x-magazyn": "1", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+  fetch(base + path, { method, headers: { cookie, "x-magazyn": "1", "x-lang": "pl", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
 async function ok<T>(cookie: string, path: string, options?: Options): Promise<T> {
   const res = await call(cookie, path, options);
   assert.ok(res.ok, `${options?.method ?? "GET"} ${path}: ${res.status} ${res.ok ? "" : await res.text()}`);
@@ -255,4 +256,58 @@ test("cleaning removes only what nobody uses, and keeps a copy of the database",
   assert.ok(!existsSync(single));
   assert.equal((await call(cookie, `/api/assets/${gone}`)).status, 404);
   assert.equal(readdirSync(join(dir, "backup")).length, 1);
+});
+
+test("music and pictures are found by what was measured, and people can correct it", async () => {
+  const { cookie } = await signIn("10001");
+  const song = await add(cookie, "song.wav", "song", { title: "Zmierzony", kind: "music", info: { seconds: 100, bpm: 128, key: "Am", evil: 1 } });
+  await add(cookie, "sky.png", "sky", { title: "Niebo", kind: "image", info: { width: 10, height: 10, colors: ["blue", "white", "plaid"] } });
+  const find = async (query: string) => (await ok<AssetPage>(cookie, `/api/assets?${query}`)).items.map((a) => a.title);
+  assert.deepEqual(await find("bpm=110-130"), ["Zmierzony"]);
+  assert.deepEqual(await find("bpm=130-"), []);
+  assert.deepEqual(await find("bpm=-130&length=60-180"), ["Zmierzony"]);
+  assert.deepEqual(await find("color=blue"), ["Niebo"]);
+  assert.deepEqual(await find("color=red"), []);
+  await ok(cookie, "/api/edit", { method: "POST", body: { ids: [song], bpm: 64, key: "" } });
+  assert.deepEqual((await ok<AssetDetail>(cookie, `/api/assets/${song}`)).file.info, { seconds: 100, bpm: 64 });
+  assert.equal((await call(cookie, "/api/edit", { method: "POST", body: { ids: [song], bpm: "fast" } })).status, 400);
+  assert.equal((await call(cookie, "/api/edit", { method: "POST", body: { ids: [song], key: "H" } })).status, 400);
+});
+
+test("the list for copying to a computer has what is needed to compare files", async () => {
+  const { cookie } = await signIn("10001");
+  const { id } = await ok<{ id: string }>(cookie, "/api/collections", { method: "POST", body: { name: "Do folderu" } });
+  const asset = await add(cookie, "copy me.wav", "bytes to copy", { license: "permission", author: "Ana", title: "Kopia", collection: id });
+  const { files, notes } = await ok<CollectionFiles>(cookie, `/api/collections/${id}/files`);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].id, asset);
+  assert.equal(await (await call(cookie, `/files/${files[0].version}?download`)).text(), "bytes to copy");
+  assert.equal(files[0].sha256, createHash("sha256").update("bytes to copy").digest("hex"));
+  assert.match(notes, /^Name these in the credits:\n\nSounds\n"Kopia" - Ana \(with the author's permission\)$/);
+  assert.ok((await ok<CollectionFiles>(cookie, "/api/files")).files.length > 1);
+  assert.equal((await call("", "/api/files")).status, 401);
+  assert.equal((await call(cookie, "/api/collections/nope/files")).status, 404);
+});
+
+test("the Windows app is offered only from an administrator", async () => {
+  const name = "TSS Assets_1.1.0_x64-setup.exe";
+  const member = (await signIn("10001")).cookie;
+  await add(member, name, "not the real one", { kind: "other" });
+  assert.equal((await ok<Session>(member, "/api/session")).installer, null);
+  await add((await signIn("10009")).cookie, name, "installer", { kind: "other" });
+  const { installer } = await ok<Session>(member, "/api/session");
+  assert.equal(installer!.name, name);
+  assert.equal(await (await call(member, `/files/${installer!.id}?download`)).text(), "installer");
+});
+
+test("answers in the person's language", async () => {
+  const say = async (headers: Record<string, string>, path = "/api/session") => ((await (await fetch(base + path, { headers })).json()) as { error: string }).error;
+  assert.equal(await say({ "accept-language": "pl-PL,en" }), "Zaloguj się.");
+  assert.equal(await say({ "accept-language": "de" }), "Sign in.");
+  assert.equal(await say({ "accept-language": "pl", "x-lang": "en" }), "Sign in.");
+  assert.equal(await say({ "x-lang": "en" }, "/api/session?lang=pl"), "Zaloguj się.");
+  const { cookie } = await signIn("10001");
+  const { id } = await ok<{ id: string }>(cookie, "/api/collections", { method: "POST", body: { name: "Both" } });
+  await add(cookie, "x.wav", "xx", { license: "cc-by", collection: id });
+  assert.deepEqual((await ok<CollectionReport>(cookie, `/api/collections/${id}/report`, { headers: { "x-lang": "en" } })).missing[0].what, "Missing: the author, a link to the source");
 });

@@ -5,6 +5,7 @@ import { fileUrl } from "./api.ts";
 import { Player, useApp, type PlayerContext } from "./context.ts";
 import { time } from "./format.ts";
 import { IconButton, Waveform } from "./ui.tsx";
+import { t } from "./lang.ts";
 
 const savedVolume = () => {
   const v = Number(localStorage.getItem("volume") ?? 0.8);
@@ -33,7 +34,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } else start();
     setCurrent(asset);
     el.play().catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) toast("Przeglądarka nie potrafi odtworzyć tego pliku. Pobierz go.", true);
+      if (!(error instanceof DOMException && error.name === "AbortError")) toast(t("Przeglądarka nie potrafi odtworzyć tego pliku. Pobierz go.", "The browser cannot play this file. Download it instead."), true);
     });
   }, [toast]);
 
@@ -63,21 +64,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / e.currentTarget.duration || 0)} />
       {current && (
-        <section className="player" aria-label="Odtwarzacz" data-kind={current.kind}>
-          <button type="button" className="play" aria-label={playing ? "Pauza" : "Odtwarzaj"} onClick={() => toggle()}>
+        <section className="player" aria-label={t("Odtwarzacz", "Player")} data-kind={current.kind}>
+          <button type="button" className="play" aria-label={playing ? t("Pauza", "Pause") : t("Odtwarzaj", "Play")} onClick={() => toggle()}>
             {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
           </button>
           <div className="player-title"><b>{current.title}</b><span>{current.author}</span></div>
           <span className="player-time">{time(progress * seconds)}</span>
           <div className="player-wave">
             <Waveform peaks={current.file.info.peaks ?? []} bars={140} progress={progress} onSeek={(at) => play(current, at)} />
-            <input type="range" min={0} max={1000} value={Math.round(progress * 1000)} aria-label="Miejsce w nagraniu"
+            <input type="range" min={0} max={1000} value={Math.round(progress * 1000)} aria-label={t("Miejsce w nagraniu", "Position")}
               onChange={(e) => play(current, Number(e.target.value) / 1000)} />
           </div>
           <span className="player-time">{time(seconds)}</span>
-          <IconButton label="Powtarzaj" icon={Repeat} active={loop} onClick={() => setLoop(!loop)} />
+          <IconButton label={t("Powtarzaj", "Repeat")} icon={Repeat} active={loop} onClick={() => setLoop(!loop)} />
           <label className="volume"><Volume2 size={18} aria-hidden />
-            <input type="range" min={0} max={1} step={0.01} value={volume} aria-label="Głośność"
+            <input type="range" min={0} max={1} step={0.01} value={volume} aria-label={t("Głośność", "Volume")}
               onChange={(e) => {
                 const v = Number(e.target.value);
                 setVolume(v);
@@ -85,7 +86,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 localStorage.setItem("volume", String(v));
               }} />
           </label>
-          <IconButton label="Zamknij odtwarzacz" icon={X} onClick={close} />
+          <IconButton label={t("Zamknij odtwarzacz", "Close player")} icon={X} onClick={close} />
         </section>
       )}
     </Player>

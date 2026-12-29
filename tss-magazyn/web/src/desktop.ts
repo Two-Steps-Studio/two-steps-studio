@@ -1,6 +1,7 @@
 // The Windows app (desktop/) opens this same page and adds one thing a
 // browser cannot do: dragging real files into Unity, FL Studio or Blender.
 import type { AssetCard } from "../../shared/api.ts";
+import { lang } from "./lang.ts";
 
 type Tauri = { core: { invoke(command: string, args: object): Promise<unknown> } };
 const tauri = (window as { __TAURI__?: Tauri }).__TAURI__;
@@ -9,6 +10,10 @@ const tauri = (window as { __TAURI__?: Tauri }).__TAURI__;
 export let draggingOut = false;
 let report = (_: unknown) => {};
 export const onDragError = (listener: (error: unknown) => void) => { report = listener; };
+
+/** The app answers in both languages (files.rs). */
+export const dragProblem = (error: unknown) =>
+  (error && typeof error === "object" && lang in error ? String((error as Record<string, unknown>)[lang]) : String(error));
 
 /** False in a browser, which drags in its own way. */
 export function startNativeDrag(assets: AssetCard[]): boolean {

@@ -3,6 +3,6 @@
   "identifier": "magazyn",
   "description": "Only the library's own pages may ask the app to fetch and drag files (src/files.rs). Never add other origins or http:// here.",
   "windows": ["main"],
-  "remote": { "urls": ["https://magazyn.twostepsstudio.gg/*"] },
+  "remote": { "urls": ["https://assets.twostepsstudio.gg/*"] },
   "permissions": ["allow-prepare", "allow-drag-out"]
 }

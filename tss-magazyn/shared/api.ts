@@ -1,5 +1,5 @@
 // The JSON the server sends and the page reads.
-import type { Kind, License } from "./catalog.ts";
+import type { Color, Kind, License } from "./catalog.ts";
 
 /** What the uploader's browser measured; every field is optional. */
 export interface FileInfo {
@@ -8,11 +8,16 @@ export interface FileInfo {
   channels?: number;
   /** Loudness over time, 0-100, for the waveform. */
   peaks?: number[];
+  bpm?: number;
+  /** One of KEYS. */
+  key?: string;
   width?: number;
   height?: number;
   triangles?: number;
   materials?: number;
   animations?: number;
+  /** What fills most of the picture, the biggest first. */
+  colors?: Color[];
 }
 
 export interface Me {
@@ -71,6 +76,9 @@ export interface CollectionReport {
   ai: number;
   credits: string;
 }
+/** What copying a collection into a game project needs. */
+export interface CollectionFile { id: string; version: string; kind: Kind; name: string; size: number; sha256: string }
+export interface CollectionFiles { files: CollectionFile[]; notes: string }
 export interface Session {
   me: Me;
   teams: Team[];
@@ -78,6 +86,8 @@ export interface Session {
   maxFile: number;
   used: number;
   free: number;
+  /** The Windows app, once an administrator has put its installer in the library. */
+  installer: { id: string; name: string; size: number } | null;
 }
 export interface UploadState { id: string; received: number; size: number }
 export interface UploadDone { sha256: string; duplicate: { id: string; title: string; deleted: boolean } | null }

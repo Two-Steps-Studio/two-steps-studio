@@ -8,6 +8,7 @@ import { usePlayer } from "./context.ts";
 import { Cover, isAudio } from "./Items.tsx";
 import { IconButton, Waveform } from "./ui.tsx";
 import type { Stage } from "./viewer.ts";
+import { t } from "./lang.ts";
 
 export function Preview({ asset }: { asset: AssetDetail }) {
   const { file } = asset;
@@ -23,7 +24,7 @@ export function Preview({ asset }: { asset: AssetDetail }) {
     return (
       <div className={zoom ? "preview picture zoom" : "preview picture"} onKeyDown={(e) => { if (zoom && e.key === "Escape") { e.stopPropagation(); setZoom(false); } }}>
         <img src={fileUrl(file)} alt={asset.title} onError={() => setFailed(true)} onClick={() => setZoom(!zoom)} />
-        <IconButton label={zoom ? "Zmniejsz" : "Na cały ekran"} icon={Maximize} onClick={() => setZoom(!zoom)} />
+        <IconButton label={zoom ? t("Zmniejsz", "Shrink") : t("Na cały ekran", "Full screen")} icon={Maximize} onClick={() => setZoom(!zoom)} />
       </div>
     );
   }
@@ -36,7 +37,7 @@ function Listen({ asset }: { asset: AssetDetail }) {
   return (
     <div className="preview listen">
       <Waveform peaks={asset.file.info.peaks ?? []} bars={100} progress={mine ? progress : 0} onSeek={(at) => play(asset, at)} />
-      <button type="button" className="play" aria-label={mine && playing ? "Pauza" : "Odtwarzaj"} onClick={() => toggle(asset)}>
+      <button type="button" className="play" aria-label={mine && playing ? t("Pauza", "Pause") : t("Odtwarzaj", "Play")} onClick={() => toggle(asset)}>
         {mine && playing ? <Pause size={22} aria-hidden /> : <Play size={22} aria-hidden />}
       </button>
     </div>
@@ -73,12 +74,12 @@ function Model3D({ asset }: { asset: AssetDetail }) {
   return (
     <div className="preview model" data-state={state}>
       {state === "loading" && <Cover asset={asset} />}
-      <canvas ref={canvas} aria-label={`Model ${asset.title}, obracaj myszą`} />
+      <canvas ref={canvas} aria-label={t(`Model ${asset.title}, obracaj myszą`, `Model ${asset.title}, drag to turn it`)} />
       {state === "ready" && (
         <div className="model-tools">
-          <IconButton label="Siatka modelu" icon={Triangle} active={wireframe} onClick={() => { stage.current?.setWireframe(!wireframe); setWireframe(!wireframe); }} />
-          <IconButton label="Podłoga" icon={Grid3x3} active={grid} onClick={() => { stage.current?.setGrid(!grid); setGrid(!grid); }} />
-          <IconButton label="Widok od nowa" icon={RotateCcw} onClick={() => stage.current?.reset()} />
+          <IconButton label={t("Siatka modelu", "Wireframe")} icon={Triangle} active={wireframe} onClick={() => { stage.current?.setWireframe(!wireframe); setWireframe(!wireframe); }} />
+          <IconButton label={t("Podłoga", "Floor grid")} icon={Grid3x3} active={grid} onClick={() => { stage.current?.setGrid(!grid); setGrid(!grid); }} />
+          <IconButton label={t("Widok od nowa", "Reset view")} icon={RotateCcw} onClick={() => stage.current?.reset()} />
         </div>
       )}
     </div>
@@ -87,7 +88,7 @@ function Model3D({ asset }: { asset: AssetDetail }) {
 
 function Specimen({ asset }: { asset: AssetDetail }) {
   const family = `asset-${asset.file.id}`;
-  const [text, setText] = useState("Zażółć gęślą jaźń 0123456789");
+  const [text, setText] = useState(t("Zażółć gęślą jaźń 0123456789", "The quick brown fox 0123456789 ąćęłńóśźż"));
   const sample = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     const face = new FontFace(family, `url("${fileUrl(asset.file)}")`);
@@ -96,5 +97,5 @@ function Specimen({ asset }: { asset: AssetDetail }) {
     face.load().catch(() => {}); // a broken font shows the text in ours
     return () => { document.fonts.delete(face); };
   }, [family, asset.file]);
-  return <textarea ref={sample} className="preview specimen" value={text} aria-label="Wypróbuj czcionkę" spellCheck={false} onChange={(e) => setText(e.target.value)} />;
+  return <textarea ref={sample} className="preview specimen" value={text} aria-label={t("Wypróbuj czcionkę", "Try the font")} spellCheck={false} onChange={(e) => setText(e.target.value)} />;
 }
