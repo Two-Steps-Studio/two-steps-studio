@@ -39,7 +39,6 @@ pub(crate) fn show(app: &AppHandle, title: &str, text: &str, path: Option<&str>)
     // gives the notification the app's name and icon.
     let toast = Toast::new(&app.config().identifier)
         .title(title)
-        .text1(text)
         .on_activated(move |_| {
             let (app, target) = (clicked.clone(), target.clone());
             let _ = clicked.run_on_main_thread(move || match target {
@@ -48,6 +47,12 @@ pub(crate) fn show(app: &AppHandle, title: &str, text: &str, path: Option<&str>)
             });
             Ok(())
         });
+    // An empty line would still take its place.
+    let toast = if text.is_empty() {
+        toast
+    } else {
+        toast.text1(text)
+    };
     if let Err(err) = toast.show() {
         crate::windows::log_error(app, &format!("notification failed: {err}"));
     }

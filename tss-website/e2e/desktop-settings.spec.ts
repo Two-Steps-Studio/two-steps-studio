@@ -49,7 +49,7 @@ test("news reach the hidden window as one notification, once", async ({ page }) 
   const told = async () => (await appCalls(page)).filter(([c]) => c === "app_notify").map(([, args]) => args);
   await page.goto("/pl/settings");
   await expect.poll(told).toEqual([
-    { title: "Two Steps Studio", text: "mira skomentował(a) Twój wpis", path: expect.stringMatching(/^\/pl\/community\/.+/) },
+    { title: "mira skomentował(a) Twój wpis", text: "Wygląda świetnie, chętnie przetestuję!", path: expect.stringMatching(/^\/pl\/community\/.+/) },
   ]);
   expect(await page.evaluate(() => localStorage.getItem("tss-app-notified:111"))).toBe("2026-12-08T09:30:00Z");
 });

@@ -42,8 +42,8 @@ export function useAppNotifications() {
       const one = fresh.length === 1 ? describeNotification(fresh[0], inbox, language) : null;
       const count = fresh.length === MOST ? `${MOST}+` : String(fresh.length);
       await notifyFromApp(
-        "Two Steps Studio",
         one?.text ?? inbox.newCount.replace("{n}", count),
+        (one && fresh[0].data.excerpt) ?? "",
         withLocale(one?.href ?? "/notifications", language)
       );
     };
