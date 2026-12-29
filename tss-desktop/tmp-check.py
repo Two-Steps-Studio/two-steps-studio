@@ -84,11 +84,11 @@ def click(label):
     l, t, _, _ = rect(menu()); mouse.move(coords=(int(l + x), int(t + y))); time.sleep(.3); shot("hover"); mouse.click(coords=(int(l + x), int(t + y))); time.sleep(2)
     print(label, "-> closed", not menu())
 def play():
-    click("Zagraj"); print(js(inv + "return await inv('game_get_status',{gameId:'7'})"))
+    click("Play"); print(js(inv + "return await inv('game_get_status',{gameId:'7'})"))
 def hide_show():
-    click("Poka"); print("visible", bool(u.IsWindowVisible(win()))); click("Poka"); print("visible", bool(u.IsWindowVisible(win())))
+    click("Show"); print("visible", bool(u.IsWindowVisible(win()))); click("Show"); print("visible", bool(u.IsWindowVisible(win())))
 def update():
-    click("Sprawd"); time.sleep(4); shot("update"); mouse.click(coords=(10, 500)); keyboard.send_keys("{ESC}")
+    click("Check"); time.sleep(4); shot("update"); mouse.click(coords=(10, 500)); keyboard.send_keys("{ESC}")
 def suggest():
     print(js(inv + "return [await inv('game_suggest_install_dir',{folderName:'Duszki'}), await inv('game_suggest_install_dir',{folderName:'..\\\\..\\\\Windows'})]"))
 def microphone():
@@ -97,6 +97,6 @@ def microphone():
     r = rect(win()); mouse.click(coords=((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)); time.sleep(3); shot("microphone"); print(js("return window.mic"))
     js("document.getElementById('mic').remove()")
 def quit_app():
-    click("Zamknij"); time.sleep(3); print("exited", P[0].poll())
+    click("Quit"); time.sleep(3); print("exited", P[0].poll())
 for f in (start, our_menu, click_away, play, hide_show, update, suggest, microphone, quit_app): step(f)
 for p in glob.glob(os.path.join(os.environ["LOCALAPPDATA"], "gg.twostepsstudio.desktop", "logs", "*")): print(p, open(p, encoding="utf-8").read())
