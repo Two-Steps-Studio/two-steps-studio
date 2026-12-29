@@ -16,10 +16,10 @@ export const ISLAND_THEME: Record<Island, { bg: string; ink: string; hoverInk: s
 
 export const islandArt = (island: Island) => artSrc(`island-${island}`);
 
-/** Link-preview image: social sites don't render SVG, so until an island is
+/** Link-preview image: social sites don't render SVG or AVIF, so until an island is
  *  painted (PNG/WebP in public/art/color) use its 1200x630 PNG card from
  *  public/og/ (line art on the island colour). */
 export function islandOgImage(island: Island): string {
-  const art = islandArt(island);
+  const art = artSrc(`island-${island}`, "webp");
   return art.endsWith(".svg") ? `/og/island-${island}.png` : art;
 }

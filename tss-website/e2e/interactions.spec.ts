@@ -30,9 +30,12 @@ test.describe("desktop top bar", () => {
 
   test("Ctrl+K focuses search and shows live results", async ({ page }) => {
     await page.goto("/pl/journal");
-    await page.keyboard.press("Control+k");
     const box = page.getByRole("combobox");
-    await expect(box).toBeFocused();
+    // Shortcuts work once React runs, about 0.1 s after the page has loaded.
+    await expect(async () => {
+      await page.keyboard.press("Control+k");
+      await expect(box).toBeFocused({ timeout: 250 });
+    }).toPass({ timeout: 5000 });
     await box.fill("Skyward");
     await expect(page.getByRole("option", { name: /Skyward Isles/ }).first()).toBeVisible();
   });

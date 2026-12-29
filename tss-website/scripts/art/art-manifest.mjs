@@ -6,9 +6,10 @@
 // the URL, so a repainted file under the same name is not served from cache.
 //
 // PNGs straight from Krita are huge (an island is 2360 px wide, ~650 KB) and
-// the site is served from kenic's home connection, so each PNG also gets a
-// smaller WebP copy in public/art/web (not in git, rebuilt when the PNG
-// changes). The site serves that copy; the PNG stays the source.
+// the site is served from kenic's home connection, so each PNG also gets
+// smaller copies in public/art/web (not in git, rebuilt when the PNG
+// changes): AVIF, which the site serves, and WebP, about twice as heavy, for
+// browsers without AVIF and for link previews. The PNG stays the source.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -23,6 +24,10 @@ const EXT = /\.(webp|png|svg)$/i;
 const RANK = { webp: 0, svg: 1, png: 2 };
 // Widest the site ever draws a file (an island at 2x on a wide screen).
 const MAX_WIDTH = 1100;
+const FORMATS = {
+  avif: { quality: 60, effort: 4 },
+  webp: { quality: 80, alphaQuality: 90, effort: 5 },
+};
 
 let files = [];
 try {
@@ -37,28 +42,28 @@ for (const file of files) {
 const version = (name, ext) =>
   createHash("sha1").update(readFileSync(path.join(dir, `${name}.${ext}`))).digest("hex").slice(0, 8);
 
-// WebP copy of a PNG, named by the PNG's hash and the width, so an unchanged
+// Copies of a PNG, named by the PNG's hash and the width, so an unchanged
 // PNG is not converted again. Old copies are removed.
 mkdirSync(webDir, { recursive: true });
 const keep = new Set();
 const manifest = {};
-for (const [name, ext] of Object.entries(best).sort(([a], [b]) => a.localeCompare(b))) {
+await Promise.all(Object.entries(best).sort(([a], [b]) => a.localeCompare(b)).map(async ([name, ext]) => {
   const v = version(name, ext);
   if (ext !== "png") {
     manifest[name] = { ext, v };
-    continue;
+    return;
   }
-  const webName = `${name}-${v}-${MAX_WIDTH}.webp`;
-  keep.add(webName);
-  const webPath = path.join(webDir, webName);
-  if (!existsSync(webPath)) {
+  manifest[name] = { ext, v, web: `${name}-${v}-${MAX_WIDTH}` };
+  for (const [format, options] of Object.entries(FORMATS)) {
+    const file = `${manifest[name].web}.${format}`;
+    keep.add(file);
+    if (existsSync(path.join(webDir, file))) continue;
     await sharp(path.join(dir, `${name}.png`))
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-      .webp({ quality: 80, alphaQuality: 90, effort: 5 })
-      .toFile(webPath);
+      .toFormat(format, options)
+      .toFile(path.join(webDir, file));
   }
-  manifest[name] = { ext, v, web: webName };
-}
+}));
 for (const file of readdirSync(webDir)) if (!keep.has(file)) rmSync(path.join(webDir, file));
 
 const next = JSON.stringify(manifest, null, 2) + "\n";

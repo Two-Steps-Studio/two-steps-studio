@@ -1,3 +1,4 @@
+import { smallAvatarUrl } from "@/lib/discord-avatar";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import type { Author, Post } from "@/lib/community";
@@ -24,7 +25,7 @@ export function AuthorLine({ author, lang, time }: { author: Author | null; lang
   const inner = (
     <>
       {author?.avatar_url ? (
-        <img src={author.avatar_url} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+        <img src={smallAvatarUrl(author.avatar_url)} alt="" loading="lazy" className="size-9 shrink-0 rounded-full object-cover" />
       ) : (
         <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-ocean-bg font-bold text-ocean-ink">
           {name.slice(0, 1).toUpperCase()}

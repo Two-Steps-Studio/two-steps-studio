@@ -6,7 +6,6 @@ import { askConfirm } from "@/components/ui/confirm";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { useLanguage } from "@/hooks/use-translation";
 import { answerUpdate, onAppDownload, onAppMessage, takeAppMessage } from "@/lib/desktop-messages";
-import { messages } from "@/locales";
 import { ContextMenu } from "./ContextMenu";
 
 const UPDATE_TOAST = "app-update";
@@ -46,9 +45,9 @@ export function DesktopShell() {
 }
 
 function Shell() {
-  const { language } = useLanguage();
+  const { messages } = useLanguage();
   // Not from `t`, which is a new object on every page: the effect would run again.
-  const ta = messages[language].nativeUi.app;
+  const ta = messages.nativeUi.app;
 
   useEffect(() => {
     document.addEventListener("keydown", onKeyDown);

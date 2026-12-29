@@ -6,16 +6,9 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n";
 export { DEFAULT_LOCALE, LOCALES, type Locale };
 export type LocaleMessages = Messages;
 
-// Both locales are bundled: the language comes from the URL and is known
-// during server rendering, so the first HTML is already in the right
-// language (no client-side swap after hydration).
+// Server code only. In a client component take the texts from useLanguage():
+// importing this there sends both languages (60 KB) to every visitor.
 export const messages: Record<Locale, LocaleMessages> = {
   pl: pl as unknown as LocaleMessages,
   en: en as unknown as LocaleMessages,
 };
-
-export async function loadMessages(locale: Locale): Promise<LocaleMessages> {
-  return messages[locale];
-}
-
-export function preloadLocale(_locale: Locale): void {}

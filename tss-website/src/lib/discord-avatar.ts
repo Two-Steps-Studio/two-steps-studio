@@ -13,7 +13,8 @@
 // through anyway.
 const DISCORD_CDN_HOSTS = new Set(["cdn.discordapp.com", "media.discordapp.net"]);
 
-export function toProxiedAvatarUrl(url?: string | null): string | undefined {
+export function toProxiedAvatarUrl(url?: string | null, size?: AvatarSize): string | undefined {
+  url = smallAvatarUrl(url, size);
   if (!url) return undefined;
   try {
     const parsed = new URL(url);
@@ -25,4 +26,17 @@ export function toProxiedAvatarUrl(url?: string | null): string | undefined {
     // using it as-is.
   }
   return url;
+}
+
+type AvatarSize = 128 | 256;
+
+/**
+ * A Discord avatar as WebP at the size it is shown (2x): the PNG Discord
+ * gives by default is 80 KB, this is 5-10. Other addresses, and animated
+ * GIFs, come back unchanged.
+ */
+export function smallAvatarUrl(url?: string | null, size: AvatarSize = 128): string | undefined {
+  if (!url) return undefined;
+  const avatar = /^(https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/avatars\/\d+\/\w+)(?:\.(?:png|jpe?g|webp))?(?:\?.*)?$/.exec(url);
+  return avatar ? `${avatar[1]}.webp?size=${size}` : url;
 }

@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   // Self-contained Node server (`.next/standalone`): the Docker image
   // (Dockerfile) runs it without the full node_modules tree.
   output: 'standalone',
+  poweredByHeader: false,
   // PostHog's API uses trailing slashes; without this Next would redirect
   // /ingest/e/ to /ingest/e before the rewrite below runs.
   skipTrailingSlashRedirect: true,
@@ -180,7 +181,7 @@ const nextConfig: NextConfig = {
       {
         source: '/_next/image(.*)',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, must-revalidate' },
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
         ],
       },
       // Build output: every file name carries a content hash, so it never

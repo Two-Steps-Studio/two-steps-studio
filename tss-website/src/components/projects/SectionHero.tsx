@@ -29,7 +29,7 @@ export function SectionHero({ island, scene, islandName, title, lead, className 
         <h1 className="headline break-words text-4xl sm:text-5xl xl:text-7xl">{title}</h1>
         {lead && <p className="max-w-xl text-base font-medium md:text-lg">{lead}</p>}
       </div>
-      <Scene name={scene} className="mx-auto w-60 shrink-0 md:mx-0 md:w-72 xl:w-96" />
+      <Scene name={scene} eager className="mx-auto w-60 shrink-0 md:mx-0 md:w-72 xl:w-96" />
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { artSrc } from "@/lib/art";
 import { layoutCity, type IslandKind } from "./city-layout";
 import { CityViewport } from "./CityViewport";
@@ -34,6 +35,8 @@ const walkers: { look: string; island?: number; offset: number }[] = [
 ];
 
 export function IslandCity({ islands, label, seed = 7 }: { islands: CityIsland[]; label: string; seed?: number }) {
+  // The largest thing on the first screen. Browsers find an <image> in SVG late.
+  preload(artSrc(`island-${islands[0].kind}`), { as: "image", fetchPriority: "high" });
   const city = layoutCity(islands.map((s) => s.kind), seed);
   // The island files keep room above the ground for tall props; the
   // tallest one ends well below that, so crop the empty sky.
