@@ -47,7 +47,7 @@ tauri-plugin-window-state = "2"
 windows-registry = "0.101"
 # Notifications (notify.rs), on the same windows crate as tauri.
 tauri-winrt-notification = "0.9"
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     "Win32_Storage_FileSystem",
