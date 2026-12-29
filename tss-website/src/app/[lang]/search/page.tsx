@@ -6,6 +6,9 @@ import { SEARCH_MAX_LENGTH, searchTerm } from "@/lib/search";
 import { listRecentProjects, searchPodcasts, searchProjects, searchTracks } from "@/lib/projects-data";
 import { searchJournal } from "@/lib/journal-data";
 import { messages } from "@/locales";
+import { getAudioPlugins } from "@/lib/audio-plugins-server";
+import { matchPlugins } from "@/lib/plugin-info";
+import { PluginTiles } from "@/components/projects/IslandPlugins";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { JournalCard } from "@/components/journal/JournalCard";
 import { RecordsSection } from "@/components/projects/RecordsSection";
@@ -29,10 +32,10 @@ export default async function SearchPage({ params, searchParams }: Props) {
   // One list that fails must not hide what the others found.
   let failed = false;
   const orEmpty = <T,>(list: Promise<T[]>) => list.catch((): T[] => { failed = true; return []; });
-  const [projects, tracks, podcasts, entries] = term
-    ? await Promise.all([orEmpty(searchProjects(term)), orEmpty(searchTracks(term)), orEmpty(searchPodcasts(term)), orEmpty(searchJournal(term))])
-    : [[], [], [], []];
-  const found = projects.length + tracks.length + podcasts.length + entries.length > 0;
+  const [projects, plugins, tracks, podcasts, entries] = term
+    ? await Promise.all([orEmpty(searchProjects(term)), orEmpty(getAudioPlugins().then((list) => matchPlugins(list ?? [], term))), orEmpty(searchTracks(term)), orEmpty(searchPodcasts(term)), orEmpty(searchJournal(term))])
+    : [[], [], [], [], []];
+  const found = projects.length + plugins.length + tracks.length + podcasts.length + entries.length > 0;
 
   // Something to open when there is nothing to show.
   const recent = found ? [] : await listRecentProjects(3);
@@ -79,6 +82,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
               <ProjectCard key={p.id} project={p} lang={lang} showIsland />
             ))}
           </div>
+        </section>
+      )}
+
+      {plugins.length > 0 && (
+        <section aria-labelledby="search-plugins" className="flex flex-col gap-4">
+          <h2 id="search-plugins" className="text-2xl">{messages[lang].recordsPlugins.title}</h2>
+          <div className="sm:max-w-3xl"><PluginTiles plugins={plugins} lang={lang} /></div>
         </section>
       )}
 

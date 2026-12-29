@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { createPublicClient } from '@/lib/supabase-server'
+import { PLUGIN_INFO } from '@/lib/plugin-info'
 import { LOCALES, withLocale } from '@/lib/i18n'
 
 // Dynamic detail pages (projects at /<island>/<slug>, records/music/[id], news/[id],
@@ -181,6 +182,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     },
+    ...Object.keys(PLUGIN_INFO).map((slug) => ({
+      url: `${baseUrl}/records/plugins/${slug}`,
+      lastModified: today,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    })),
     {
       url: `${baseUrl}/records/music`,
       lastModified: today,

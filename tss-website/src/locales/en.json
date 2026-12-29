@@ -813,7 +813,16 @@
       }
     },
     "whatsNew": "What's new in {version}",
-    "installer": "Installer"
+    "installer": "Installer",
+    "more": "What it does",
+    "start": "Getting started",
+    "steps": [
+      "Download the installer and run it. It needs 64-bit Windows.",
+      "Open your DAW and rescan plugins. In FL Studio: Options > Manage plugins > Find installed plugins."
+    ],
+    "license": "Free, also for music you sell. No account needed.",
+    "files": "Download",
+    "back": "Plugins"
   },
   "recordsMusic": {
     "genreOther": "Other",
