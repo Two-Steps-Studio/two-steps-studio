@@ -1,0 +1,47 @@
+# Private copies of every studio repository, on the NAS (README.md).
+# setup.sh starts it. Reachable only from the home network: no tunnel.
+name: tss-repo
+services:
+  forgejo:
+    # 15 is the LTS line, supported until July 2027.
+    image: data.forgejo.org/forgejo/forgejo:15-rootless
+    container_name: tss-repo
+    restart: unless-stopped
+    environment:
+      FORGEJO__DEFAULT__APP_NAME: Repo studia
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__server__HTTP_PORT: "3030"
+      FORGEJO__server__ROOT_URL: ${REPO_URL:?}
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__server__LFS_START_SERVER: "true"
+      FORGEJO__server__OFFLINE_MODE: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__actions__ENABLED: "false"
+      FORGEJO__packages__ENABLED: "false"
+      FORGEJO__mirror__DISABLE_NEW_PUSH: "true"
+      FORGEJO__migrations__ALLOWED_DOMAINS: ${REPO_SOURCE_DOMAINS:-github.com,*.github.com}
+      FORGEJO__migrations__ALLOW_LOCALNETWORKS: ${REPO_SOURCE_LOCAL:-false}
+      # A game repository can take long to copy the first time.
+      FORGEJO__git_0X2E_timeout__MIGRATE: "14400"
+      FORGEJO__git_0X2E_timeout__MIRROR: "7200"
+      # Commits that GitHub no longer has are never cleaned up here.
+      FORGEJO__git_0X2E_config__gc_0X2E_pruneExpire: never
+      # Less memory for large files, at the cost of some disk space.
+      FORGEJO__git_0X2E_config__core_0X2E_bigFileThreshold: 32m
+      FORGEJO__git_0X2E_config__pack_0X2E_threads: "1"
+      FORGEJO__git_0X2E_config__pack_0X2E_windowMemory: 64m
+    ports:
+      - "${REPO_PORT:-3030}:3030"
+    volumes:
+      - "${REPO_DATA:?}/forgejo:/var/lib/gitea"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:3030/api/healthz]
+      interval: 10s
+      start_period: 60s
+    # The website, the bot and the database live on the same machine.
+    mem_limit: 1g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

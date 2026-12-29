@@ -75,6 +75,7 @@ tss/
 │
 ├── tss-desktop/         # Tauri 2 desktop app (src-tauri/)
 ├── tss-supabase/        # self-hosted Supabase on the NAS: install, move, backups (README.md)
+├── tss-repo/            # private copies of all GitHub repos on the NAS: Forgejo + sync.py (README.md)
 └── do-pomalowania/      # line-art templates to paint, not shipped
 ```
 
