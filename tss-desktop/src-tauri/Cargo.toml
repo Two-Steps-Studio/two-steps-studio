@@ -44,7 +44,7 @@ tauri-plugin-window-state = "2"
 # them as administrator, and which program has a plugin open. Versions Tauri
 # already pulls in.
 [target.'cfg(windows)'.dependencies]
-windows-registry = "0.6"
+windows-registry = "0.101"
 # Notifications (notify.rs), on the same windows crate as tauri.
 tauri-winrt-notification = "0.9"
 windows-sys = { version = "0.61", features = [
