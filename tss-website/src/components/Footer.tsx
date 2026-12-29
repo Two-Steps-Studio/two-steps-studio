@@ -6,7 +6,7 @@ import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import Link from "@/components/locale-link";
 import { Cloud, GrassLine, MiniSprite } from "@/components/doodles/Doodles";
-import { DISCORD_PATH, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
+import { DISCORD_PATH, GITHUB_URL, LINKTREE_URL, YOUTUBE_URL } from "@/lib/links";
 import { ISLAND_NAV, SECONDARY_NAV } from "@/lib/navigation";
 
 const HELP = [
@@ -20,6 +20,7 @@ const PROFILES = [
     { href: DISCORD_PATH, label: "Discord" },
     { href: YOUTUBE_URL, label: "YouTube" },
     { href: GITHUB_URL, label: "GitHub" },
+    { href: LINKTREE_URL, label: "Linktree" },
 ];
 
 const LINK = "inline-block py-1 pointer-coarse:py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink";

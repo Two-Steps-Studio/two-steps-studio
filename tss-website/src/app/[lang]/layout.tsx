@@ -19,7 +19,7 @@ import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import Analytics from "@/components/Analytics";
-import { DISCORD_URL, GITHUB_URL, YOUTUBE_URL } from "@/lib/links";
+import { DISCORD_URL, GITHUB_URL, LINKTREE_URL, YOUTUBE_URL } from "@/lib/links";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 import { AVIF_FALLBACK } from "@/lib/art";
 
@@ -127,6 +127,7 @@ export function generateJsonLd() {
       DISCORD_URL,
       YOUTUBE_URL,
       GITHUB_URL,
+      LINKTREE_URL,
     ],
     // The address shown on /contact.
     contactPoint: {
