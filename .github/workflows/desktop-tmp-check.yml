@@ -1,0 +1,32 @@
+name: Desktop temporary Windows check
+on:
+  push:
+    branches: [claude/project-thread-8e74cr]
+permissions:
+  contents: read
+jobs:
+  windows:
+    timeout-minutes: 50
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: tss-desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: tss-desktop/src-tauri -> target }
+      - run: cargo test --lib settings notify
+        working-directory: tss-desktop/src-tauri
+        continue-on-error: true
+      - run: npm ci && npx tauri build --debug --bundles nsis
+        working-directory: tss-desktop
+        shell: bash
+      - run: pip install websocket-client pywinauto pillow
+      - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        continue-on-error: true
+        shell: powershell
+      - run: python tss-desktop/tmp-check.py
+        env: { PYTHONIOENCODING: utf-8 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots, path: shots }
