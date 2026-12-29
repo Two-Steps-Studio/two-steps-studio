@@ -149,19 +149,16 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       {onAccountNote}
       {isBusy && progress && (
         <div className="space-y-2">
-          <div className="text-[var(--text-muted)] text-xs truncate">
-            {progress.currentFile} ({progress.fileIndex}/{progress.fileCount})
+          <div className="text-[var(--text-muted)] text-xs tabular-nums truncate">
+            {speed
+              ? t.compGameInstall.speed
+                  .replace("{speed}", formatBytes(speed))
+                  .replace("{minutes}", String(minutesLeft(progress.bytesTotal - progress.bytesDone, speed)))
+              : `${progress.currentFile} (${progress.fileIndex}/${progress.fileCount})`}
           </div>
           <Progress value={progress.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} />
           <div className="flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
             <span>{formatBytes(progress.bytesDone)} / {formatBytes(progress.bytesTotal)}</span>
-            {speed && (
-              <span>
-                {t.compGameInstall.speed
-                  .replace("{speed}", formatBytes(speed))
-                  .replace("{minutes}", String(minutesLeft(progress.bytesTotal - progress.bytesDone, speed)))}
-              </span>
-            )}
             <button type="button" onClick={cancel} className="text-red-700 hover:underline dark:text-red-400">{t.compGameInstall.cancel}</button>
           </div>
         </div>
