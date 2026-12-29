@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useLanguage } from "../hooks/use-translation";
 import { DISCORD_URL } from "@/lib/links";
 import { Button } from "./ui/button";
+import { Scene } from "./Scene";
 import { GrassLine, MiniSprite } from "./doodles/Doodles";
 
 // The client-only tail of Discover: live Discord numbers and the newsletter.
@@ -21,12 +22,15 @@ export function HomeClient() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <section className="flex flex-col items-start gap-6 rounded-[1.75rem] bg-records-art p-8 text-on-accent md:p-12">
+      <section className="flex flex-col gap-6 rounded-[1.75rem] bg-records-art p-8 text-on-accent md:p-12 lg:max-xl:p-8">
         <h2 className="headline text-4xl md:text-5xl">{t.discover.discordTitle}</h2>
         <DiscordStatsLive />
-        <Button asChild size="lg" className="mt-auto bg-on-accent text-white hover:bg-on-accent/85">
-          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">{t.discover.discordCta}</a>
-        </Button>
+        <div className="mt-auto flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between lg:max-xl:flex-col lg:max-xl:items-start">
+          <Button asChild size="lg" className="bg-on-accent text-white hover:bg-on-accent/85">
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">{t.discover.discordCta}</a>
+          </Button>
+          <Scene name="voice" className="w-60 shrink-0 max-sm:self-center lg:max-xl:self-center" />
+        </div>
       </section>
 
       {/* Newsletter: a letter on paper, with the city's ground under it */}

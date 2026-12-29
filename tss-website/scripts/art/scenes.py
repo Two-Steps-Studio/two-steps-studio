@@ -638,6 +638,147 @@ def search(a):
         a.dot(x, y, 5)
 
 
+def create(a):
+    tree(a, 122, 452, .9)
+    bush(a, 690, 462, 1)
+    # A sketchbook as big as its authors, leaning on its own back cover.
+    a.p("M520 200 L590 494 H556 L500 230 Z", WOOD_D)
+    a.r(236, 176, 304, 312, STUDIO[1], 10)
+    a.r(248, 186, 280, 292, WHITE, 4, 4)
+    for y in range(206, 470, 32):
+        a.p(f"M226 {y} h26", sw=6)
+        a.e(256, y, 4, fill=DARK, sw=2)
+    # The first idea: an island, as a sketch.
+    a.p("M292 352 Q394 324 496 352 Q488 380 456 388 L430 420 L394 446 L362 416 L330 390 Q298 380 292 352 Z", STUDIO[0], 4)
+    a.e(394, 352, 102, 17, GRASS, 4)
+    a.p("M352 350 V306 H404 V350 Z", WHITE, 4)
+    a.p("M342 308 L378 276 L414 308 Z", RED, 4)
+    a.p("M448 350 v-22", sw=4)
+    a.e(448, 314, 16, 18, "#23a045", 4)
+    a.e(478, 228, 17, fill=YELLOW, sw=4)
+    a.p("M286 216 h70 M286 232 h44 M300 268 q20 -16 38 -4 M330 258 l9 6 l-9 7", sw=3)
+    # Pencils in the ground, taller than a sprite.
+    for x, y, h, c, d in ((176, 500, 190, YELLOW, DEV[1]), (208, 516, 132, RED, GAMES[1])):
+        a.box(x - 13, y - h + 34, 26, h - 34, c, d, 2, .35)
+        a.p(f"M{x - 13} {y - h + 36} L{x} {y - h} L{x + 13} {y - h + 36} Z", "#f0cfa0")
+        a.p(f"M{x - 5} {y - h + 14} L{x} {y - h} L{x + 5} {y - h + 14} Z", DARK, 3)
+    sprite(a, 604, 514, STUDIO, 1.95, "wonder", None, "up", "down")
+    sprite(a, 330, 524, DEV, 1.3, "happy", "paper")
+
+
+def build(a):
+    pine(a, 692, 450, .9)
+    # Crane: mast, jib, and the next block on its rope.
+    a.p("M176 496 L188 470 H252 L264 496 Z", GREY)
+    a.p("M198 472 V176 H242 V472 Z", YELLOW)
+    for y in range(176, 460, 42):
+        a.p(f"M198 {y} L242 {y + 42} M242 {y} L198 {y + 42}", sw=4)
+    a.p("M220 132 L130 176 M220 132 L540 176", sw=4)
+    a.p("M118 172 H560 V194 H118 Z", YELLOW)
+    a.box(118, 186, 52, 42, GREY, GREY_D, 3)
+    a.p("M206 176 L220 130 L234 176 Z", YELLOW)
+    a.r(244, 196, 46, 46, SKY, 4)
+    a.p("M480 194 V246 M480 246 L450 272 M480 246 L510 272", sw=4)
+    a.box(444, 270, 72, 62, ORANGE, "#c65f00", 5, .22)
+    # What stands already.
+    for x, y, c in ((336, 424, STUDIO), (412, 424, GAMES), (488, 424, RECORDS), (374, 352, FILMS)):
+        a.box(x, y, 74, 70, c[0], c[1], 5, .22)
+    a.r(434, 446, 28, 48, WOOD, 2, 4)
+    a.r(354, 442, 28, 26, WHITE, 2, 4)
+    a.p("M368 442 v26 M354 455 h28", sw=3)
+    a.r(506, 442, 28, 26, WHITE, 2, 4)
+    a.p("M520 442 v26 M506 455 h28", sw=3)
+    a.p("M398 376 l22 12 l-22 12 z", WHITE, 4)
+    sprite(a, 618, 512, DEV, 1.9, "happy", None, "up", "up")
+    # Hard hat.
+    a.p("M572 412 Q574 366 618 366 Q662 366 664 412 Z", ORANGE)
+    a.p("M560 412 H676", sw=8)
+    a.p("M618 368 V408", sw=5)
+    sprite(a, 296, 520, STUDIO, 1.4, "wonder", "paper")
+
+
+def inspire(a):
+    lamp(a, 98, 468, .95)
+    pine(a, 712, 452, .85)
+    # A little theatre.
+    a.r(196, 172, 408, 270, DARK, 8)
+    a.r(214, 206, 372, 228, "#fff0b8", 2, 4)
+    a.p("M400 206 L300 434 H500 Z", WHITE, 0) if not a.line else None
+    a.p("M214 206 H300 Q292 330 246 434 H214 Z", RED)
+    a.p("M586 206 H500 Q508 330 554 434 H586 Z", RED)
+    a.p("M240 210 Q242 330 226 432 M270 210 Q268 330 238 432 M560 210 Q558 330 574 432 M530 210 Q532 330 562 432", sw=3)
+    for i in range(6):
+        x = 214 + i * 62
+        a.p(f"M{x} 204 H{x + 62} Q{x + 31} 262 {x} 204 Z", GAMES[0])
+    a.r(188, 164, 424, 42, YELLOW, 8)
+    for i in range(9):
+        a.e(214 + i * 46.5, 185, 7, fill=WHITE, sw=3)
+    a.box(172, 430, 456, 58, WOOD, WOOD_D, 5, .06)
+    a.p("M176 450 H624 M260 450 V486 M352 450 V486 M448 450 V486 M540 450 V486", sw=3)
+    sprite(a, 400, 432, STUDIO, 1.9, "bliss", None, "up", "up")
+    # The audience.
+    for x, c, f, pr in ((236, GAMES, "happy", None), (330, RECORDS, "bliss", "headphones"), (560, FILMS, "wonder", None), (470, DEV, "happy", None)):
+        sprite(a, x, 530, c, 1.25, f, pr, "up", "up")
+
+
+def voice(a):
+    tree(a, 128, 450, .95)
+    lamp(a, 690, 462, 1.1)
+    # A sofa for everyone on the voice channel.
+    a.box(204, 316, 392, 132, STUDIO[0], STUDIO[1], 26, .1)
+    a.p("M400 320 V420", sw=4)
+    sprite(a, 306, 440, RECORDS, 1.75, "bliss", "headphones", "up", "out")
+    sprite(a, 408, 440, GAMES, 1.75, "happy", None, "down", "down")
+    sprite(a, 506, 440, DEV, 1.75, "wonder", "headphones", "out", "up")
+    a.box(214, 428, 372, 56, STUDIO[0], STUDIO[1], 14, .08)
+    a.p("M338 432 V482 M462 432 V482", sw=4)
+    for x in (178, 566):
+        a.box(x, 384, 58, 104, STUDIO[0], STUDIO[1], 22, .3)
+    # Snacks and a microphone on a low table.
+    a.p("M330 522 v16 M470 522 v16", sw=8)
+    a.e(400, 512, 104, 20, WOOD)
+    a.e(400, 506, 26, 7, DARK, 4)
+    a.p("M400 504 V476", sw=6)
+    a.r(386, 440, 28, 42, GREY, 14, 4)
+    a.p("M386 456 h28 M386 466 h28", sw=3)
+    a.p("M330 508 l-5 -24 h32 l-5 24 Z", RED, 4)
+    a.p("M326 484 q-2 -12 8 -10 q6 -12 14 -2 q12 -2 8 12 z", WHITE, 3.5)
+    a.r(452, 484, 20, 24, SKY, 3, 4)
+
+
+def cinema(a):
+    pine(a, 118, 454, .9)
+    # A screen in the open air.
+    a.p("M236 180 V500 M596 180 V488", sw=11)
+    a.r(222, 160, 388, 232, DARK, 8)
+    a.r(236, 174, 360, 204, "#ffd9a8", 3, 4)
+    a.e(416, 306, 58, fill=ORANGE, sw=4)
+    a.p("M238 318 Q300 292 356 316 T476 314 T594 308 V376 H238 Z", SKY, 4)
+    a.p("M400 330 h120 l-18 26 h-84 z", WOOD, 4)
+    a.p("M456 328 V244 M456 248 L508 318 H456 Z M448 262 L414 318 H448 Z", WHITE, 4)
+    a.p("M262 344 h40 M330 360 h44 M540 340 h30", sw=3)
+    # Projector.
+    a.p("M640 430 L610 520 M640 430 L672 520 M640 430 V508", sw=8)
+    a.box(596, 372, 92, 60, FILMS[0], FILMS[1], 8)
+    a.e(618, 352, 24, fill=GREY)
+    a.e(618, 352, 7, fill=DARK, sw=3)
+    a.e(668, 350, 24, fill=GREY)
+    a.e(668, 350, 7, fill=DARK, sw=3)
+    a.p("M596 388 L570 378 V424 L596 414 Z", DARK)
+    # The front row, and a bucket of popcorn.
+    sprite(a, 320, 512, FILMS, 1.75, "happy", None, "down", "out")
+    sprite(a, 504, 514, STUDIO, 1.7, "wonder", None, "up", "down")
+    a.p("M386 528 L376 462 H440 L430 528 Z", WHITE)
+    a.p("M394 464 l5 62 M422 464 l-5 62", RED, 9 if not a.line else 4)
+    a.p("M374 462 q-6 -18 12 -18 q6 -16 20 -6 q16 -8 20 8 q18 0 14 16 z", YELLOW)
+    # Clapperboard.
+    a.r(182, 490, 62, 42, DARK, 3)
+    a.p("M182 490 L178 476 L238 462 L242 476 Z", WHITE, 4)
+    a.p("M194 472 l8 12 M212 468 l8 12", sw=5)
+
+
+# Add new scenes at the end: the place in the list seeds the grass and stones,
+# and templates that are being painted must not change.
 SCENES = {
     "music": (RECORDS, music, "Muzyka"),
     "podcasts": (RECORDS, podcasts, "Podcasty"),
@@ -654,6 +795,11 @@ SCENES = {
     "download": (STUDIO, download, "Pobierz aplikację"),
     "recruitment": (DEV, recruitment, "Rekrutacja"),
     "search": (STUDIO, search, "Szukaj"),
+    "create": (STUDIO, create, "Create"),
+    "build": (STUDIO, build, "Build"),
+    "inspire": (STUDIO, inspire, "Inspire"),
+    "voice": (RECORDS, voice, "Discord"),
+    "cinema": (FILMS, cinema, "Films"),
 }
 
 

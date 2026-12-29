@@ -15,12 +15,13 @@ export function artSrc(name: string): string {
   return art.web ? `/art/web/${art.web}` : `/art/color/${name}.${art.ext}?v=${art.v}`;
 }
 
-/** The small islands from scripts/art/scenes.py, one per page. */
+/** The small islands from scripts/art/scenes.py: one per page, and a few for sections. */
 export const SCENES = [
   "music", "podcasts", "beats", "plugins",
   "library", "games-about",
   "tools", "dev-about",
   "community", "journal", "collaborate", "contact", "download", "recruitment", "search",
+  "create", "build", "inspire", "voice", "cinema",
 ] as const;
 export type SceneName = (typeof SCENES)[number];
 

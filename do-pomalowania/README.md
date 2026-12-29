@@ -47,7 +47,7 @@ Kolejność od najczęściej oglądanych. Wystarczy robić po jednej.
 
 | Kolejność | Nazwa pliku | Gdzie na stronie |
 |---|---|---|
-| 1 | `scene-community` | Społeczność |
+| 1 | `scene-community` | Społeczność i strona główna |
 | 2 | `scene-journal` | Journal |
 | 3 | `scene-library` | Games > Biblioteka gier |
 | 4 | `scene-plugins` | Records > Wtyczki |
@@ -56,12 +56,17 @@ Kolejność od najczęściej oglądanych. Wystarczy robić po jednej.
 | 7 | `scene-beats` | Records > Beaty |
 | 8 | `scene-podcasts` | Records > Podcasty, strona serii |
 | 9 | `scene-tools` | Dev > Narzędzia |
-| 10 | `scene-collaborate` | Współpraca |
+| 10 | `scene-collaborate` | Współpraca i strona główna |
 | 11 | `scene-contact` | Kontakt |
 | 12 | `scene-games-about` | Games > O grach |
 | 13 | `scene-dev-about` | Dev > O nas |
 | 14 | `scene-recruitment` | Rekrutacja |
 | 15 | `scene-search` | Szukaj |
+| 16 | `scene-voice` | strona główna, ramka Discorda |
+| 17 | `scene-create` | Studio, krok Create |
+| 18 | `scene-build` | Studio, krok Build |
+| 19 | `scene-inspire` | Studio, krok Inspire |
+| 20 | `scene-cinema` | Films, dopóki nie ma tam projektów |
 
 Wysepka może wyglądać inaczej niż szablon: rysunek w środku płótna możesz zmieniać, jak chcesz. Ważne tylko, żeby nic nie wisiało w powietrzu i żeby na wyspie nie było nazwy działu.
 
