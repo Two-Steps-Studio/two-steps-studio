@@ -17,6 +17,10 @@ const SURFACES =
   'h1, h2, h3, button, [data-slot="button"], input, textarea, select, header, nav a, [data-slot="card"], .glass';
 const COL = 3; // px per column of settled snow
 const SWEEP_RADIUS = 48;
+// Falling snow is slow, so 30 pictures a second are enough; a full-screen one
+// at the screen's own rate (up to 144+) took its time from scrolling. Settled
+// snow has to keep up with the page it lies on.
+const FRAME_MS = 1000 / 30;
 
 // z is depth (0.3 far .. 1 near): far flakes are smaller, slower, fainter.
 // A few "near" flakes pass right in front of the viewer: big, faint and
@@ -334,6 +338,8 @@ export default function SeasonalSnow({ settle }: { settle: boolean }) {
     let last = performance.now();
     let raf = 0;
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!settle && now - last < FRAME_MS - 2) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       readSurfaces(now);
@@ -437,8 +443,6 @@ export default function SeasonalSnow({ settle }: { settle: boolean }) {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
-
-      raf = requestAnimationFrame(frame);
     };
 
     const onVisibility = () => {

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { X, Sun, Moon, Settings, LayoutDashboard } from "lucide-react";
 import { usePathname } from "@/lib/locale-navigation";
 import { useSidebar } from "@/hooks/use-sidebar";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { useSectionTheme } from "../hooks/use-section-theme";
 import { useLanguage } from "../hooks/use-translation";
 import { useTheme } from "next-themes";
@@ -16,7 +16,7 @@ import { useMounted } from "@/hooks/use-mounted";
 import { getProfileId } from "@/lib/profile-id";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { MAIN_NAV, ISLAND_NAV, SECONDARY_NAV, isActivePath, type NavItem } from "@/lib/navigation";
+import { MAIN_NAV, ISLAND_NAV, ISLAND_SECTIONS, SECONDARY_NAV, isActivePath, type NavItem } from "@/lib/navigation";
 
 export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
   const pathname = usePathname();
@@ -116,10 +116,11 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
   const isVisible = (item: NavItem) => !item.island || categoryVisibility[item.island];
 
-  // The one island whose pages are open beside the menu.
-  const [openIsland, setOpenIsland] = useState<string | null>(null);
-  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(openTimer.current), []);
+  // One island has its pages open: the one you are on, until an arrow opens
+  // another (or closes it). Going to another page starts over.
+  const here = ISLAND_NAV.find((item) => [item, ...ISLAND_SECTIONS[item.island!]].some(({ href }) => isActivePath(pathname, href)));
+  const [chosen, setChosen] = useState<{ on: string; href: string | null } | null>(null);
+  const openIsland = chosen?.on === pathname ? chosen.href : here?.href;
 
   const renderItem = (item: NavItem) => (
     <SidebarItem
@@ -127,12 +128,7 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
       item={item}
       pathname={pathname}
       open={openIsland === item.href}
-      onOpen={(open, delay = 0) => {
-        clearTimeout(openTimer.current);
-        const apply = () => setOpenIsland((now) => (open ? item.href : now === item.href ? null : now));
-        if (delay) openTimer.current = setTimeout(apply, delay);
-        else apply();
-      }}
+      onToggle={() => setChosen({ on: pathname, href: openIsland === item.href ? null : item.href })}
       onNavigate={close}
     />
   );
@@ -164,12 +160,12 @@ export function Sidebar({ isOpen: sidebarOpen }: { isOpen?: boolean }) {
 
       <SidebarStats translations={t} stats={stats} />
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3" aria-label={t.nav.mainMenu}>
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-1" aria-label={t.nav.mainMenu}>
         <ul className="space-y-1">{MAIN_NAV.map(renderItem)}</ul>
-        <ul aria-label={t.nav.islands} className="my-3 space-y-1 border-y border-[var(--border-color)] py-3">
+        <ul aria-label={t.nav.islands} className="my-2 space-y-0.5 border-y border-[var(--border-color)] py-2">
           {ISLAND_NAV.filter(isVisible).map(renderItem)}
         </ul>
-        <ul className="space-y-1">{SECONDARY_NAV.map(renderItem)}</ul>
+        <ul className="space-y-0.5">{SECONDARY_NAV.map(renderItem)}</ul>
       </nav>
 
       <div className="space-y-1 border-t border-[var(--border-color)] px-3 pt-3">

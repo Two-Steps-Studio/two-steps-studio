@@ -38,6 +38,16 @@ export function IslandDirectory({ islands, label, children }: { islands: Directo
     return () => seen.disconnect();
   }, []);
 
+  // Scrolling slides the islands under a resting mouse. That is not pointing:
+  // without this the map kept dimming and lighting up all the way down.
+  useEffect(() => {
+    const onScroll = () => {
+      if (map.current?.matches(":hover")) setPointed(-1);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     map.current?.querySelectorAll("[data-island]").forEach((el, i) => {
       el.toggleAttribute("data-dimmed", pointed >= 0 && i !== pointed);
@@ -51,7 +61,7 @@ export function IslandDirectory({ islands, label, children }: { islands: Directo
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <div ref={map} onPointerOver={(e) => e.pointerType === "mouse" && setPointed(islandUnder(e.target))} onPointerLeave={() => setPointed(-1)}>
+      <div ref={map} onPointerMove={(e) => e.pointerType === "mouse" && setPointed(islandUnder(e.target))} onPointerLeave={() => setPointed(-1)}>
         {children}
       </div>
       <nav aria-label={label} className="self-start lg:sticky lg:top-28" onPointerLeave={() => setPointed(-1)}>
