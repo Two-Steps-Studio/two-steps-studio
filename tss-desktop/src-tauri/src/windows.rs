@@ -124,6 +124,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
             }
         }
         // Minimizing and restoring both arrive as a resize.
+        WindowEvent::Focused(true) => crate::tray::window_in_front(main.app_handle()),
         WindowEvent::Resized(_) => rest_when_unseen(&main),
         _ => {}
     });

@@ -108,6 +108,13 @@ pub(crate) fn chosen(app: &AppHandle, id: &str) {
     }
 }
 
+/// The window came to the front: a good moment to notice an update.
+pub(crate) fn window_in_front(app: &AppHandle) {
+    if let Some(tray) = app.try_state::<Tray>() {
+        updater::check_on_look(app, &tray.update);
+    }
+}
+
 fn system_menu(app: &AppHandle, update: &MenuItem<Wry>) -> tauri::Result<Menu<Wry>> {
     let mut menu = MenuBuilder::new(app);
     for (i, group) in entries(app).into_iter().enumerate() {

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { askConfirm } from "@/components/ui/confirm";
 import { useAppNotifications } from "@/hooks/use-app-notifications";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
+import { useFreshSite } from "@/hooks/use-fresh-site";
 import { useLanguage } from "@/hooks/use-translation";
 import { answerUpdate, onAppDownload, onAppMessage, onUpdateProgress, takeAppMessage } from "@/lib/desktop-messages";
 import { ContextMenu } from "./ContextMenu";
@@ -51,6 +52,7 @@ function Shell() {
   // Not from `t`, which is a new object on every page: the effect would run again.
   const ta = messages.nativeUi.app;
   useAppNotifications();
+  useFreshSite();
 
   useEffect(() => {
     document.addEventListener("keydown", onKeyDown);
