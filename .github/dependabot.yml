@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: [/tss-website, /tss-dc-bot, /tss-desktop, /tss-magazyn, /tss-magazyn/desktop]
+    directories: [/tss-website, /tss-dc-bot, /tss-desktop, /tss-tools/magazyn, /tss-tools/magazyn/desktop]
     schedule: { interval: monthly }
     groups:
       npm: { update-types: [minor, patch] }
@@ -19,7 +19,7 @@ updates:
       - dependency-name: stripe
         update-types: ["version-update:semver-major"]
   - package-ecosystem: cargo
-    directories: [/tss-desktop/src-tauri, /tss-magazyn/desktop/src-tauri]
+    directories: [/tss-desktop/src-tauri, /tss-tools/magazyn/desktop/src-tauri]
     schedule: { interval: monthly }
     groups:
       cargo: { update-types: [minor, patch] }

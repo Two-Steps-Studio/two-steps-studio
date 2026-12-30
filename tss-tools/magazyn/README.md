@@ -12,7 +12,7 @@ Działa na NAS-ie pod adresem https://assets.twostepsstudio.gg. Wchodzą tylko o
    ```bash
    cd /mnt/Main/tss/two-steps-studio
    sudo -H -u "#$(stat -c %u .)" git pull --ff-only
-   sudo bash tss-magazyn/setup.sh
+   sudo bash tss-tools/magazyn/setup.sh
    ```
    Skrypt bierze potrzebne klucze z `tss-website/.env.production` (muszą być prawdziwe, przy przykładowych się zatrzyma), zakłada folder `/mnt/Main/tss/magazyn`, uruchamia kontener i dodaje cron. Od tej pory nowa wersja z `main` wchodzi sama, a gdy nie wstanie, wraca poprzednia.
 4. **Kopie**: w TrueNAS ustaw codzienne migawki (Periodic Snapshot Task) datasetu, w którym leży `/mnt/Main/tss/magazyn`. Kopie bazy z ostatnich 14 dni są w `backup/`, ale na tym samym dysku co reszta.

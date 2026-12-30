@@ -167,7 +167,7 @@ function CollectionForm({ id, add, onClose }: { id: string | null; add?: string[
 
 const VIEWS = [["favorite", t("Ulubione", "Favourites"), Heart], ["mine", t("Dodane przeze mnie", "Added by me"), UserRound], ["trash", t("Kosz", "Bin"), Trash2]] as const;
 
-/** The studio's own Git server (tss-repo/), reachable only in the NAS's network. */
+/** The studio's own Git server (tss-tools/repo/), reachable only in the NAS's network. */
 const REPOS = "http://192.168.1.106:3030/";
 
 function Sidebar({ kinds, open, onClose, onDropAssets }: { kinds: AssetPage["kinds"]; open: boolean; onClose(): void; onDropAssets(ids: string[], collection: Collection): void }) {
