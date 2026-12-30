@@ -1,8 +1,9 @@
 // Updates from the GitHub release's latest.json (tauri.conf.json), signed
 // with the key from RELEASING.md. Called from Rust only, so no window
 // needs an updater permission.
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 use tauri::menu::MenuItem;
@@ -18,8 +19,34 @@ pub(crate) fn idle_label() -> &'static str {
     say("Sprawdź aktualizacje", "Check for updates")
 }
 
-/// The version the person was last asked about.
-static OFFERED: Mutex<Option<String>> = Mutex::new(None);
+/// The version the person was last asked about, and when.
+static OFFERED: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+/// "Later" means about a day.
+const ASK_AGAIN: Duration = Duration::from_secs(20 * 60 * 60);
+
+/// The app can sit in the tray for weeks: it checks this often, and when its
+/// window comes to the front after at least SOON without a check.
+const EVERY: Duration = Duration::from_secs(30 * 60);
+const SOON: Duration = Duration::from_secs(5 * 60);
+static CHECKED: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// From the check to the end of the install, so a second one never starts
+/// over the first.
+static BUSY: AtomicBool = AtomicBool::new(false);
+
+struct Busy;
+
+impl Busy {
+    fn start() -> Option<Self> {
+        (!BUSY.swap(true, Ordering::Relaxed)).then_some(Busy)
+    }
+}
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        BUSY.store(false, Ordering::Relaxed);
+    }
+}
 
 fn idle(item: &MenuItem<Wry>) {
     let _ = item.set_text(idle_label());
@@ -87,33 +114,49 @@ async fn wants_update(app: &AppHandle, version: &str, current: &str, patience: D
     answer.await.unwrap_or(false)
 }
 
-/// The app can sit in the tray for weeks, so it checks at start and then
-/// twice a day.
+/// At start and then EVERY.
 pub(crate) fn check_regularly(app: &AppHandle, item: &MenuItem<Wry>) {
     let (app, item) = (app.clone(), item.clone());
     tauri::async_runtime::spawn(async move {
         loop {
             check(&app, &item, true);
-            tokio::time::sleep(Duration::from_secs(12 * 60 * 60)).await;
+            tokio::time::sleep(EVERY).await;
         }
     });
 }
 
+/// The window came to the front.
+pub(crate) fn check_on_look(app: &AppHandle, item: &MenuItem<Wry>) {
+    if due(*CHECKED.lock().unwrap(), SOON) {
+        check(app, item, true);
+    }
+}
+
+fn due(last: Option<Instant>, after: Duration) -> bool {
+    last.is_none_or(|last| last.elapsed() >= after)
+}
+
+fn should_offer(offered: Option<&(String, Instant)>, version: &str) -> bool {
+    offered.is_none_or(|(last, at)| last != version || due(Some(*at), ASK_AGAIN))
+}
+
 /// `quiet`: a check nobody asked for. It stays silent unless there is an
-/// update, and offers each version once per run.
+/// update, and offers each version once a day.
 pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
     if !quiet {
         // The answer shows in the window.
         show_main_window(app);
     }
-    if messages::is_asking() {
+    let Some(busy) = Busy::start() else {
         return;
-    }
+    };
+    *CHECKED.lock().unwrap() = Some(Instant::now());
     let _ = item.set_enabled(false);
     let _ = item.set_text(say("Sprawdzam...", "Checking..."));
     let app = app.clone();
     let item = item.clone();
     tauri::async_runtime::spawn(async move {
+        let _busy = busy;
         let result = match app.updater() {
             Ok(updater) => updater.check().await,
             Err(err) => Err(err),
@@ -132,8 +175,7 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
                 return;
             }
         };
-        let offered = OFFERED.lock().unwrap().replace(update.version.clone());
-        if quiet && offered.as_ref() == Some(&update.version) {
+        if quiet && !should_offer(OFFERED.lock().unwrap().as_ref(), &update.version) {
             return;
         }
         if quiet {
@@ -145,6 +187,8 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
         }
         let patience = if quiet { QUIET_PATIENCE } else { PATIENCE };
         if !wants_update(&app, &update.version, &update.current_version, patience).await {
+            // From the answer on: the question can wait on the screen for days.
+            *OFFERED.lock().unwrap() = Some((update.version, Instant::now()));
             return;
         }
         let _ = item.set_enabled(false);
@@ -171,4 +215,36 @@ pub(crate) fn check(app: &AppHandle, item: &MenuItem<Wry>, quiet: bool) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_version_put_off_is_offered_again_the_next_day() {
+        let ago = |time| Instant::now().checked_sub(time);
+        let Some(yesterday) = ago(ASK_AGAIN) else {
+            return; // This computer has been on for less than that.
+        };
+        assert!(should_offer(None, "2.6.0"));
+        assert!(!should_offer(
+            Some(&("2.6.0".into(), Instant::now())),
+            "2.6.0"
+        ));
+        assert!(should_offer(
+            Some(&("2.5.0".into(), Instant::now())),
+            "2.6.0"
+        ));
+        assert!(should_offer(Some(&("2.6.0".into(), yesterday)), "2.6.0"));
+    }
+
+    #[test]
+    fn one_check_at_a_time() {
+        let first = Busy::start();
+        assert!(first.is_some());
+        assert!(Busy::start().is_none());
+        drop(first);
+        assert!(Busy::start().is_some());
+    }
 }

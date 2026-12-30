@@ -1,5 +1,11 @@
 # Two Steps Studio desktop app - changelog
 
+## 2.5.1
+
+- A new version is noticed within half an hour, and when the window comes to the front, instead of twice a day.
+- "Later" puts an update off until the next day, not until the app is started again.
+- After a change on the site, an app left open loads it by itself while its window is hidden or when you come back to it. Not while something is typed, playing or asked. This part comes with the site.
+
 ## 2.5.0
 
 - A game update that is cancelled or cut off leaves the installed version as it was, and the game still starts. New files take their places only once all of them have arrived, so an update needs free space for them.

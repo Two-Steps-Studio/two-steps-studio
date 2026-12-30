@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { appCalls, asDesktopApp, emitFromApp } from "./desktop-app";
 import { logIn, ownAddress } from "./session";
 
@@ -126,5 +126,55 @@ test.describe("with a mouse", () => {
     await emitFromApp(page, "app-download", { name: "ikona.png", success: true });
     await expect(page.getByText("Zapisano w Pobranych")).toBeVisible();
     await expect(page.getByText("ikona.png")).toBeVisible();
+  });
+});
+
+test.describe("a site deployed while the app is open", () => {
+  const hide = (page: Page, hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+
+  /** The app open on the sign-in page, then a deploy. Counts how often the page loaded. */
+  async function openBeforeDeploy(page: Page) {
+    let build = "old";
+    let loads = 0;
+    await asDesktopApp(page);
+    await page.clock.install();
+    await page.route("**/api/health", (r) => r.fulfill({ json: { ok: true, build } }));
+    page.on("domcontentloaded", () => loads++);
+    const known = page.waitForResponse("**/api/health");
+    await page.goto("/pl/login");
+    await known;
+    build = "new";
+    return () => loads;
+  }
+
+  test("loads while nobody looks", async ({ page }) => {
+    const loads = await openBeforeDeploy(page);
+    await page.clock.fastForward("11:00");
+    expect(loads()).toBe(1);
+    await hide(page, true);
+    await page.clock.fastForward("11:00");
+    await expect.poll(loads).toBe(2);
+  });
+
+  test("loads when the person comes back", async ({ page }) => {
+    const loads = await openBeforeDeploy(page);
+    await page.clock.fastForward("11:00");
+    await hide(page, false);
+    await expect.poll(loads).toBe(2);
+  });
+
+  test("waits while something is typed", async ({ page }) => {
+    const loads = await openBeforeDeploy(page);
+    await page.locator('input[type="email"]').fill("kenic@example.com");
+    await hide(page, true);
+    const asked = page.waitForResponse("**/api/health");
+    await page.clock.fastForward("11:00");
+    await asked;
+    await page.waitForTimeout(300);
+    expect(loads()).toBe(1);
   });
 });

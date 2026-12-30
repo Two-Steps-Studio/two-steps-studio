@@ -80,11 +80,6 @@ pub(crate) async fn ask_update(
     }
 }
 
-/// An update question is waiting for its answer.
-pub(crate) fn is_asking() -> bool {
-    QUESTION.lock().unwrap().is_some()
-}
-
 #[tauri::command]
 pub(crate) fn app_message_take() -> Option<AppMessage> {
     let mut waiting = WAITING.lock().unwrap();
@@ -147,7 +142,7 @@ mod tests {
         assert_eq!(app_message_take(), Some(offer.clone()));
         app_update_answer(true);
         assert_eq!(on_answer.await, Ok(true));
-        assert!(!is_asking());
+        assert!(QUESTION.lock().unwrap().is_none());
         assert_eq!(app_message_take(), None);
 
         // The names DesktopShell.tsx reads.
