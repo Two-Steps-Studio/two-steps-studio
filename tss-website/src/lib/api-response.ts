@@ -211,3 +211,13 @@ export function serverError(scope: string, error: unknown): NextResponse {
 export function redirectToPage(path: string): NextResponse {
   return new NextResponse(null, { status: 307, headers: { Location: path } });
 }
+
+/**
+ * A failed database call in a panel for the studio: the details go to the log,
+ * the person gets a sentence and the short code to pass on.
+ */
+export function panelDbError(scope: string, error: { code?: string; message: string }): NextResponse {
+  console.error(scope, error);
+  const code = error.code ? ` Kod błędu: ${error.code}.` : "";
+  return NextResponse.json({ error: `Baza danych nie zapisała zmiany albo nie odpowiedziała. Spróbuj jeszcze raz.${code}` }, { status: 500 });
+}

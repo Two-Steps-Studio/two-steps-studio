@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { panelDbError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import { getManifestPath, ensureGameBuildsBucket } from "@/lib/supabase-storage";
@@ -40,8 +41,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("[API] Admin game releases GET error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return panelDbError("[API] Admin game releases GET error:", error);
     }
 
     return NextResponse.json({ success: true, data: data as GameRelease[] });
@@ -83,7 +83,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       .eq("id", gameIdNum)
       .maybeSingle();
     if (gameError) {
-      return NextResponse.json({ error: gameError.message }, { status: 500 });
+      return panelDbError("[API] Admin game releases:", gameError);
     }
     if (!game) {
       return NextResponse.json({ error: "Gra nie została znaleziona" }, { status: 404 });
@@ -120,7 +120,8 @@ export async function POST(request: Request, { params }: RouteParams) {
         executable_path: executablePath,
         manifest_path: getManifestPath(gameIdNum, platform, version),
         release_notes: releaseNotes || null,
-        created_by: auth.user.id,
+        // profiles.id, which is not the auth id for a Discord account.
+        created_by: auth.profile?.id ?? null,
       })
       .select()
       .single();
@@ -137,12 +138,11 @@ export async function POST(request: Request, { params }: RouteParams) {
           .is("published_at", null)
           .select()
           .maybeSingle();
-        if (resumeError) return NextResponse.json({ error: resumeError.message }, { status: 500 });
+        if (resumeError) return panelDbError("[API] Admin game releases:", resumeError);
         if (unfinished) return NextResponse.json({ success: true, data: unfinished as GameRelease });
         return NextResponse.json({ error: `Wersja ${version} tej gry już była. Wpisz wyższy numer.` }, { status: 409 });
       }
-      console.error("[API] Admin game releases POST error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return panelDbError("[API] Admin game releases POST error:", error);
     }
 
     return NextResponse.json({ success: true, data: data as GameRelease, message: "Utworzono wydanie roboczej" });

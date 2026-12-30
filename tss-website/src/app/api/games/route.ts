@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { serverError } from "@/lib/api-response";
+import { panelDbError, serverError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import { deleteGame } from "@/lib/delete-game";
@@ -254,11 +254,7 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      console.error("[API] Games POST error:", error);
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
+      return panelDbError("[API] Games POST error:", error);
     }
 
     try {
@@ -361,11 +357,7 @@ export async function PUT(request: Request) {
           { status: 404 }
         );
       }
-      console.error("[API] Games PUT error:", error);
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
+      return panelDbError("[API] Games PUT error:", error);
     }
 
     try {
