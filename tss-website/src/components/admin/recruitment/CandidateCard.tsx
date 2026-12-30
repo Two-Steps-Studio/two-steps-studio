@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink, Mail } from "lucide-react";
+import { CopyEmail } from "@/components/CopyEmail";
 import Link from "@/components/locale-link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -51,7 +52,7 @@ export function CandidateCard({ a, isAdmin, times, save }: {
       </div>
 
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <span className="break-all">{a.email}</span>
+        <CopyEmail email={a.email} className="break-all" />
         <span className="break-all">Discord: {a.discord}</span>
         {a.portfolio && /^https?:\/\//.test(a.portfolio) ? (
           <a href={a.portfolio} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 underline">Portfolio <ExternalLink className="size-3.5" aria-hidden /></a>

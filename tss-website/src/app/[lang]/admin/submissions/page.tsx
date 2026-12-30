@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Inbox } from "lucide-react";
 import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
+import { CopyEmail } from "@/components/CopyEmail";
 import Link from "@/components/locale-link";
 import { SUBMISSION_STATUSES, type QueueEntry, type SubmissionStatus } from "@/lib/submissions";
 import { pillClass } from "@/lib/pill";
@@ -90,7 +91,7 @@ export default function SubmissionsQueuePage() {
             </div>
             <h2 className="text-xl">{e.title}</h2>
             <p className="text-sm">
-              {e.name} · <a href={`mailto:${e.email}`} className="underline">{e.email}</a>
+              {e.name} · <CopyEmail email={e.email} />
               {e.discord && <> · Discord: {e.discord}</>}
             </p>
             <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{e.message}</p>

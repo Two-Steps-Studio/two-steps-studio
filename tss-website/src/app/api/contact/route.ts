@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getSanitizedClientIp } from "@/lib/api-rate-limit";
+import { CONTACT_EMAIL } from "@/lib/links";
 import { sendEmail, isResendConfigured } from "@/lib/resend";
 
 // contact/page.tsx used to just setTimeout() and show a success toast
 // ("Symulacja wysyłania wiadomości") with no request going anywhere - every
 // message submitted through the contact form was silently discarded, never
 // delivered to anyone.
-// The mailbox itself, not support@: the domain had no MX record on 2026-12-29,
-// so mail to support@ was lost.
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "two.steps.studio.contact@gmail.com";
 
 const requestSchema = z.object({
   email: z.string().email("Podaj poprawny adres email"),

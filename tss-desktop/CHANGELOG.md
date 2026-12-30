@@ -1,5 +1,9 @@
 # Two Steps Studio desktop app - changelog
 
+## Unreleased
+
+- A link that writes an e-mail opens the mail program. Until now it did nothing.
+
 ## 2.5.1
 
 - A new version is noticed within half an hour, and when the window comes to the front, instead of twice a day.

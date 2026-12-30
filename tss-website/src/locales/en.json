@@ -963,7 +963,10 @@
     "send": "Send",
     "errorTitle": "Sending error",
     "errorDesc": "Please try again later",
-    "defaultSubject": "Message",
+    "copyEmail": "Copy address",
+    "emailCopied": "Address copied",
+    "emailCopyFailed": "Couldn't copy. Select the address and copy it by hand.",
+    "openMailApp": "Open in your mail app",
     "rateLimited": "Too many messages at once. Try again in 10 minutes or write on Discord.",
     "invalid": "Check the form: the e-mail must be valid and the message can't be empty."
   },
