@@ -60,6 +60,7 @@
     "discordAvatarSyncHint": "Gdy włączone, bot podmienia Twój awatar na ten z Discorda (do minuty po zmianie). Wyłącz, żeby zachować własny awatar.",
     "discordConnected": "Konto Discord połączone.",
     "discordTaken": "To konto Discord jest już połączone z innym kontem TSS.",
+    "discordUnavailable": "Łączenie z Discordem jest chwilowo niedostępne. To problem po naszej stronie.",
     "disconnectDiscord": "Odłącz Discord",
     "app": {
       "title": "Aplikacja na tym komputerze",

@@ -36,6 +36,14 @@ export interface DiscordTokenResponse {
 }
 
 /**
+ * Real values, not the ones copied from .env.example: with those Discord
+ * only shows "Invalid Form Body".
+ */
+export function isDiscordConfigured({ clientId, clientSecret }: { clientId: string; clientSecret: string } = DISCORD_CONFIG): boolean {
+  return /^\d{17,20}$/.test(clientId) && clientSecret !== "" && !clientSecret.startsWith("your-");
+}
+
+/**
  * Generate Discord OAuth authorization URL
  */
 export function getDiscordAuthUrl(state: string): string {

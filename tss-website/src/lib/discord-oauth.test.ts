@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desktopCallbackUrl, desktopState } from "./discord-oauth";
+import { desktopCallbackUrl, desktopState, isDiscordConfigured } from "./discord-oauth";
 
 describe("desktopCallbackUrl", () => {
   const state = desktopState("abc");
@@ -18,5 +18,20 @@ describe("desktopCallbackUrl", () => {
     expect(desktopCallbackUrl(new URLSearchParams({ code: "c", state: "abc" }))).toBeNull();
     expect(desktopCallbackUrl(new URLSearchParams({ state }))).toBeNull();
     expect(desktopCallbackUrl(new URLSearchParams({ code: "c" }))).toBeNull();
+  });
+});
+
+describe("isDiscordConfigured", () => {
+  const real = { clientId: "123456789012345678", clientSecret: "s3cret" };
+
+  it("accepts real values", () => {
+    expect(isDiscordConfigured(real)).toBe(true);
+  });
+
+  it("refuses missing and example values", () => {
+    expect(isDiscordConfigured({ ...real, clientId: "" })).toBe(false);
+    expect(isDiscordConfigured({ ...real, clientId: "your-discord-app-id" })).toBe(false);
+    expect(isDiscordConfigured({ ...real, clientSecret: "" })).toBe(false);
+    expect(isDiscordConfigured({ ...real, clientSecret: "your-discord-app-secret" })).toBe(false);
   });
 });

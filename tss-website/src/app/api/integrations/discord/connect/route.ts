@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
-import { desktopState, generateState, getDiscordAuthUrl } from "@/lib/discord-oauth";
+import { desktopState, generateState, getDiscordAuthUrl, isDiscordConfigured } from "@/lib/discord-oauth";
 
 export async function GET(request: Request) {
   let supabase;
@@ -17,6 +17,11 @@ export async function GET(request: Request) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!isDiscordConfigured()) {
+    console.error("[integrations/discord] DISCORD_CLIENT_ID or DISCORD_CLIENT_SECRET is missing or still the example value");
+    return NextResponse.json({ error: "Discord integration not configured" }, { status: 503 });
   }
 
   // Check if user already has Discord integration

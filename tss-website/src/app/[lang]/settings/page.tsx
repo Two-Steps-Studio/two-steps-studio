@@ -239,7 +239,7 @@ export default function SettingsPage() {
         // Redirect to Discord OAuth
         window.location.href = data.authUrl;
       } else {
-        toast.error(t.settings.startConnectError);
+        toast.error(response.status === 503 ? t.settings.discordUnavailable : t.settings.startConnectError);
       }
     } catch (error) {
       console.error("Failed to connect Discord:", error);
