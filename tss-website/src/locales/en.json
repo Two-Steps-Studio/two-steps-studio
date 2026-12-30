@@ -1473,6 +1473,8 @@
     "updating": "Updating...",
     "repairing": "Repairing...",
     "verifying": "Verifying...",
+    "finalizing": "Finishing the install...",
+    "starting": "Starting...",
     "downloading": "Downloading...",
     "gameRunning": "Game running",
     "updateTo": "Update to",

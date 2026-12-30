@@ -1473,6 +1473,8 @@
     "updating": "Aktualizowanie...",
     "repairing": "Naprawianie...",
     "verifying": "Weryfikowanie...",
+    "finalizing": "Kończenie instalacji...",
+    "starting": "Uruchamianie...",
     "downloading": "Pobieranie...",
     "gameRunning": "Gra uruchomiona",
     "updateTo": "Aktualizuj do",
