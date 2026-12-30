@@ -452,6 +452,10 @@ picture:has(img[src$=".avif"]) {
 [data-walker], .city-puffs {
   pointer-events: none;
 }
+/* Off screen, or while the page scrolls (city-life.ts). */
+[data-paused] :is(.city-walker, .city-puff) {
+  animation-play-state: paused;
+}
 @keyframes city-puff {
   0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
   15% { opacity: 1; }

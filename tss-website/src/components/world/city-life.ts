@@ -6,7 +6,8 @@ import { cheer, makeTrack, maybeGreet, newWalker, sampleTrack, stepWalker, type 
 // (each on its own beat, a little higher under the cursor) with their
 // bridges and walkers riding along, and walkers stop to work, greet each
 // other, look at a cursor that comes close and hop when clicked. One
-// requestAnimationFrame loop for the whole map, only while it is on screen.
+// requestAnimationFrame loop for the whole map, only while it is on screen and
+// the page is not being scrolled (redrawing the big islands made that stutter).
 // Under reduced motion or with "Animacje" off nothing moves: walkers only
 // change face when the cursor is near.
 
@@ -67,6 +68,7 @@ export function startCityLife(svg: SVGSVGElement, city: City, still: () => boole
   let last = 0;
   let raf = 0;
   let visible = true;
+  let scrolling: ReturnType<typeof setTimeout> | undefined;
 
   function sync() {
     svg.querySelectorAll<SVGGElement>("[data-walker]").forEach((el) => {
@@ -174,7 +176,7 @@ export function startCityLife(svg: SVGSVGElement, city: City, still: () => boole
       } else if (w.s.mode !== "work") w.puffAt = 0;
       draw(w, poseOf(w), w.s.mode === "walk");
     }
-    raf = visible ? requestAnimationFrame(frame) : 0;
+    raf = requestAnimationFrame(frame);
   }
 
   // Reduced motion: no loop, faces only.
@@ -187,11 +189,13 @@ export function startCityLife(svg: SVGSVGElement, city: City, still: () => boole
   }
 
   function start() {
-    if (still()) {
+    const paused = !visible || scrolling !== undefined;
+    svg.toggleAttribute("data-paused", paused); // the CSS animations, too
+    if (paused || still()) {
       cancelAnimationFrame(raf);
       raf = 0;
-      drawStill();
-    } else if (!raf && visible) {
+      if (still()) drawStill();
+    } else if (!raf) {
       last = 0;
       raf = requestAnimationFrame(frame);
     }
@@ -230,15 +234,28 @@ export function startCityLife(svg: SVGSVGElement, city: City, still: () => boole
     for (let i = 0; i < 3; i++) puff(hit, "♥", "#e5487a");
   };
 
+  const onScroll = () => {
+    const began = scrolling === undefined;
+    clearTimeout(scrolling);
+    scrolling = setTimeout(() => {
+      scrolling = undefined;
+      start();
+    }, 150);
+    if (!began) return;
+    onLeave(); // the map moved away from under the cursor
+    start();
+  };
+
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) start();
+    start();
   });
   sync();
   seen.observe(svg);
   svg.addEventListener("pointermove", onMove);
   svg.addEventListener("pointerleave", onLeave);
   svg.addEventListener("click", onClick, true);
+  window.addEventListener("scroll", onScroll, { passive: true });
   start();
 
   return {
@@ -248,6 +265,8 @@ export function startCityLife(svg: SVGSVGElement, city: City, still: () => boole
     restart: start,
     stop() {
       cancelAnimationFrame(raf);
+      clearTimeout(scrolling);
+      window.removeEventListener("scroll", onScroll);
       seen.disconnect();
       svg.removeEventListener("pointermove", onMove);
       svg.removeEventListener("pointerleave", onLeave);
