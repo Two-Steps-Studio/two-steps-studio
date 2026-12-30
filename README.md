@@ -8,6 +8,7 @@ All three share one Supabase project (Postgres, Auth, Storage).
 | [`tss-website/`](tss-website) | The site at [twostepsstudio.gg](https://twostepsstudio.gg): islands (Games, Records, Dev, Studio, Films), journal, profiles, shop, team hub, `/admin` panel | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Supabase, Stripe, PostHog |
 | [`tss-dc-bot/`](tss-dc-bot) | Discord bot: XP and levels, voice rewards, auto-roles, coins and shop, AFK fishing, events, tickets, moderation, profile cards | discord.js 14, Node.js, Supabase, `@napi-rs/canvas` |
 | [`tss-desktop/`](tss-desktop) | Desktop app: a window on the live site, tray, `tss://` links, game manager, signed updates | Tauri 2 (Rust) |
+| [`tss-tools/`](tss-tools) | Internal tools of the studio: asset library, private copies of our repositories | Node.js, React, Forgejo, Docker |
 | [`do-pomalowania/`](do-pomalowania) | Line-art templates for the site's illustrations (not shipped) | - |
 
 ## Getting started

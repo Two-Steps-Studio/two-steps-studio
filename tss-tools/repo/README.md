@@ -11,7 +11,7 @@ Adres: `http://192.168.1.106:3030`, tylko z sieci domowej. Nie dodawać go do tu
    ```bash
    cd /mnt/Main/tss/two-steps-studio
    sudo -H -u "#$(stat -c %u .)" git pull --ff-only
-   sudo bash tss-repo/setup.sh
+   sudo bash tss-tools/repo/setup.sh
    ```
    Skrypt pyta o tokeny i hasło do konta `kenic`, uruchamia Forgejo, dodaje cron i robi pierwszą kopię. Dane leżą w `/mnt/Main/tss/repo-kopie`.
 
@@ -20,8 +20,8 @@ Adres: `http://192.168.1.106:3030`, tylko z sieci domowej. Nie dodawać go do tu
 - **Samo**: codziennie o 4:00 czasu NAS-a. Nowe repo dochodzą same.
 - **Ręcznie, wszystko**: TrueNAS, System, Advanced Settings, Cron Jobs, "Kopia repo z GitHuba", przycisk uruchomienia (Run Job). Jedno repo: w Forgejo Settings repo, Synchronize Now (bez zachowania nadpisanych gałęzi, od tego jest skrypt).
 - **Czy działa**: opis na stronie organizacji w Forgejo mówi, kiedy była ostatnia kopia, czego nie udało się skopiować i do kiedy działa token. Szczegóły: `/mnt/Main/tss/repo-kopie/kopia.log`.
-- **Nowy token**, gdy stary wygasa: `sudo bash tss-repo/setup.sh --new-tokens`.
-- **Nowsze Forgejo**: `sudo bash tss-repo/setup.sh`.
+- **Nowy token**, gdy stary wygasa: `sudo bash tss-tools/repo/setup.sh --new-tokens`.
+- **Nowsze Forgejo**: `sudo bash tss-tools/repo/setup.sh`.
 
 ## Co się dzieje, gdy coś zniknie z GitHuba
 

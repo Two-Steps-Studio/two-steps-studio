@@ -1,11 +1,11 @@
-# Magazyn (tss-magazyn/): types, tests, the page and the Docker image on every
+# Magazyn (tss-tools/magazyn/): types, tests, the page and the Docker image on every
 # pull request that touches it. The Windows app is built as well; its installer
 # is under "Artifacts" of the run (unsigned, the studio has no certificate).
 name: Magazyn CI
 
 on:
   pull_request:
-    paths: ["tss-magazyn/**", ".github/workflows/magazyn-ci.yml"]
+    paths: ["tss-tools/magazyn/**", ".github/workflows/magazyn-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,14 +21,14 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: tss-magazyn
+        working-directory: tss-tools/magazyn
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: tss-magazyn/package-lock.json
+          cache-dependency-path: tss-tools/magazyn/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
@@ -47,7 +47,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -z "$BASE" ] || ! git diff --quiet "$BASE...HEAD" -- tss-magazyn/desktop .github/workflows/magazyn-ci.yml; then
+          if [ -z "$BASE" ] || ! git diff --quiet "$BASE...HEAD" -- tss-tools/magazyn/desktop .github/workflows/magazyn-ci.yml; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -58,30 +58,30 @@ jobs:
     timeout-minutes: 45
     defaults:
       run:
-        working-directory: tss-magazyn/desktop
+        working-directory: tss-tools/magazyn/desktop
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: tss-magazyn/desktop/package-lock.json
+          cache-dependency-path: tss-tools/magazyn/desktop/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: tss-magazyn/desktop/src-tauri -> target
+          workspaces: tss-tools/magazyn/desktop/src-tauri -> target
       - run: cargo fmt --check
-        working-directory: tss-magazyn/desktop/src-tauri
+        working-directory: tss-tools/magazyn/desktop/src-tauri
       - run: cargo clippy --release --lib --tests -- -D warnings
-        working-directory: tss-magazyn/desktop/src-tauri
+        working-directory: tss-tools/magazyn/desktop/src-tauri
       - run: cargo test --release --lib
-        working-directory: tss-magazyn/desktop/src-tauri
+        working-directory: tss-tools/magazyn/desktop/src-tauri
       - run: npm ci --no-audit --no-fund
       - run: npx tauri build --bundles nsis
       - uses: actions/upload-artifact@v7
         with:
           name: magazyn-windows
-          path: tss-magazyn/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          path: tss-tools/magazyn/desktop/src-tauri/target/release/bundle/nsis/*.exe
           retention-days: 90

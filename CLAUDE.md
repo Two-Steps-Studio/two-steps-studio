@@ -74,9 +74,10 @@ tss/
 │   └── fishing/
 │
 ├── tss-desktop/         # Tauri 2 desktop app (src-tauri/)
-├── tss-magazyn/         # the studio's asset library on the NAS + its Windows window (README.md)
+├── tss-tools/           # internal tools of the studio (README.md); new ones go here
+│   ├── magazyn/         # asset library on the NAS + its Windows window
+│   └── repo/            # private copies of all GitHub repos on the NAS: Forgejo + sync.py
 ├── tss-supabase/        # self-hosted Supabase on the NAS: install, move, backups (README.md)
-├── tss-repo/            # private copies of all GitHub repos on the NAS: Forgejo + sync.py (README.md)
 └── do-pomalowania/      # line-art templates to paint, not shipped
 ```
 
