@@ -348,7 +348,7 @@ export async function createGameFileUploadUrl(storagePath: string) {
 
   const { data, error } = await client.storage
     .from(STORAGE_BUCKETS.GAME_BUILDS)
-    .createSignedUploadUrl(storagePath);
+    .createSignedUploadUrl(storagePath, { upsert: true }); // a repeated upload replaces the file
 
   if (error) {
     console.error('[Storage] createGameFileUploadUrl error:', error);

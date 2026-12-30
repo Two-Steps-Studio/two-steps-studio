@@ -152,6 +152,12 @@ export async function POST(request: Request, { params }: RouteParams) {
         console.error("[API] Admin release finalize set-current error:", setCurrentError);
         return NextResponse.json({ error: setCurrentError.message }, { status: 500 });
       }
+
+      // The number shown on the game's page. Players already get the new
+      // version, so a failure here is only logged.
+      const { error: gameError } = await supabase
+        .from("games").update({ version: typedRelease.version }).eq("id", typedRelease.game_id);
+      if (gameError) console.error("[API] Admin release finalize game version error:", gameError);
     }
 
     return NextResponse.json({

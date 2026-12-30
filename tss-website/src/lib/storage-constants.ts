@@ -20,7 +20,7 @@ export const FILE_SIZE_LIMITS = {
   VIDEO: 100 * 1024 * 1024, // 100MB
   DEV_FILE: 10 * 1024 * 1024, // 10MB per file
   DEV_PROJECT: 500 * 1024 * 1024, // 500MB per project
-  GAME_BUILD_FILE: 10 * 1024 * 1024 * 1024, // 10GB per individual build file
+  GAME_BUILD_FILE: 100_000_000, // 100 MB per file of a build: Cloudflare Free and our Storage (tss-supabase) refuse more
 } as const;
 
 // File extension for an upload, taken from its (already allow-listed) MIME

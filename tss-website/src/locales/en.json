@@ -1435,13 +1435,6 @@
       }
     ]
   },
-  "adminGames": {
-    "title": "Game releases",
-    "subtitle": "Manage games and releases",
-    "noAccessDescription": "You don't have administrator permissions to view this page.",
-    "gamesLabel": "Games",
-    "noGames": "No games to display"
-  },
   "adminPage": {
     "title": "Admin Panel",
     "subtitle": "Manage users and system",

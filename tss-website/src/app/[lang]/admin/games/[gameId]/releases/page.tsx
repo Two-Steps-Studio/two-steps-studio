@@ -9,22 +9,11 @@ import { ArrowLeft, Gamepad2, Plus, Archive, Star } from "lucide-react";
 import { askConfirm } from "@/components/ui/confirm";
 import { toast } from "sonner";
 import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
+import { formatBytes } from "@/lib/format-bytes";
 import type { GameRelease } from "@/types/game-distribution";
 
-function formatBytes(bytes: number): string {
-  if (!bytes) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let value = bytes;
-  let unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex += 1;
-  }
-  return `${value.toFixed(1)} ${units[unitIndex]}`;
-}
-
 const STATUS_LABEL: Record<string, string> = {
-  draft: "Szkic",
+  draft: "Niedokończone wysyłanie",
   published: "Opublikowane",
   archived: "Zarchiwizowane",
 };
@@ -49,9 +38,9 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
   useEffect(() => { load(); }, [load]);
 
   const archiveRelease = async (releaseId: string) => {
-    if (!(await askConfirm({ title: "Zarchiwizować to wydanie?", description: "Pliki w Storage nie zostaną usunięte.", action: "Zarchiwizuj" }))) return;
+    if (!(await askConfirm({ title: "Zarchiwizować tę wersję?", description: "Gracze nie będą mogli jej pobrać. Pliki zostaną na serwerze.", action: "Zarchiwizuj" }))) return;
     const res = await fetch(`/api/admin/games/releases/${releaseId}`, { method: "DELETE" }).catch(() => null);
-    if (!res?.ok) return void toast.error("Nie udało się zarchiwizować wydania.");
+    if (!res?.ok) return void toast.error("Nie udało się zarchiwizować wersji.");
     load();
   };
 
@@ -64,10 +53,10 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <AdminHeader icon={Gamepad2} title="Historia wydań">Buildy tej gry, najnowsze na górze.</AdminHeader>
+          <AdminHeader icon={Gamepad2} title="Historia wersji">Najnowsze na górze.</AdminHeader>
           <Button asChild className="gap-2">
             <Link href={`/admin/games/${gameId}/releases/new`}>
-              <Plus className="w-4 h-4" /> Nowe wydanie
+              <Plus className="w-4 h-4" /> Wrzuć nową wersję
             </Link>
           </Button>
         </div>
@@ -75,7 +64,7 @@ export default function AdminGameReleasesPage({ params }: { params: Promise<{ ga
         <Card>
           <CardContent className="pt-6">
             {releases.length === 0 ? (
-              <div className="text-center py-8 text-[var(--text-muted)]">Brak wydań - opublikuj pierwsze</div>
+              <div className="text-center py-8 text-[var(--text-muted)]">Nie ma jeszcze żadnej wersji.</div>
             ) : (
               <div className="space-y-3">
                 {releases.map((release) => (

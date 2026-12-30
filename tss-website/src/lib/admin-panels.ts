@@ -29,7 +29,7 @@ export const ADMIN_PANELS: {
   { href: "/admin/events", icon: "events", title: "Eventy", description: "Eventy społeczności z ogłoszeniem i przypomnieniem na Discordzie.", group: "Praca" },
   { href: "/admin/releases", icon: "apps", title: "Wydania aplikacji", description: "Aplikacja desktopowa i wtyczki audio: budowanie i publikacja.", group: "Praca" },
   { href: "/admin/pipelines", icon: "pipelines", title: "Pipeline'y", description: "Automaty GitHuba wszystkich repo: stan, uruchamianie, zmiany i ulepszenia.", group: "Praca" },
-  { href: "/admin/games", icon: "releases", title: "Wydania gier", description: "Buildy i wydania do pobrania.", group: "Praca" },
+  { href: "/admin/games", icon: "releases", title: "Wrzucanie gier", description: "Nowa gra albo nowa wersja, prosto z folderu z Unity.", group: "Praca" },
   { href: "/admin/bot", icon: "bot", title: "Bot Discord", description: "Ustawienia, userzy, logi, giveaway i tickety.", group: "Discord", badge: "tickets" },
   { href: "/admin/newsletter", icon: "newsletter", title: "Newsletter", description: "Wysyłka wpisu z Journala do zapisanych.", group: "Discord" },
   { href: "/admin/pages", icon: "pages", title: "Strony projektów", description: "Opisy projektów na wyspach, ukrywanie i usuwanie stron.", group: "Treści" },
@@ -82,6 +82,8 @@ export const ADMIN_ACTIONS: { title: string; keywords: string; href: string }[] 
   { title: "Nowe ogłoszenie rekrutacyjne", keywords: "rekrutacja rola szukamy kandydat praca", href: "/admin/recruitment?tab=roles" },
   { title: "Nowe zadanie w Guidonie", keywords: "zadanie task guidon tablica", href: "/admin/tasks" },
   { title: "Popraw opis albo usuń stronę projektu", keywords: "projekt gra opis tytul duplikat ukryj wyspa nowa strona", href: "/admin/pages" },
+  { title: "Wrzuć nową grę", keywords: "gra build unity zip upload dodaj wydanie", href: "/admin/games/new" },
+  { title: "Wrzuć nową wersję gry", keywords: "gra build unity zip upload aktualizacja wydanie", href: "/admin/games" },
   { title: "Dziennik zmian", keywords: "historia kto zmienil audit log", href: "/admin/bot?tab=audit" },
 ];
 
