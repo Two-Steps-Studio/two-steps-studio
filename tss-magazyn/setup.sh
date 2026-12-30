@@ -38,6 +38,9 @@ MAGAZYN_USER=$(stat -c %u:%g "$data")
 export MAGAZYN_DATA=$data MAGAZYN_USER
 compose=(docker compose --env-file "$settings" -f tss-magazyn/docker-compose.yml)
 "${compose[@]}" config -q || { log "w $settings brakuje ustawienia z komunikatu wyżej"; exit 1; }
+# The container would start with the values from .env.example, but nobody could sign in.
+examples=$("${compose[@]}" config | sed -nE 's|^ +([A-Z_]+): "?(https://)?your-.*|\1|p')
+[ -z "$examples" ] || { log "$settings ma przykładowe wartości zamiast prawdziwych: "$examples". Nic nie uruchomiono."; exit 1; }
 
 if [ "$mode" != --update ]; then
   job="bash $PWD/tss-magazyn/setup.sh --update >> $PWD/.nas-update.log 2>&1"
