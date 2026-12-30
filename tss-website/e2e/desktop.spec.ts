@@ -242,3 +242,25 @@ test("a download shows on the pages that do not show it themselves", async ({ pa
   await page.getByRole("button", { name: "Graj" }).click();
   await expect.poll(async () => (await appCalls(page)).some(([c]) => c === "game_launch")).toBe(true);
 });
+
+test("the end of an install and a slow start of a game say what is going on", async ({ page }) => {
+  await asDesktopApp(page, { release: true });
+  await withAccount(page, [7]);
+  await page.goto("/pl/games/pixel-courier");
+  await install(page);
+  await expect.poll(async () => (await calls(page)).some(([c]) => c === "game_sync_start")).toBe(true);
+  await emit(page, "game-sync-progress", { gameId: "7", phase: "finalizing", fileIndex: 1, fileCount: 2, currentFile: "", bytesDone: 10, bytesTotal: 10 });
+  await expect(page.getByRole("button", { name: "Kończenie instalacji..." })).toBeDisabled();
+
+  await page.evaluate(() => {
+    const w = window as unknown as { finishInstall: (id: string) => void; started: () => void; __TAURI__: { core: { invoke: (c: string, a: unknown) => Promise<unknown> } } };
+    const invoke = w.__TAURI__.core.invoke;
+    w.__TAURI__.core.invoke = (cmd, args) =>
+      cmd === "game_launch" ? new Promise((ok) => (w.started = () => ok({ success: true, pid: 5 }))) : invoke(cmd, args);
+    w.finishInstall("7");
+  });
+  await page.getByRole("button", { name: "Graj" }).click();
+  await expect(page.getByRole("button", { name: "Uruchamianie..." })).toBeDisabled();
+  await page.evaluate(() => (window as unknown as { started: () => void }).started());
+  await expect(page.getByRole("button", { name: "Gra uruchomiona" })).toBeDisabled();
+});

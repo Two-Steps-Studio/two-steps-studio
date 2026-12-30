@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.5.2
+
+- The window no longer turns white and "not responding" while Windows checks a game that is being started. The page says "Starting..." meanwhile.
+- After the last bytes of a download the page says that the install is being finished, instead of standing at 99%.
 - A link that writes an e-mail opens the mail program. Until now it did nothing.
 
 ## 2.5.1

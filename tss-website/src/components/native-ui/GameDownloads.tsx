@@ -58,7 +58,7 @@ export function GameDownloads() {
           >
             <span className="flex items-baseline justify-between gap-3">
               <span className="truncate font-semibold">{name ?? words.downloading}</span>
-              <span className="text-xs tabular-nums text-[var(--text-muted)]">{phase === "verifying" ? words.verifying : `${percent}%`}</span>
+              <span className="text-xs tabular-nums text-[var(--text-muted)]">{phase === "verifying" ? words.verifying : phase === "finalizing" ? words.finalizing : `${percent}%`}</span>
             </span>
             <Progress value={percent} aria-label={name ?? words.downloading} className="mt-2 h-1.5" />
           </Link>

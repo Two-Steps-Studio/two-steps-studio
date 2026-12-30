@@ -55,7 +55,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   const account = useAccountGames();
   const onAccount = account.gameIds.includes(gameId);
 
-  const isBusy = status === "checking" || status === "downloading" || status === "updating" || status === "repairing" || status === "verifying";
+  const isBusy = status === "checking" || status === "downloading" || status === "updating" || status === "repairing" || status === "verifying" || status === "finalizing";
 
   const primaryClass = compact
     ? "flex-1 w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
@@ -109,6 +109,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
   if (compact) {
     const label = isBusy
       ? `${Math.round(progress?.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0)}%`
+      : status === "starting" ? t.compGameInstall.starting
       : status === "running" ? t.compGameInstall.running
       : status === "update-available" ? t.compGameInstall.update
       : status === "installed" ? t.compGameInstall.play
@@ -116,7 +117,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
       : status === "error" ? t.compGameInstall.retry
       : status === "unfinished" ? t.compGameInstall.finish
       : t.compGameInstall.install;
-    const blocked = isBusy || status === "running" || status === "unavailable";
+    const blocked = isBusy || status === "starting" || status === "running" || status === "unavailable";
     const onClick = blocked ? undefined
       : status === "error" ? retry
       : status === "unfinished" ? resume
@@ -131,7 +132,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           disabled={blocked}
           className="w-full rounded-xl bg-[var(--color-games)] text-white hover:bg-[var(--color-games)]/80"
         >
-          {isBusy && <Loader2 size={14} className="mr-2 animate-spin" />}
+          {(isBusy || status === "starting") && <Loader2 size={14} className="mr-2 animate-spin" />}
           {status === "installed" && <Play size={14} className="mr-2" />}
           {label}
         </Button>
@@ -160,6 +161,7 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
               ? t.compGameInstall.speed
                   .replace("{speed}", formatBytes(speed))
                   .replace("{minutes}", String(minutesLeft(progress.bytesTotal - progress.bytesDone, speed)))
+              : status === "finalizing" ? t.compGameInstall.finalizing
               : `${progress.currentFile} (${progress.fileIndex}/${progress.fileCount})`}
           </div>
           <Progress value={progress.bytesTotal ? (progress.bytesDone / progress.bytesTotal) * 100 : 0} />
@@ -216,10 +218,10 @@ export function GameInstallControls({ gameId, title, compact = false }: GameInst
           <Download size={18} className="mr-2" />
           {t.compGameInstall.downloadAndInstall}
         </Button>
-      ) : isBusy ? (
+      ) : isBusy || status === "starting" ? (
         <Button disabled className="w-full font-medium">
           <Loader2 size={18} className="mr-2 animate-spin" />
-          {status === "updating" ? t.compGameInstall.updating : status === "repairing" ? t.compGameInstall.repairing : status === "verifying" || status === "checking" ? t.compGameInstall.verifying : t.compGameInstall.downloading}
+          {status === "starting" ? t.compGameInstall.starting : status === "finalizing" ? t.compGameInstall.finalizing : status === "updating" ? t.compGameInstall.updating : status === "repairing" ? t.compGameInstall.repairing : status === "verifying" || status === "checking" ? t.compGameInstall.verifying : t.compGameInstall.downloading}
         </Button>
       ) : status === "running" ? (
         <Button disabled className="w-full font-medium">

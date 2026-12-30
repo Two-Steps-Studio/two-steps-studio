@@ -165,9 +165,12 @@ pub(crate) fn refresh(app: &AppHandle) {
 }
 
 fn start_game(app: &AppHandle, id: &str) {
-    if let Err(error) = games::launch(app, &app.state(), id) {
-        log_error(app, &format!("game {id} did not start: {error}"));
-        let title = say("Gra się nie uruchomiła", "The game did not start");
-        notify::show(app, title, &error, Some("/games/library"));
-    }
+    let (app, id) = (app.clone(), id.to_string());
+    tauri::async_runtime::spawn(async move {
+        if let Err(error) = games::launch(&app, &id).await {
+            log_error(&app, &format!("game {id} did not start: {error}"));
+            let title = say("Gra się nie uruchomiła", "The game did not start");
+            notify::show(&app, title, &error, Some("/games/library"));
+        }
+    });
 }

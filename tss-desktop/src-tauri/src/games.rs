@@ -32,11 +32,32 @@ use crate::windows::{say, MAIN};
 #[derive(Default)]
 pub(crate) struct GameState {
     syncing: Mutex<HashMap<String, Arc<AtomicBool>>>,
-    running: Mutex<HashMap<String, u32>>,
+    /// Process ids; None while the game is starting.
+    running: Mutex<HashMap<String, Option<u32>>>,
     /// Folders suggested, or picked in the dialog, during this run.
     picked: Mutex<HashSet<PathBuf>>,
     /// Serialises read-modify-write of game-library.json.
     library: tokio::sync::Mutex<()>,
+}
+
+impl GameState {
+    /// Lists the game as starting, so that a second click cannot start it
+    /// twice and an update cannot begin meanwhile.
+    fn reserve_launch(&self, game_id: &str) -> Result<(), String> {
+        let mut running = self.running.lock().unwrap();
+        if running.contains_key(game_id) {
+            return Err(say("Gra jest już uruchomiona", "The game is already running").into());
+        }
+        if self.syncing.lock().unwrap().contains_key(game_id) {
+            return Err(say(
+                "Trwa aktualizacja gry - poczekaj aż się zakończy",
+                "The game is being updated - wait until it is done",
+            )
+            .into());
+        }
+        running.insert(game_id.to_string(), None);
+        Ok(())
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -330,8 +351,12 @@ pub(crate) fn emit(app: &AppHandle, event: &str, payload: Value) {
 }
 
 // --- Commands -----------------------------------------------------------
+// A plain command runs on the main thread, and Windows can keep any file
+// operation waiting: an antivirus reads a new game first, a sleeping disk has
+// to start. The window would turn white and "not responding" for that long, so
+// the commands that touch files are `async`: they run on other threads.
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn game_get_library(app: AppHandle) -> Value {
     json!({
         "success": true,
@@ -340,7 +365,7 @@ pub(crate) fn game_get_library(app: AppHandle) -> Value {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn game_suggest_install_dir(
     app: AppHandle,
     state: State<'_, GameState>,
@@ -379,7 +404,7 @@ pub(crate) async fn game_choose_install_dir(
     Ok(json!({ "canceled": false, "path": dir }))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn game_sync_start(
     app: AppHandle,
     state: State<'_, GameState>,
@@ -410,14 +435,6 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
             payload.executable_path
         ));
     }
-    // Windows locks a running game's files, so the update would stop half way.
-    if state.running.lock().unwrap().contains_key(&payload.game_id) {
-        return Err(say(
-            "Zamknij grę przed aktualizacją lub naprawą",
-            "Close the game before you update or verify it",
-        )
-        .into());
-    }
     let host = storage_host();
     for f in &payload.files {
         safe_join(&payload.install_dir, &f.file.path)?;
@@ -430,6 +447,16 @@ fn start_sync(app: &AppHandle, state: &GameState, payload: SyncPayload) -> Resul
     }
     let cancel = Arc::new(AtomicBool::new(false));
     {
+        // Held until the sync is listed, so the game cannot start in between.
+        let running = state.running.lock().unwrap();
+        // Windows locks a running game's files, so the update would stop half way.
+        if running.contains_key(&payload.game_id) {
+            return Err(say(
+                "Zamknij grę przed aktualizacją lub naprawą",
+                "Close the game before you update or verify it",
+            )
+            .into());
+        }
         let mut syncing = state.syncing.lock().unwrap();
         if syncing.contains_key(&payload.game_id) {
             let error = say(
@@ -537,6 +564,8 @@ struct Progress<'a> {
     bytes_total: u64,
     bytes_done: u64,
     last: Instant,
+    /// On the taskbar now. Each change is a call to the system from the main thread.
+    percent: Option<u64>,
 }
 
 impl Progress<'_> {
@@ -545,8 +574,10 @@ impl Progress<'_> {
             return;
         }
         self.last = Instant::now();
-        if let Some(percent) = (self.bytes_done * 100).checked_div(self.bytes_total) {
-            show_taskbar_progress(self.app, Some(percent.min(100)));
+        let percent = (self.bytes_done * 100).checked_div(self.bytes_total);
+        if percent != self.percent {
+            self.percent = percent;
+            show_taskbar_progress(self.app, percent.map(|p| p.min(100)));
         }
         emit(
             self.app,
@@ -597,6 +628,7 @@ async fn run_sync(
         bytes_total: p.files.iter().map(|f| f.file.size).sum(),
         bytes_done: 0,
         last: Instant::now() - Duration::from_secs(1),
+        percent: None,
     };
 
     // Files that still have to come, and files that only have to be put in
@@ -644,7 +676,15 @@ async fn run_sync(
     // Only now, all at once: an update that is cancelled or cut off leaves the
     // installed version whole, so the game still starts.
     arrived.extend(missing.into_iter().map(|(_, dest)| dest));
-    put_in_place(&arrived).await?;
+    let mut progress = progress.into_inner().unwrap();
+    progress.file_count = arrived.len();
+    // An antivirus can make this last: the page says so instead of standing
+    // at 99%.
+    progress.emit("finalizing", "", 0, true);
+    for (i, dest) in arrived.iter().enumerate() {
+        put_in_place(dest).await?;
+        progress.emit("finalizing", "", i, false);
+    }
 
     #[cfg(unix)]
     make_executable(&safe_join(&p.install_dir, &p.executable_path)?).await?;
@@ -691,14 +731,11 @@ async fn change_unfinished(
     write_games(app, UNFINISHED, &games)
 }
 
-/// Moves downloaded files over the old ones.
-async fn put_in_place(files: &[PathBuf]) -> Result<(), String> {
-    for dest in files {
-        tokio::fs::rename(partial_path(dest), dest)
-            .await
-            .map_err(io_error)?;
-    }
-    Ok(())
+/// Moves a downloaded file over the old one.
+async fn put_in_place(dest: &Path) -> Result<(), String> {
+    tokio::fs::rename(partial_path(dest), dest)
+        .await
+        .map_err(io_error)
 }
 
 /// How much the disk has to take: less what earlier attempts left. The files
@@ -897,7 +934,9 @@ async fn fetch(
         on_bytes(chunk.len() as u64);
     }
     out.flush().await.map_err(|e| (io_error(e), false))?;
-    drop(out);
+    // Closing waits for the antivirus on Windows.
+    let out = out.into_std().await;
+    let _ = tauri::async_runtime::spawn_blocking(move || drop(out)).await;
     if !hex(&hasher.finalize()).eq_ignore_ascii_case(&f.file.sha256) {
         // Leftovers of another version or a damaged transfer: start over.
         let _ = tokio::fs::remove_file(tmp).await;
@@ -922,9 +961,7 @@ pub(crate) async fn download(
     on_progress: impl FnMut(u64),
 ) -> Result<(), (String, bool)> {
     download_beside(client, f, dest, cancel, on_progress).await?;
-    put_in_place(&[dest.to_path_buf()])
-        .await
-        .map_err(|e| (e, false))
+    put_in_place(dest).await.map_err(|e| (e, false))
 }
 
 /// One file into its partial_path, retried on network and 5xx errors for as long as attempts bring
@@ -991,43 +1028,48 @@ pub(crate) fn game_cancel_sync(state: State<'_, GameState>, game_id: String) -> 
 }
 
 #[tauri::command]
-pub(crate) fn game_launch(app: AppHandle, state: State<'_, GameState>, game_id: String) -> Value {
-    match launch(&app, &state, &game_id) {
+pub(crate) async fn game_launch(app: AppHandle, game_id: String) -> Value {
+    match launch(&app, &game_id).await {
         Ok(pid) => json!({ "success": true, "pid": pid }),
         Err(error) => json!({ "success": false, "error": error }),
     }
 }
 
-pub(crate) fn launch(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
+/// Starting a program waits until the antivirus has read it: seconds for a
+/// game that has just arrived.
+pub(crate) async fn launch(app: &AppHandle, game_id: &str) -> Result<u32, String> {
+    let (app, game_id) = (app.clone(), game_id.to_string());
+    tauri::async_runtime::spawn_blocking(move || launch_and_wait(&app, &app.state(), &game_id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn launch_and_wait(app: &AppHandle, state: &GameState, game_id: &str) -> Result<u32, String> {
     let entry = read_library(app).remove(game_id).ok_or(say(
         "Gra nie jest zainstalowana",
         "The game is not installed",
     ))?;
-    if state.running.lock().unwrap().contains_key(game_id) {
-        return Err(say("Gra jest już uruchomiona", "The game is already running").into());
-    }
-    if state.syncing.lock().unwrap().contains_key(game_id) {
-        return Err(say(
-            "Trwa aktualizacja gry - poczekaj aż się zakończy",
-            "The game is being updated - wait until it is done",
-        )
-        .into());
-    }
-    let mut child = game_command(&entry.install_dir, &entry.executable_path)?
-        .spawn()
-        .map_err(|e| {
+    state.reserve_launch(game_id)?;
+    let started = game_command(&entry.install_dir, &entry.executable_path).and_then(|mut game| {
+        game.spawn().map_err(|e| {
             let failed = say(
                 "Nie udało się uruchomić gry",
                 "The game could not be started",
             );
             format!("{failed}: {e}")
-        })?;
+        })
+    });
+    let mut running = state.running.lock().unwrap();
+    let mut child = match started {
+        Ok(child) => child,
+        Err(error) => {
+            running.remove(game_id);
+            return Err(error);
+        }
+    };
     let pid = child.id();
-    state
-        .running
-        .lock()
-        .unwrap()
-        .insert(game_id.to_string(), pid);
+    running.insert(game_id.to_string(), Some(pid));
+    drop(running);
     // Started from the tray, the page has to hear about it.
     emit(
         app,
@@ -1182,7 +1224,7 @@ pub(crate) async fn game_uninstall(
 }
 
 /// Shows an installed game's folder in the file manager.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn game_open_folder(app: AppHandle, game_id: String) -> Value {
     let dir = read_library(&app).remove(&game_id).map(|e| e.install_dir);
     // Only a folder: opening a file would run it.
@@ -1192,7 +1234,7 @@ pub(crate) fn game_open_folder(app: AppHandle, game_id: String) -> Value {
 
 #[tauri::command]
 pub(crate) fn game_get_status(state: State<'_, GameState>, game_id: String) -> Value {
-    if let Some(pid) = state.running.lock().unwrap().get(&game_id) {
+    if let Some(Some(pid)) = state.running.lock().unwrap().get(&game_id) {
         return json!({ "status": "running", "pid": pid });
     }
     if state.syncing.lock().unwrap().contains_key(&game_id) {
@@ -1223,6 +1265,20 @@ mod tests {
         ] {
             assert!(!is_safe_relative_path(bad), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn a_game_starts_once_and_not_during_its_update() {
+        let state = GameState::default();
+        assert!(state.reserve_launch("7").is_ok());
+        assert!(state.reserve_launch("7").is_err());
+        state
+            .syncing
+            .lock()
+            .unwrap()
+            .insert("8".into(), Default::default());
+        assert!(state.reserve_launch("8").is_err());
+        assert!(!state.running.lock().unwrap().contains_key("8"));
     }
 
     #[test]
@@ -1367,9 +1423,8 @@ mod tests {
         assert_eq!(*done.lock().unwrap(), 24);
         // Nothing is in its place before everything has arrived.
         assert!(missing.iter().all(|(_, dest)| !dest.exists()));
-        let places: Vec<_> = missing.iter().map(|(_, dest)| dest.clone()).collect();
-        tauri::async_runtime::block_on(put_in_place(&places)).unwrap();
         for (f, dest) in &missing {
+            tauri::async_runtime::block_on(put_in_place(dest)).unwrap();
             assert!(tauri::async_runtime::block_on(is_up_to_date(dest, &f.file)));
         }
         requests.join().unwrap();

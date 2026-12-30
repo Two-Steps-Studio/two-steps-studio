@@ -141,7 +141,7 @@ export function useGameLibrary() {
 }
 
 export type GameDownloadStatus =
-  | 'not-installed' | 'unfinished' | 'checking' | 'downloading' | 'verifying'
+  | 'not-installed' | 'unfinished' | 'checking' | 'downloading' | 'verifying' | 'finalizing' | 'starting'
   | 'installed' | 'update-available' | 'updating' | 'repairing'
   | 'running' | 'unavailable' | 'needs-login' | 'error';
 
@@ -251,7 +251,7 @@ export function useGameDownload(gameId: number) {
     setProgress(data);
     // Checking files counts bytes too, but not downloaded ones.
     setSamples((prev) => (data.phase === 'downloading' ? addSample(prev, { at: Date.now(), bytes: data.bytesDone }) : []));
-    setActivePhase(data.phase === 'verifying' ? 'verifying' : modeRef.current === 'update' ? 'updating' : modeRef.current === 'repair' ? 'repairing' : 'downloading');
+    setActivePhase(data.phase !== 'downloading' ? data.phase : modeRef.current === 'update' ? 'updating' : modeRef.current === 'repair' ? 'repairing' : 'downloading');
   }, hasGames);
 
   useGameEvent<GameSyncCompleteEvent>('complete', (data) => {
@@ -366,7 +366,10 @@ export function useGameDownload(gameId: number) {
   const launch = useCallback(async () => {
     if (!hasGames) return;
     setError(null);
+    // Windows can take seconds to check a new game before it starts it.
+    setActivePhase('starting');
     const result = await getGamesApi()!.launch(gameIdStr);
+    setActivePhase(null);
     if (!result.success) {
       setError(result.error || words.failed);
       return;
