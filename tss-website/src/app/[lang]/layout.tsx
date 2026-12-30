@@ -19,7 +19,7 @@ import { PresencePing } from "@/components/presence-ping";
 import { Footer } from "@/components/Footer";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import Analytics from "@/components/Analytics";
-import { DISCORD_URL, GITHUB_URL, LINKTREE_URL, YOUTUBE_URL } from "@/lib/links";
+import { CONTACT_EMAIL, DISCORD_URL, GITHUB_URL, LINKTREE_URL, YOUTUBE_URL } from "@/lib/links";
 import { SITE_OG_IMAGE } from "@/lib/page-metadata";
 import { AVIF_FALLBACK } from "@/lib/art";
 
@@ -133,7 +133,7 @@ export function generateJsonLd() {
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: 'two.steps.studio.contact@gmail.com',
+      email: CONTACT_EMAIL,
       availableLanguage: ['Polish', 'English'],
     },
   };

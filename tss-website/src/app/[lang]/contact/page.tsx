@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmail } from "@/components/CopyEmail";
 import { PageHeader } from "@/components/PageHeader";
 import { FormPrivacyNote } from "@/components/legal/FormPrivacyNote";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { useLanguage } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Link from "@/components/locale-link";
-import { DISCORD_PATH } from "@/lib/links";
+import { CONTACT_EMAIL, DISCORD_PATH } from "@/lib/links";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ export default function ContactPage() {
   const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [subject, setSubject] = useState(t.contact.defaultSubject);
+  const [subject, setSubject] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,8 +54,9 @@ export default function ContactPage() {
         <dl className="flex flex-col divide-y divide-[var(--border-color)] self-start [&>div]:py-4 [&>div:first-child]:pt-0">
           <div>
             <dt className="text-sm text-muted-foreground">{t.contact.emailLabel}</dt>
-            <dd className="mt-1 break-words font-semibold">
-              <a href="mailto:two.steps.studio.contact@gmail.com" className="hover:underline">two.steps.studio.contact<wbr />@gmail.com</a>
+            <dd className="mt-1 flex flex-col items-start gap-1">
+              <CopyEmail email={CONTACT_EMAIL} className="font-semibold" />
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm text-muted-foreground hover:underline">{t.contact.openMailApp}</a>
             </dd>
           </div>
           <div>

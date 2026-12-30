@@ -118,3 +118,14 @@ test("an admin gets to the panel from the menu, others don't see the way", async
   await expect(page.getByRole("link", { name: isMobile ? "Profil" : "Ustawienia" }).first()).toBeVisible();
   await expect(link).toHaveCount(0);
 });
+
+// A mailto: link alone opens an empty tab where no mail program is set.
+test("the contact page copies the address and leaves the subject empty", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/pl/contact");
+  await expect(page.getByLabel("Temat")).toHaveValue("");
+  await page.getByRole("button", { name: /two\.steps\.studio\.contact.*Skopiuj adres/ }).click();
+  await expect(page.getByText("Adres skopiowany")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("two.steps.studio.contact@gmail.com");
+  await expect(page.getByRole("link", { name: "Otwórz w programie pocztowym" })).toHaveAttribute("href", /^mailto:/);
+});

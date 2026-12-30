@@ -963,7 +963,10 @@
     "send": "Wyślij",
     "errorTitle": "Błąd wysyłania",
     "errorDesc": "Spróbuj ponownie później",
-    "defaultSubject": "Wiadomość",
+    "copyEmail": "Skopiuj adres",
+    "emailCopied": "Adres skopiowany",
+    "emailCopyFailed": "Nie udało się skopiować. Zaznacz adres i skopiuj go ręcznie.",
+    "openMailApp": "Otwórz w programie pocztowym",
     "rateLimited": "Za dużo wiadomości naraz. Spróbuj za 10 minut albo napisz na Discordzie.",
     "invalid": "Sprawdź formularz: adres e-mail musi być poprawny, a wiadomość nie może być pusta."
   },

@@ -262,9 +262,9 @@ fn home_page(app: &AppHandle) -> Url {
 }
 
 fn open_outside(app: &AppHandle, url: &Url) {
-    if matches!(url.scheme(), "http" | "https") {
+    if matches!(url.scheme(), "http" | "https" | "mailto") {
         if let Err(err) = open::that_detached(url.as_str()) {
-            log_error(app, &format!("failed to open {url} in the browser: {err}"));
+            log_error(app, &format!("failed to open {url} outside the app: {err}"));
         }
     }
 }
