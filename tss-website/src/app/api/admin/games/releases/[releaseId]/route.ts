@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { panelDbError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import type { GameRelease } from "@/types/game-distribution";
@@ -36,8 +37,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
       .maybeSingle();
 
     if (error) {
-      console.error("[API] Admin release archive error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return panelDbError("[API] Admin release archive error:", error);
     }
     if (!updated) {
       return NextResponse.json({ error: "Wydanie nie zostało znalezione" }, { status: 404 });

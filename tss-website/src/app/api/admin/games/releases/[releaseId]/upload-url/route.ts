@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { panelDbError } from "@/lib/api-response";
 import { createClient, createServiceClient } from "@/lib/supabase-server";
 import { requireAuth, requireAdmin, isAuthError } from "@/lib/auth-helpers";
 import { getReleaseFilePath, createGameFileUploadUrl } from "@/lib/supabase-storage";
@@ -51,7 +52,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       .maybeSingle();
 
     if (releaseError) {
-      return NextResponse.json({ error: releaseError.message }, { status: 500 });
+      return panelDbError("[API] Admin game releases:", releaseError);
     }
     if (!release) {
       return NextResponse.json({ error: "Wydanie nie zostało znalezione" }, { status: 404 });
