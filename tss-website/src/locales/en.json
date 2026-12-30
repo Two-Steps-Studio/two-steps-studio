@@ -63,7 +63,6 @@
     "disconnectDiscord": "Disconnect Discord",
     "app": {
       "title": "App on this computer",
-      "version": "Version {version}",
       "autostart": "Start with Windows",
       "closeToTray": "Keep in the tray when the window closes",
       "notifications": "Windows notifications",

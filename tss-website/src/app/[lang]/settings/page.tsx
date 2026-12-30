@@ -19,12 +19,11 @@ import { Sun, Moon, MonitorSmartphone, Link2, Unlink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { setUiStorage } from "@/lib/storage";
 import { getThemeSelectedClass, getThemeUnselectedClass } from "@/lib/theme-utilities";
-import { AppSettingsCard } from "@/components/settings/AppSettingsCard";
+import { AppSettingsCard, AppVersion } from "@/components/settings/AppSettingsCard";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { NotificationMutesCard } from "@/components/settings/NotificationMutesCard";
 import { DiscordAvatarSyncSwitch } from "@/components/settings/DiscordAvatarSyncSwitch";
 import Image from "next/image";
-import packageJson from "../../../../package.json";
 import { getProfileId } from "@/lib/profile-id";
 
 const discordLogo = (
@@ -433,9 +432,7 @@ export default function SettingsPage() {
       <NotificationMutesCard />
       <DeleteAccountCard />
 
-      <p className="border-t border-[var(--border-color)] pt-5 text-sm text-muted-foreground">
-        {t.settings.appVersion} {packageJson.version}
-      </p>
+      {isDesktopApp && <AppVersion />}
     </div>
   );
 }
