@@ -32,7 +32,7 @@ export function AppSettingsCard() {
   };
 
   return (
-    <SettingsSection id="app" title={s.title} hint={s.version.replace("{version}", settings.version)}>
+    <SettingsSection id="app" title={s.title}>
       {ROWS.map((row) => {
         const on = settings[row];
         return on === null ? null : (
@@ -42,5 +42,23 @@ export function AppSettingsCard() {
         );
       })}
     </SettingsSection>
+  );
+}
+
+/** The version of the app installed on this computer, as the app itself gives it. */
+export function AppVersion() {
+  const { t } = useLanguage();
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    void getAppSettings().then((settings) => setVersion(settings?.version ?? "< 2.4.0"));
+  }, []);
+
+  if (!version) return null;
+
+  return (
+    <p className="border-t border-[var(--border-color)] pt-5 text-sm text-muted-foreground">
+      {t.settings.appVersion} {version}
+    </p>
   );
 }
