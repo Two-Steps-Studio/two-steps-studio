@@ -200,6 +200,10 @@ export async function PATCH(request: Request) {
     .select()
     .maybeSingle();
 
+  // A moderator changed this nick (add-profile-moderation.sql).
+  if (error?.message === "nick_blocked") {
+    return NextResponse.json({ code: "nick_blocked", error: "This username is blocked" }, { status: 403 });
+  }
   if (error) {
     console.error("Update error:", error);
     return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });

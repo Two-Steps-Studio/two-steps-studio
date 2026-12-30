@@ -27,6 +27,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import { Achievement, RARITY_COLOR, achievementText, fetchAchievements, statForRequirement } from "@/lib/achievements";
 import { intlLocale } from "@/lib/i18n";
 import { getProfileId } from "@/lib/profile-id";
+import { lockedUntil } from "@/lib/profile-moderation";
 
 interface RankedUser {
     id: string;
@@ -354,7 +355,7 @@ export default function ProfilePage() {
 
             {/* ── PROFIL ── the same header as /u/<handle>, with the owner's badges under the name. */}
             <ProfileHeader
-                profile={{ ...profile, avatar_url: toProxiedAvatarUrl(profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture, 256) }}
+                profile={{ ...profile, avatar_url: toProxiedAvatarUrl(profile?.avatar_url || (!lockedUntil(profile?.avatar_locked_until) && (user?.user_metadata?.avatar_url || user?.user_metadata?.picture)) || null, 256) }}
                 name={profile?.username || discordName || t.nav.userFallback}
                 nickColor={nickColorValue}
                 texts={messages.publicProfile}

@@ -6,6 +6,7 @@ import { AdminHeader, AdminState } from "@/components/admin/AdminPage";
 import Link from "@/components/locale-link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ProfileModerationPanel, type Subject } from "@/components/admin/moderation/ProfileModerationPanel";
 import type { ModerationAction, QueueItem } from "@/lib/moderation";
 
 // Internal tool, Polish only like the rest of /admin. Reachable by
@@ -18,6 +19,8 @@ export default function ModerationPage() {
   const [queue, setQueue] = useState<QueueItem[] | null>(null);
   const [state, setState] = useState<"loading" | "forbidden" | "error" | "ready">("loading");
   const [busy, setBusy] = useState<string | null>(null);
+
+  const [subject, setSubject] = useState<Subject | null>(null);
 
   const load = useCallback(() => {
     fetch("/api/moderation")
@@ -49,7 +52,7 @@ export default function ModerationPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-12">
       <AdminHeader icon={Flag} title="Moderacja">
-        Zgłoszenia ze Społeczności. Trzy zgłoszenia od różnych osób ukrywają wpis lub komentarz automatycznie.
+        Zgłoszenia ze Społeczności oraz nieodpowiednie nicki i zdjęcia profilowe. Trzy zgłoszenia od różnych osób ukrywają wpis lub komentarz automatycznie.
       </AdminHeader>
       {queue?.length === 0 && (
         <p className="glass flex items-center gap-2 rounded-[var(--radius-card)] p-6">
@@ -92,6 +95,11 @@ export default function ModerationPage() {
                     <Link href={item.preview.href}>Otwórz</Link>
                   </Button>
                 )}
+                {item.target_type === "profile" && item.preview && (
+                  <Button size="sm" variant="destructive" onClick={() => setSubject({ id: item.target_id })}>
+                    Zmień nick lub profilowe
+                  </Button>
+                )}
                 {hideable && item.preview && !item.preview.hidden && (
                   <Button size="sm" variant="destructive" disabled={busy === key} onClick={() => act(item, "hide")}>
                     Ukryj
@@ -110,6 +118,8 @@ export default function ModerationPage() {
           );
         })}
       </ul>
+      {/* Closing a profile report happens on the server with the change. */}
+      <ProfileModerationPanel subject={subject} setSubject={setSubject} onChanged={load} />
     </div>
   );
 }

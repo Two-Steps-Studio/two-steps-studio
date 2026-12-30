@@ -66,6 +66,7 @@ const PRIVATE_PAGES: [string, RegExp][] = [
   ["/pl/team/films", /Films/],
   ["/pl/admin/teams", /Zespoły/],
   ["/pl/admin/members", /Członkowie/],
+  ["/pl/admin/moderation", /Moderacja/],
   ["/pl/admin/tasks", /Zadania/],
   ["/pl/admin/recruitment", /Rekrutacja/],
   ["/pl/admin/pages", /Strony projektów/],
@@ -223,4 +224,20 @@ test("a browser without AVIF gets the painted islands as WebP", async ({ page })
   await page.route("**/*.avif", (route) => route.fulfill({ contentType: "image/avif", body: "not a picture" }));
   await page.goto("/pl");
   await expect(page.locator('[data-island] image[href$=".webp"]')).toHaveCount(5);
+});
+
+test("moderation: a nick and picture change needs a reason and reaches the server", async ({ page }) => {
+  await logIn(page);
+  await page.goto("/pl/admin/moderation?user=222");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("mira", { exact: false }).first()).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Zapisz" })).toBeDisabled();
+  await dialog.getByLabel("Zmień nick i adres profilu").check();
+  await dialog.getByLabel("Nowy nick", { exact: true }).fill("user-1234");
+  await dialog.getByLabel("Powód").selectOption("offensive");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/moderation/profiles") && r.method() === "POST");
+  await dialog.getByRole("button", { name: "Zapisz" }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ user_id: "222", nick: "user-1234", remove_avatar: false, reason: "offensive", lock_days: 7 });
+  await expect(page.getByText("Osoba dostała powiadomienie z powodem", { exact: false })).toBeVisible();
+  await expect(dialog).toBeHidden();
 });

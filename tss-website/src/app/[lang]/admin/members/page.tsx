@@ -35,6 +35,7 @@ function MemberRow({ m, teamName, checked, onToggle }: {
           {m.handle && <Link href={`/u/${m.handle}`} className="text-sm text-muted-foreground hover:underline">@{m.handle}</Link>}
           <span className="text-sm tabular-nums text-muted-foreground">poziom {m.level}</span>
           <Link href={`/admin/economy?user=${m.id}`} className="text-sm text-muted-foreground hover:underline">ekonomia</Link>
+          <Link href={`/admin/moderation?user=${m.id}`} className="text-sm text-muted-foreground hover:underline">nick i profilowe</Link>
           {m.warnings > 0 && <Link href="/admin/bot" className="text-sm text-games-ink hover:underline">ostrzeżenia: {m.warnings}</Link>}
         </p>
         <div className="flex flex-wrap gap-1">

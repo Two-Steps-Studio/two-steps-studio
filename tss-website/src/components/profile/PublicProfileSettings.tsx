@@ -66,7 +66,7 @@ export function PublicProfileSettings({ profileId }: { profileId: string }) {
     setSaving(false);
     if (error) {
       // 23505 = unique_violation on profiles_handle_key.
-      setStatus({ kind: "error", text: error.code === "23505" ? tp.taken : tp.error });
+      setStatus({ kind: "error", text: error.code === "23505" ? tp.taken : error.message === "nick_blocked" ? tp.blocked : tp.error });
       return;
     }
     setSavedHandle(settings.handle);

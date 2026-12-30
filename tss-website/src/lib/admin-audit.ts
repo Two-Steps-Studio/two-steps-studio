@@ -31,7 +31,7 @@ export function changedFields(before: Record<string, unknown>, after: Record<str
 export const AUDIT_KINDS = {
   people: { label: "Ludzie", prefixes: ["member.", "role_mapping.", "team.", "recruitment."] },
   economy: { label: "Ekonomia", prefixes: ["economy.", "user.update"] },
-  bot: { label: "Bot i moderacja", prefixes: ["bot."] },
+  bot: { label: "Bot i moderacja", prefixes: ["bot.", "profile."] },
   tasks: { label: "Zadania", prefixes: ["guidon."] },
   events: { label: "Eventy", prefixes: ["event."] },
   releases: { label: "Wydania", prefixes: ["release."] },

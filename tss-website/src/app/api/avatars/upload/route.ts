@@ -3,6 +3,7 @@ import { getProfileId } from "@/lib/profile-id";
 import { supabaseAdmin, isSupabaseAdminInitialized } from "@/lib/supabase-admin";
 import { requireAuth, isAuthError } from "@/lib/auth-helpers";
 import { serverError } from "@/lib/api-response";
+import { lockedUntil } from "@/lib/profile-moderation";
 
 // --- SECURITY: Validate file extension and mime type before upload ---
 const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"];
@@ -58,6 +59,14 @@ export async function POST(req: Request) {
   const ownDiscordId = getProfileId(auth.user);
   if (userId !== ownDiscordId) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  // A moderator took the picture down. The database would refuse the new
+  // address anyway (profiles_moderation_guard); this keeps the file out too.
+  // Before add-profile-moderation.sql runs the read fails and nothing is locked.
+  const { data: lock } = await supabaseAdmin.from("profiles").select("avatar_locked_until").eq("id", userId).maybeSingle();
+  if (lockedUntil(lock?.avatar_locked_until)) {
+    return NextResponse.json({ code: "avatar_locked", until: lock?.avatar_locked_until, error: "Moderator zablokował zmianę profilowego" }, { status: 403 });
   }
 
   // Validate file extension and mime type before upload
