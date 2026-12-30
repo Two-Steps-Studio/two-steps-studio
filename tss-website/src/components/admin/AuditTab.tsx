@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AUDIT_KINDS, type AuditKind } from "@/lib/admin-audit";
+import { PROFILE_REASONS, type ProfileReason } from "@/lib/profile-moderation";
 import { BOT_COMMAND_LABELS, type BotCommandType } from "@/lib/bot-commands";
 
 type Entry = {
@@ -34,6 +35,8 @@ const MEMBER_LABELS: Record<string, string> = {
   "recruitment.role.create": "dodał(a) ogłoszenie rekrutacyjne",
   "recruitment.role.update": "zmienił(a) ogłoszenie rekrutacyjne",
   "recruitment.role.delete": "usunął(ęła) ogłoszenie rekrutacyjne",
+  "profile.moderate": "zmienił(a) nick lub usunął(ęła) profilowe",
+  "profile.unlock": "zdjął(ęła) blokadę nicku i profilowego",
   "role_mapping.add": "przypisał(a) rolę Discorda",
   "role_mapping.remove": "usunął(ęła) przypisanie roli Discorda",
   "role_mapping.synced": "Discord: połączył osoby z rolą",
@@ -81,6 +84,15 @@ function details(e: Entry): string[] {
       const [before, after] = Array.isArray(v) ? v : [null, v];
       return `${FIELD_LABELS[key] ?? key}: ${show(before)} → ${show(after)}`;
     });
+  }
+  if (e.action === "profile.moderate") {
+    const { username, avatar_removed, reason, note } = e.detail as { username?: [string | null, string]; avatar_removed?: boolean; reason: ProfileReason; note?: string | null };
+    return [
+      username && `nick: ${show(username[0])} → ${show(username[1])}`,
+      avatar_removed && "usunięte profilowe",
+      `powód: ${PROFILE_REASONS[reason] ?? reason}`,
+      note,
+    ].filter(Boolean) as string[];
   }
   const { reason, minutes, title, prize } = e.detail as Record<string, string | number | undefined>;
   return [title, prize, reason && `powód: ${reason}`, minutes && `${minutes} min`].filter(Boolean) as string[];

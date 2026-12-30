@@ -16,7 +16,7 @@ export interface Notification {
   actor: Author | null;
   post_id: string | null;
   project: PostProject | null;
-  data: { excerpt?: string; reaction?: string; action?: "hidden" | "restored"; role?: string };
+  data: { excerpt?: string; reaction?: string; action?: "hidden" | "restored" | "nick_changed" | "avatar_removed"; role?: string; reason?: string; note?: string };
   read_at: string | null;
   created_at: string;
 }
@@ -72,6 +72,13 @@ export function describeNotification(n: Notification, t: LocaleMessages["inbox"]
     case "invite":
       return { text: t.kinds.invite.replace("{actor}", actor).replace("{project}", project), href: "/profile" };
     case "moderation":
+      if (n.data.action === "nick_changed" || n.data.action === "avatar_removed") {
+        const reasons = t.moderationReasons;
+        const reason = reasons[n.data.reason as keyof typeof reasons] ?? reasons.other;
+        const text = n.data.action === "nick_changed" ? t.kinds.moderationNick : t.kinds.moderationAvatar;
+        // A function, so "$&" in a moderator's note stays as written.
+        return { text: text.replace("{reason}", () => (n.data.note ? `${reason} (${n.data.note})` : reason)), href: "/profile" };
+      }
       return {
         text: n.data.action === "restored" ? t.kinds.moderationRestored : t.kinds.moderationHidden,
         href: post,

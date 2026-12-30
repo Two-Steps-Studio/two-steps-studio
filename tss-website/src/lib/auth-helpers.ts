@@ -45,6 +45,22 @@ const ERROR_RESPONSES = {
   SERVICE_DISABLED: () => NextResponse.json({ error: "Service disabled" }, { status: 503 }),
 };
 
+// Live role strings aren't the clean "〔 👑︱Owner 〕" key alone - e.g.
+// "〔 👑︱Owner 〕//" - the bot/Discord side appends things like a
+// trailing "//". An exact-string match against the bare key silently
+// matched nothing. DiscordRolesPanel.tsx's findRole() already solves this
+// by extracting just the text between "︱" and "〕" and comparing that -
+// mirroring the same approach here instead of inventing a second, looser
+// one.
+const OWNER_ROLE_LABELS = new Set(["owner", "owner records"]);
+const extractRoleLabel = (r: string) => r.match(/︱\s*(.+?)\s*〕/)?.[1]?.trim().toLowerCase();
+
+/** The names inside "〔 👑︱Owner 〕//", lowercase, and whether one of them is the Owner's. */
+export function discordRoleLabels(discordRoles: string[]): { labels: string[]; isOwner: boolean } {
+  const labels = discordRoles.map(extractRoleLabel).filter((l): l is string => !!l);
+  return { labels, isOwner: labels.some((l) => OWNER_ROLE_LABELS.has(l)) };
+}
+
 // ============================================
 // 1. requireAuth()
 // ============================================
@@ -102,21 +118,8 @@ export async function requireAuth(): Promise<AuthContext | NextResponse> {
   // role (the same ones DiscordRolesPanel badges on the profile page) didn't
   // translate into any elevated access here, only the separate manually-set
   // profiles.settings.isAdmin flag did.
-  //
-  // Live role strings aren't the clean "〔 👑︱Owner 〕" key alone - e.g.
-  // "〔 👑︱Owner 〕//" - the bot/Discord side appends things like a
-  // trailing "//". An exact-string match against the bare key silently
-  // matched nothing. DiscordRolesPanel.tsx's findRole() already solves this
-  // by extracting just the text between "︱" and "〕" and comparing that -
-  // mirroring the same approach here instead of inventing a second, looser
-  // one.
-  const OWNER_ROLE_LABELS = new Set(["owner", "owner records"]);
   const discordRoles: string[] = Array.isArray((profile as any)?.discord_roles) ? (profile as any).discord_roles : [];
-  const extractRoleLabel = (r: string) => r.match(/︱\s*(.+?)\s*〕/)?.[1]?.trim().toLowerCase();
-  const hasOwnerDiscordRole = discordRoles.some((r) => {
-    const inner = extractRoleLabel(r);
-    return !!inner && OWNER_ROLE_LABELS.has(inner);
-  });
+  const { labels: roleLabels, isOwner: hasOwnerDiscordRole } = discordRoleLabels(discordRoles);
 
   const roles: GlobalRole[] = [];
 
@@ -131,7 +134,6 @@ export async function requireAuth(): Promise<AuthContext | NextResponse> {
   // table), so the session client above would silently see nothing here.
   try {
     const serviceClient = createServiceClient();
-    const roleLabels = discordRoles.map(extractRoleLabel).filter((l): l is string => !!l);
 
     const [{ data: userGrants }, { data: roleGrants }] = await Promise.all([
       serviceClient.from("user_roles").select("role").eq("user_id", discordId),

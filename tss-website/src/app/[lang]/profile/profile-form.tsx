@@ -13,6 +13,8 @@ import AvatarFrame from "@/components/AvatarFrame";
 import AvatarCropper from "@/components/AvatarCropper";
 import { useLanguage } from "@/hooks/use-translation";
 import { toast } from "sonner";
+import { lockedUntil } from "@/lib/profile-moderation";
+import { intlLocale } from "@/lib/i18n";
 
 interface OwnedItem {
   id: string;
@@ -37,7 +39,7 @@ export default function ProfileForm({
   onUpdated?: (p: { username?: string; avatar_url?: string; background?: string; equipped_frame?: string | null; equipped_nick_color?: string | null }) => void;
 }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [username, setUsername] = useState(profile?.username || "");
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || "");
@@ -51,6 +53,12 @@ export default function ProfileForm({
   const [errorMsg, setErrorMsg] = useState("");
   const [saveErrorMsg, setSaveErrorMsg] = useState("");
   const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
+
+  // Set by a moderator (add-profile-moderation.sql); the database holds it.
+  const nickLock = lockedUntil(profile?.nick_locked_until);
+  const avatarLock = lockedUntil(profile?.avatar_locked_until);
+  const lockText = (lock: Date | "forever", until: string, forever: string) =>
+    lock === "forever" ? forever : until.replace("{date}", lock.toLocaleDateString(intlLocale(language), { dateStyle: "long" }));
 
   // What this user has actually bought in /profile/cosmetics - only owned frames/nick
   // colors are selectable here, same restriction the purchase_shop_item RPC
@@ -127,7 +135,7 @@ export default function ProfileForm({
         hint: (error as any)?.hint,
       });
       // The details are in the log above; a database message is not for visitors.
-      setSaveErrorMsg(t.profileForm.genericSaveError);
+      setSaveErrorMsg(error.message === "nick_blocked" ? t.profileForm.nickBlocked : t.profileForm.genericSaveError);
     }
   };
 
@@ -167,6 +175,9 @@ export default function ProfileForm({
       if (res.status === 400 && json.code === "invalid_file") {
         // Wrong file type: retrying it through the direct upload makes no sense.
         setErrorMsg(t.profileForm.invalidFile);
+      } else if (json.code === "avatar_locked") {
+        // Locked while this page was open.
+        setErrorMsg(lockText(lockedUntil(json.until) ?? "forever", t.profileForm.avatarLocked, t.profileForm.avatarLockedForever));
       } else if (!res.ok) {
         // Fallback to direct upload (bucket is now private)
         // Never use the original filename as (part of) the storage key:
@@ -242,11 +253,13 @@ export default function ProfileForm({
                 id="username"
                 required
                 maxLength={50}
+                disabled={!!nickLock}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="rounded-xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] placeholder:text-zinc-500 h-12"
                 placeholder={t.profileForm.usernamePlaceholder}
               />
+              {nickLock && <p className="text-xs text-[var(--text)]">{lockText(nickLock, t.profileForm.nickLocked, t.profileForm.nickLockedForever)}</p>}
             </div>
 
             <div className="space-y-2">
@@ -257,11 +270,14 @@ export default function ProfileForm({
                 id="avatarFile"
                 type="file"
                 accept="image/*"
+                disabled={!!avatarLock}
                 onChange={onFileSelected}
                 className="rounded-xl border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text)] file:text-[var(--text)] file:bg-[var(--color-general)] file:border-0 file:rounded-xl file:px-4 file:py-2 h-12"
               />
               <p className="text-xs text-[var(--text)]">
-                {uploading ? t.profileForm.uploading : t.profileForm.supportedFormats}
+                {avatarLock
+                  ? lockText(avatarLock, t.profileForm.avatarLocked, t.profileForm.avatarLockedForever)
+                  : uploading ? t.profileForm.uploading : t.profileForm.supportedFormats}
               </p>
               {errorMsg && <p className="text-xs text-red-500">{errorMsg}</p>}
             </div>

@@ -219,7 +219,7 @@ export default function SettingsPage() {
       } else {
         const errorData = await response.json();
         console.error("Failed to update username:", errorData);
-        toast.error(t.settings.updateUsernameError);
+        toast.error(errorData.code === "nick_blocked" ? t.profileForm.nickBlocked : t.settings.updateUsernameError);
       }
     } catch (error) {
       console.error("Failed to update username:", error);

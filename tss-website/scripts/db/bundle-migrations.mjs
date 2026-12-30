@@ -35,6 +35,7 @@ export const ORDER = [
   "add-community-any-account.sql",
   "add-recruitment-applications.sql",
   "add-recruitment-roles.sql",
+  "add-profile-moderation.sql",
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");

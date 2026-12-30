@@ -1067,6 +1067,11 @@
     "genericUploadError": "Błąd wgrywania pliku",
     "genericSaveError": "Błąd zapisu zmian",
     "connectionUploadError": "Błąd połączenia podczas wgrywania pliku",
+    "nickLocked": "Moderator zmienił Twój nick. Nowy ustawisz po {date}.",
+    "nickLockedForever": "Moderator zmienił Twój nick i zablokował jego zmianę. Jeśli to pomyłka, napisz do nas.",
+    "avatarLocked": "Moderator usunął Twoje zdjęcie profilowe. Nowe wgrasz po {date}.",
+    "avatarLockedForever": "Moderator usunął Twoje zdjęcie profilowe i zablokował wgrywanie. Jeśli to pomyłka, napisz do nas.",
+    "nickBlocked": "Tego nicku nie możesz teraz ustawić, zablokował go moderator.",
     "cropTitle": "Dopasuj zdjęcie",
     "cropHint": "Przeciągnij, aby przesunąć, suwakiem przybliż",
     "cropCancel": "Anuluj",
@@ -1905,6 +1910,7 @@
     "saved": "Zapisano",
     "taken": "Ta nazwa jest zajęta.",
     "invalid": "Nazwa ma zły format.",
+    "blocked": "Tej nazwy nie możesz teraz ustawić, zablokował ją moderator.",
     "error": "Nie udało się zapisać.",
     "view": "Zobacz mój profil",
     "metaDescription": "{name} w Two Steps Studio: projekty, osiągnięcia i wpisy w społeczności."
@@ -2076,7 +2082,16 @@
       "project_post": "{actor} napisał(a) w projekcie {project}",
       "invite": "{actor} zaprasza Cię do projektu {project}",
       "moderationHidden": "Moderator ukrył Twój wpis lub komentarz",
-      "moderationRestored": "Moderator przywrócił Twój wpis lub komentarz"
+      "moderationRestored": "Moderator przywrócił Twój wpis lub komentarz",
+      "moderationNick": "Moderator zmienił Twój nick. Powód: {reason}",
+      "moderationAvatar": "Moderator usunął Twoje zdjęcie profilowe. Powód: {reason}"
+    },
+    "moderationReasons": {
+      "offensive": "obraźliwe lub wulgarne",
+      "nsfw": "treści 18+",
+      "impersonation": "podszywanie się pod kogoś",
+      "spam": "reklama lub spam",
+      "other": "niezgodne z zasadami"
     },
     "invitesHint": "Zaproszenie przyjmiesz na stronie profilu.",
     "signIn": "Zaloguj się, żeby zobaczyć powiadomienia.",
