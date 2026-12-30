@@ -1440,13 +1440,6 @@
       }
     ]
   },
-  "adminGames": {
-    "title": "Wydania gier",
-    "subtitle": "Zarządzaj grami i wydaniami",
-    "noAccessDescription": "Nie masz uprawnień administratora do przeglądania tej strony.",
-    "gamesLabel": "Gry",
-    "noGames": "Brak gier do wyświetlenia"
-  },
   "adminPage": {
     "title": "Panel administratora",
     "subtitle": "Zarządzaj użytkownikami i systemem",

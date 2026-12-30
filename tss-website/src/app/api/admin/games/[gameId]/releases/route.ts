@@ -127,7 +127,19 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     if (error) {
       if (error.code === "23505") {
-        return NextResponse.json({ error: "Wydanie o tej wersji i platformie już istnieje" }, { status: 409 });
+        // An upload that never finished holds the number: carry on with it.
+        const { data: unfinished, error: resumeError } = await serviceClient
+          .from("game_releases")
+          .update({ status: "draft", executable_path: executablePath, release_notes: releaseNotes || null })
+          .eq("game_id", gameIdNum)
+          .eq("platform", platform)
+          .eq("version", version)
+          .is("published_at", null)
+          .select()
+          .maybeSingle();
+        if (resumeError) return NextResponse.json({ error: resumeError.message }, { status: 500 });
+        if (unfinished) return NextResponse.json({ success: true, data: unfinished as GameRelease });
+        return NextResponse.json({ error: `Wersja ${version} tej gry już była. Wpisz wyższy numer.` }, { status: 409 });
       }
       console.error("[API] Admin game releases POST error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
