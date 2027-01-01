@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { useLanguage } from "@/hooks/use-translation";
 import { useIsDesktopApp } from "@/hooks/use-desktop";
 import { LanguageSelect } from "@/components/LanguageSelect";
@@ -25,6 +25,8 @@ const PROFILES = [
 
 const LINK = "inline-block py-1 pointer-coarse:py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ocean-ink";
 
+const noopSubscribe = () => () => {};
+
 function Column({ title, children }: { title: string; children: ReactNode }) {
     return (
         <div>
@@ -34,8 +36,11 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-export function Footer() {
+/** `renderedYear`: the year the server made the page, possibly at build time. */
+export function Footer({ renderedYear }: { renderedYear: number }) {
     const { t } = useLanguage();
+    // Hydrates with the page's own year, then shows the visitor's current one.
+    const year = useSyncExternalStore(noopSubscribe, () => new Date().getFullYear(), () => renderedYear);
     // The desktop app does not offer its own download.
     const inApp = useIsDesktopApp();
     const help = inApp ? HELP.filter(({ key }) => key !== "download") : HELP;
@@ -85,7 +90,7 @@ export function Footer() {
                 </nav>
             </div>
             <div className="mt-10 flex min-h-10 items-center justify-between gap-4 border-t border-[var(--border-color)] pt-4">
-                <p className="text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio 2026</p>
+                <p className="text-xs font-medium text-[var(--text-muted)]">© Two Steps Studio {year}</p>
                 {/* From lg up the header has the language buttons. */}
                 <div className="-mr-2.5 lg:hidden"><LanguageSelect /></div>
             </div>
