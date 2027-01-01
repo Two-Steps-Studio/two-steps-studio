@@ -184,7 +184,7 @@ export default async function RootLayout({
                 {children}
               </PageTransition>
             </main>
-            <Footer />
+            <Footer renderedYear={new Date().getFullYear()} />
           </div>
           <BottomNavigation />
         </Providers>

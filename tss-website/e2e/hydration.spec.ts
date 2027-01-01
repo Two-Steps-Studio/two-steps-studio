@@ -32,3 +32,14 @@ for (const path of PAGES) {
     expect(problems).toEqual([]);
   });
 }
+
+test("the footer shows the visitor's year, not the year the page was made", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error" && /hydrat|didn't match|did not match/i.test(m.text())) problems.push(m.text().slice(0, 300));
+  });
+  await page.clock.setFixedTime(new Date("2031-06-01T12:00:00Z"));
+  await page.goto("/pl");
+  await expect(page.getByRole("contentinfo")).toContainText("© Two Steps Studio 2031");
+  expect(problems).toEqual([]);
+});
